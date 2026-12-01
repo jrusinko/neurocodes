@@ -11,6 +11,7 @@ from .algebra import (
 )
 from .code import NeuralCode
 from .noise import significant_relations
+from .threshold import spike_threshold_sweep, threshold_sweep, type1_persistence
 
 __all__ = [
     "NeuralCode",
@@ -21,6 +22,9 @@ __all__ = [
     "in_neural_ideal",
     "rf_relations",
     "significant_relations",
+    "spike_threshold_sweep",
+    "threshold_sweep",
+    "type1_persistence",
     "variety",
 ]
 __version__ = "0.1.0"
