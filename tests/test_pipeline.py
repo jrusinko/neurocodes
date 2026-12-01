@@ -77,3 +77,9 @@ def test_open_field_runs_in_two_dimensions():
     r = analyze_place_cells(s.spike_times, s.times, s.positions, s.laps, edges, min_info=0.2)
     assert r.fields.shape[1:] == (20, 20)
     assert r.comparison.precision >= 0.7
+
+
+def test_no_place_cells_is_handled():
+    s = simulate_linear_track(n_cells=3, peak_rate=0.0, noise_rate=0.5, seed=0)
+    r = analyze_place_cells(s.spike_times, s.times, s.positions, s.laps[::2], [np.linspace(0, 1.6, 33)])
+    assert r.labels == [] and r.code.n == 0

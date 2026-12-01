@@ -94,38 +94,84 @@ def significant_relations(
         is always active") are skipped by default, because in time-binned data
         the all-silent codeword is common for reasons unrelated to coverage.
     """
+
+    def accept(n_obs, E):
+        ok = (E > 0) & (n_obs <= max_ratio * E)
+        out = np.zeros_like(ok)
+        for idx in np.flatnonzero(ok):
+            out[idx] = _poisson_cdf(n_obs[idx], E[idx]) <= alpha
+        return out
+
+    found = scan_relations(code, max_degree, accept, min_sigma=0 if include_type3 else 1)
+    return [ScoredRelation(pm, o, e, _poisson_cdf(o, e)) for pm, o, e in found]
+
+
+def scan_relations(code: NeuralCode, max_degree: int, accept, min_sigma: int = 0):
+    """Minimal pseudo-monomials of degree <= ``max_degree`` passing ``accept(observed, expected)``.
+
+    Candidates are visited by increasing degree, and a candidate is skipped
+    when one of its divisors was already accepted, so the result is the set
+    of minimal accepted pseudo-monomials, provided ``accept`` is inherited by
+    multiples (true for the tests used here).  For each ``sigma`` the counts
+    for all ``tau`` of size 1 or 2 are computed at once with matrix products,
+    which keeps codes on 50+ neurons fast.
+
+    Returns a list of ``(PseudoMonomial, observed, expected)``.
+    """
     words = list(code.counts)
     if not words:
         return []
-    W = np.zeros((len(words), code.n), dtype=bool)
+    n = code.n
+    W = np.zeros((len(words), n), dtype=bool)
     for r, w in enumerate(words):
         W[r, list(w)] = True
     weights = np.array([code.counts[w] for w in words], dtype=float)
     T = weights.sum()
     p = (W * weights[:, None]).sum(axis=0) / T
-    accepted: list[ScoredRelation] = []
-    accepted_keys: set = set()
-    neurons = range(code.n)
+    off = (~W).astype(float)
+    found: list = []
+    keys: set = set()
     for deg in range(1, max_degree + 1):
-        for s in range(0 if include_type3 else 1, deg + 1):
-            for sigma in combinations(neurons, s):
-                on = W[:, list(sigma)].all(axis=1) if sigma else np.ones(len(words), dtype=bool)
-                p_sigma = float(np.prod(p[list(sigma)])) if sigma else 1.0
-                rest = [i for i in neurons if i not in sigma]
-                for tau in combinations(rest, deg - s):
-                    if _has_accepted_divisor(sigma, tau, accepted_keys):
+        for s in range(min_sigma, deg + 1):
+            k = deg - s
+            for sigma in combinations(range(n), s):
+                sig = list(sigma)
+                on = W[:, sig].all(axis=1) if sig else np.ones(len(words), dtype=bool)
+                wv = weights * on
+                p_sigma = float(np.prod(p[sig])) if sig else 1.0
+                if k == 0:
+                    taus = [()]
+                    obs = np.array([wv.sum()])
+                    E = np.array([T * p_sigma])
+                elif k == 1:
+                    taus = [(j,) for j in range(n) if j not in sigma]
+                    idx = np.array([t[0] for t in taus], dtype=int)
+                    obs = (wv @ off)[idx]
+                    E = T * p_sigma * (1 - p[idx])
+                elif k == 2:
+                    rest = [j for j in range(n) if j not in sigma]
+                    taus = list(combinations(rest, 2))
+                    if not taus:
                         continue
-                    pm = PseudoMonomial(sigma, tau)
-                    viol = on & ~W[:, list(tau)].any(axis=1) if tau else on
-                    n_obs = float(weights[viol].sum())
-                    E = T * p_sigma * float(np.prod(1 - p[list(tau)]))
-                    if E <= 0 or n_obs > max_ratio * E:
+                    M = (off * wv[:, None]).T @ off
+                    a = np.array([t[0] for t in taus])
+                    b = np.array([t[1] for t in taus])
+                    obs = M[a, b]
+                    E = T * p_sigma * (1 - p[a]) * (1 - p[b])
+                else:
+                    rest = [j for j in range(n) if j not in sigma]
+                    taus = list(combinations(rest, k))
+                    obs = np.array([wv[~W[:, list(t)].any(axis=1)].sum() for t in taus])
+                    E = np.array([T * p_sigma * float(np.prod(1 - p[list(t)])) for t in taus])
+                if not taus:
+                    continue
+                for i in np.flatnonzero(accept(obs, E)):
+                    tau = taus[i]
+                    if _has_accepted_divisor(sigma, tau, keys):
                         continue
-                    pv = _poisson_cdf(n_obs, E)
-                    if pv <= alpha:
-                        accepted.append(ScoredRelation(pm, n_obs, E, pv))
-                        accepted_keys.add((frozenset(sigma), frozenset(tau)))
-    return accepted
+                    found.append((PseudoMonomial(sigma, tau), float(obs[i]), float(E[i])))
+                    keys.add((frozenset(sigma), frozenset(tau)))
+    return found
 
 
 def expected_violations(code: NeuralCode, pm: PseudoMonomial) -> tuple[float, float]:

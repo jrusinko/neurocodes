@@ -109,7 +109,7 @@ def main():
     rows = []
     for asset in assets:
         rows += run(asset.path, asset.url, out, a.shuffles, not a.no_plots)
-    (out / "summary.json").write_text(json.dumps(rows, indent=1, default=float))
+        (out / "summary.json").write_text(json.dumps(rows, indent=1, default=float))  # keep partial results
     print(f"wrote {out / 'summary.json'}")
 
 

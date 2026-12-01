@@ -258,35 +258,17 @@ def approximate_canonical_form(
     observations, so relations about neurons that almost never fire together
     are not accepted only for lack of data (ignored for Type 3, ``sigma = ∅``).
     """
-    import numpy as np
+    from .noise import scan_relations
 
-    words = list(code.counts)
-    if not words:
-        return set()
-    W = np.zeros((len(words), code.n), dtype=bool)
-    for r, w in enumerate(words):
-        W[r, list(w)] = True
-    weights = np.array([code.counts[w] for w in words], dtype=float)
-    total = weights.sum()
-    limit = tolerance * total
-    accepted: list[PseudoMonomial] = []
-    neurons = range(code.n)
-    for deg in range(1, max_degree + 1):
-        for s in range(deg + 1):
-            for sigma in combinations(neurons, s):
-                on = W[:, list(sigma)].all(axis=1) if sigma else np.ones(len(words), dtype=bool)
-                support = weights[on].sum()
-                if sigma and support < min_support:
-                    continue
-                rest = [i for i in neurons if i not in sigma]
-                for tau in combinations(rest, deg - s):
-                    pm = PseudoMonomial(sigma, tau)
-                    if any(q.divides(pm) for q in accepted):
-                        continue
-                    viol = on & ~W[:, list(tau)].any(axis=1) if tau else on
-                    if weights[viol].sum() <= limit:
-                        accepted.append(pm)
-    return set(accepted)
+    total = code.total
+    found = scan_relations(code, max_degree, lambda obs, E: obs <= tolerance * total)
+    if min_support:
+        found = [f for f in found if not f[0].sigma or _support(code, f[0].sigma) >= min_support]
+    return {pm for pm, _, _ in found}
+
+
+def _support(code: NeuralCode, sigma) -> int:
+    return sum(k for w, k in code.counts.items() if sigma <= w)
 
 
 def implied_by(pm: PseudoMonomial, generators) -> bool:

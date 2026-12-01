@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .algebra import canonical_form
+from .algebra import approximate_canonical_form
 from .binarize import bin_centers, binarize_rates, count_spikes, interval_bins, sample_at, smoothed_rates
 from .code import NeuralCode
 from .compare import RelationComparison, circular_shift, compare_relations, empirical_p
@@ -132,7 +132,11 @@ def analyze_place_cells(
     sub_labels = [labels[i] for i in cells]
 
     truth = field_code(fields[cells], maps.visited, labels=sub_labels)
-    cf_truth = {q for q in canonical_form(truth) if q.relation_type != 3}
+    # Canonical-form relations of the true code up to the degree we test.  The
+    # minimal pseudo-monomials of degree <= d in J_C are exactly the
+    # canonical-form generators of degree <= d, and computing only those
+    # avoids the full canonical form, which can be huge for many neurons.
+    cf_truth = {q for q in approximate_canonical_form(truth, 0.0, p["max_degree"]) if q.relation_type != 3}
     code = NeuralCode.from_binary_matrix(active[has_pos][:, cells], labels=sub_labels)
     rel = significant_relations(code, p["max_degree"], p["max_ratio"], p["alpha"])
     cmp = compare_relations([r.pm for r in rel], truth, cf_truth, p["max_degree"], observed=code, alpha=p["alpha"])

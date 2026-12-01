@@ -139,7 +139,7 @@ def place_fields(
 def field_code(fields: np.ndarray, visited: np.ndarray, labels=None) -> NeuralCode:
     """The code of a cover: one codeword per visited spatial bin, weighted by occupancy count."""
     n = fields.shape[0]
-    flat = fields.reshape(n, -1).T[visited.ravel()]
+    flat = fields.reshape(n, visited.size).T[visited.ravel()]
     return NeuralCode.from_binary_matrix(flat, labels=labels)
 
 
