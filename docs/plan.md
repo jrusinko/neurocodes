@@ -56,7 +56,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: first round done (PR #5, 1 Dec 2026); math stays open with C1–C3 below.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: first round done (PR #6, 1 Dec 2026); math stays open with C1–C3 below.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
