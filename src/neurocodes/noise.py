@@ -110,9 +110,11 @@ def scan_relations(code: NeuralCode, max_degree: int, accept, min_sigma: int = 0
     """Minimal pseudo-monomials of degree <= ``max_degree`` passing ``accept(observed, expected)``.
 
     Candidates are visited by increasing degree, and a candidate is skipped
-    when one of its divisors was already accepted, so the result is the set
-    of minimal accepted pseudo-monomials, provided ``accept`` is inherited by
-    multiples (true for the tests used here).  For each ``sigma`` the counts
+    when one of its divisors was already accepted, so the result is exactly
+    the set of minimal accepted pseudo-monomials, for any ``accept`` rule
+    (docs/theory/statistical-canonical-form.md, Lemma 1).  Acceptance need not
+    pass to multiples, so a multiple of an output relation is implied by the
+    output but may fail the test on its own.  For each ``sigma`` the counts
     for all ``tau`` of size 1 or 2 are computed at once with matrix products,
     which keeps codes on 50+ neurons fast.
 
@@ -193,6 +195,8 @@ def detectable(code: NeuralCode, pm: PseudoMonomial, alpha: float = 1e-3) -> boo
     """Whether ``pm`` could pass :func:`significant_relations` at all with this much data.
 
     Even with zero violations the Poisson test needs ``exp(-E) <= alpha``,
-    i.e. ``E >= ln(1/alpha)`` expected violations under independence.
+    i.e. ``E >= ln(1/alpha)`` expected violations under independence.  This
+    counts bins as independent; with autocorrelated activity (episodes of L
+    bins) roughly L times more data is needed (theory notes, Theorem 9).
     """
     return expected_violations(code, pm)[1] >= math.log(1 / alpha)
