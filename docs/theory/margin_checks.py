@@ -1,0 +1,121 @@
+"""Numerical checks for docs/theory/margin-certificates.md.
+
+Run: python docs/theory/margin_checks.py   (about 10 seconds)
+Each check prints PASS/FAIL with the numbers compared, then ALL PASS.
+"""
+
+from collections import Counter
+
+import numpy as np
+
+from neurocodes import NeuralCode, significant_relations
+from neurocodes.convexity import certify_obstruction, convexity_report
+
+rng = np.random.default_rng(0)
+F = frozenset
+ok = True
+
+
+def report(name, good, msg):
+    global ok
+    ok &= bool(good)
+    print(f"[{'PASS' if good else 'FAIL'}] {name}: {msg}")
+
+
+def code_from(active):
+    return NeuralCode(Counter(F(np.flatnonzero(r).tolist()) for r in active), n=active.shape[1])
+
+
+def gap_fields(xs, h):
+    """Proposition 7 of the theory notes: U0=(0,1), U1=(-1/2,1/2-h/2), U2=(1/2+h/2,3/2) on X=[-1,2]."""
+    return np.column_stack([(0 < xs) & (xs < 1), (-0.5 < xs) & (xs < 0.5 - h / 2), (0.5 + h / 2 < xs) & (xs < 1.5)])
+
+
+def split_fields(xs):
+    """A non-convex code: U0=(0,1)∪(2,3), U1=(-1/2,1), U2=(2,7/2) on X=[-1,4]."""
+    return np.column_stack(
+        [((0 < xs) & (xs < 1)) | ((2 < xs) & (xs < 3)), (-0.5 < xs) & (xs < 1), (2 < xs) & (xs < 3.5)]
+    )
+
+
+def flip(ind, eps, dlt):
+    return np.where(ind, rng.random(ind.shape) >= dlt, rng.random(ind.shape) < eps)
+
+
+# The gap code's denoised code after the spurious relation U0 ⊆ U1 ∪ U2 removes the word {0}.
+DEN = {F(), F({1}), F({0, 1}), F({0, 2}), F({2})}
+SIGMA = F({0})
+
+
+def gap_truth(h):
+    """Exact local masses (star = {0,1,2}): word {0}, span facets 01 and 02, non-face 012."""
+    return {"word": h / 3, F({0, 1}): (0.5 - h / 2) / 3, F({0, 2}): (0.5 - h / 2) / 3, "nonface": 0.0}
+
+
+def covered(cert, truth):
+    good = cert.word_lower <= truth["word"] <= cert.word_upper
+    good &= all(lo <= truth[f] for f, _, lo in cert.span_bounds)
+    good &= all(up >= truth["nonface"] for _, _, up in cert.nonface_bounds)
+    return good
+
+
+# --- Check M1: simultaneous coverage of the certificate's bounds (Proposition C, Lemma B with b = 1) ---
+h, T, reps, alpha = 0.1, 5000, 300, 0.1
+truth = gap_truth(h)
+for eps, dlt in [(0.0, 0.0), (0.01, 0.1)]:
+    miss = 0
+    for _ in range(reps):
+        code = code_from(flip(gap_fields(rng.uniform(-1, 2, T), h), eps, dlt))
+        cert = certify_obstruction(code, DEN, SIGMA, false_positive=eps, dropout=dlt, alpha=alpha)
+        miss += not covered(cert, truth)
+    report(
+        "M1 coverage",
+        miss / reps <= alpha,
+        f"eps={eps}, delta={dlt}, T={T}: some bound wrong in {miss}/{reps} runs (allowed alpha={alpha})",
+    )
+
+# --- Check M2: clumped bins (each stimulus held for L bins): block=1 under-covers, block=L is valid ---
+L = 10
+rates = {}
+for block in (1, L):
+    miss = 0
+    for _ in range(reps):
+        xs = np.repeat(rng.uniform(-1, 2, T // L), L)
+        code = code_from(gap_fields(xs, h))
+        cert = certify_obstruction(code, DEN, SIGMA, alpha=alpha, block=block)
+        miss += not covered(cert, truth)
+    rates[block] = miss / reps
+report(
+    "M2 dependent bins",
+    rates[L] <= alpha < rates[1],
+    f"episodes of {L} bins: failure rate {rates[1]:.3f} with block=1, {rates[L]:.3f} with block={L} (alpha={alpha})",
+)
+
+# --- Check M3: Proposition 7's spurious obstruction is refuted; a real one is certified ---
+code = code_from(gap_fields(rng.uniform(-1, 2, 200_000), 0.1))
+rep = convexity_report(code, significant_relations(code, 3, 0.3, 1e-3), max_ratio=0.3)
+c = rep.certificates[0] if rep.certificates else None
+report(
+    "M3 spurious",
+    c is not None and c.word == SIGMA and c.verdict == "refuted",
+    rep.summary().replace("\n", " | "),
+)
+code = code_from(split_fields(rng.uniform(-1, 4, 200_000)))
+rep = convexity_report(code, significant_relations(code, 3, 0.3, 1e-3), max_ratio=0.3)
+c = rep.certificates[0] if rep.certificates else None
+report("M3 real", c is not None and c.verdict == "certified", rep.summary().replace("\n", " | "))
+
+# --- Check M4: Proposition A in action. A convex code with a small gap atom, under noise, gets a
+# "certified" obstruction; the certificate is still correct because its proviso (an atom <= m_bar)
+# covers the true gap atom h/3. ---
+h, eps, dlt = 0.05, 0.005, 0.05
+code = code_from(flip(gap_fields(rng.uniform(-1, 2, 200_000), h), eps, dlt))
+rep = convexity_report(code, significant_relations(code, 3, 0.3, 1e-3), eps, dlt, max_ratio=0.3)
+c = rep.certificates[0] if rep.certificates else None
+report(
+    "M4 proviso",
+    c is not None and c.m_bar >= h / 3 and c.removed_by and c.removed_by[0].fragile,
+    f"true gap atom {h / 3:.4f} <= m_bar; " + rep.summary().replace("\n", " | "),
+)
+
+print("ALL PASS" if ok else "SOME CHECK FAILED")
