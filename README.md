@@ -53,6 +53,8 @@ An exact RF relation says a pattern of co-firing *never* happens, and one stray 
 
 See [`docs/results-place-cells.md`](docs/results-place-cells.md) for real CA1 recordings (DANDI 000044, 1.6 m linear track) and simulations. [`docs/next-sense-taste.md`](docs/next-sense-taste.md) covers data availability and a plan for taste.
 
+The theory behind the noise handling (what the statistical canonical form estimates, which relations survive which kind of noise, thresholds, and calibration) is in [`docs/theory/statistical-canonical-form.md`](docs/theory/statistical-canonical-form.md), summarised with a literature review and open problems in [`docs/research-update-2026-12.md`](docs/research-update-2026-12.md). The current to-do list is [`docs/plan.md`](docs/plan.md).
+
 ## License
 
 MIT. Part of the algorithmic design follows the MIT-licensed *Neural Ideals in SageMath* (© 2016 Ethan Petersen); no code from it is copied.
