@@ -1,0 +1,189 @@
+import itertools
+from collections import Counter
+
+import numpy as np
+import pytest
+
+from neurocodes import NeuralCode, PseudoMonomial, canonical_form, significant_relations
+from neurocodes.convexity import (
+    binomial_lower,
+    binomial_upper,
+    certify_obstruction,
+    convexity_report,
+    denoised_code,
+    facet_intersections,
+    facets,
+    link_status,
+    local_obstructions,
+    reduced_betti_gf2,
+)
+
+F = frozenset
+
+
+def code_from(active, n):
+    return NeuralCode(Counter(F(np.flatnonzero(r).tolist()) for r in active), n=n)
+
+
+# ------------------------------------------------------------------ homology
+
+
+def test_betti_numbers_of_standard_complexes():
+    assert reduced_betti_gf2([F({0, 1, 2})]) == (0, 0, 0, 0)  # simplex
+    assert reduced_betti_gf2([F({0}), F({1})]) == (0, 1)  # two points
+    assert reduced_betti_gf2([F({0, 1}), F({1, 2}), F({0, 2})]) == (0, 0, 1)  # circle
+    octahedron = [F(c) for c in itertools.product([0, 1], [2, 3], [4, 5])]
+    assert reduced_betti_gf2(octahedron) == (0, 0, 0, 1)  # 2-sphere
+    assert reduced_betti_gf2([F()]) == (1,)  # {∅} is the (-1)-sphere
+
+
+def test_link_status():
+    assert link_status([F({0, 1}), F({1, 2})])[0] == "contractible"  # cone on 1
+    assert link_status([F({0, 1}), F({1, 2}), F({2, 3})])[0] == "contractible"  # path: collapsible, no cone point
+    assert link_status([F({0}), F({1})]) == ("non-contractible", (0, 1))
+    assert link_status([F()])[0] == "non-contractible"
+
+
+def test_facets_and_intersections():
+    fac = facets([F({0, 1}), F({0}), F({0, 2}), F()])
+    assert set(fac) == {F({0, 1}), F({0, 2})}
+    assert facet_intersections(fac) == {F({0, 1}), F({0, 2}), F({0})}
+
+
+# -------------------------------------------------------- local obstructions
+
+
+def test_textbook_obstruction():
+    # U1 ∩ U2 and U1 ∩ U3 nonempty, U2 ∩ U3 empty, U1 ⊆ U2 ∪ U3: not convex
+    obs = local_obstructions([F({0, 1}), F({0, 2}), F({1}), F({2})])
+    assert [o.word for o in obs] == [F({0})]
+    assert obs[0].status == "non-contractible"
+    assert local_obstructions([F({0, 1}), F({0, 2}), F({0}), F({1}), F({2})]) == []
+
+
+def test_simplex_minus_vertices_is_unobstructed():
+    assert local_obstructions([F({0, 1, 2}), F({0, 1}), F({0, 2}), F({1, 2})]) == []
+
+
+def _cell_midpoints(lo, hi):
+    """Midpoints of the cells cut out by all interval endpoints (one point per atom, so the code is exact)."""
+    cuts = np.unique(np.concatenate([lo, hi, [lo.min() - 1, hi.max() + 1]]))
+    return (cuts[:-1] + cuts[1:]) / 2
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_interval_codes_have_no_obstructions(seed):
+    rng = np.random.default_rng(seed)
+    n = 7
+    a = rng.uniform(0, 1, n)
+    b = a + rng.uniform(0.05, 0.5, n)
+    xs = _cell_midpoints(a, b)
+    act = (xs[:, None] > a) & (xs[:, None] < b)
+    assert local_obstructions({F(np.flatnonzero(r).tolist()) for r in act}) == []
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_box_codes_have_no_obstructions(seed):
+    rng = np.random.default_rng(100 + seed)
+    n = 6
+    lo = rng.uniform(0, 1, (n, 2))
+    hi = lo + rng.uniform(0.1, 0.6, (n, 2))
+    gx, gy = _cell_midpoints(lo[:, 0], hi[:, 0]), _cell_midpoints(lo[:, 1], hi[:, 1])
+    pts = np.array([(x, y) for x in gx for y in gy])
+    act = np.all((pts[:, None, :] > lo) & (pts[:, None, :] < hi), axis=2)
+    assert local_obstructions({F(np.flatnonzero(r).tolist()) for r in act}) == []
+
+
+# ------------------------------------------------------------- denoised code
+
+
+def test_denoised_code_equals_code_for_exact_canonical_form():
+    rng = np.random.default_rng(3)
+    for _ in range(10):
+        words = {F(np.flatnonzero(r).tolist()) for r in rng.random((6, 5)) < 0.4} | {F()}
+        code = NeuralCode(words, n=5)
+        assert denoised_code(canonical_form(code), 5) == words
+
+
+def test_denoised_code_observed_and_cap():
+    rel = [PseudoMonomial({0, 1}, ())]
+    obs = NeuralCode({F({0, 1}): 3, F({0}): 5}, n=3)
+    assert denoised_code(rel, 3, observed=obs) == {F(), F({0})}
+    with pytest.raises(ValueError):
+        denoised_code([], 20, max_words=1000)
+
+
+# ------------------------------------------------------------ bounds and certificates
+
+
+def test_binomial_bounds_bracket_and_shrink():
+    for k, T in [(0, 100), (5, 100), (50, 100), (100, 100)]:
+        lo, up = binomial_lower(k, T, 0.05), binomial_upper(k, T, 0.05)
+        assert 0 <= lo <= k / T <= up <= 1
+    assert binomial_upper(0, 10_000, 0.05) == pytest.approx(1 - 0.05 ** (1 / 10_000), rel=1e-6)
+    assert binomial_upper(10, 1000, 0.05, block=5) > binomial_upper(10, 1000, 0.05)
+
+
+def test_binomial_upper_coverage():
+    rng = np.random.default_rng(0)
+    p, T = 0.03, 400
+    k = rng.binomial(T, p, size=4000)
+    miss = np.mean([binomial_upper(int(x), T, 0.1) < p for x in k])
+    assert miss <= 0.1
+
+
+def _gap_code(h, T, rng, eps=0.0, dlt=0.0):
+    # Proposition 7: a convex 1-D code whose gap atom {0} has mass h/3
+    xs = rng.uniform(-1, 2, T)
+    ind = np.column_stack([(0 < xs) & (xs < 1), (-0.5 < xs) & (xs < 0.5 - h / 2), (0.5 + h / 2 < xs) & (xs < 1.5)])
+    act = np.where(ind, rng.random(ind.shape) >= dlt, rng.random(ind.shape) < eps)
+    return code_from(act, 3)
+
+
+def _split_code(T, rng, eps=0.0, dlt=0.0):
+    # a genuinely non-convex code: U0 disconnected, covered by U1 and U2 which are disjoint
+    xs = rng.uniform(-1, 4, T)
+    ind = np.column_stack(
+        [((0 < xs) & (xs < 1)) | ((2 < xs) & (xs < 3)), (-0.5 < xs) & (xs < 1), (2 < xs) & (xs < 3.5)]
+    )
+    act = np.where(ind, rng.random(ind.shape) >= dlt, rng.random(ind.shape) < eps)
+    return code_from(act, 3)
+
+
+def test_spurious_obstruction_is_refuted():
+    code = _gap_code(0.1, 100_000, np.random.default_rng(1))
+    rel = significant_relations(code, 3, 0.3, 1e-3)
+    rep = convexity_report(code, rel, max_ratio=0.3)
+    assert [o.word for o in rep.obstructions] == [F({0})]
+    cert = rep.certificates[0]
+    assert cert.verdict == "refuted"
+    assert cert.word_lower > 0
+    assert [r.relation.pm for r in cert.removed_by] == [PseudoMonomial({0}, {1, 2})]
+    assert cert.removed_by[0].fragile
+
+
+def test_real_obstruction_is_certified():
+    code = _split_code(100_000, np.random.default_rng(2))
+    rel = significant_relations(code, 3, 0.3, 1e-3)
+    rep = convexity_report(code, rel, max_ratio=0.3)
+    cert = rep.certificates[0]
+    assert cert.word == F({0}) and cert.verdict == "certified"
+    assert cert.word_count == 0 and cert.m_bar < 1e-3 < 0.1 < cert.gamma_lower
+    assert "certified" in rep.summary()
+
+
+def test_noise_bounds_make_certificate_conservative():
+    rng = np.random.default_rng(4)
+    code = _split_code(100_000, rng, eps=0.01, dlt=0.1)
+    rel = significant_relations(code, 3, 0.3, 1e-3)
+    den = denoised_code(rel, 3)
+    loose = certify_obstruction(code, den, F({0}), rel)
+    honest = certify_obstruction(code, den, F({0}), rel, false_positive=0.01, dropout=0.1)
+    assert loose.verdict == "refuted"  # pretending there is no noise: dropouts look like a real atom
+    assert honest.verdict != "refuted" and honest.m_bar > loose.m_bar
+
+
+def test_certificate_rejects_non_face():
+    code = _split_code(10_000, np.random.default_rng(5))
+    with pytest.raises(ValueError):
+        certify_obstruction(code, {F({0, 1}), F({0, 2})}, F({1, 2}))

@@ -17,6 +17,7 @@ DANDI / NWB --> spikes + stimulus --> binary code --> canonical form / RF relati
 | `neurocodes.code` | `NeuralCode`: codewords as sets of neurons, *with counts*, filtering, restriction, maximal codewords |
 | `neurocodes.algebra` | pseudo-monomials, canonical form (iterative algorithm, checked against the definition), RF relations, variety |
 | `neurocodes.noise` | **statistical canonical form**: minimal RF relations whose violations are significantly rarer than if neurons fired independently |
+| `neurocodes.convexity` | denoised code V(SCF), local obstructions to convexity (mandatory codewords), and margin certificates for each obstruction ([theory](docs/theory/margin-certificates.md)) |
 | `neurocodes.binarize` | bins restricted to laps/trials, smoothed rates, activity relative to each neuron's own peak (an isolated stray spike is not activity) |
 | `neurocodes.place` | rate maps, Skaggs information, place fields, and the code of the field cover (the ground truth) |
 | `neurocodes.compare` | relation recall/precision against ground truth, by relation type and among relations the data could detect; circular-shift null |
