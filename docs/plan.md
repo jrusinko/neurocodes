@@ -68,14 +68,17 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: first results landed (PR for `neurocodes.convexity` and [`theory/margin-certificates.md`](theory/margin-certificates.md)); open with the next questions below.* Software and math.
+*Status: round 1 merged (PR #5); round 2 (proof re-check, holdout, sharper refutation) in the W4 round-2 PR. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 8.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
 - [x] OP4: a confidence lower bound for the margin γ is impossible (Proposition A); replaced by a certificate "real unless the true code has an atom ≤ m̄" with noise-aware bounds (Theorem D) and a refutation test that catches Proposition 7 (Proposition E).
-- [ ] Sharper refutation under dropout by inverting the noise channel with W2's δ̂ (margin note, Section 8.1).
+- [x] Re-check of the proofs (round 2): certificates must be computed on bins not used to select the obstruction; `split_bins` and `convexity_report(..., holdout=)` added (Section 4.1).
+- [x] Sharper refutation under dropout with assumed rate bounds (Proposition C(e)); refutes Proposition 7's obstruction at 5% dropout.
+- [ ] Refutation with *estimated* rates (W2's δ̂), accounting for estimation error.
 - [ ] Resolution scale m₀ for place cells and the matching sample size; multiplicity across obstructions.
-- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044), W8 (denoised code for open-field data).
+- [ ] Independent (human) review of the margin note's proofs.
+- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044 with a holdout split), W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 
