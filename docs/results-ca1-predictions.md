@@ -2,6 +2,20 @@
 
 *December 2026. To reproduce: `python examples/ca1_theory_predictions.py` (calibrated "thinned" test, about an hour; add `--cache DIR` to keep a local copy of the tables, `--relation-test poisson` for the original test, about 6 minutes). The first pass below the update used the original per-bin Poisson test; its κ comparisons do not depend on the test, but its recall numbers do.*
 
+## Update, 2 December (evening): W1's exact conditional p-values (PR #21)
+
+The thinned test now uses exact conditional (Fisher-type) p-values by default. Re-running the calibrated numbers (pooled over the 1.6 m sessions; the figure below is from this run and now also shows W2's robust mode):
+
+| laps used | Type-1 recall (strict) | Type-2 recall (strict) |
+|---|---|---|
+| 25% | 0.01 (0.00) | 0.02 (0.00) |
+| 50% | 0.02 (0.02) | 0.02 (0.00) |
+| 75% | 0.05 (0.03) | 0.02 (0.01) |
+| 100% | 0.06 (**0.04**) | 0.02 (0.01) |
+
+- The pipeline now accepts 227 relations (115 before), with precision 0.88 (0.89 before). Strict Type-1 recall rises from 0.03 to 0.04 and still grows with laps.
+- The plain test's Type-2 recall stays near zero (strict 0.005). That is expected: a sharper p-value cannot help when κ itself is above r, which is the dropout barrier (strict recall 0.28 below the barrier, 0.05 above). Containment needs W2's test, whose numbers do not depend on W1 and are unchanged (0.13 → 0.45, precision 0.47; robust 0.04 → 0.27, precision 0.58).
+
 ## Update, 2 December: re-run with W1 (calibrated test) and W2 (dropout-aware containment)
 
 ![Recall vs. laps, calibrated test and dropout-aware containment](figures/ca1_recall_vs_laps_calibrated.png)
