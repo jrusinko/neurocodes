@@ -184,7 +184,7 @@ Self-review on 1 December 2026 (not an independent audit: the same model wrote a
 
 ## 8. What is not proved
 
-- **Validity of the Poisson p-value with independent bins.** The Poisson CDF with a plug-in mean is used for binomial counts. Check 2 shows good calibration in one setting, but no inequality is proved here; an Anderson–Samuels-type comparison of binomial and Poisson lower tails, plus control of the plug-in $\hat E_f$, would settle it.
+- ~~Validity of the Poisson p-value with independent bins.~~ Now proved: [calibration.md](calibration.md), Theorem 10 (conservative for every degree wherever the test accepts). Tests that stay valid for autocorrelated bins are Theorems 11–12 there.
 - **Shared noise.** All results assume noise independent across cells given the stimulus. Lap-wide gain changes and theta-phase effects violate this. *Conjecture:* Theorem 3(a) survives with $\varepsilon_i$ replaced by its lap-averaged value, while for Type 2 shared dropout *helps* (if $i$ and $j$ drop out together, violations of $U_i\subseteq U_j$ are rarer).
 - **Gaussian smoothing as noise.** Remark 8.1 is proved for boxcar windows only.
 - **Persistence stability for Type 1** uses the standard stability theorem for filtrations, cited not re-proved, and the claim that the filtration of Theorem 8(b) is what the data estimate is not proved (the data see $\mu$-weighted, noisy versions).
