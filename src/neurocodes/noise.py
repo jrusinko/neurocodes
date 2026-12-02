@@ -106,8 +106,12 @@ def significant_relations(
     return [ScoredRelation(pm, o, e, _poisson_cdf(o, e)) for pm, o, e in found]
 
 
-def scan_relations(code: NeuralCode, max_degree: int, accept, min_sigma: int = 0):
+def scan_relations(code: NeuralCode, max_degree: int, accept, min_sigma: int = 0, with_candidates: bool = False):
     """Minimal pseudo-monomials of degree <= ``max_degree`` passing ``accept(observed, expected)``.
+
+    With ``with_candidates`` the rule is called as ``accept(observed, expected,
+    sigma, taus)``, so it can look at the candidates themselves (for example to
+    compute a p-value from the time series, as :mod:`neurocodes.calibrated` does).
 
     Candidates are visited by increasing degree, and a candidate is skipped
     when one of its divisors was already accepted, so the result is exactly
@@ -167,7 +171,8 @@ def scan_relations(code: NeuralCode, max_degree: int, accept, min_sigma: int = 0
                     E = np.array([T * p_sigma * float(np.prod(1 - p[list(t)])) for t in taus])
                 if not taus:
                     continue
-                for i in np.flatnonzero(accept(obs, E)):
+                ok = accept(obs, E, sigma, taus) if with_candidates else accept(obs, E)
+                for i in np.flatnonzero(ok):
                     tau = taus[i]
                     if _has_accepted_divisor(sigma, tau, keys):
                         continue

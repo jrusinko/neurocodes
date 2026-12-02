@@ -37,13 +37,15 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W1. Calibrated relation tests (OP1, OP10, T9)
 
-*Status: not started.* Software and math. **Priority: highest; W6 and W7 depend on it.**
+*Status: first result in review (PR #10); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–13).
 
-- [ ] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values.
-- [ ] Prove validity (level α) for stationary, autocorrelated activity for at least one of them; compare power.
-- [ ] Report per relation: κ̂ = O/Ê, effective number of independent episodes, fragility flag (κ̂ within a factor of 2 of `max_ratio`).
-- [ ] Regression target: check 2 of `docs/theory/checks.py` gives a false-acceptance share near α at 20-bin episodes.
-- [ ] OP10: Poisson vs binomial lower tail with a plug-in mean (prove or refute conservativeness for independent bins).
+- [x] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values (`neurocodes.calibrated.relation_tests`; `relation_test=` option in `analyze_place_cells`).
+- [x] Validity proved: thinning is exactly level α for stationary m-dependent activity (T11); circular shifts are exact for rotation-invariant laws (T12). Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
+- [x] Report per relation: κ̂, p-value, violation episodes observed and expected, spacing and n_eff, fragility flag (κ̂ > r/2 or p > α/10).
+- [x] Regression target: at 20-bin episodes the false-disjoint share is 0.000 for all three tests (bin-level Poisson: 0.242).
+- [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
+- [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
+- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; exact conditional test for degree ≥ 3; composite null κ ≥ r'.
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
