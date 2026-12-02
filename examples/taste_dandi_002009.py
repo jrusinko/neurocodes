@@ -17,10 +17,10 @@ and rank profile, and the recovery of the truth code's relations from
 single-trial codes.  Results go to a JSON file; ``docs/results-taste.md``
 summarises them.
 
-All single-trial relation tests use the provisional Poisson test of
-``significant_relations`` (one observation per trial, so the autocorrelation
-problem of Theorem 9 does not arise, but the test is not yet the calibrated
-W1 test).
+Single-trial relations are tested two ways: the plain Poisson test of
+``significant_relations`` (provisional until W1's calibrated test lands) and
+W2's dropout-aware containment test (``containment_recovery``, cross-fitted
+reference fields).
 """
 
 from __future__ import annotations
@@ -47,6 +47,7 @@ from neurocodes.taste import (
     CALCIUM_EPOCHS,
     EPOCHS,
     binarize_trials,
+    containment_recovery,
     field_noise,
     single_trial_code,
     taste_fields,
@@ -116,6 +117,8 @@ def analyze_condition(s, window, stim, alphas=(1e-3, 1e-2)):
         rec[str(a)] = {k: d[k] for k in d if k not in ("missed", "spurious")} | dict(
             n_missed=len(cmp.missed), n_spurious=len(cmp.spurious)
         )
+    # W2 dropout-aware containment test, with cross-fitted reference fields
+    rec["w2_crossfit"] = containment_recovery(s, window, stim=stim, split=True)
     out.update(
         dropout_median=float(np.nanmedian(drop)),
         falsepos_median=float(np.nanmedian(fp)),

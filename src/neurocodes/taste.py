@@ -278,3 +278,89 @@ def field_noise(B: np.ndarray, M: np.ndarray, taste_index: np.ndarray, trials=No
         drop = ((~B) & inside).sum(0) / inside.sum(0)
         fp = (B & ~inside).sum(0) / (~inside).sum(0)
     return drop, fp
+
+
+# ------------------------------------------------- dropout-aware containment (W2)
+def containment_recovery(
+    session,
+    window,
+    baseline=BASELINE,
+    stim: bool | None = False,
+    split: bool = True,
+    q: float = 0.05,
+    max_ratio: float = 0.3,
+    alpha: float = 1e-3,
+    min_units: int = 4,
+    n_boot: int = 200,
+    seed: int = 0,
+    ref_p: float = 0.05,
+) -> dict:
+    """Recover the truth code's containments ``U_i ⊆ U_j`` from single trials with W2's dropout-aware test.
+
+    The truth matrix M comes from all trials of the condition.  The test
+    (:func:`neurocodes.dropout.containment_test`, one group per trial) needs
+    *reference* trials, those whose taste is in each neuron's field.  With
+    ``split=True`` (cross-fitting) the trials of each taste are split in two
+    halves, and the reference for one half comes from fields measured on the
+    other half (uncorrected one-sided sign-flip p <= ``ref_p``; 6 trials allow
+    p >= 1/64, so FDR control would leave almost no fields).  A trial's own
+    activity then never decides whether it counts as a field trial.  With
+    ``split=False`` the reference is M itself, which reuses the tested trials
+    and is optimistic.
+
+    Returns counts of true, recovered and accepted containments among the
+    responsive neurons.
+    """
+    from .dropout import containment_test
+
+    full = taste_fields(session, window, baseline, stim=stim, q=q)
+    resp = full.responsive
+    out = dict(n_true=0, recovered=0, accepted=0, n_test_trials=0)
+    if len(resp) < 2:
+        return out
+    M = full.matrix[resp]
+    cond = session.trials(stim=stim)
+    B = binarize_trials(session, window, baseline)[:, resp]
+    ti = session.taste_index
+    if split:
+        # cross-fitting: the reference for each half comes from fields measured on the other half
+        first = np.zeros(session.n_trials, dtype=bool)
+        for t in session.tastes:
+            idx = np.flatnonzero(cond & (session.tastant == t))
+            first[idx[: len(idx) // 2]] = True
+        second = cond & ~first
+        reference = np.zeros_like(B)
+        for use, fit in ((first, second), (second, first)):
+            F = _fields_on(session, window, baseline, fit, ref_p)[resp]
+            reference[use] = F[:, ti[use]].T
+    else:
+        reference = M[:, ti].T
+    B, reference = B[cond], reference[cond]
+    ct = containment_test(
+        B,
+        reference,
+        groups=np.arange(B.shape[0]),
+        max_ratio=max_ratio,
+        alpha=alpha,
+        min_units=min_units,
+        n_boot=n_boot,
+        seed=seed,
+    )
+    truth = {(min(p.sigma), min(p.tau)) for p in truth_relations(M) if p.relation_type == 2}
+    acc = {(int(i), int(j)) for i, j in zip(*np.nonzero(ct.accepted))}
+    out.update(n_true=len(truth), recovered=len(acc & truth), accepted=len(acc), n_test_trials=int(cond.sum()))
+    return out
+
+
+def _fields_on(session, window, baseline, trials, p_max):
+    """Taste-field matrix from a subset of trials (all neurons), uncorrected p <= ``p_max``."""
+    d = trial_responses(session, window, baseline)
+    m = len(session.tastes)
+    P = np.ones((session.n_neurons, m))
+    E = np.zeros((session.n_neurons, m))
+    for k, t in enumerate(session.tastes):
+        sel = trials & (session.tastant == t)
+        if sel.any():
+            P[:, k] = sign_flip_pvalues(d[sel])
+            E[:, k] = d[sel].mean(axis=0)
+    return (P <= p_max) & (E > 0)

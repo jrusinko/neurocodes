@@ -220,3 +220,14 @@ def test_boolean_rank_examples():
     assert c == 0 and (A == two_channels).all()
     c1, _, _ = best_factorization(two_channels, 1)
     assert c1 == 2  # one generator {all}: rows {0} and... cost two flips at best
+
+
+def test_containment_recovery_split():
+    from neurocodes.taste import containment_recovery
+
+    M = np.array([[1, 0, 0, 0], [1, 1, 0, 0], [1, 1, 1, 0], [0, 0, 0, 1]], dtype=bool)
+    s = fake_session(M, n_trials=12, amp=4.0)
+    for split in (False, True):
+        r = containment_recovery(s, (0.5, 2.5), split=split, min_units=3, n_boot=100)
+        assert r["n_true"] == 3  # U0 ⊆ U1, U0 ⊆ U2, U1 ⊆ U2
+        assert r["recovered"] == r["accepted"]  # nothing spurious on clean data
