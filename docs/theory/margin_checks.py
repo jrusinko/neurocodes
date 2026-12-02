@@ -9,7 +9,7 @@ from collections import Counter
 import numpy as np
 
 from neurocodes import NeuralCode, significant_relations
-from neurocodes.convexity import certify_obstruction, convexity_report
+from neurocodes.convexity import certify_obstruction, convexity_report, split_bins
 
 rng = np.random.default_rng(0)
 F = frozenset
@@ -59,7 +59,7 @@ def covered(cert, truth):
     return good
 
 
-# --- Check M1: simultaneous coverage of the certificate's bounds (Proposition C, Lemma B with b = 1) ---
+# --- Check M1: simultaneous coverage of the certificate's bounds (Proposition C(a)-(e), Lemma B with b = 1) ---
 h, T, reps, alpha = 0.1, 5000, 300, 0.1
 truth = gap_truth(h)
 for eps, dlt in [(0.0, 0.0), (0.01, 0.1)]:
@@ -105,17 +105,30 @@ rep = convexity_report(code, significant_relations(code, 3, 0.3, 1e-3), max_rati
 c = rep.certificates[0] if rep.certificates else None
 report("M3 real", c is not None and c.verdict == "certified", rep.summary().replace("\n", " | "))
 
-# --- Check M4: Proposition A in action. A convex code with a small gap atom, under noise, gets a
-# "certified" obstruction; the certificate is still correct because its proviso (an atom <= m_bar)
-# covers the true gap atom h/3. ---
+# --- Check M4: Proposition C(e) under dropout. A convex code with a small gap atom (h=0.05, atom 0.0167)
+# and noise eps=0.005, delta=0.05. The crude bound C(d) cannot refute the spurious obstruction (it charges
+# 5% dropout against a word seen in about 3% of bins); the sharp bound C(e) can, and stays below the truth.
+# Without refutation the certificate would still be correct: its proviso (an atom <= m_bar) covers h/3. ---
 h, eps, dlt = 0.05, 0.005, 0.05
 code = code_from(flip(gap_fields(rng.uniform(-1, 2, 200_000), h), eps, dlt))
 rep = convexity_report(code, significant_relations(code, 3, 0.3, 1e-3), eps, dlt, max_ratio=0.3)
 c = rep.certificates[0] if rep.certificates else None
 report(
-    "M4 proviso",
-    c is not None and c.m_bar >= h / 3 and c.removed_by and c.removed_by[0].fragile,
-    f"true gap atom {h / 3:.4f} <= m_bar; " + rep.summary().replace("\n", " | "),
+    "M4 sharp refutation",
+    c is not None and c.verdict == "refuted" and 0 < c.word_lower <= h / 3 <= c.m_bar and c.removed_by[0].fragile,
+    f"true gap atom {h / 3:.4f}; " + rep.summary().replace("\n", " | "),
 )
+
+# --- Check M5: holdout (Section 4.1). Relations and obstructions from the first half of the bins,
+# certificates from the second half after a gap; verdicts as in M3 and M4. ---
+for name, fields, lo, hi, e, d, want in [
+    ("gap h=0.05, noisy", lambda x: gap_fields(x, 0.05), -1, 2, 0.005, 0.05, "refuted"),
+    ("non-convex, noise-free", split_fields, -1, 4, 0.0, 0.0, "certified"),
+]:
+    B = flip(fields(rng.uniform(lo, hi, 400_000)), e, d)
+    sel, hold = split_bins(B, 0.5, gap=100)
+    rep = convexity_report(sel, significant_relations(sel, 3, 0.3, 1e-3), e, d, max_ratio=0.3, holdout=hold)
+    c = rep.certificates[0] if rep.certificates else None
+    report(f"M5 holdout {name}", c is not None and c.verdict == want, rep.summary().replace("\n", " | "))
 
 print("ALL PASS" if ok else "SOME CHECK FAILED")

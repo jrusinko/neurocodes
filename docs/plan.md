@@ -37,70 +37,88 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W1. Calibrated relation tests (OP1, OP10, T9)
 
-*Status: not started.* Software and math. **Priority: highest; W6 and W7 depend on it.**
+*Status: first result in review (PR #10); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–13).
 
-- [ ] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values.
-- [ ] Prove validity (level α) for stationary, autocorrelated activity for at least one of them; compare power.
-- [ ] Report per relation: κ̂ = O/Ê, effective number of independent episodes, fragility flag (κ̂ within a factor of 2 of `max_ratio`).
-- [ ] Regression target: check 2 of `docs/theory/checks.py` gives a false-acceptance share near α at 20-bin episodes.
-- [ ] OP10: Poisson vs binomial lower tail with a plug-in mean (prove or refute conservativeness for independent bins).
+- [x] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values (`neurocodes.calibrated.relation_tests`; `relation_test=` option in `analyze_place_cells`).
+- [x] Validity proved: thinning is exactly level α for stationary m-dependent activity (T11); circular shifts are exact for rotation-invariant laws (T12). Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
+- [x] Report per relation: κ̂, p-value, violation episodes observed and expected, spacing and n_eff, fragility flag (κ̂ > r/2 or p > α/10).
+- [x] Regression target: at 20-bin episodes the false-disjoint share is 0.000 for all three tests (bin-level Poisson: 0.242).
+- [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
+- [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
+- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; exact conditional test for degree ≥ 3; composite null κ ≥ r'.
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
-*Status: not started.* Math and software.
+*Status: first results in (PR #7): [theory/dropout-containment.md](theory/dropout-containment.md), `neurocodes.dropout`. Ongoing: heterogeneous dropout on real data.* Math and software.
 
-- [ ] Estimator of each cell's dropout δ̂_j from passes through its field (laps) or from trials.
-- [ ] Test of P(j off | i on) against δ̂_j; prove consistency and find the sample size needed (minimax if possible).
-- [ ] OP3: extend T3 to dropout shared across cells (a lap-level gain); settle the conjecture that shared dropout helps containment.
-- [ ] Simulation check and CA1 check: Type-2 recall with the new test vs the current one.
+- [x] Estimator of each cell's dropout δ̂_j from reference bins (field passes on laps, or trials); conditional on the other cell's laps when dropout is shared.
+- [x] Corrected ratio κ̃ (Theorem D1): equals the fields' noise-free ratio, removes the barrier δ_j < r(1 − p_j); true containment gives κ̃ = ε_i/p_i.
+- [x] Consistency (D2a) and sample size Θ((δ+Δ) log(1/α)/Δ²) with matching upper and lower bounds (D2), for two independent samples.
+- [x] OP3: shared dropout helps the plain test iff lap gains are positively correlated (D3a); biases the marginal correction (D3b); the conditional correction is exact (D3c). Type-1 pairs unaffected (D4).
+- [x] Simulations: Type-2 recall 0.01 → 1.00 at 30% lap dropout. CA1 (DANDI 000044, 10 runs): pairwise Type-2 recall 0.07 → 0.44, precision 0.47 against an 8% base rate.
+- [ ] Heterogeneous dropout δ_j(x): real CA1 δ̂ is 0.6–0.8, mostly spatial; estimate dropout weighted by where the other cell fires, or lower the activity threshold (with W3).
+- [ ] Exact or conservative p-value using the lap pairing (with W1); minimax rate for the paired design.
+- [ ] Extend the conditional correction to |τ| ≥ 2 (U_i ⊆ U_j ∪ U_k) and to triples under shared dropout.
+- [ ] Hand to W7 (taste): trials give reference bins directly (responsive tastant trials); hand to W6: re-run Type-2 predictions with `dropout_containment`.
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: first round done (PR #6, 1 Dec 2026); math stays open with C1–C3 below.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: round 1 merged (PR #6, 1 Dec 2026); round 2 (C2) in review (2 Dec 2026); math stays open with C1 and C3.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
 - [x] OP5 first round: persistent canonical form defined via the canonical margin c_f(θ); stability theorem (sup-norm ε moves every margin by ≤ ε); time scale = spatial widening of fields (spike code at 30% with 0.2 s smoothing ≈ rate-map code at about 9%); from spikes the plug-in max is inconsistent and the test-based sweep estimates a mass-weighted θ*_σ(m); with position, rate maps estimate everything with margin above ε_T.
 - [ ] C1: Type-2 relations from spikes under a boundary layer (with W2's dropout test).
-- [ ] C2: mass-weighted margin for all relations; bootstrap confidence bands for c_f from rate maps (sharper than the union bound).
+- [x] C2: mass-weighted margin for all relations (`mass_canonical_margin`, Proposition 7: stable in the tuning curves and in the occupancy); lap-bootstrap band for rate maps (`bootstrap_band`, 90% coverage in simulation, width 0.14 at 40 laps) with certified relations.
+- [ ] B1: prove consistency of the lap bootstrap for the sup-norm error of normalised rate maps.
 - [ ] C3: two-parameter (threshold × time scale) persistence summary that is stable and estimable.
-- **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or compare sweeps; report each relation's margin. W7: use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
+- **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or compare sweeps; report each relation's margin and whether it clears the lap-bootstrap band. W7 (trials play the role of laps): use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: first results landed (PR for `neurocodes.convexity` and [`theory/margin-certificates.md`](theory/margin-certificates.md)); open with the next questions below.* Software and math.
+*Status: round 1 merged (PR #5); round 2 (proof re-check, holdout, sharper refutation) in PR #11. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 8.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
 - [x] OP4: a confidence lower bound for the margin γ is impossible (Proposition A); replaced by a certificate "real unless the true code has an atom ≤ m̄" with noise-aware bounds (Theorem D) and a refutation test that catches Proposition 7 (Proposition E).
-- [ ] Sharper refutation under dropout by inverting the noise channel with W2's δ̂ (margin note, Section 8.1).
+- [x] Re-check of the proofs (round 2): certificates must be computed on bins not used to select the obstruction; `split_bins` and `convexity_report(..., holdout=)` added (Section 4.1).
+- [x] Sharper refutation under dropout with assumed rate bounds (Proposition C(e)); refutes Proposition 7's obstruction at 5% dropout.
+- [ ] Refutation with *estimated* rates (W2's δ̂), accounting for estimation error.
 - [ ] Resolution scale m₀ for place cells and the matching sample size; multiplicity across obstructions.
-- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044), W8 (denoised code for open-field data).
+- [ ] Independent (human) review of the margin note's proofs.
+- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044 with a holdout split), W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 
-*Status: not started.* Math and software.
+*Status: first results in PR #9 ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
 
-- [ ] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes.
-- [ ] OP6: a tractable statistical version (fewest word changes to an interval code, or a likelihood version), with complexity and consistency results.
-- [ ] Apply to DANDI 000044 inferred codes; compare with the measured place fields.
+- [x] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes: `neurocodes.interval` (line, open intervals on ℝ, and circle via Tucker's reduction), checked against brute force.
+- [x] OP6: fewest deletions is NP-hard (Known); fewest flips along a fixed order is exact by maximum subarray (P3); plug-in consistency with an explicit bound (T5); the interval threshold θ̂ (P6–P7); consistency of the interval fit along the true order, with a likelihood version for dropout > ½ (T9). Checks in `docs/theory/interval_checks.py` (CI).
+- [x] Applied to DANDI 000044: the measured fields' code is not an interval code in 7 of 10 runs (split fields); with ≥ 15 cells the spike code alone recovers the cells' track order (|ρ| 0.51–0.89 vs null ≈ 0.2, p = 0.01); fails in Gatsby, where cells firing at both track ends glue the ends.
+- [ ] Next: margin-free Helly-type test of 1-D convexity from accepted triple relations; consistency of the two-step estimator under dropout > ½; "at most two intervals per cell" codes; Conjecture 10 (NP-hardness of fewest flips). For W7: consecutive-ones order of tastes with trials.
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 
-*Status: not started.* Data analysis. Starts with the current pipeline; final numbers after W1–W3.
+*Status: first pass done, numbers provisional (PR for W6; [results](results-ca1-predictions.md)).* Data analysis. Final numbers after W1–W3.
 
-- [ ] Pool laps across sessions on the same track. Prediction: Type-1 recall rises with data, Type-2 recall does not (unless dropout < r(1 − p_j)).
-- [ ] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation.
-- [ ] Re-run with W1's calibrated tests, W2's containment test and W3's sweep as they land.
+- [x] Pool laps across sessions on the same track. Cells cannot be matched across sessions in DANDI 000044, so laps are subsampled within sessions and relations are pooled across the four 1.6 m sessions. Result: Type-1 recall rises with laps (0.31 → 0.46; ceiling 0.63) and Type-2 does not (0.17 flat; ceiling 0.22). Prediction confirmed.
+- [x] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation (`neurocodes.predictions`). The Type-2 barrier separates recoverable containments (strict recall 0.36) from the rest (0.05). The bit-flip model overstates Type-1 noise, because false positives sit at field edges. Independence given position matches the pooled ratios.
+- [x] Strict recall (implied by *true* inferred relations only) added. About half of the lenient recall came through spurious divisors.
+- [ ] Re-run with W1's calibrated tests (PR #10) and W2's containment test (PR #7) once they merge.
+- [ ] Redo the comparison across thresholds with W3's sweep (`neurocodes.threshold`) instead of a fixed field threshold; at 10% vs 30% the ground truth changes a lot.
+- [ ] Theory follow-up: a version of Theorem 3(a) with ε_i measured on U_j (boundary layer), and an interval for the small "shared variability helps containment" effect (OP3).
 
 ## W7. Taste (DANDI 002009) and Boolean-matrix structure (OP8)
 
-*Status: not started.* Data analysis and math. See [next-sense-taste.md](next-sense-taste.md).
+*Status: first results in (provisional); math ongoing.* Data analysis and math. See [next-sense-taste.md](next-sense-taste.md), [results-taste.md](results-taste.md), [theory/taste-boolean-structure.md](theory/taste-boolean-structure.md).
 
-- [ ] Loader for trial-aligned calcium activity and tastant labels.
-- [ ] Taste fields (responsive tastes per neuron) from trial-averaged responses with a permutation test; the truth code.
-- [ ] Neurons × tastes Boolean matrix by epoch (early 0–0.5 s, late 0.5–2 s) and by LC stimulation; OP8: consecutive-ones order (palatability axis) and Boolean rank, with statistical versions.
-- [ ] Single-trial codes and relation recovery against the truth code. **Inputs:** W1's calibrated test (use it once merged; until then report results as provisional), W2's dropout-aware containment test (trials make dropout directly estimable), W3's threshold sweep.
+- [x] Loader for trial-aligned calcium activity and tastant labels (`neurocodes.data.taste`); all 26 palatability sessions analysed.
+- [x] Taste fields from trial-averaged responses (exact sign-flip test, BH-FDR); the truth code and its relations read off M (P1).
+- [x] Neurons × tastes matrices by epoch (nominal and calcium-shifted) and by LC stimulation; OP8: interval orders with exact and best-order nulls (P3–P4, P6), Boolean rank, rank profile and statistical rank (P5, P7). Finding: a strong order NaCl–sucrose–citric–quinine (not the palatability order); rank-2 split {sucrose} vs the rest in the late epoch.
+- [x] Single-trial codes and relation recovery (provisional, plain Poisson test).
+- [x] W2's dropout-aware containment test (merged) on taste, with cross-fitted reference fields (`containment_recovery`): Type-2 recovery ~50× the plain test at the same precision (84%).
+- [ ] Switch to W1's calibrated test (PR #10) when merged; W3 threshold sweep for the activity threshold.
+- [ ] OP8 next: entry error rates for log-odds weights and τ; a dependence-preserving null for pooled tests; mixture and concentration sessions (interval fields on a known 1-D axis).
 
 ## W8. Embedding dimension from noisy codes (OP7)
 
@@ -116,6 +134,9 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W9. Stability of homological invariants of polarized neural ideals (OP9)
 
-*Status: not started.* Pure math, lower priority.
+*Status: first result in [`theory/polarized-stability.md`](theory/polarized-stability.md). Open, next question listed.* Pure math, lower priority.
 
-- [ ] Are regularity and projective dimension of the polarized neural ideal (Kara–Lew 2026) stable under adding rare words and removing small atoms? Bounds or counterexamples; small-n computations.
+- [x] Are regularity and projective dimension of the polarized neural ideal (Kara–Lew 2026) stable under adding rare words and removing small atoms? **No.** One word can move reg by n − 1 and pdim by n − 2 (proved families, including a large nondegenerate code and a distance-1 word); about half of one-word changes at n = 4 and 73% of noise words added to n = 5 interval codes change them. Multigraded Betti numbers are stable away from the flipped neurons' variables (proved). Computations: exhaustive n = 3, 4, search at n = 5.
+- [x] Pipeline rule: compute homological invariants only on the denoised code after the T4 margin check (no code change needed today).
+- [ ] Prove or refute the conjecture |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 for one-word changes.
+- [ ] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes.

@@ -13,10 +13,16 @@ import numpy as np
 from neurocodes.binarize import bin_centers, count_spikes, interval_bins, sample_at
 from neurocodes.place import rate_maps
 from neurocodes.simulate import simulate_linear_track
-from neurocodes.threshold import multiscale_spike_sweep, rate_map_values, threshold_sweep, type1_persistence
+from neurocodes.threshold import (
+    bootstrap_band,
+    multiscale_spike_sweep,
+    rate_map_values,
+    threshold_sweep,
+    type1_persistence,
+)
 
 sim = simulate_linear_track(n_cells=8, n_laps=40, seed=3)
-bins = interval_bins(sim.laps, 0.05)
+bins, seg = interval_bins(sim.laps, 0.05, return_index=True)
 counts = count_spikes(sim.spike_times, bins)
 pos = sample_at(sim.times, sim.positions, bin_centers(bins))
 maps = rate_maps(counts, pos, 0.05, [np.linspace(0, 1.6, 33)])
@@ -26,6 +32,12 @@ sweep = threshold_sweep(V, max_degree=2, theta_min=0.05)
 print("Persistent canonical form of the rate maps (degree <= 2), longest first:")
 for row in sweep.summary(min_persistence=0.05)[:15]:
     print(f"  type {row['type']}  {row['relation']:<28} bars {row['bars']}")
+
+band = bootstrap_band(counts, pos, 0.05, [np.linspace(0, 1.6, 33)], seg, n_boot=100)
+cert = band.certified(sweep)
+print(f"\nLap-bootstrap band (90%): eps = {band.eps:.3f}; certified relations: {len(cert)} of {len(sweep.bars)}")
+for pm, iv in cert[:8]:
+    print(f"  {pm.describe():<28} certified for theta in {[(round(a, 2), round(b, 2)) for a, b in iv]}")
 
 print("\nType-1 persistence (thresholds decrease from 1):")
 for p in type1_persistence(V, max_dim=1):

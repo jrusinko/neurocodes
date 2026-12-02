@@ -19,11 +19,12 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .algebra import approximate_canonical_form
+from .algebra import PseudoMonomial, approximate_canonical_form
 from .binarize import bin_centers, binarize_rates, count_spikes, interval_bins, sample_at, smoothed_rates
+from .calibrated import relation_tests
 from .code import NeuralCode
 from .compare import RelationComparison, circular_shift, compare_relations, empirical_p
-from .noise import ScoredRelation, significant_relations
+from .noise import significant_relations
 from .place import RateMaps, field_code, place_fields, rate_maps, spatial_information
 
 DEFAULTS = dict(
@@ -37,7 +38,20 @@ DEFAULTS = dict(
     min_peak_rate=1.0,  # Hz, place-cell selection
     min_info=0.5,  # bits/spike, place-cell selection
     spatial_smooth_bins=1.0,
+    # "poisson" is the original bin-level test (valid only for independent bins);
+    # "thinned", "episodes" or "shift" use neurocodes.calibrated.relation_tests.
+    relation_test="poisson",
 )
+
+
+def infer_relations(active: np.ndarray, segments: np.ndarray, p: dict) -> list:
+    """Relations from a (bins x cells) activity matrix with the test chosen in ``p``."""
+    if p["relation_test"] == "poisson":
+        code = NeuralCode.from_binary_matrix(active)
+        return significant_relations(code, p["max_degree"], p["max_ratio"], p["alpha"])
+    return relation_tests(
+        active, p["max_degree"], p["max_ratio"], p["alpha"], method=p["relation_test"], segments=segments
+    )
 
 
 @dataclass
@@ -48,7 +62,7 @@ class PlaceAnalysis:
     truth_code: NeuralCode  # code of the measured place fields
     cf_truth: set  # its canonical form (Type 1 and 2 relations)
     code: NeuralCode  # binary code inferred from spikes alone
-    relations: list[ScoredRelation]  # noise-tolerant relations inferred from spikes
+    relations: list  # ScoredRelation or CalibratedRelation; noise-tolerant relations inferred from spikes
     comparison: RelationComparison
     params: dict = field(default_factory=dict)
     null: dict = field(default_factory=dict)
@@ -120,6 +134,7 @@ def analyze_place_cells(
     labels = list(labels) if labels is not None else list(range(len(spike_times)))
 
     bins, counts, active = spike_code(spike_times, intervals, p["bin_size"], p["smooth_sigma"], p["active_fraction"])
+    _, seg = interval_bins(intervals, p["bin_size"], return_index=True)
     pos = sample_at(pos_times, positions, bin_centers(bins))
     pos2 = pos[:, None] if pos.ndim == 1 else pos
     has_pos = ~np.isnan(pos2).any(axis=1)
@@ -138,7 +153,7 @@ def analyze_place_cells(
     # avoids the full canonical form, which can be huge for many neurons.
     cf_truth = {q for q in approximate_canonical_form(truth, 0.0, p["max_degree"]) if q.relation_type != 3}
     code = NeuralCode.from_binary_matrix(active[has_pos][:, cells], labels=sub_labels)
-    rel = significant_relations(code, p["max_degree"], p["max_ratio"], p["alpha"])
+    rel = infer_relations(active[has_pos][:, cells], seg[has_pos], p)
     cmp = compare_relations([r.pm for r in rel], truth, cf_truth, p["max_degree"], observed=code, alpha=p["alpha"])
     p.update(cells=cells.tolist(), n_intervals=len(intervals))
     return PlaceAnalysis(
@@ -186,7 +201,7 @@ def shuffle_test(
         idx = np.clip(np.searchsorted(offsets, st, side="right") - 1, 0, len(offsets) - 1)
         return st - offsets[idx] + starts[idx]
 
-    bins = interval_bins(intervals, p["bin_size"])
+    bins, seg = interval_bins(intervals, p["bin_size"], return_index=True)
     pos = sample_at(pos_times, positions, bin_centers(bins))
     pos2 = pos[:, None] if pos.ndim == 1 else pos
     has_pos = ~np.isnan(pos2).any(axis=1)
@@ -198,8 +213,7 @@ def shuffle_test(
     for _ in range(n_shuffles):
         shifted = [from_concat(s) for s in circular_shift(concat, 0.0, total, rng)]
         _, _, active = spike_code(shifted, intervals, p["bin_size"], p["smooth_sigma"], p["active_fraction"])
-        code = NeuralCode.from_binary_matrix(active[has_pos])
-        rel = significant_relations(code, p["max_degree"], p["max_ratio"], p["alpha"])
+        rel = infer_relations(active[has_pos], seg[has_pos], p)
         c = compare_relations([r.pm for r in rel], result.truth_code, result.cf_truth, p["max_degree"])
         rec.append(c.recall)
         prec.append(c.precision)
@@ -212,3 +226,140 @@ def shuffle_test(
     )
     result.null = out
     return out
+
+
+def field_reference(fields: np.ndarray, edges, pos: np.ndarray) -> np.ndarray:
+    """(n_time_bins, n_cells): is the animal inside each cell's measured field in each time bin?
+
+    Bins with unknown position, or outside the grid, are False.
+    """
+    pos2 = pos[:, None] if pos.ndim == 1 else pos
+    ok = ~np.isnan(pos2).any(axis=1)
+    idx = []
+    for d, e in enumerate(edges):
+        k = np.searchsorted(e, np.nan_to_num(pos2[:, d]), side="right") - 1
+        ok &= (k >= 0) & (k < len(e) - 1)
+        idx.append(np.clip(k, 0, len(e) - 2))
+    flat = np.ravel_multi_index(idx, fields.shape[1:])
+    ref = fields.reshape(fields.shape[0], -1)[:, flat].T
+    return ref & ok[:, None]
+
+
+def activity_reference(active: np.ndarray, pos: np.ndarray, edges, fraction: float = 0.5) -> np.ndarray:
+    """Reference bins from the binary code itself: where each cell's *activity map* is high.
+
+    The activity map ``A_j(x)`` is the share of time bins at position ``x`` in
+    which cell *j* is on.  Under the bit-flip model it equals ``1 - δ_j`` inside
+    the field and ``ε_j`` outside, so ``{A_j >= fraction * max A_j}`` recovers
+    the field the *code* sees.  This matches the threshold used for the code,
+    unlike the rate-map field, which is usually wider (single-lap rates are
+    noisier than the lap-averaged map).  Returns (n_time_bins, n_cells).
+    """
+    pos2 = pos[:, None] if pos.ndim == 1 else pos
+    ok = ~np.isnan(pos2).any(axis=1)
+    shape = tuple(len(e) - 1 for e in edges)
+    occ, _ = np.histogramdd(pos2[ok], bins=edges)
+    amap = []
+    for j in range(active.shape[1]):
+        on, _ = np.histogramdd(pos2[ok], bins=edges, weights=active[ok, j].astype(float))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            amap.append(np.where(occ > 0, on / occ, 0.0))
+    amap = np.array(amap).reshape(active.shape[1], *shape)
+    peak = amap.reshape(len(amap), -1).max(axis=1)
+    fields = (amap >= fraction * peak.reshape(-1, *([1] * len(shape)))) & (peak.reshape(-1, *([1] * len(shape))) > 0)
+    return field_reference(fields, edges, pos)
+
+
+def truth_containments(fields: np.ndarray, visited: np.ndarray) -> np.ndarray:
+    """(n, n) boolean: ``U_i ⊆ U_j`` for the measured fields (on visited bins), i != j, U_i non-empty."""
+    f = fields.reshape(fields.shape[0], -1)[:, visited.ravel()]
+    nonempty = f.any(axis=1)
+    out = ~(f[:, None, :] & ~f[None, :, :]).any(axis=2)
+    out &= nonempty[:, None]
+    np.fill_diagonal(out, False)
+    return out
+
+
+def field_kappa(fields: np.ndarray, occupancy: np.ndarray, visited: np.ndarray) -> np.ndarray:
+    """(n, n) noise-free violation ratio of ``U_i ⊆ U_j`` for the measured fields, occupancy-weighted.
+
+    ``κ⁰_ij = μ(U_i \\ U_j) / (μ(U_i) (1 - μ(U_j)))``: 0 for a containment, 1 for
+    fields placed independently.  The dropout-corrected ratio estimates this
+    from spikes (dropout note, Theorem D1).
+    """
+    v = visited.ravel()
+    f = fields.reshape(fields.shape[0], -1)[:, v].astype(float)
+    w = occupancy.ravel()[v].astype(float)
+    w = w / w.sum()
+    a = f @ w
+    b = (f[:, None, :] * (1 - f[None, :, :])) @ w
+    with np.errstate(invalid="ignore", divide="ignore"):
+        k = b / (a[:, None] * (1 - a[None, :]))
+    np.fill_diagonal(k, np.nan)
+    return k
+
+
+def dropout_containment(
+    result: PlaceAnalysis,
+    spike_times: Sequence[np.ndarray],
+    pos_times: np.ndarray,
+    positions: np.ndarray,
+    intervals: Sequence[tuple[float, float]],
+    reference: str = "activity",
+    **test_params,
+):
+    """Dropout-aware pairwise containment test for an analysed session.
+
+    Uses the same binary code as :func:`analyze_place_cells`.  Position is used
+    only to mark each cell's *reference bins*, from which its dropout (one
+    number per cell) is estimated; each lap is one group.  ``reference`` is
+    ``"activity"`` (:func:`activity_reference`, default) or ``"field"`` (the
+    rate-map place field).  Returns
+    ``(table, report)``, where ``report`` compares the plain and the
+    dropout-aware tests with the measured fields' pairwise containments.
+    """
+    from .algebra import implied_by
+    from .dropout import containment_test
+
+    p = result.params
+    cells = p["cells"]
+    bins, seg = interval_bins(intervals, p["bin_size"], return_index=True)
+    _, _, active = spike_code(spike_times, intervals, p["bin_size"], p["smooth_sigma"], p["active_fraction"])
+    pos = sample_at(pos_times, positions, bin_centers(bins))
+    pos2 = pos[:, None] if pos.ndim == 1 else pos
+    has_pos = ~np.isnan(pos2).any(axis=1)
+    if reference == "field":
+        ref = field_reference(result.fields, result.maps.edges, pos)
+    elif reference == "activity":
+        ref = activity_reference(active[:, cells], pos, result.maps.edges)
+    else:
+        raise ValueError("reference must be 'activity' or 'field'")
+    params = dict(max_ratio=p["max_ratio"], alpha=p["alpha"])
+    params.update(test_params)
+    table = containment_test(active[has_pos][:, cells], ref[has_pos], groups=seg[has_pos], **params)
+    truth = truth_containments(result.fields, result.maps.visited)
+    plain = np.zeros_like(truth)
+    rel = [r.pm for r in result.relations]
+    for i, j in zip(*np.nonzero(truth)):
+        plain[i, j] = implied_by(PseudoMonomial((int(i),), (int(j),)), rel)
+    n_true = int(truth.sum())
+
+    def rate(m, base):
+        return float((m & base).sum() / base.sum()) if base.sum() else float("nan")
+
+    k0 = field_kappa(result.fields, result.maps.occupancy, result.maps.visited)
+    off = ~np.eye(len(cells), dtype=bool) & np.isfinite(k0) & np.isfinite(table.kappa)
+    report = dict(
+        n_true_containments=n_true,
+        plain_recall=rate(plain, truth),
+        dropout_recall=rate(table.accepted, truth),
+        dropout_certified_recall=rate(table.certified, truth),
+        dropout_n_accepted=int(table.accepted.sum()),
+        dropout_precision=rate(truth, table.accepted),
+        # accepted pairs whose measured fields have kappa0 < max_ratio (what the test targets)
+        dropout_precision_near=rate(k0 < table.params["max_ratio"], table.accepted),
+        kappa_corr=float(np.corrcoef(k0[off], table.kappa[off])[0, 1]) if off.sum() > 2 else float("nan"),
+        kappa_raw_corr=float(np.corrcoef(k0[off], table.kappa_raw[off])[0, 1]) if off.sum() > 2 else float("nan"),
+        median_delta=float(np.nanmedian(np.diagonal(table.delta, 1))) if len(cells) > 1 else float("nan"),
+    )
+    return table, report

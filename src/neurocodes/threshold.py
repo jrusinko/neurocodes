@@ -622,3 +622,142 @@ def multiscale_spike_sweep(
         rates = smoothed_rates(counts, bin_size, sigma, seg)
         out[(bin_size, sigma)] = spike_threshold_sweep(rates, thetas, **kwargs)
     return out
+
+
+# ------------------------------------------------- mass-weighted margins (C2)
+def _upper_quantile(h: np.ndarray, weights: np.ndarray, m: float) -> np.ndarray:
+    """Column-wise ``sup{t : sum(weights[h > t]) >= m}`` (``-inf`` if the total weight is below ``m``)."""
+    order = np.argsort(-h, axis=0, kind="stable")
+    hs = np.take_along_axis(h, order, axis=0)
+    cw = np.cumsum(weights[order], axis=0)
+    reach = cw >= m - 1e-15
+    first = reach.argmax(axis=0)
+    out = hs[first, np.arange(h.shape[1])]
+    out[~reach.any(axis=0)] = -np.inf
+    return out
+
+
+def mass_violation_margin(
+    values: np.ndarray, weights: np.ndarray, pm: PseudoMonomial, thetas: np.ndarray, m: float
+) -> np.ndarray:
+    """Mass-weighted violation margin ``g_f^(m)(theta)``.
+
+    ``weights`` is the occupancy distribution over the points (normalised to
+    sum 1).  ``g_f^(m)(theta) = sup{t : mu{x : min(b_f(x) - theta, theta - a_f(x)) > t} >= m}``.
+    Positive: ``f`` is violated on a set of mass at least ``m``; negative: the
+    violations have mass below ``m``.  As ``m -> 0`` it tends to the essential
+    version of :func:`violation_margin`.
+    """
+    thetas = np.asarray(thetas, dtype=float)
+    if not pm.sigma and not pm.tau:
+        return np.full(thetas.shape, np.inf)
+    w = np.asarray(weights, dtype=float)
+    w = w / w.sum()
+    a, b = _ab(values, pm)
+    h = np.minimum(b[:, None] - thetas[None, :], thetas[None, :] - a[:, None])
+    return _upper_quantile(h, w, m)
+
+
+def mass_canonical_margin(
+    values: np.ndarray,
+    weights: np.ndarray,
+    pm: PseudoMonomial,
+    thetas: np.ndarray,
+    m: float,
+    include_type3: bool = False,
+) -> np.ndarray:
+    """Mass-weighted canonical margin ``c_f^(m)``: positive where ``f`` holds up to mass ``m``
+    and every divisor obtained by dropping one factor is violated on mass at least ``m``."""
+    c = -mass_violation_margin(values, weights, pm, thetas, m)
+    for d in _divisors(pm):
+        if not d.sigma and not include_type3:
+            continue
+        c = np.minimum(c, mass_violation_margin(values, weights, d, thetas, m))
+    return c
+
+
+def type1_critical_mass(values: np.ndarray, weights: np.ndarray, sigma, m: float) -> float:
+    """``theta*_sigma(m) = sup{theta : mu(U_sigma(theta)) >= m}`` (the upper m-quantile of ``min_sigma lam``)."""
+    w = np.asarray(weights, dtype=float)
+    w = w / w.sum()
+    b = np.asarray(values, dtype=float)[:, sorted(sigma)].min(axis=1)
+    return float(_upper_quantile(b[:, None], w, m)[0])
+
+
+# ---------------------------------------------- bootstrap confidence band (C2)
+@dataclass
+class BootstrapBand:
+    """Lap-bootstrap band for normalised rate maps.
+
+    ``eps`` is the ``level`` quantile of ``sup |V* - V|`` over bootstrap
+    resamples of laps, where ``V`` are the normalised rates at the visited
+    spatial bins (rows) and ``V*`` the same from resampled laps.  By Theorem 1
+    of the persistent-canonical-form notes, relations whose canonical margin
+    exceeds ``eps`` are then certified at that level (to the extent the
+    bootstrap is valid, which is checked numerically, not proved).
+    """
+
+    values: np.ndarray
+    weights: np.ndarray
+    eps: float
+    errors: np.ndarray
+    level: float
+
+    def certified(self, sweep: ThresholdSweep) -> list[tuple[PseudoMonomial, Intervals]]:
+        """Relations and the thresholds at which they are in the canonical form with margin above ``eps``."""
+        out = []
+        for bar in sweep.bars:
+            iv = sweep.robust(bar.pm, self.eps)
+            if iv:
+                out.append((bar.pm, iv))
+        return out
+
+
+def bootstrap_band(
+    spike_counts: np.ndarray,
+    positions: np.ndarray,
+    bin_duration: float,
+    edges: Sequence[np.ndarray],
+    segment: np.ndarray,
+    n_boot: int = 200,
+    level: float = 0.9,
+    smooth_bins: float = 1.0,
+    seed: int = 0,
+) -> BootstrapBand:
+    """Resample laps (or trials) with replacement and measure how far the normalised rate maps move.
+
+    Parameters
+    ----------
+    spike_counts: (time bins, neurons) counts.
+    positions: (time bins,) or (time bins, d) position per time bin (NaN rows ignored).
+    bin_duration: seconds per time bin.
+    edges: spatial bin edges per dimension.
+    segment: lap or trial label of each time bin (e.g. from ``interval_bins(..., return_index=True)``).
+    """
+    from .place import rate_maps
+
+    counts = np.asarray(spike_counts)
+    pos = np.asarray(positions, dtype=float)
+    segment = np.asarray(segment)
+    maps = rate_maps(counts, pos, bin_duration, edges, smooth_bins=smooth_bins)
+    vis = maps.visited.ravel()
+    n = counts.shape[1]
+
+    def norm_values(mp):
+        r = mp.rates.reshape(n, -1).T[vis]
+        with np.errstate(invalid="ignore"):
+            peaks = np.nanmax(np.where(np.isnan(r), -np.inf, r), axis=0)
+            return np.where(peaks > 0, r / peaks, 0.0)
+
+    V = norm_values(maps)
+    weights = maps.occupancy.ravel()[vis]
+    labels = np.unique(segment)
+    rows_of = {s: np.flatnonzero(segment == s) for s in labels}
+    rng = np.random.default_rng(seed)
+    errs = np.empty(n_boot)
+    for k in range(n_boot):
+        pick = rng.choice(labels, size=len(labels), replace=True)
+        rows = np.concatenate([rows_of[s] for s in pick])
+        Vb = norm_values(rate_maps(counts[rows], pos[rows], bin_duration, edges, smooth_bins=smooth_bins))
+        errs[k] = np.nanmax(np.abs(Vb - V))
+    return BootstrapBand(V, weights / weights.sum(), float(np.quantile(errs, level)), errs, level)

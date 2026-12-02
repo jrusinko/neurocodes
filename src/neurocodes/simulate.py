@@ -27,15 +27,25 @@ def simulate_linear_track(
     width: float = 0.08,
     noise_rate: float = 0.2,
     seed: int = 0,
+    lap_dropout: float = 0.0,
+    shared_dropout: float = 0.0,
+    widths: np.ndarray | None = None,
+    centers: np.ndarray | None = None,
 ) -> SimulatedSession:
     """Rat running back and forth on a track; Gaussian place fields; Poisson spikes.
 
     ``noise_rate`` (Hz) adds spikes anywhere, as from mis-sorted units or
     out-of-field firing: this is the noise the pipeline must tolerate.
+    ``lap_dropout``: each cell independently skips its field on a lap with
+    this probability (lap-to-lap variability).  ``shared_dropout``: all cells
+    skip their fields together on a lap with this probability.  ``centers`` and
+    ``widths`` override the random field layout.
     """
     rng = np.random.default_rng(seed)
-    centers = np.sort(rng.uniform(0.1 * length, 0.9 * length, n_cells))
-    widths = width * rng.uniform(0.7, 1.3, n_cells)
+    c_rand = np.sort(rng.uniform(0.1 * length, 0.9 * length, n_cells))
+    w_rand = width * rng.uniform(0.7, 1.3, n_cells)
+    centers = c_rand if centers is None else np.asarray(centers, dtype=float)
+    widths = w_rand if widths is None else np.asarray(widths, dtype=float)
     lap_time = length / speed
     t_lap = np.arange(0, lap_time, dt)
     times, pos, laps = [], [], []
@@ -46,10 +56,16 @@ def simulate_linear_track(
         pos.append(x)
         laps.append((t0, t0 + lap_time))
         t0 += lap_time + 1.0  # one second pause at the reward site, no position samples
+    lap_of = np.concatenate([np.full(len(t_lap), k) for k in range(n_laps)])
     times, pos = np.concatenate(times), np.concatenate(pos)
+    up = np.ones((n_laps, len(centers)), dtype=bool)
+    if lap_dropout > 0 or shared_dropout > 0:  # draw only when used, so default sessions are unchanged
+        up = rng.random((n_laps, len(centers))) >= lap_dropout
+        up &= (rng.random(n_laps) >= shared_dropout)[:, None]
     spikes = []
-    for c, w in zip(centers, widths):
-        rate = peak_rate * np.exp(-0.5 * ((pos - c) / w) ** 2) + noise_rate
+    for ci, (c, w) in enumerate(zip(centers, widths)):
+        gain = up[lap_of, ci]
+        rate = gain * peak_rate * np.exp(-0.5 * ((pos - c) / w) ** 2) + noise_rate
         k = rng.poisson(rate * dt)
         st = np.repeat(times, k) + rng.uniform(0, dt, k.sum())
         spikes.append(np.sort(st))
