@@ -1,6 +1,6 @@
 # Calibrated relation tests for autocorrelated activity
 
-*Research note, 1 December 2026, workstream W1 (open problems OP1 and OP10 of the [research update](../research-update-2026-12.md)). Notation follows [`statistical-canonical-form.md`](statistical-canonical-form.md) (Theorems 1–9); the results here are numbered 10–13. Code: [`neurocodes.calibrated`](../../src/neurocodes/calibrated.py). Numerical checks: [`calibration_checks.py`](calibration_checks.py) (about 20 s; `--full` for the numbers quoted below, about 10 minutes); CI runs the short version.*
+*Research note, 1 December 2026, workstream W1 (open problems OP1 and OP10 of the [research update](../research-update-2026-12.md)). Notation follows [`statistical-canonical-form.md`](statistical-canonical-form.md) (Theorems 1–9); the results here are numbered 10–14. Code: [`neurocodes.calibrated`](../../src/neurocodes/calibrated.py). Numerical checks: [`calibration_checks.py`](calibration_checks.py) (about 20 s; `--full` for the numbers quoted below, about 10 minutes); CI runs the short version.*
 
 Status labels are as in the theory notes: *Proved here*, *Known* (cited, used as stated), *Checked numerically*, *Conjecture*.
 
@@ -12,11 +12,12 @@ Status labels are as in the theory notes: *Proved here*, *Known* (cited, used as
 | T11 | Keeping every s-th bin gives an exactly level-α test when activity is stationary and (s−1)-dependent. | Proved here | `method="thinned"` (the default) has a validity proof. |
 | T12 | The per-relation circular-shift test is exactly level α when the shifted cells' laws are invariant under rotation, including the version with random cosets used for three or more cells. | Proved here; stationary (non-cyclic) case checked numerically | `method="shift"` is the best-calibrated test in every simulation. |
 | P13 | The shift test can never give p below (2g+1)/T when the two cells' activity is separated by g bins. | Proved here | Explains why the shift test has little power on lap data. |
+| T14 | For degree ≥ 3, a *leave-one-out* baseline (each factor against the product of the others; the facet ratio ν of the [embedding-dimension note](embedding-dimension.md)) gives valid p-values under every method that has a proof above, against the larger null "some factor is independent of the rest". | Proved here; checked numerically | `baseline="facets"` (default) certifies that three sparse cells never fire together despite false positives, which the independence baseline cannot (Remark E3 there). |
 | — | Counting violation *episodes* instead of bins. | Conjecture (Poisson clumping heuristic), checked numerically | `method="episodes"`: conservative in every simulation, the most powerful on short recordings. |
 
 **Recommendation.** Use `relation_tests(..., method="thinned")` (or `relation_test="thinned"` in `analyze_place_cells`). Use `"episodes"` as a second opinion, and `"shift"` for long recordings without a clear episode length. The bin-level Poisson test should no longer be used to report per-relation p-values on binned spike data.
 
-**What to report.** Each accepted relation now comes with κ̂ = O/Ê, its p-value, the number of violation episodes observed and expected under independence (`expected_episodes`, the effective number of independent chances to see a violation), the spacing s and n_eff = T/s, and a `fragile` flag (κ̂ > r/2, or p > α/10).
+**What to report.** Each accepted relation now comes with κ̂ = O/Ê (for degree ≥ 3 with the default leave-one-out baseline, Ê is the mean of the λ_c of §2a), its p-value, the number of violation episodes observed and expected under independence (`expected_episodes`, the effective number of independent chances to see a violation), the spacing s and n_eff = T/s, and a `fragile` flag (κ̂ > r/2, or p > α/10).
 
 **The practical rule.** A relation can only be certified when the expected number of violation *episodes*, not bins, is at least about ln(1/α) ≈ 7 at α = 10⁻³; in the simulations below, power rises steeply between 10 and 30 expected episodes. On a linear track with 50 ms bins that means roughly 40–80 laps for two fields of 20% of the track each, compared with the ≈ 690 bins (10 laps) that the bin-level formula of Proposition 2 suggests.
 
@@ -100,6 +101,23 @@ where $n_{\rm pairs}$ is the number of consecutive pairs of bins within segments
 
 `expected_episodes` is reported for every relation and every method. With zero violation episodes the episode test gives $p=e^{-\hat E_{\rm ep}}$, so the analogue of Proposition 2 is: **a relation is detectable only if $\hat E_{\rm ep}\ge\ln(1/\alpha)$**.
 
+## 2a. Degree ≥ 3: the leave-one-out baseline
+
+The embedding-dimension note (W8, Remark E3) shows that comparing a degree-3 relation with the product of all marginals, $\hat E=T\prod_c\hat p_c$, fails with false positives: if two cells of $\sigma$ overlap strongly, a false-positive rate $\varepsilon_j$ of the third already gives $\kappa\gtrsim\varepsilon_j\mu(U_\rho)/(p_j\prod_{\rho}p_i)$, which exceeds $r$ for sparse cells, so the relation "these three never fire together" is never accepted. The fix is to compare each factor with the *others jointly*. For a factor $c$ let $R_c=\{t:z_{c',t}=1\ \forall c'\ne c\}$, $O_{-c}=|R_c|$ and
+$$\lambda_c=\hat p_c\,O_{-c},\qquad \hat E^{\rm loo}=\frac1d\sum_c\lambda_c,\qquad \hat\nu=O/\hat E^{\rm loo}.$$
+For Type-1 relations $\hat\nu$ is the ratio $\hat\nu_\sigma$ of that note, whose population version satisfies $\nu_\sigma\le|\sigma|\max_i\varepsilon_i/p_i$ for a true non-face (its Theorem E2(a)), with no geometric loss in $|\sigma|$. For $d=2$ every $\lambda_c$ equals $\hat E$, so nothing changes for pairs. `relation_tests(..., baseline="facets")` (the default) accepts a relation of degree ≥ 3 when $\hat\nu\le r$ and $p^{\rm loo}=\max_cp_c\le\alpha$, where $p_c$ tests "factor $c$ is independent of the others": a Poisson tail with mean $\lambda_c$ (on thinned rows for `"thinned"`), a rotation of factor $c$ against the product of the others for `"shift"`, or an episode count with expectation $T\hat p_c\hat q_{-c}-n_{\rm pairs}\hat p^{11}_c\hat q^{11}_{-c}$ for `"episodes"`.
+
+**Theorem 14 (Proved here).** Let $H_0^{(c)}$ be the hypothesis that, within each bin, factor $c$ is independent of the vector of the other factors (other cells of the relation may depend on each other arbitrarily), and $H_0^{\cup}=\bigcup_cH_0^{(c)}$.
+(a) Under i.i.d. rows and $H_0^{(c)}$, for every integer $k\le\lambda_c-1$, $\Pr(O\le k\mid Z_{c'}\,(c'\ne c),\,N_c)\le F_{\rm Pois}(k;\lambda_c)$. Hence the Poisson version of $p_c$ is valid, and the thinned version is valid under $H_0^{m}$ with $H_0^{(c)}$ in place of full within-bin independence (Theorem 11's argument).
+(b) If the vector $Z_c$ is independent of the other factors' vectors and its law is rotation invariant, the shift version of $p_c$ is exactly valid (Theorem 12 with $d=2$, first factor $\prod_{c'\ne c}Z_{c'}$).
+(c) In each case $\Pr(p^{\rm loo}\le\alpha)\le\alpha$ under $H_0^{\cup}$ (with the corresponding time hypotheses).
+
+*Proof.* (a) Under i.i.d. rows and $H_0^{(c)}$, the column $Z_c$ is independent of the other columns and has i.i.d. entries, so given $N_c$ and the other columns, $S_c$ is a uniform $N_c$-subset of $[T]$ independent of the fixed set $R_c$, and $O=|S_c\cap R_c|$ is hypergeometric with mean $N_c|R_c|/T=\lambda_c$. This is the case $X_1=S_c$, $S=R_c$ of Step 2 of Theorem 10, so $O$ is a sum of independent Bernoullis given the conditioning, and Step 3 gives the bound. Validity of the test follows as in Theorem 10(a), and thinning as in Theorem 11. (b) is Theorem 12 applied to the pair $(\prod_{c'\ne c}Z_{c'},Z_c)$. (c) If $H_0^{(c)}$ holds, $\{p^{\rm loo}\le\alpha\}\subseteq\{p_c\le\alpha\}$. $\square$
+
+The null $H_0^{\cup}$ is larger than full independence, so rejecting it says more: *every* cell of the relation fires less often with the others than chance predicts. The price is power when one $O_{-c}$ is small (the smallest $\lambda_c$ drives the maximum).
+
+**Checked numerically** (check 5). Size: three independent cells with 10-bin episodes, Type-1 and Type-2 triples: the leave-one-out p-values are at or below nominal level for all three methods. Power: three cells that overlap pairwise but never all together (atoms $\{0,1\}$: 1.5%, $\{0,2\}$ and $\{1,2\}$: 0.25% each, singletons 1% each), dropout 0.1, false positives 0.001, $10^6$ i.i.d. bins: $\kappa\approx1.6>r$ but $\nu\approx0.16<r$; the triple is certified in every run with `baseline="facets"` and in none with `"independent"`.
+
 ## 3. Calibration and power (checked numerically)
 
 Numbers below are from `python docs/theory/calibration_checks.py --full`.
@@ -145,7 +163,7 @@ bin Poisson **0.242**; thinned, episodes and shift **0.000** (900 pairs each).
 
 - **Software.** `neurocodes.calibrated.relation_tests` implements the four methods; `analyze_place_cells(..., relation_test="thinned")` uses it in the pipeline and in `shuffle_test`. The default of `analyze_place_cells` is unchanged (`"poisson"`) so earlier results reproduce; the CA1 (W6) and taste (W7) analyses should switch to `"thinned"`.
 - **Detectability.** Proposition 2's bound $T\hat\pi\ge\ln(1/\alpha)$ should be read in episodes: $\hat E_{\rm ep}\ge\ln(1/\alpha)$.
-- **Open.** (1) A proof that the episode test is valid under a mixing condition, with a rate. (2) A validity bound for the shift test on stationary, non-cyclic processes (the junction effect), e.g. for $m$-dependent processes. (3) Thinning with a data-chosen spacing: validity when the spacing is estimated. (4) Combining the $s$ residue classes of the thinned test without losing the exactness of Theorem 11 (Bonferroni over classes is valid but weaker). (5) The exact conditional test for degree ≥ 3 (a mixture of hypergeometric laws, Step 2) would add power at no cost in validity. (6) Composite nulls $\kappa_f\ge r'$ instead of independence.
+- **Open.** (1) A proof that the episode test is valid under a mixing condition, with a rate. (2) A validity bound for the shift test on stationary, non-cyclic processes (the junction effect), e.g. for $m$-dependent processes. (3) Thinning with a data-chosen spacing: validity when the spacing is estimated. (4) Combining the $s$ residue classes of the thinned test without losing the exactness of Theorem 11 (Bonferroni over classes is valid but weaker). (5) The exact conditional test for degree ≥ 3 (a mixture of hypergeometric laws, Step 2) would add power at no cost in validity. (6) Composite nulls $\kappa_f\ge r'$ instead of independence. (7) Power of the leave-one-out test, and whether averaging the $p_c$ (instead of the maximum) keeps validity under $H_0^\cup$.
 
 ## 5. Audit record
 

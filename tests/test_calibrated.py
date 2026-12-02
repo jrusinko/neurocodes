@@ -117,3 +117,33 @@ def test_thinned_p_uses_every_sth_bin():
 def test_bad_method():
     with pytest.raises(ValueError):
         relation_tests(np.zeros((10, 2), dtype=bool), method="nope")
+
+
+def test_leave_one_out_baseline_finds_triple_with_false_positives():
+    # Three cells overlap pairwise but never all together; false positives at rate 0.001.
+    rng = np.random.default_rng(5)
+    atoms = [((0, 1), 0.015), ((0,), 0.01), ((1,), 0.01), ((0, 2), 0.0025), ((1, 2), 0.0025), ((2,), 0.01)]
+    pr = [a[1] for a in atoms] + [1 - sum(a[1] for a in atoms)]
+    T = 1_000_000
+    x = rng.choice(len(pr), size=T, p=pr)
+    U = np.zeros((len(pr), 3), dtype=bool)
+    for k, (w, _) in enumerate(atoms):
+        U[k, list(w)] = True
+    S = U[x]
+    A = np.where(S, rng.random((T, 3)) > 0.1, rng.random((T, 3)) < 0.001)
+    triple = "U_0 ∩ U_1 ∩ U_2 = ∅"
+    facets = relation_tests(A, 3, method="thinned", spacing=1, baseline="facets")
+    indep = relation_tests(A, 3, method="thinned", spacing=1, baseline="independent")
+    assert triple in {r.describe() for r in facets}
+    assert triple not in {r.describe() for r in indep}
+    r = next(r for r in facets if r.describe() == triple)
+    assert r.kappa < 0.3  # reported ratio is nu, on the leave-one-out scale
+
+
+def test_leave_one_out_equals_independence_for_pairs():
+    from neurocodes.calibrated import loo_expected
+
+    rng = np.random.default_rng(6)
+    A = rng.random((300, 2)) < 0.3
+    mean, lams = loo_expected(A, (0, 1), ())
+    assert lams[0] == pytest.approx(lams[1]) == pytest.approx(300 * A[:, 0].mean() * A[:, 1].mean())

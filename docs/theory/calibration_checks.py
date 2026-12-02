@@ -12,6 +12,8 @@ import numpy as np
 
 from neurocodes.calibrated import (
     _poisson_p,
+    loo_expected,
+    loo_p,
     _segments_mask,
     autocorrelation_times,
     episode_counts,
@@ -212,5 +214,52 @@ report(power[(80, "U0∩U1=∅")]["thinned"] >= 0.5 and power[(80, "U0∩U1=∅"
        "check4 thinned and episode tests detect a true disjointness with 80 laps")
 report(all(power[(laps, n)]["shift"] <= power[(laps, n)]["thinned"] + 0.1 for laps in (10, 20, 40, 80) for n in rels),
        "check4 the circular-shift test is the least powerful on lap data (near-identity rotations keep fields apart)")
+
+# --- Check 5 (Theorem 14): leave-one-out baseline for degree >= 3 ----------------------------
+# (a) size under the null: three independent clumped cells, Type-1 triple and a Type-2 triple.
+reps5 = 1000 if FULL else 150
+P = {m: [] for m in ("thinned", "episodes", "shift")}
+for _ in range(reps5):
+    A = markov(4000, 3, 0.3, 10)
+    tc = autocorrelation_times(A)
+    cont = _segments_mask(len(A), None)
+    for sigma, tau in [((0, 1, 2), ()), ((0, 1), (2,))]:
+        for m in P:
+            P[m].append(loo_p(A, sigma, tau, m, int(tc.max()), cont)[0])
+sz = {m: (np.mean(np.array(v) <= 0.01), np.mean(np.array(v) <= 0.05)) for m, v in P.items()}
+print(f"[info] check5 leave-one-out p-values, independent cells with 10-bin episodes ({2 * reps5} relations): "
+      + "  ".join(f"{m} {a:.3f}/{b:.3f}" for m, (a, b) in sz.items()))
+s5 = lambda a: a + 4 * math.sqrt(a * (1 - a) / (2 * reps5))  # noqa: E731
+report(all(sz[m][i] <= s5(a) for m in sz for i, a in enumerate((0.01, 0.05))),
+       "check5 leave-one-out p-values are calibrated (share <= nominal + 4 s.e.)")
+
+
+# (b) a triple that never fires together, all pairs overlapping, false positives eps = 0.001.
+def atoms_sample(T, eps=0.001, delta=0.1):
+    atoms = [((0, 1), 0.015), ((0,), 0.01), ((1,), 0.01), ((0, 2), 0.0025), ((1, 2), 0.0025), ((2,), 0.01)]
+    pr = [a[1] for a in atoms] + [1 - sum(a[1] for a in atoms)]
+    x = rng.choice(len(pr), size=T, p=pr)
+    U = np.zeros((len(pr), 3), dtype=bool)
+    for k, (w, _) in enumerate(atoms):
+        U[k, list(w)] = True
+    S = U[x]
+    return np.where(S, rng.random((T, 3)) > delta, rng.random((T, 3)) < eps)
+
+
+found = {"independent": 0, "facets": 0}
+kap, nus = [], []
+R5 = 20 if FULL else 5
+for _ in range(R5):
+    A = atoms_sample(1_000_000)
+    O = int(A.all(axis=1).sum())  # noqa: E741
+    kap.append(O / (len(A) * A.mean(axis=0).prod()))
+    nus.append(O / loo_expected(A, (0, 1, 2), ())[0])
+    for b in found:
+        rel = relation_tests(A, 3, 0.3, 1e-3, method="thinned", spacing=1, baseline=b)
+        found[b] += any(r.describe() == "U_0 ∩ U_1 ∩ U_2 = ∅" for r in rel)
+print(f"[info] check5 triple with eps=0.001: kappa {np.mean(kap):.2f}, nu {np.mean(nus):.2f}; "
+      f"found in {found['independent']}/{R5} runs with the independence baseline, {found['facets']}/{R5} with facets")
+report(found["facets"] == R5 and found["independent"] == 0,
+       "check5 the leave-one-out baseline certifies the triple; the independence baseline cannot")
 print("ALL PASS" if ok else "SOME CHECK FAILED")
 sys.exit(0 if ok else 1)

@@ -38,7 +38,10 @@ relation is detectable at all), the effective number of independent bins
 
 The null hypothesis throughout is that the cells in the relation fire
 independently (``kappa = 1``); see the theory note for the exact hypotheses
-of each method.
+of each method.  For relations of degree 3 or more the default
+``baseline="facets"`` instead compares each factor with the others jointly
+(leave-one-out), which keeps "these cells never fire together" detectable
+when cells have false positives (theory note, Theorem 14).
 """
 
 from __future__ import annotations
@@ -218,6 +221,64 @@ def shift_p(A: np.ndarray, sigma, tau, n_cosets: int = 20, rng=None) -> float:
     return count / total
 
 
+# ----------------------------------------------------- leave-one-out baseline
+def loo_expected(A: np.ndarray, sigma, tau, weights=None) -> tuple[float, list[float]]:
+    """Leave-one-out ("facets") baseline: (mean of lambda_c, [lambda_c]) with lambda_c = p_c * O_rest(c).
+
+    ``O_rest(c)`` counts the bins where every factor except ``c`` holds, and
+    ``p_c`` is the frequency of factor ``c``; ``lambda_c`` is the number of
+    violations expected if factor ``c`` were independent of the others.  For
+    Type-1 relations the mean is the facet baseline of
+    ``docs/theory/embedding-dimension.md``; for degree 2 every ``lambda_c``
+    equals the independence baseline.  ``weights`` (optional) gives a count
+    for each row, so ``A`` can be the distinct words of the data.
+    """
+    w = np.ones(len(A)) if weights is None else np.asarray(weights, dtype=float)
+    T = w.sum()
+    cols = _columns(A, sigma, tau)
+    lams = []
+    for c in range(len(cols)):
+        rest = np.logical_and.reduce([cols[j] for j in range(len(cols)) if j != c])
+        lams.append(float(w[cols[c]].sum() / T) * float(w[rest].sum()))
+    return float(np.mean(lams)), lams
+
+
+def loo_p(A: np.ndarray, sigma, tau, method: str, spacing: int = 1, cont=None) -> tuple[float, float]:
+    """Largest over factors c of the p-value for "factor c fires independently of the others".
+
+    Returns (p, expected violation episodes averaged over c).  Valid when at
+    least one factor is independent of the rest (calibration.md, Theorem 14).
+    ``method`` is "poisson", "thinned" (rows ``0, spacing, 2*spacing, ...``),
+    "episodes" or "shift" (factor c rotated against the product of the others).
+    """
+    T = len(A)
+    cont = _segments_mask(T, None) if cont is None else cont
+    cols = _columns(A, sigma, tau)
+    d = len(cols)
+    ps, eeps = [], []
+    n_pairs = int(cont.sum())
+    for c in range(d):
+        rest = np.logical_and.reduce([cols[j] for j in range(d) if j != c])
+        z = cols[c]
+        Y = rest & z
+        q_rest = rest.mean()
+        q11 = float((rest & np.roll(rest, 1))[cont].mean()) if n_pairs else 0.0
+        z11 = float((z & np.roll(z, 1))[cont].mean()) if n_pairs else 0.0
+        eep = max(0.0, T * float(z.mean()) * float(q_rest) - n_pairs * z11 * q11)
+        eeps.append(eep)
+        if method in ("poisson", "thinned"):
+            step = spacing if method == "thinned" else 1
+            r, zz = rest[::step], z[::step]
+            ps.append(_poisson_p(float((r & zz).sum()), float(zz.mean()) * float(r.sum())))
+        elif method == "episodes":
+            k = int((Y & ~(cont & np.roll(Y, 1))).sum())
+            ps.append(_poisson_p(k, eep))
+        else:
+            vals = _circ_corr(rest.astype(float), z.astype(float))
+            ps.append(float(np.mean(vals <= int(Y.sum()))))
+    return max(ps), float(np.mean(eeps))
+
+
 # ------------------------------------------------------------------------ main
 def relation_tests(
     active: np.ndarray,
@@ -231,6 +292,7 @@ def relation_tests(
     n_cosets: int = 20,
     include_type3: bool = False,
     seed: int = 0,
+    baseline: str = "facets",
 ) -> list[CalibratedRelation]:
     """Minimal RF relations violated significantly less often than chance, with calibrated p-values.
 
@@ -253,11 +315,22 @@ def relation_tests(
     n_cosets: random rotations of the middle factors for ``"shift"`` with
         three or more factors.
     seed: for the random rotations.
+    baseline: what a relation of degree >= 3 is compared with.  ``"facets"``
+        (default): for each factor, the count expected if that factor fired
+        independently of the others, averaged over factors for ``kappa`` (the
+        ratio nu of the embedding-dimension note); the p-value is the largest
+        of the per-factor p-values (Theorem 14).  ``"independent"``: the
+        product of all marginals, as in ``significant_relations``; with any
+        false positives it cannot certify that three or more sparse cells
+        never fire together (embedding-dimension note, Remark E3).  The two
+        agree for degree <= 2.
 
     Returns the accepted minimal relations, sorted by type, degree and kappa.
     """
     if method not in METHODS:
         raise ValueError(f"method must be one of {METHODS}")
+    if baseline not in ("facets", "independent"):
+        raise ValueError('baseline must be "facets" or "independent"')
     A = np.asarray(active).astype(bool)
     if A.ndim != 2:
         raise ValueError("active must be (bins x neurons)")
@@ -268,19 +341,29 @@ def relation_tests(
     tau_cells = autocorrelation_times(A, rho0) if spacing is None else np.full(n, int(spacing))
     rng = np.random.default_rng(seed)
     code = NeuralCode.from_binary_matrix(A)
+    # Distinct words and their counts: the leave-one-out baseline is computed on these (fast screen).
+    Wu, wts = np.unique(A, axis=0, return_counts=True)
     details: dict = {}
 
     def spacing_for(sigma, tau):
         cells = list(sigma) + list(tau)
         return max(1, int(max(tau_cells[c] for c in cells)))
 
+    def use_loo(sigma, tau):
+        return baseline == "facets" and len(sigma) + len(tau) >= 3
+
     def accept(obs, E, sigma, taus):
         out = np.zeros(len(obs), dtype=bool)
-        cand = np.flatnonzero((E > 0) & (obs <= max_ratio * E))
-        for idx in cand:
+        for idx in range(len(obs)):
             tau = taus[idx]
             k_obs, Ei = float(obs[idx]), float(E[idx])
-            if method == "poisson":
+            if use_loo(sigma, tau):
+                Ei = loo_expected(Wu, sigma, tau, wts)[0]
+            if not (Ei > 0 and k_obs <= max_ratio * Ei):
+                continue
+            if use_loo(sigma, tau):
+                p = loo_p(A, sigma, tau, method, spacing_for(sigma, tau), cont)[0]
+            elif method == "poisson":
                 p = _poisson_p(k_obs, Ei)
             elif method == "thinned":
                 p = thinned_p(A, sigma, tau, spacing_for(sigma, tau))[0]
@@ -291,15 +374,17 @@ def relation_tests(
                 p = shift_p(A, sigma, tau, n_cosets, rng)
             if p <= alpha:
                 out[idx] = True
-                details[(tuple(sigma), tuple(tau))] = p
+                details[(tuple(sigma), tuple(tau))] = (p, Ei)
         return out
 
     found = scan_relations(code, max_degree, accept, min_sigma=0 if include_type3 else 1, with_candidates=True)
     res = []
     for pm, k_obs, E in found:
         sigma, tau = tuple(sorted(pm.sigma)), tuple(sorted(pm.tau))
-        p = details[(sigma, tau)]
+        p, E = details[(sigma, tau)]
         k, Eep = episode_counts(A, sigma, tau, cont)
+        if use_loo(sigma, tau):
+            Eep = loo_p(A, sigma, tau, "episodes", 1, cont)[1]
         kappa = k_obs / E if E else float("nan")
         res.append(
             CalibratedRelation(

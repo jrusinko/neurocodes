@@ -44,6 +44,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Report per relation: κ̂, p-value, violation episodes observed and expected, spacing and n_eff, fragility flag (κ̂ > r/2 or p > α/10).
 - [x] Regression target: at 20-bin episodes the false-disjoint share is 0.000 for all three tests (bin-level Poisson: 0.242).
 - [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
+- [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
 - [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; exact conditional test for degree ≥ 3; composite null κ ≥ r'.
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
