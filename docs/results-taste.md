@@ -1,0 +1,80 @@
+# Taste codes in gustatory cortex (DANDI 002009): first results
+
+*Workstream W7, December 2026. **Provisional.** The single-trial relation tests use the current Poisson test (`significant_relations`), not W1's calibrated test, and the pooled p-values assume neurons are independent (see the theory note, open problem 2). Re-run with `examples/taste_dandi_002009.py`. Theory: [theory/taste-boolean-structure.md](theory/taste-boolean-structure.md).*
+
+## Data and method
+
+- **Data.** All 26 *palatability* sessions of DANDI 002009: 16 mice, 21 sessions from ChrimsonR mice (LC stimulation) and 5 from tdTomato controls (light only), 5,038 neurons in all. Each session has 4 tastants × 24 trials, 12 control and 12 stimulation trials per tastant, in ΔF/noise units at 10 Hz.
+- **Taste fields (truth code).** Per trial, the response is the mean in a window minus the mean in a baseline of −3 to −1 s. The baseline ends 1 s early because phasic LC stimulation starts about 0.5–1 s before delivery and lowers activity. Neuron *i* responds to taste *t* when an exact one-sided sign-flip test over the 12 trials is a discovery at BH-FDR 0.05 across all neuron × taste pairs of the session. This gives the neurons × tastes matrix *M*, one per session, window and condition.
+- **Windows.** Calcium lags spikes. The population response starts 0.3–0.6 s after delivery, so the nominal early epoch (0–0.5 s) holds almost no signal: 25 of 4,200 ChrimsonR neurons respond in it. The results therefore use calcium-shifted epochs, *early* 0.5–1.0 s and *late* 1.0–2.5 s. The nominal late epoch (0.5–2 s) is also reported. Calcium decay also smears early activity into the late window, so the identity-to-palatability switch reported for spikes is blurred here.
+- **Single-trial codes.** A neuron is active on a trial when its response exceeds the 95th percentile of its own pre-delivery pseudo-responses. There is one codeword per control trial (48 per session), on the responsive neurons.
+
+## 1. Taste fields
+
+Calcium-late epoch, control trials, pooled over sessions:
+
+| Group | Responsive / all | 1 taste | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| ChrimsonR | 1,896 / 4,200 (45%) | 688 | 504 | 402 | 302 |
+| tdTomato | 438 / 838 (52%) | 154 | 114 | 80 | 90 |
+
+Tuning is narrower than the ~66% of neurons responding to 3–4 tastes in Levitan et al. (2019): here 37% respond to 3–4. The most common fields are all four tastes (302), sucrose only (268), citric acid only (176), quinine only (165), {citric acid, quinine} (140), {sucrose, citric acid, quinine} (135) and {sucrose, NaCl} (129).
+
+## 2. Interval order (OP8): is there a palatability axis?
+
+The table counts neurons whose taste field is *not* an interval in a given order of the 4 tastes, pooled over sessions. "Expected" is the exact same-sizes null (P4). The palatability order is sucrose–NaCl–citric acid–quinine. The best of the 12 orders is tested against the Monte Carlo null of the minimum (P4c, 500 draws, p-floor 0.002).
+
+| Epoch, condition | Group | Palatability order: violations / expected (p) | Best order | Best: violations (null min ± sd, p) |
+|---|---|---|---|---|
+| calcium-late, control | ChrimsonR | 398 / 453 (**1.4·10⁻⁴**) | NaCl–sucrose–citric–quinine | 285 (428 ± 9, **≤0.002**) |
+| calcium-late, stim | ChrimsonR | 342 / 410 (**1.4·10⁻⁶**) | NaCl–sucrose–citric–quinine | 279 (386 ± 8, ≤0.002) |
+| calcium-late, control | tdTomato | 101 / 97 (0.74) | NaCl–sucrose–citric–quinine | 44 (86 ± 4, ≤0.002) |
+| calcium-early, control | ChrimsonR | 252 / 232 (0.97) | NaCl–sucrose–citric–quinine | 191 (215 ± 6, 0.006) |
+| nominal-late, control | ChrimsonR | 390 / 403 (0.20) | NaCl–sucrose–citric–quinine | 275 (379 ± 8, ≤0.002) |
+
+Findings:
+
+1. **There is a strong one-dimensional order, but it is not the palatability order.** In every epoch, condition and group the best order is **NaCl – sucrose – citric acid – quinine**, far below the null for the best order. In this order the common fields {NaCl, sucrose}, {sucrose, citric}, {citric, quinine}, {NaCl, sucrose, citric} and {sucrose, citric, quinine} are all intervals. Sucrose sits *between* NaCl and the acids. The usual palatability order (sucrose at one end) beats chance only in the late epoch of ChrimsonR mice, and by much less.
+2. **The order is stronger late than early.** The best order's margin over the null is 143 neurons (about 16 sd) late and 24 (about 4 sd) early.
+3. **Per session it is noisier.** NaCl–sucrose–citric–quinine is the best order (or tied) in 7 of 20 ChrimsonR sessions and 2 of 4 tdTomato sessions with responsive neurons in the late epoch. The pooled result rests on many sessions agreeing weakly.
+
+This is a statement about the *intersection pattern* of fields, not about hedonic value. One reading: NaCl at this concentration is the most distinct taste and sucrose shares neurons with both NaCl and the acids. Testing this needs the mixture and concentration sessions (open problem 3).
+
+## 3. Boolean rank
+
+In the late epoch the exact Boolean rank is 4 in 45 of the 50 session-conditions with responsive neurons (3 in four, 2 in one). As the theory predicts (Remark R), this is uninformative, because one stray row is enough. The **rank profile** is informative: pooled flips needed to reach rank ≤ k, as a share of the ones of *M* (calcium-late, control, ChrimsonR):
+
+| k | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| flips / ones | 100% | 44% | 25% | 12% | 0% |
+
+The **best rank-2 generators** are the most interpretable output:
+
+- Late epoch: **{sucrose} + {NaCl, citric acid, quinine}** is the best rank-2 factorisation in 9 of 20 ChrimsonR sessions (7 of 21 with stimulation). The next most common are {sucrose} + {citric, quinine} and {quinine} + {sucrose, NaCl, citric}. This is the palatable/aversive split the hedonic hypothesis predicts.
+- Early epoch: no dominant pair. The leading pairs are {citric} + {quinine} and {NaCl} + {quinine}, with 3 sessions each, which is closer to an identity code.
+
+So the two OP8 statistics agree on the epoch effect (more structure late) but answer different questions. Rank 2 says the main split is sucrose versus the rest. The interval order says how the neurons that are not one-taste or all-taste link the tastes in a chain.
+
+## 4. LC stimulation
+
+Comparing stimulation with control trials of the same neurons (calcium-late, ChrimsonR): 1,825 vs 1,896 responsive neurons, the same best order and a similar rank profile. The palatability order fits stimulation trials somewhat better (p 1.4·10⁻⁶ vs 1.4·10⁻⁴). In tdTomato controls the palatability order is not supported in either condition. **Caveat:** in the published file stimulation trials are trials 13–24 of each tastant in an analysis order, not acquisition order, so stimulation cannot be separated from time in session. Light-only controls are 5 sessions from 3 mice, too few for a group comparison yet.
+
+## 5. Single-trial relation recovery
+
+| Test (calcium-late, control) | Type-2 truth relations | Recovered | Accepted | Precision |
+|---|---|---|---|---|
+| Plain Poisson test (`significant_relations`, α = 10⁻³) | 107,985 | 52 | 61 | 85% |
+| W2 dropout-aware containment test (PR #7, not yet merged) | 107,985 | 4,228 | 4,836 | 87% |
+
+Type-1 (disjoint fields): 5 of 22,615 recovered by the plain test.
+
+- **Single trials are very noisy relative to the fields.** The median dropout (field taste, neuron off) is 0.48 and the median false-positive rate (non-field taste, neuron on) is 0.20 in ChrimsonR late control. With 48 trials, the plain test is blocked exactly as Corollary 3.1 predicts: a containment is never accepted once δ_j > r(1 − p_j), and here δ_j ≈ 0.5 > 0.2.
+- **W2's correction lifts Type-2 recovery about 80-fold at the same precision.** Trials are labelled, so dropout is estimated directly (trials of the neuron's field tastes are the reference bins). One caveat makes this optimistic: the fields and the dropout reference come from the same trials. A split (fields from half the trials, test on the other half) is the next check.
+- Type-1 recovery stays near zero. Broadly tuned neurons are rarely disjoint, and the narrowly tuned ones are active on few trials, so the expected violations are below the detection floor ln(1/α) ≈ 6.9 (`detectable`).
+
+## Next
+
+1. Switch the single-trial tests to W1's calibrated test (PR #10) when it merges. Here each trial is one observation, so the episode problem W1 fixes is milder than for binned place-cell data, but its p-values should still replace the Poisson ones. Switch and to W2's test when PR #7 merges, with a split-trial reference.
+2. Use W3's threshold sweep (merged) for the activity threshold instead of a fixed 95th percentile.
+3. Mixture and sucrose-concentration sessions: interval fields along a known 1-D stimulus (OP6/OP8).
+4. A trial-permutation null that keeps the dependence between neurons for the pooled order and rank tests (theory note, open problem 2).
