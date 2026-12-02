@@ -702,6 +702,7 @@ class BootstrapBand:
     eps: float
     errors: np.ndarray
     level: float
+    method: str = "normalized"
 
     def certified(self, sweep: ThresholdSweep) -> list[tuple[PseudoMonomial, Intervals]]:
         """Relations and the thresholds at which they are in the canonical form with margin above ``eps``."""
@@ -723,8 +724,18 @@ def bootstrap_band(
     level: float = 0.9,
     smooth_bins: float = 1.0,
     seed: int = 0,
+    method: str = "normalized",
 ) -> BootstrapBand:
     """Resample laps (or trials) with replacement and measure how far the normalised rate maps move.
+
+    ``method="normalized"`` (default) bootstraps ``sup |V* - V|`` for the
+    normalised maps directly.  It is asymptotically exact when each cell's
+    population rate map has a single peak bin, and can under-cover when two
+    bins tie for a cell's peak (docs/theory/persistent-canonical-form.md,
+    Theorem 9).  ``method="relative"`` bootstraps the raw-rate error relative
+    to each cell's peak, ``max_i sup_g |r*_ig - r_ig| / max_g r_ig``, and
+    reports twice its quantile; by Lemma 3 this bounds the normalised error
+    and is asymptotically valid (conservative) with or without ties.
 
     Parameters
     ----------
@@ -743,13 +754,21 @@ def bootstrap_band(
     vis = maps.visited.ravel()
     n = counts.shape[1]
 
-    def norm_values(mp):
-        r = mp.rates.reshape(n, -1).T[vis]
+    if method not in ("normalized", "relative"):
+        raise ValueError("method must be 'normalized' or 'relative'")
+
+    def raw_values(mp):
+        return mp.rates.reshape(n, -1).T[vis]
+
+    def norm_values(r):
         with np.errstate(invalid="ignore"):
             peaks = np.nanmax(np.where(np.isnan(r), -np.inf, r), axis=0)
             return np.where(peaks > 0, r / peaks, 0.0)
 
-    V = norm_values(maps)
+    R = raw_values(maps)
+    V = norm_values(R)
+    peaks = np.nanmax(np.where(np.isnan(R), -np.inf, R), axis=0)
+    scale = np.where(peaks > 0, peaks, np.inf)
     weights = maps.occupancy.ravel()[vis]
     labels = np.unique(segment)
     rows_of = {s: np.flatnonzero(segment == s) for s in labels}
@@ -758,9 +777,14 @@ def bootstrap_band(
     for k in range(n_boot):
         pick = rng.choice(labels, size=len(labels), replace=True)
         rows = np.concatenate([rows_of[s] for s in pick])
-        Vb = norm_values(rate_maps(counts[rows], pos[rows], bin_duration, edges, smooth_bins=smooth_bins))
-        errs[k] = np.nanmax(np.abs(Vb - V))
-    return BootstrapBand(V, weights / weights.sum(), float(np.quantile(errs, level)), errs, level)
+        Rb = raw_values(rate_maps(counts[rows], pos[rows], bin_duration, edges, smooth_bins=smooth_bins))
+        if method == "normalized":
+            errs[k] = np.nanmax(np.abs(norm_values(Rb) - V))
+        else:
+            errs[k] = np.nanmax(np.abs(Rb - R) / scale)
+    q = float(np.quantile(errs, level))
+    eps = q if method == "normalized" else 2 * q
+    return BootstrapBand(V, weights / weights.sum(), eps, errs, level, method)
 
 
 # ------------------------------------- containment across thresholds (C1)

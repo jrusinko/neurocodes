@@ -234,3 +234,23 @@ def test_containment_sweep_removes_dropout_barrier():
     assert cs.intervals(0, 1) == [(pytest.approx(thetas[0]), pytest.approx(thetas[-1]))]
     # the wide field is never inside the narrow one, and far-apart fields are never nested
     assert not cs.accepted[1, 0].any() and not cs.accepted[0, 2].any()
+
+
+def test_relative_bootstrap_band_is_wider_and_valid_shape():
+    from neurocodes.threshold import bootstrap_band
+
+    rng = np.random.default_rng(1)
+    v, length, b = 0.4, 1.6, 0.05
+    tt = np.arange(0, length / v, b) + b / 2
+    pos = np.concatenate([v * tt if k % 2 == 0 else length - v * tt for k in range(30)])
+    seg = np.repeat(np.arange(30), len(tt))
+    lam = 15 * np.exp(-0.5 * ((pos[:, None] - np.array([0.4, 1.2])) / 0.1) ** 2) + 0.3
+    counts = rng.poisson(lam * b)
+    edges = [np.linspace(0, length, 33)]
+    norm = bootstrap_band(counts, pos, b, edges, seg, n_boot=40, seed=0)
+    rel = bootstrap_band(counts, pos, b, edges, seg, n_boot=40, seed=0, method="relative")
+    assert rel.method == "relative" and norm.method == "normalized"
+    assert np.allclose(rel.values, norm.values)
+    assert rel.eps > norm.eps > 0
+    with pytest.raises(ValueError):
+        bootstrap_band(counts, pos, b, edges, seg, n_boot=2, method="bogus")
