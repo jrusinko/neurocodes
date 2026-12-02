@@ -254,3 +254,28 @@ def test_relative_bootstrap_band_is_wider_and_valid_shape():
     assert rel.eps > norm.eps > 0
     with pytest.raises(ValueError):
         bootstrap_band(counts, pos, b, edges, seg, n_boot=2, method="bogus")
+
+
+def test_containment_sweep_with_shared_dropout():
+    from neurocodes.binarize import bin_centers, sample_at
+    from neurocodes.place import rate_maps
+    from neurocodes.threshold import containment_sweep, field_reference_at
+
+    sim = simulate_linear_track(
+        n_cells=3,
+        n_laps=60,
+        seed=1,
+        lap_dropout=0.1,
+        shared_dropout=0.3,
+        centers=[0.78, 0.8, 1.3],
+        widths=[0.05, 0.11, 0.08],
+    )
+    bins, seg = interval_bins(sim.laps, 0.05, return_index=True)
+    counts = count_spikes(sim.spike_times, bins)
+    pos = sample_at(sim.times, sim.positions, bin_centers(bins))
+    maps = rate_maps(counts, pos, 0.05, [np.linspace(0, 1.6, 33)])
+    rates = smoothed_rates(counts, 0.05, 0.1, seg)
+    cs = containment_sweep(rates, [0.3, 0.5], field_reference_at(maps, pos, 0.1), seg, n_boot=60)
+    assert cs.params["conditional"]  # groups given: dropout estimated on i's up laps (Proposition 8')
+    assert cs.accepted[0, 1].all()
+    assert not cs.accepted[0, 2].any() and not cs.accepted[2, 0].any()
