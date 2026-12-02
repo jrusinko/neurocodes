@@ -1,6 +1,6 @@
 # Are CA1 spike codes interval codes?
 
-*Workstream W5 (open problem OP6), December 2026. Theory: [`theory/interval-codes.md`](theory/interval-codes.md). To reproduce: `python examples/interval_codes_dandi_000044.py --all --shuffles 100` (about 5 minutes; writes `results/dandi_000044_intervals.json`).*
+*Workstream W5 (open problem OP6), December 2026; Helly test added 2 December. Theory: [`theory/interval-codes.md`](theory/interval-codes.md). To reproduce: `python examples/interval_codes_dandi_000044.py --all --shuffles 100` (about 5 minutes; writes `results/dandi_000044_intervals.json`).*
 
 ## The question
 
@@ -34,9 +34,26 @@ No raw spike code is an interval code (as expected: noise adds words, Propositio
 3. **The spike code is closer to an interval code than chance, but the fitted intervals are not better fields.** Rejected mass and flips per observation are below the shuffled null in 7–8 of 10 runs. But disjointness read off the fitted intervals is only slightly more precise than chance: precision 0.24–0.68 against a null of 0.22–0.65, above the null at p ≤ 0.02 in 6 of 10 runs but by only 0.03–0.11, and well below the statistical canonical form's precision (0.50–1.00). The greedy order is driven by the frequent small words (one or two cells), so the fitted intervals are short.
 4. **Theorem 5 does not apply to CA1.** It needs every bit to flip less often than about a third of the rarest true word; dropout on this novel track is ≥ 0.3. θ̂ (0.003–0.04) is far below the frequencies of the field-code words, which is why the comparison is against the null rather than a fixed threshold.
 
+## A Helly-type test (no global margin)
+
+*Added 2 December 2026; theory in §3b of the note (Lemma 11, Theorem H).* In 1-D the overlap of three fields equals the overlap of two of them, so if cells p and q fire together inside their overlap, the third cell must be in its field too. `helly_test` turns this into a per-triple test that allows any dropout below 1. It rejects "these three cells have interval fields" when every pair co-fires clearly but all three almost never do. Settings: false-positive bound ε = 0.01, dropout bound δ = 0.5, α = 0.05 per triple; `block` is the dependence correction (1 = bins treated as independent).
+
+| session | dir | cells | triples tested | rejected, block 1 | block 5 | block 20 | rejected triples whose measured fields are not 1-D (base rate) |
+|---|---|---|---|---|---|---|---|
+| Buddy 06/27 | in / out | 11 / 17 | 31 / 374 | 0 / 0 | 0 | 0 | – |
+| Gatsby 08/02 | in / out | 12 / 14 | 182 / 308 | 1 / 6 | 0 | 0 | 0.00 (0.07) / 0.17 (0.13) |
+| Cicero 09/17, 09/01 | all | 5–9 | 2–55 | 0 | 0 | 0 | – |
+| Achilles 10/25 | in | 46 | 8,798 | **62** | 0 | 0 | **0.42** (0.12) |
+| Achilles 10/25 | out | 55 | 18,200 | **60** | 0 | 0 | **0.35** (0.17) |
+
+**Reading.**
+1. On simulated place cells on a track (same binning, 30% lap dropout, 0.5 Hz noise) the test rejects **none** of about 1,700–2,100 triples per session at any `block`; in a simulated 2-D arena it rejects about 100 per session at `block = 1` (check 8). So `block = 1` is not anti-conservative for smooth simulated fields. Real CA1 bins are more dependent (theta, bursts), and at `block = 5` nothing survives, so the CA1 rejections should be read as strong evidence only under independence.
+2. The rejected CA1 triples are real departures from 1-D in a typical form: each pair co-fires in 50–160 bins, but all three in 0 or 1. Their measured fields are not 1-D 2–3 times more often than for the triples tested (0.42 vs 0.12 and 0.35 vs 0.17 in Achilles): two-component fields account for part of them. The rest are cells whose averaged fields overlap but which fire on different laps or at different moments in the same place, the same phenomenon that showed up as "spurious" relations in the place-cell results. The test sees it from spikes alone.
+3. In Gatsby "out" the 6 rejections fit the picture of the track ends being glued together by cells that fire at both ends.
+
 ## Takeaways for the project
 
 - The exact test works and is fast; use `is_interval_code` (and `dense=True` for the continuous notion) on any denoised code before calling it 1-D.
 - "Recover the stimulus order from the code alone" is a stronger and more useful readout than a yes/no convexity verdict on noisy data. It works with ~15+ place cells.
 - For taste (W7, OP8) the same consecutive-ones machinery orders tastes, and trials are closer to independent than time bins, so Theorem 5 and Proposition 7 should apply better there.
-- Next steps are listed in the theory note (§5): a Helly-type, margin-free test of 1-D convexity from the relation scan; a likelihood fit for dropout above ½; and codes with up to two intervals per cell.
+- The Helly test is the first 1-D test here that tolerates CA1-sized dropout. Its open issue is the dependence correction for real bins (W1). Further next steps are in the theory note (§5): a likelihood fit for dropout above ½, and codes with up to two intervals per cell.
