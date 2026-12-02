@@ -47,7 +47,7 @@ KEYS = [
 def simulations(n_seeds: int = 5) -> list[dict]:
     rows = []
     for lap, shared in [(0.0, 0.0), (0.15, 0.0), (0.3, 0.0), (0.5, 0.0), (0.0, 0.3), (0.3, 0.3)]:
-        for conditional, robust in ((True, False), (False, False), (True, True)):
+        for conditional, robust in ((True, False), (False, False), (True, True), (True, "edge")):
             reps = []
             for seed in range(n_seeds):
                 s = simulate_linear_track(
@@ -90,7 +90,7 @@ def dandi() -> list[dict]:
             r = analyze_place_cells(spikes, t, x, laps, edges)
             if len(r.labels) < 2:
                 continue
-            for ref, robust in (("activity", False), ("field", False), ("activity", True)):
+            for ref, robust in (("activity", False), ("field", False), ("activity", True), ("activity", "edge")):
                 table, rep = dropout_containment(r, spikes, t, x, laps, reference=ref, robust=robust)
                 row = dict(session=Path(asset.path).stem.split("_ses-")[1].split("_")[0], direction=direction)
                 row.update(reference=ref, robust=robust, n_cells=len(r.labels), n_laps=len(laps), **rep)

@@ -284,4 +284,49 @@ report("H4 refuted: asymmetric unimodal profile, non-containments (kappa0 >= r) 
 report("H4' example: symmetric unimodal profile separates contained and non-contained placements", n_sym == 0,
        f"{n_sym} overlapping placements")
 
+# H5: symmetric unimodal dropout on interval fields; edge dropout separates contained and non-contained.
+rng5 = np.random.default_rng(11)
+Gx = 4000
+x5 = (np.arange(Gx) + 0.5) / Gx
+worst_in, worst_out, n_out = -np.inf, np.inf, 0
+for _ in range(200):
+    cen, L = 0.5, rng5.uniform(0.1, 0.3)
+    knots = np.sort(rng5.uniform(0, 0.95, 6))  # nondecreasing g on [0, L] (piecewise linear)
+    g = lambda u, k=knots, L=L: np.interp(u, np.linspace(0, L, len(k)), k)  # noqa: E731
+    in_j = np.abs(x5 - cen) <= L
+    dj5 = np.where(in_j, g(np.abs(x5 - cen)), 1.0)
+    m = rng5.uniform(0.02, 1.0) * L
+    end = (x5 >= cen + L - m) & (x5 <= cen + L)
+    d_edge = dj5[end].mean()
+    for s0 in np.linspace(cen - L, cen + L - m, 60):  # contained placements
+        w = (x5 >= s0) & (x5 < s0 + m)
+        worst_in = max(worst_in, dj5[w].mean() - d_edge)
+    for b in np.linspace(0.05, 1.0, 20):  # sticking out by a share b, either side
+        for lo in (cen + L - m * (1 - b), cen - L - m * b):
+            w = (x5 >= lo) & (x5 < lo + m)
+            beta = np.mean(~in_j[w])
+            c = dj5[w].mean()
+            worst_out = min(worst_out, c - (beta + (1 - beta) * d_edge))
+            n_out += 1
+report("H5(a) contained placements: c <= edge dropout (200 random symmetric profiles)", worst_in <= 2e-3,
+       f"max(c - d_edge) = {worst_in:.1e} (grid discretisation)")
+report("H5(b) non-contained placements: c >= beta + (1 - beta) d_edge", worst_out >= -2e-3,
+       f"min over {n_out} placements = {worst_out:.1e}")
+
+# _top_mean (software) agrees with the definition
+from neurocodes.dropout import _top_mean  # noqa: E402
+
+eta_t = rng5.uniform(0, 1, (1, 3, 10))
+w_t = rng5.integers(1, 5, (1, 3, 10)).astype(float)
+q_t = np.array([[[0.3, 0.6, 1.0]]])
+got = _top_mean(eta_t, w_t, q_t)[0, 0]
+exp = []
+for j in range(3):
+    o = np.argsort(-eta_t[0, j])
+    vals = np.repeat(eta_t[0, j][o], w_t[0, j][o].astype(int))
+    k = q_t[0, 0, j] * len(vals)
+    full = int(np.floor(k))
+    exp.append((vals[:full].sum() + (k - full) * (vals[full] if full < len(vals) else 0)) / k)
+report("H5 software: weighted top-share mean matches the definition", np.allclose(got, exp), f"{np.round(got, 4)}")
+
 print("ALL PASS" if ok else "SOME CHECKS FAILED")

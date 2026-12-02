@@ -319,7 +319,7 @@ def dropout_containment(
     positions: np.ndarray,
     intervals: Sequence[tuple[float, float]],
     reference: str = "activity",
-    robust: bool = False,
+    robust: bool | str = False,
     **test_params,
 ):
     """Dropout-aware pairwise containment test for an analysed session.
