@@ -1,6 +1,36 @@
-# CA1: do the theory's predictions hold? (W6, provisional)
+# CA1: do the theory's predictions hold? (W6)
 
-*December 2026. **Provisional numbers**: they use the current pipeline (per-bin Poisson test, single 30% threshold). They will be re-run when the calibrated tests (W1), the dropout-aware containment test (W2) and the threshold sweep (W3) are on `main`. To reproduce: `python examples/ca1_theory_predictions.py` (about 6 minutes; add `--cache DIR` to keep a local copy of the tables).*
+*December 2026. To reproduce: `python examples/ca1_theory_predictions.py` (calibrated "thinned" test, about an hour; add `--cache DIR` to keep a local copy of the tables, `--relation-test poisson` for the original test, about 6 minutes). The first pass below the update used the original per-bin Poisson test; its κ comparisons do not depend on the test, but its recall numbers do.*
+
+## Update, 2 December: re-run with W1 (calibrated test) and W2 (dropout-aware containment)
+
+![Recall vs. laps, calibrated test and dropout-aware containment](figures/ca1_recall_vs_laps_calibrated.png)
+
+Pooled over the four 1.6 m sessions (8 direction-runs):
+
+| laps used | Type-1 recall, calibrated test (strict) | Type-2 recall, calibrated test (strict) | pairwise containment, W2 test: recall (certified) / precision | W2 robust mode: recall (certified) / precision |
+|---|---|---|---|---|
+| 25% | 0.00 (0.00) | 0.00 (0.00) | 0.14 (0.04) / 0.41 | 0.05 (0.00) / 0.46 |
+| 50% | 0.01 (0.01) | 0.01 (0.00) | 0.31 (0.06) / 0.46 | 0.19 (0.02) / 0.58 |
+| 75% | 0.03 (0.02) | 0.01 (0.00) | 0.39 (0.09) / 0.47 | 0.24 (0.02) / 0.58 |
+| 100% | 0.04 (0.03) | 0.02 (0.00) | **0.45** (0.12) / 0.47 | **0.27** (0.03) / 0.58 |
+
+(W2 columns: 10 random lap subsets per size; the calibrated-test columns use 3, since that test takes about 40 s per analysis. The figure was made before the robust mode was added; the script now draws it too.)
+
+For comparison, the original Poisson test reaches Type-1 recall 0.46 (strict 0.25) and pairwise containment recall 0.07 (0.03 with the calibrated test) on all laps.
+
+1. **Most of the earlier Type-1 recall was the anti-conservative p-value.** With the calibrated test, the pipeline accepts 115 relations instead of 5,761, with precision 0.89 instead of 0.82, and strict Type-1 recall falls from 0.25 to 0.03. A Type-1 relation now needs about 15–30 *violation episodes* expected under independence (W1). With 30–50 laps per direction, few pairs of cells pass through each other's fields that often. The κ̂ values are unchanged (they do not depend on the test), so Theorem 1's ceiling of 0.63 still stands. What changed is how far the recorded laps are from reaching it.
+2. **Type 1 still rises with data.** Calibrated recall goes 0.00 → 0.01 → 0.03 → 0.04 as laps are added and has not levelled off. So the prediction holds, but the recordings sit near the bottom of the curve. Valid certification of disjointness needs several times more laps per session than DANDI 000044 has. Pooling across sessions cannot supply them, because cells are not shared between sessions.
+3. **The dropout barrier is gone with W2's test, and containment now behaves like Type 1.** Pairwise containment recall with the dropout-aware test rises steadily with laps (0.13 → 0.45). The plain test stays at 0.03–0.07 whatever the data, as Corollary 3.1 predicts. This is the clearest confirmation in the data of Theorem 3(c) and of W2's Theorem D1: subtracting the containing cell's dropout turns a barrier into an ordinary sample-size problem. Precision is 0.47 against a base rate of 8% (the share of pairs that are true containments); many of the "false" acceptances are near misses (see W2's notes). W2's conservative **robust mode** (for dropout that varies across the field, PR #16) trades recall for precision (0.27 and 0.58 on all laps), and its recall also grows with laps (0.05 → 0.27).
+4. **Under the calibrated test the barrier still separates containments,** but at lower levels: strict recall 0.16 below the barrier and 0.03 above.
+
+**What this means.** Valid (calibrated) inference on these sessions recovers few relations, but those it does recover are mostly right. Both relation types grow with data at the rate the theory predicts, *provided* containment is tested with the dropout correction. For the software, `relation_test="thinned"` plus W2's containment test should become the defaults, and reports should give the expected number of violation episodes per relation, so that a missing relation is read as "not enough data" rather than "absent". For taste (W7), which has fixed trial counts, the episode count per relation should be computed *before* the analysis to decide which relations are testable at all.
+
+**Still open.** Redo the comparison with W3's threshold sweep (PR #13, merged; `containment_sweep` in PR #20 for Type 2) instead of a fixed 30% field. Re-run the plug-in extrapolation with the calibrated test's effective sample size (the extrapolation in the first pass assumes independent bins, which is too optimistic).
+
+---
+
+# First pass, 1 December (original Poisson test)
 
 ## What was tested
 

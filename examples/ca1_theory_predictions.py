@@ -42,6 +42,7 @@ from neurocodes.data.dandi import list_assets
 from neurocodes.data.nwb import load_session
 from neurocodes.pipeline import analyze_place_cells
 from neurocodes.predictions import (
+    lap_subsample_containment,
     lap_subsample_recall,
     predicted_acceptance,
     relation_table,
@@ -75,8 +76,12 @@ def track_name(description: str) -> str:
     return "other"
 
 
-def run_direction(name, track, spikes, labels, t, x, laps, edges, n_draws, seed, field_threshold=0.3):
-    r = analyze_place_cells(spikes, t, x, laps, edges, labels=labels, field_threshold=field_threshold)
+def run_direction(
+    name, track, spikes, labels, t, x, laps, edges, n_draws, seed, field_threshold=0.3, relation_test="thinned"
+):
+    r = analyze_place_cells(
+        spikes, t, x, laps, edges, labels=labels, field_threshold=field_threshold, relation_test=relation_test
+    )
     if len(r.labels) < 2:
         return None
     p = r.params
@@ -84,6 +89,12 @@ def run_direction(name, track, spikes, labels, t, x, laps, edges, n_draws, seed,
     rows, rates = relation_table(r, data, seed=seed)
     ks = sorted({max(2, int(round(f * len(laps)))) for f in FRACTIONS})
     curve = lap_subsample_recall(r, spikes, t, x, laps, ks, n_draws=n_draws, seed=seed)
+    # W2: dropout-aware pairwise containment test, same lap subsets sizes
+    curve_w2 = lap_subsample_containment(r, spikes, t, x, laps, ks, n_draws=n_draws, seed=seed)
+    # robust=True: conservative correction for dropout that varies across the field
+    curve_w2r = lap_subsample_containment(r, spikes, t, x, laps, ks, n_draws=n_draws, seed=seed, robust=True)
+    single = [row for row in rows if "barrier" in row]
+    plain_pairs = dict(n_true=len(single), recovered=float(sum(row["recovered_strict"] for row in single)))
     for row in rows:
         row["predicted_accept"] = {
             str(s): predicted_acceptance(row["kappa_hat"], row["expected"], s, p["max_ratio"], p["alpha"])
@@ -106,6 +117,9 @@ def run_direction(name, track, spikes, labels, t, x, laps, edges, n_draws, seed,
         ),
         summary={str(k): v for k, v in summarize_predictions(rows, p["max_ratio"]).items()},
         curve=curve,
+        curve_dropout=curve_w2,
+        curve_dropout_robust=curve_w2r,
+        plain_pairs=plain_pairs,
         relations=rows,
     )
 
@@ -134,6 +148,27 @@ def pooled(results: list[dict], r: float) -> dict:
             if any(row["type"] == t for row in rows)
         }
     out["predicted_curve"] = pred
+    # W2 dropout-aware containment test: pairwise containments, pooled counts
+    for key in ("curve_dropout", "curve_dropout_robust"):
+        w2 = []
+        for i, f in enumerate(FRACTIONS):
+            c = [res[key][min(i, len(res[key]) - 1)] for res in results]
+            n_true = sum(x["n_true"] for x in c)
+            n_acc = sum(x["n_accepted"] for x in c)
+            w2.append(
+                dict(
+                    fraction=f,
+                    recall=sum(x["recovered"] for x in c) / n_true if n_true else float("nan"),
+                    certified_recall=sum(x["certified"] for x in c) / n_true if n_true else float("nan"),
+                    precision=sum(x["recovered"] for x in c) / n_acc if n_acc else float("nan"),
+                    n_true=n_true,
+                )
+            )
+        out[key] = w2
+    n_pairs = sum(res["plain_pairs"]["n_true"] for res in results)
+    out["plain_pair_recall"] = (
+        sum(res["plain_pairs"]["recovered"] for res in results) / n_pairs if n_pairs else float("nan")
+    )
     return out
 
 
@@ -200,6 +235,13 @@ def plot(results, pooled_16, out: Path, r: float):
             label=f"Type {t}, plug-in prediction",
         )
         ax.plot([5.0], [pc["inf"][f"type{t}_recall"]], "*", color=color, ms=12)
+    for key, style, lab in (
+        ("curve_dropout", "D-", "pairwise containment, dropout-aware test (W2)"),
+        ("curve_dropout_robust", "D:", "pairwise containment, W2 robust mode"),
+    ):
+        w2 = pooled_16.get(key)
+        if w2:
+            ax.plot([c["fraction"] for c in w2], [c["recall"] for c in w2], style, color="C3", label=lab)
     ax.set_xscale("log", base=2)
     ax.set_xticks([0.25, 0.5, 1, 2, 4, 5.0])
     ax.set_xticklabels(["¼", "½", "1", "2×", "4×", "∞"])
@@ -219,6 +261,12 @@ def main():
     ap.add_argument("--cache", default=None, help="directory for a local copy of the session tables")
     ap.add_argument("--draws", type=int, default=10, help="random lap subsets per subsample size")
     ap.add_argument("--no-plots", action="store_true")
+    ap.add_argument(
+        "--relation-test",
+        default="thinned",
+        choices=["poisson", "thinned", "episodes", "shift"],
+        help="relation test (W1): 'thinned' (calibrated, default) or the original per-bin 'poisson'",
+    )
     ap.add_argument(
         "--field-threshold",
         type=float,
@@ -249,7 +297,18 @@ def main():
             laps = [(u, v) for u, v, d in zip(trials.start_time, trials.stop_time, trials.direction) if d == direction]
             name = f"{Path(asset.path).stem.split('_ses-')[1].split('_')[0]} {direction}"
             res = run_direction(
-                name, track, spikes, labels, t, x, laps, edges, a.draws, seed=0, field_threshold=a.field_threshold
+                name,
+                track,
+                spikes,
+                labels,
+                t,
+                x,
+                laps,
+                edges,
+                a.draws,
+                seed=0,
+                field_threshold=a.field_threshold,
+                relation_test=a.relation_test,
             )
             if res is None:
                 continue

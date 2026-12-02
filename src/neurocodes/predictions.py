@@ -45,10 +45,9 @@ import numpy as np
 
 from .algebra import PseudoMonomial, implied_by, in_neural_ideal
 from .binarize import bin_centers, interval_bins, sample_at
-from .code import NeuralCode
 from .compare import compare_relations
-from .noise import _poisson_cdf, significant_relations
-from .pipeline import PlaceAnalysis, spike_code
+from .noise import _poisson_cdf
+from .pipeline import PlaceAnalysis, infer_relations, spike_code
 
 
 # ----------------------------------------------------------------- inputs
@@ -467,12 +466,13 @@ def lap_subsample_recall(
         for _ in range(draws):
             sub = sorted(rng.choice(len(intervals), size=k, replace=False))
             laps = [intervals[i] for i in sub]
-            bins, _, active = spike_code(spikes, laps, p["bin_size"], p["smooth_sigma"], p["active_fraction"])
+            bins, seg = interval_bins(laps, p["bin_size"], return_index=True)
+            _, _, active = spike_code(spikes, laps, p["bin_size"], p["smooth_sigma"], p["active_fraction"])
             pos = sample_at(pos_times, positions, bin_centers(bins))
             pos2 = pos[:, None] if pos.ndim == 1 else pos
-            code = NeuralCode.from_binary_matrix(active[~np.isnan(pos2).any(axis=1)])
-            rel = significant_relations(code, p["max_degree"], p["max_ratio"], p["alpha"])
-            pms = [q.pm for q in rel]
+            ok = ~np.isnan(pos2).any(axis=1)
+            # the same test as the full analysis (p["relation_test"]: "poisson" or a calibrated one)
+            pms = [q.pm for q in infer_relations(active[ok], seg[ok], p)]
             c = compare_relations(pms, result.truth_code, result.cf_truth, p["max_degree"])
             strict = [q for q in pms if in_neural_ideal(q, result.truth_code)]
             for t in (1, 2):
@@ -489,4 +489,61 @@ def lap_subsample_recall(
             row[f"{name}_got"] = float(got.mean())
             row[f"{name}_n"] = float(tot.mean())
         out.append(row)
+    return out
+
+
+# ------------------------------------------- dropout-aware containment (W2)
+def lap_subsample_containment(
+    result: PlaceAnalysis,
+    spike_times: Sequence[np.ndarray],
+    pos_times: np.ndarray,
+    positions: np.ndarray,
+    intervals: Sequence[tuple[float, float]],
+    n_laps: Sequence[int],
+    n_draws: int = 5,
+    seed: int = 0,
+    **test_params,
+) -> list[dict]:
+    """Pairwise containment recall of the dropout-aware test (W2) with ``k`` random laps, for each ``k``.
+
+    Counterpart of :func:`lap_subsample_recall` for
+    :func:`neurocodes.pipeline.dropout_containment`.  The ground truth is the
+    set of pairwise containments of the fields measured from all laps.  Theorem
+    D1 removes the dropout barrier, so unlike the plain test this recall should
+    grow with laps.  Returns mean counts per ``k`` (so sessions can be pooled):
+    true containments, recovered (accepted), certified, and accepted pairs.
+    """
+    from .pipeline import dropout_containment, truth_containments
+
+    truth = truth_containments(result.fields, result.maps.visited)
+    intervals = list(intervals)
+    rng = np.random.default_rng(seed)
+    out = []
+    for k in n_laps:
+        k = min(int(k), len(intervals))
+        draws = 1 if k == len(intervals) else n_draws
+        vals = []
+        for _ in range(draws):
+            sub = sorted(rng.choice(len(intervals), size=k, replace=False))
+            table, _ = dropout_containment(
+                result, spike_times, pos_times, positions, [intervals[i] for i in sub], **test_params
+            )
+            vals.append(
+                (
+                    float((table.accepted & truth).sum()),
+                    float((table.certified & truth).sum()),
+                    float(table.accepted.sum()),
+                )
+            )
+        v = np.array(vals)
+        out.append(
+            dict(
+                n_laps=k,
+                n_draws=draws,
+                n_true=float(truth.sum()),
+                recovered=float(v[:, 0].mean()),
+                certified=float(v[:, 1].mean()),
+                n_accepted=float(v[:, 2].mean()),
+            )
+        )
     return out
