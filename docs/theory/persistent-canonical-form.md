@@ -1,0 +1,158 @@
+# The persistent canonical form (OP5)
+
+*Research notes, 1 December 2026, workstream W3. These notes answer open problem 5 of the [research update](../research-update-2026-12.md#3-open-problems-that-would-support-the-project): define a canonical form that persists across thresholds and time scales, prove that it is stable, and say which parts can be estimated from spikes. They build on Theorem 8 of [statistical-canonical-form.md](statistical-canonical-form.md) (cited as T8). The software is `neurocodes.threshold`; numerical checks are in [`persistent_checks.py`](persistent_checks.py) (run `python docs/theory/persistent_checks.py`, about 5 seconds; CI runs it).*
+
+**Status labels** are as in the earlier notes: *Proved here* (complete proof below, elementary), *Known* (cited, used as stated), *Checked numerically* (supports, does not prove), *Conjecture* (no proof claimed).
+
+## Summary
+
+| # | Result | Status | What it means for the project |
+|---|---|---|---|
+| D1 | The **canonical margin** c_f(θ) of a relation f: positive exactly where f is in the canonical form at threshold θ, negative where it is not | Definition; Lemma 2 proved here, checked numerically | One real-valued function per relation encodes the whole canonical form at every threshold. `threshold_sweep` computes where c_f > 0 exactly, as threshold intervals. |
+| T1 | **Stability.** If every normalised tuning curve moves by at most ε in the sup norm, every c_f moves by at most ε, and c_f is 1-Lipschitz in θ. So the parts with margin > ε survive, and nothing new appears outside margin −ε | Proved here, checked numerically | Report relations with their margin. A bar of the canonical form whose margin is below the error of the rate maps is not a finding. |
+| T2 | The 0-dimensional persistence diagrams of each c_f, and the Type-1 persistence diagram, move by at most ε in bottleneck distance | Known theorem, applied; checked numerically | `type1_persistence` and `bottleneck_distance` give threshold-free summaries with a guarantee. |
+| T3 | **Time scale.** On straight runs at speed v, smoothing spikes in time with a kernel of width s is the same as smoothing the tuning curves in space with width v·s. For Gaussian fields this widens each field to √(w² + v²s²), so the spike code at threshold θ is the rate-map code at the cell-dependent threshold θ^{1+(vs/w)²}. A Lipschitz bound covers general fields | Proved here, checked numerically | At the pipeline's default (s = 0.2 s, v ≈ 0.4 m/s, w ≈ 8 cm), "30% of peak" in the spike code means about 9% of peak on the rate map. Truth and inferred codes should be compared at matched scales. |
+| P4 | From spikes alone, the plug-in estimate of a critical threshold (maximum over time bins) is inconsistent: it converges to the top of the noise, not to θ* | Proved here, checked numerically | The exact sweep must not be run on spike-derived rates. Use the test-based sweep. |
+| P5 | From spikes, the Type-1 relation x_σ is accepted (in the limit of data) above θ*_σ + u and rejected below a **mass-weighted** critical threshold θ*_σ(m) − u, where u is the width of the boundary layer and m ≈ r·∏ aᵢ | Proved here, checked numerically | What spikes estimate is θ*_σ(m), a stable relative of θ*_σ that ignores intersections of tiny measure. |
+| P6 | With position, plug-in rate maps estimate the whole persistent canonical form at margin ε_T ≈ √(2 log(2nG/β) / (M·o_min)) with probability 1 − β | Proved here (Bernstein's inequality is Known), checked numerically | Certifying margin 0.1 needs about 2000 expected peak spikes per spatial bin. Smoothing the maps trades this against the bias of T3. |
+| C1–C3 | Type-2 relations from spikes, a mass-weighted margin for all relations, and two-parameter persistence in (θ, s) | Conjecture / open | Next questions for W3. |
+
+**Literature.** The threshold filtration is close in spirit to the clique-topology method of Giusti, Pastalkova, Curto and Itskov (PNAS 2015), which filters a correlation matrix by its entries; the canonical-form version here is, as far as the December 2026 search went (alphaXiv and OpenAlex; see the research update), not in the literature. No further search was done for this note, so this is not a novelty claim.
+
+## 0. Setting
+
+$X$ is a compact metric space (a track, an arena, or a finite set of stimuli, such as the visited spatial bins of a rate map). Each neuron $i\in[n]$ has a continuous normalised tuning curve $\tilde\lambda_i:X\to[0,1]$ with $\max_X\tilde\lambda_i=1$. At threshold $\theta\in(0,1]$ the receptive fields are $U_i(\theta)=\{x:\tilde\lambda_i(x)\ge\theta\}$, the codeword at $x$ is $w_\theta(x)=\{i:\tilde\lambda_i(x)\ge\theta\}$, and $\mathcal C(\theta)=\{w_\theta(x):x\in X\}$, as in T8. (Here every point counts, not only points of positive measure; Section 4 returns to measure.) $J(\theta)$ is the neural ideal of $\mathcal C(\theta)$ and $CF(\theta)$ its canonical form.
+
+For disjoint $\sigma,\tau\subseteq[n]$ let $f=f_{\sigma,\tau}=x_\sigma\prod_{j\in\tau}(1-x_j)$ and
+$$b_f(x)=\min_{i\in\sigma}\tilde\lambda_i(x)\ \ (+\infty\text{ if }\sigma=\emptyset),\qquad a_f(x)=\max_{j\in\tau}\tilde\lambda_j(x)\ \ (-\infty\text{ if }\tau=\emptyset).$$
+Then $f(w_\theta(x))=1$ iff $\sigma\subseteq w_\theta(x)$ and $\tau\cap w_\theta(x)=\emptyset$, i.e.
+$$f(w_\theta(x))=1\iff a_f(x)<\theta\le b_f(x).\tag{0.1}$$
+So $f\notin J(\theta)$ iff $\theta\in\bigcup_{x}(a_f(x),b_f(x)]$. For $f=x_\sigma$ this is $(0,\theta^*_\sigma]$ with $\theta^*_\sigma=\max_x\min_{i\in\sigma}\tilde\lambda_i(x)$, which is T8(b).
+
+## 1. The canonical margin
+
+**Definition 1.** The *violation margin* of $f$ is
+$$g_f(\theta)=\max_{x\in X}\ \min\big(b_f(x)-\theta,\ \theta-a_f(x)\big)\in\mathbb R\cup\{+\infty\},$$
+with $g_1\equiv+\infty$ for the constant $1$ ($\sigma=\tau=\emptyset$). For $f$ of degree $\ge1$ write $f/k$ for $f$ with the factor of neuron $k\in\sigma\cup\tau$ removed. The *canonical margin* is
+$$c_f(\theta)=\min\Big(-g_f(\theta),\ \min_{k\in\sigma\cup\tau}g_{f/k}(\theta)\Big).$$
+The **persistent canonical form** (PCF) is the family $\{(f,c_f)\}$ over all pseudo-monomials $f$ (in practice, those of degree $\le D$), and the *canonical-form set* of $f$ is $I_f=\{\theta:f\in CF(\theta)\}$.
+
+The maximum in $g_f$ exists: $a_f$ and $b_f$ are continuous (finite maxima and minima of continuous functions), so the function of $x$ inside is continuous on the compact $X$. If $f$ is not constant, $g_f$ is finite: with $\sigma\ne\emptyset$ the inner function is at most $1-\theta$, and with $\sigma=\emptyset\ne\tau$ it equals $\theta-a_f(x)$, which is finite.
+
+**Lemma 2 (Proved here).** For $f$ of degree $\ge1$ and $\theta\in(0,1]$:
+
+1. $g_f(\theta)>0\Rightarrow f\notin J(\theta)$, and $g_f(\theta)<0\Rightarrow f\in J(\theta)$.
+2. $c_f(\theta)>0\Rightarrow f\in CF(\theta)$, and $c_f(\theta)<0\Rightarrow f\notin CF(\theta)$.
+3. $g_f$ and $c_f$ are 1-Lipschitz in $\theta$.
+
+*Proof.* (1) If $g_f(\theta)>0$, some $x$ has $b_f(x)>\theta$ and $a_f(x)<\theta$, so by (0.1) the word at $x$ violates $f$. If $g_f(\theta)<0$, every $x$ has $b_f(x)<\theta$ or $a_f(x)>\theta$, so by (0.1) no word violates $f$, i.e. $f$ vanishes on $\mathcal C(\theta)$, which for a pseudo-monomial is membership in $J(\theta)$ (Curto, Itskov, Veliz-Cuba, Youngs 2013, Lemma 4.2, *Known*).
+
+(2) $f\in CF(\theta)$ iff $f\in J(\theta)$ and no proper pseudo-monomial divisor of $f$ lies in $J(\theta)$. Every proper divisor $f'$ divides some $f/k$, and if $f'\in J$ then $f/k\in J$ (an ideal contains multiples). So $f\in CF(\theta)$ iff $f\in J(\theta)$ and $f/k\notin J(\theta)$ for every $k$. When $\deg f=1$, $f/k=1$, which is not in $J(\theta)$ because $\mathcal C(\theta)\neq\emptyset$, matching $g_1=+\infty$. Now apply (1) to $f$ and to each $f/k$: $c_f>0$ gives $g_f<0$ and all $g_{f/k}>0$; $c_f<0$ gives $g_f>0$ or some $g_{f/k}<0$.
+
+(3) For fixed $x$, $\theta\mapsto\min(b_f(x)-\theta,\theta-a_f(x))$ is 1-Lipschitz (a minimum of functions with slopes $\pm1$, or a single one when $a$ or $b$ is infinite), and a pointwise maximum of 1-Lipschitz functions is 1-Lipschitz. $c_f$ is a minimum of finitely many such functions and of $+\infty$ constants, with at least one finite term ($-g_f$). $\square$
+
+**Remark 2.1 (the scanned family).** The pipeline scans only $\sigma\ne\emptyset$ (Type-3 relations are vacuous whenever some stimulus activates no cell, Remark 0.2 of the earlier notes). The same proof shows that if $c_f$ is defined with the divisors $f/k$ that have $\sigma=\emptyset$ left out, its sign decides membership in the set of *minimal elements of $J(\theta)$ among pseudo-monomials with $\sigma\neq\emptyset$*, which is what `threshold_sweep` and `significant_relations` both compute. Check 1 confirms the sign rule on 13,125 (relation, threshold) pairs.
+
+**Remark 2.2 (what the software computes).** By (0.1), $\{g_f>s\}=\bigcup_x\big(a_f(x)+s,\ b_f(x)-s\big)$ and $\{g_f<s\}$ is the complement of $\bigcup_x[a_f(x)+s,\ b_f(x)-s]$. So for any margin $m$,
+$$\{c_f>m\}=\Big(\bigcup_x[a_f(x)-m,\ b_f(x)+m]\Big)^{c}\ \cap\ \bigcap_k\ \bigcup_x\big(a_{f/k}(x)+m,\ b_{f/k}(x)-m\big),$$
+a finite union of intervals when $X$ is finite. `ThresholdSweep.bars` holds $\{c_f>0\}$ (up to endpoints), and `ThresholdSweep.robust(f, m)` holds $\{c_f>m\}$ for any $m$, including negative $m$.
+
+**Examples.** *Type 1, $f=x_\sigma$, $|\sigma|\ge2$*: $g_f(\theta)=\theta^*_\sigma-\theta$ and $g_{f/k}=\theta^*_{\sigma\setminus k}-\theta$, so
+$$c_{x_\sigma}(\theta)=\min\big(\theta-\theta^*_\sigma,\ \min_k\theta^*_{\sigma\setminus k}-\theta\big),\qquad I_{x_\sigma}=\big(\theta^*_\sigma,\ \min_k\theta^*_{\sigma\setminus k}\big]:$$
+the lifetime of $\sigma$ as a *minimal non-face* of the code's simplicial complex. Its height $\max c$ is half the bar's length. (For $|\sigma|=1$, $x_i$ never holds since $\max\tilde\lambda_i=1$.) *Type 2, $f=x_i(1-x_j)$*: $g_f(\theta)=\max_x\min(\tilde\lambda_i(x)-\theta,\theta-\tilde\lambda_j(x))$; for Gaussian fields with $w_j>w_i$ the containment $U_i\subseteq U_j$ holds on $(0,\theta_c]$ with $\theta_c=\exp(-(c_i-c_j)^2/2(w_j-w_i)^2)$ (T8(c)), which `test_gaussian_containment_interval_theorem_8c` reproduces. A Type-2 bar can be arbitrarily short, and then its height is small, which is the point of the next theorem.
+
+## 2. Stability
+
+**Theorem 1 (Proved here; checked numerically).** Let $\tilde\lambda,\tilde\lambda'$ be two families of normalised tuning curves on the same $X$ with $\|\tilde\lambda_i-\tilde\lambda'_i\|_\infty\le\varepsilon$ for all $i$. Then for every pseudo-monomial $f$ and every $\theta$,
+$$|g_f(\theta)-g'_f(\theta)|\le\varepsilon,\qquad|c_f(\theta)-c'_f(\theta)|\le\varepsilon,$$
+and consequently
+$$\{c_f>\varepsilon\}\ \subseteq\ \{c'_f>0\}\ \subseteq\ I'_f\ \subseteq\ \{c'_f\ge0\}\ \subseteq\ \{c_f\ge-\varepsilon\}.$$
+In words: wherever $f$ is in the canonical form with margin more than $\varepsilon$, it stays there under any $\varepsilon$-perturbation, and the perturbed canonical form contains $f$ only where the original margin is at least $-\varepsilon$. By Lemma 2(3), a bar of $\{c_f>0\}$ of height $h$ (the maximum of $c_f$ on it) has length at least $2h$ unless it touches the ends of the threshold range, and for $h>\varepsilon$ it survives as a bar of the perturbed form containing $\{c_f>\varepsilon\}$.
+
+*Proof.* Minimum and maximum are 1-Lipschitz for the sup norm, so $|a_f(x)-a'_f(x)|\le\varepsilon$ and $|b_f(x)-b'_f(x)|\le\varepsilon$ wherever they are finite (where infinite they are equal). Then $|\min(b-\theta,\theta-a)-\min(b'-\theta,\theta-a')|\le\varepsilon$ pointwise, and taking the maximum over $x$ preserves the bound. $c_f$ is a minimum of finitely many such terms (and $+\infty$ constants, which are the same for both), so it also moves by at most $\varepsilon$. The inclusions follow from Lemma 2(2). $\square$
+
+**Lemma 3 (normalisation; Proved here).** If raw rates satisfy $\|\lambda_i-\lambda'_i\|_\infty\le\delta$ and $M=\max\lambda_i>\delta$, then $\|\lambda_i/M-\lambda'_i/M'\|_\infty\le2\delta/(M-\delta)$, where $M'=\max\lambda'_i$.
+
+*Proof.* $|M-M'|\le\delta$, so $M'\ge M-\delta$, and $|\lambda/M-\lambda'/M'|\le|\lambda-\lambda'|/M'+(\lambda/M)\,|M-M'|/M'\le2\delta/M'$. $\square$
+
+**Theorem 2 (Known theorem, applied; checked numerically).** (a) For finite $X$, each $c_f$ is piecewise linear on $[\theta_{\min},1]$, so it has a well-defined 0-dimensional superlevel-set persistence diagram $\mathrm{Dgm}(c_f)$, and $d_B(\mathrm{Dgm}(c_f),\mathrm{Dgm}(c'_f))\le\|c_f-c'_f\|_\infty\le\varepsilon$ by the stability theorem of Cohen-Steiner, Edelsbrunner and Harer (*Stability of persistence diagrams*, Discrete Comput. Geom. 37, 2007), for tame functions. (b) For the Type-1 filtration (simplex $\sigma$ enters as $\theta$ decreases past $\theta^*_\sigma$, T8(b)), $d_B\le\max_\sigma|\theta^*_\sigma-\theta'^*_\sigma|\le\varepsilon$, by the same theorem in its form for filtrations of a fixed simplicial complex (the filtration is monotone because $\theta^*_\tau\ge\theta^*_\sigma$ for $\tau\subseteq\sigma$).
+
+*Implementation note.* `type1_persistence` stops at $\theta_{\min}$ and only builds simplices with $\theta^*_\sigma\ge\theta_{\min}$; classes alive at $\theta_{\min}$ are reported as dying there. That diagram equals the diagram of the filtration clipped at $\theta_{\min}$ (every value replaced by $\max(\theta^*_\sigma,\theta_{\min})$) apart from zero-length pairs, and clipping is 1-Lipschitz, so (b) applies to it; `bottleneck_distance(..., truncated=True)` compares these diagrams. Check 3: on 20 random perturbations, the bottleneck distance was at most $0.50\,\varepsilon$.
+
+## 3. Time scale and bin size
+
+The spike pipeline does not see $\tilde\lambda_i(x)$. It sees smoothed rates in time bins: counts in bins of width $b$, convolved with a Gaussian of width $s$ seconds, renormalised at the ends of each lap (`smoothed_rates`). Without spiking noise, the value at time $t$ is an average $\lambda_{i,s}(t)=\int\lambda_i(x(u))\,K_t(du)$ of the tuning curve along the path, where $K_t$ is a probability measure (binning, then the kernel, then the edge correction).
+
+**Theorem 3 (Proved here; checked numerically).**
+
+(a) *Straight runs.* If on the support of $K_t$ the path is $x(u)=x(t)+v(u-t)e$ (constant speed $v$, direction $e$), then $\lambda_{i,s}(t)=\int\lambda_i(x(t)+vye)\,K_t(t+dy)$: smoothing in time with kernel $K$ is smoothing in space, along the path, with the kernel rescaled by $v$.
+
+(b) *Gaussian fields.* On a linear track, if $\lambda_i(x)=M_i\exp(-(x-c_i)^2/2w_i^2)$ and $K_t$ is a Gaussian of width $s$ (no binning, interior times), then $\lambda_{i,s}(t)=M_i\frac{w_i}{w_i'}\exp(-(x(t)-c_i)^2/2w_i'^2)$ with $w_i'=\sqrt{w_i^2+v^2s^2}$. After normalisation, the spike field at threshold $\theta$ is the rate-map field at threshold
+$$\theta_i'=\theta^{\,1+(vs/w_i)^2},$$
+which depends on the cell.
+
+(c) *General bound.* Let $T$ be the set of bin centres, $\eta$ such that every point of $X$ is within $\eta$ of some $x(t)$, $t\in T$, $L_i$ the Lipschitz constant of $\lambda_i$, $m_1=\sup_t\int|u-t|\,K_t(du)$, $\delta_i=L_ivm_1$, and $\Delta_i=\delta_i+L_i\eta<M_i$. Then the canonical margins computed from the smoothed rates on $T$ and from $\tilde\lambda$ on $X$ satisfy
+$$|c^{(s)}_f(\theta)-c_f(\theta)|\le\max_i\frac{2\delta_i+L_i\eta}{M_i-\Delta_i}+\max_i\frac{L_i}{M_i}\,\eta .$$
+
+*Proof.* (a) Substitute $u=t+y$. (b) By (a), $\lambda_{i,s}(t)$ is the convolution of $\lambda_i$ with a Gaussian of width $vs$, evaluated at $x(t)$, and the convolution of Gaussians of widths $w_i$ and $vs$ is a Gaussian of width $w_i'$ with mass $M_iw_i\sqrt{2\pi}$ (a standard identity). Normalising removes the factor $w_i/w_i'$. Then $\{x:\exp(-(x-c)^2/2w'^2)\ge\theta\}=\{|x-c|\le w'\sqrt{2\ln(1/\theta)}\}$, which equals $\{|x-c|\le w\sqrt{2\ln(1/\theta')}\}$ exactly when $w^2\ln(1/\theta')=w'^2\ln(1/\theta)$.
+(c) $|\lambda_i(x(u))-\lambda_i(x(t))|\le L_iv|u-t|$, so $|\lambda_{i,s}(t)-\lambda_i(x(t))|\le\delta_i$. The path maximum $\max_{t\in T}\lambda_i(x(t))$ is within $L_i\eta$ of $M_i$, so the maximum $M_{i,s}$ of the smoothed rates over $T$ satisfies $|M_{i,s}-M_i|\le\Delta_i$. As in Lemma 3, $|\lambda_{i,s}(t)/M_{i,s}-\lambda_i(x(t))/M_i|\le(\delta_i+\Delta_i)/(M_i-\Delta_i)$. By Theorem 1 applied on the point set $T$, the margins from the smoothed rates and from $\tilde\lambda$ restricted to $\{x(t):t\in T\}$ differ by at most the first term. Finally, $x\mapsto\min(b_f(x)-\theta,\theta-a_f(x))$ is $\max_iL_i/M_i$-Lipschitz, so its maximum over an $\eta$-dense subset is within $\max_i(L_i/M_i)\eta$ of its maximum over $X$; the same holds for every $g_{f/k}$, hence for $c_f$. $\square$
+
+**What the check shows (check 4).** Four laps at 0.4 m/s, five Gaussian fields of widths 7–12 cm, expected (noise-free) counts in 5 ms bins. The identity (b) holds on interior bins to within 0.2% of the peak. The bound (c) holds but is loose and becomes vacuous above $s\approx0.1$ s; the actual change in the canonical margins is 0.003, 0.016, 0.076, 0.226 and 0.359 for $s=$ 0.01, 0.05, 0.1, 0.2 and 0.3 s. **So the time scale is not a small perturbation at the pipeline's default $s=0.2$ s**: by (b), with $vs=8$ cm and $w=8$ cm, the spike code at 30% of peak corresponds to the rate-map code at $0.3^2=0.09$ of peak, while narrower fields are widened more than wider ones. The example `examples/threshold_sweep_simulated.py` shows the consequence: spike-based Type-1 onsets rise with $s$.
+
+**Recommendation for W6.** Compare spike-derived relations with rate maps smoothed in space by the matching width $v s$ (or compare the two sweeps, which needs no single threshold), and report the scale. Binning adds a box of width $b$, i.e. variance $b^2/12$, so the effective spatial width is about $v\sqrt{s^2+b^2/12}$.
+
+**The two-parameter form.** Writing $c_f(\theta,s)$ for the margin of the time-domain code at threshold $\theta$ and scale $s$, Theorem 3 makes $(\theta,s)\mapsto c_f(\theta,s)$ 1-Lipschitz in $\theta$ and continuous at $s=0$ with $c_f(\theta,0)=c_f(\theta)$ (as $\eta\to0$). Whether it has a useful two-parameter persistence summary is Conjecture C3 below. The software provides the spike-side object at a grid of $(\theta,s)$: `multiscale_spike_sweep`.
+
+## 4. What can be estimated
+
+### 4.1 From spikes alone, the plug-in is wrong
+
+**Proposition 4 (Proved here; checked numerically).** Let $\hat r_i(t)$ be normalised smoothed rates from spikes, and $\hat\theta_\sigma=\max_{t\le T}\min_{i\in\sigma}\hat r_i(t)$ the plug-in critical threshold. Suppose the bins are stationary and $m$-dependent and, for some $\theta'$, $q=\Pr(\min_{i\in\sigma}\hat r_i(t)\ge\theta')>0$. Then $\Pr(\hat\theta_\sigma<\theta')\le(1-q)^{\lfloor T/(m+1)\rfloor}\to0$.
+
+*Proof.* The bins $t=1,m+2,2m+3,\dots$ are independent, there are $\lfloor T/(m+1)\rfloor$ of them at least, and $\hat\theta_\sigma<\theta'$ requires each of them to miss the event. $\square$
+
+So as recordings get longer $\hat\theta_\sigma$ converges to the top of the support of the noisy statistic, which is above $\theta^*_\sigma$ whenever background spiking can make the cells look co-active. In check 5 two cells with far-apart fields ($\theta^*=0$) and 0.5 Hz background give plug-in values 0.17, 0.23, 0.25 at 10, 40 and 160 laps. The exact sweep is for rate maps; spikes need the test-based sweep.
+
+### 4.2 From spikes alone, the test-based sweep estimates a mass-weighted threshold
+
+Now use measure. Let $\mu$ be the occupancy distribution on $X$ and define the **mass-weighted critical threshold**
+$$\theta^*_\sigma(m)=\sup\{\theta:\ \mu(U_\sigma(\theta))\ge m\},\qquad m>0,$$
+with $\theta^*_\sigma(0^+)=\lim_{m\downarrow0}\theta^*_\sigma(m)$, the essential supremum of $\min_{i\in\sigma}\tilde\lambda_i$ (at most $\theta^*_\sigma$). It is non-increasing in $m$, and it is stable: if $\|\tilde\lambda_i-\tilde\lambda'_i\|_\infty\le\varepsilon$ then $|\theta^*_\sigma(m)-\theta'^*_\sigma(m)|\le\varepsilon$ (*Proved here*: $U_\sigma(\theta+\varepsilon)\subseteq U'_\sigma(\theta)$, so for every $\theta<\theta^*_\sigma(m)-\varepsilon$ we get $\mu(U'_\sigma(\theta))\ge\mu(U_\sigma(\theta+\varepsilon))\ge m$, hence $\theta'^*_\sigma(m)\ge\theta^*_\sigma(m)-\varepsilon$; swap the roles).
+
+Model the spike code at threshold $\theta$ as in M1 of the earlier notes, with stimulus-dependent activity probabilities $s_i(x;\theta)$, and assume a **boundary layer** of width $u$ and leak $\eta$:
+$$s_i(x;\theta)\le\eta\ \text{ if }\tilde\lambda_i(x)\le\theta-u,\qquad s_i(x;\theta)\ge1-\eta\ \text{ if }\tilde\lambda_i(x)\ge\theta+u.\tag{BL}$$
+(Remark 8.1 of the earlier notes gives $\eta\le e^{-\nu u^2}$ for boxcar windows, with $\nu$ proportional to the window length times the peak rate.)
+
+**Proposition 5 (Proved here; checked numerically).** Under (BL), with $k=|\sigma|$, $p_i(\theta)=\int s_i\,d\mu$ and $\kappa$ the violation ratio of $x_\sigma$ (earlier notes, Section 0):
+
+1. If $\theta\ge\theta^*_\sigma(0^+)+u$ and $\eta<r\prod_{i\in\sigma}p_i(\theta)$, then $\kappa_{x_\sigma}(\theta)<r$, so $x_\sigma$ is accepted with probability $\to1$ (Theorem 1 of the earlier notes).
+2. If $\mu(U_\sigma(\theta+u))\,(1-\eta)^k>r\prod_{i\in\sigma}\big(\mu\{\tilde\lambda_i>\theta-u\}+\eta\big)$, then $\kappa_{x_\sigma}(\theta)>r$, so $x_\sigma$ is rejected with probability $\to1$.
+
+In particular, with $m_\theta:=r\prod_i(\mu\{\tilde\lambda_i>\theta-u\}+\eta)/(1-\eta)^k$, rejection holds whenever $\theta+u<\theta^*_\sigma(m_\theta)$. So the threshold above which spikes certify disjointness lies, in the limit of data, between $\theta^*_\sigma(m_\theta)-u$ and $\theta^*_\sigma(0^+)+u$: spikes locate a mass-weighted critical threshold, up to the boundary layer.
+
+*Proof.* (1) For $\mu$-a.e. $x$, $\min_{i\in\sigma}\tilde\lambda_i(x)\le\theta^*_\sigma(0^+)\le\theta-u$, so some $i\in\sigma$ has $s_i(x;\theta)\le\eta$, and $q_{x_\sigma}=\int\prod_\sigma s_i\,d\mu\le\eta$. Divide by $\prod p_i$. (2) On $U_\sigma(\theta+u)$ every $s_i\ge1-\eta$, so $q\ge\mu(U_\sigma(\theta+u))(1-\eta)^k$. And $s_i\le\eta$ where $\tilde\lambda_i\le\theta-u$ and $s_i\le1$ elsewhere, so $p_i\le\mu\{\tilde\lambda_i>\theta-u\}+\eta$. $\square$
+
+Check 6 evaluates $\kappa$ by integration for a logistic boundary layer and finds no violation of either bound over 273 (u, θ) pairs. Two caveats carry over from the earlier notes: the acceptance in (1) also needs enough data (Proposition 2 there: about $\ln(1/\alpha)/\pi_f$ independent bins), so at high thresholds the spike sweep stops accepting for lack of data; and with autocorrelated bins the p-values are anti-conservative (Theorem 9 there), which W1 is fixing. The SpikeSweep `type1_onset` reports the lower end of the top run of accepted thresholds, which is the empirical version of the threshold in Proposition 5.
+
+### 4.3 With position, plug-in rate maps estimate everything with margin
+
+**Proposition 6 (Proved here; uses Bernstein's inequality, Known; checked numerically).** Partition $X$ into $G$ spatial bins with occupancy times $o_g\ge o_{\min}$. Given the trajectory, assume the spikes of cell $i$ form an inhomogeneous Poisson process with rate $\lambda_i(x(t))$, and let $\bar\lambda_{ig}$ be the occupancy-weighted mean of $\lambda_i$ over the trajectory in bin $g$. Let $\hat\lambda_{ig}=N_{ig}/o_g$ (spike count over occupancy, no smoothing), $M\ge\max_{i,g}\bar\lambda_{ig}$, $\ell=\ln(2nG/\beta)$ and
+$$\delta=\frac{2\ell}{3o_{\min}}+\sqrt{\frac{2\ell M}{o_{\min}}},\qquad\varepsilon_T=\frac{2\delta}{\min_i\max_g\bar\lambda_{ig}-\delta}.$$
+With probability at least $1-\beta$, the normalised maps satisfy $\|\hat{\tilde\lambda}_i-\bar{\tilde\lambda}_i\|_\infty\le\varepsilon_T$ for all $i$. Hence, with the same probability, every bar of the PCF of the bin-averaged curves with margin above $\varepsilon_T$ is recovered by `threshold_sweep` on the estimated maps, no recovered bar lies where the true margin is below $-\varepsilon_T$, and all persistence diagrams are within $\varepsilon_T$ (Theorems 1 and 2).
+
+*Proof.* Restrictions of a Poisson process to disjoint time sets are independent Poisson variables, so $N_{ig}\sim\mathrm{Poisson}(o_g\bar\lambda_{ig})$, independent over $g$. Bernstein's inequality for a Poisson variable with mean $\mu$, $\Pr(|N-\mu|\ge t)\le2\exp(-t^2/(2(\mu+t/3)))$, with $t=o_gu$ gives $\Pr(|\hat\lambda_{ig}-\bar\lambda_{ig}|\ge u)\le2\exp(-o_gu^2/(2(\bar\lambda_{ig}+u/3)))$. The value $u=\delta$ makes the exponent at least $\ell$ (solve $o u^2=2\ell(M+u/3)$; its positive root is at most $\delta$), so a union bound over $nG$ pairs gives probability at most $\beta$ of any exceedance. Lemma 3 converts to normalised maps, with the denominator bounded below by the smallest peak. The rest is Theorems 1 and 2. $\square$
+
+**What this means in practice.** For margin $\varepsilon$ one needs roughly $M\,o_{\min}\gtrsim 8\ell/\varepsilon^2$ expected peak-rate spikes per spatial bin. With $n=50$ cells, $G=32$ bins and $\beta=0.05$, $\ell\approx11$: margin 0.3 needs about 1000 and margin 0.1 about 9000 peak spikes per bin, against roughly 75 for 40 laps at 15 Hz and 5 s of occupancy per bin. Check 7 confirms the bound is valid (it held in all of 200 runs at each occupancy) and shows it is conservative. Spatial smoothing pools bins and reduces the variance, at the price of the bias quantified in Theorem 3(b) (smoothing widens fields). Choosing the smoothing to balance the two, and replacing the union bound with a bootstrap band, are the obvious next steps (C2).
+
+The bin-averaged curves $\bar\lambda$ differ from $\lambda$ at bin centres by at most $L_i$ times the bin radius, so Theorem 1 and Lemma 3 also bound the distance to the PCF of $\lambda$ on the bin centres, and Theorem 3(c)'s last term covers the rest of $X$.
+
+## 5. What is not proved (next questions for W3)
+
+- **C1, Type-2 relations from spikes.** In the spike code the containment $U_i(\theta)\subseteq U_j(\theta)$ fails near points of $U_i(\theta)$ where $\tilde\lambda_j$ is barely above $\theta$, because the cell $j$ "drops out" there (Theorem 3(c) of the earlier notes with a $\theta$-dependent dropout). *Conjecture:* under (BL) the spike-accepted set for $x_i(1-x_j)$ lies between $\{\theta: g_f(\theta)<-u\ \text{and dropout condition}\}$ and $\{\theta:g_f(\theta)<u\}$, with a mass-weighted margin in place of $g_f$. W2's dropout-aware test is the natural partner.
+- **C2, a mass-weighted margin for every relation.** Replace the maximum in $g_f$ by an upper $\mu$-quantile, $g_f^{(m)}(\theta)=\sup\{t:\mu\{x:\min(b_f-\theta,\theta-a_f)>t\}\ge m\}$. It is again stable under sup-norm perturbations (the proof of Theorem 1 goes through for quantiles), and for Type 1 it reproduces $\theta^*_\sigma(m)$. Open: estimability from spikes for Type 2 and 3, and a confidence band for $c_f$ from rate maps that is sharper than Proposition 6 (bootstrap over laps).
+- **C3, two-parameter persistence.** $(\theta,s)\mapsto c_f(\theta,s)$ is a two-parameter family. Multiparameter persistence has no complete discrete invariant, but the fibered barcode or the rank invariant along lines would summarise it. Open whether any such summary is both stable and estimable from spikes. A simpler deliverable: for Gaussian-like fields, Theorem 3(b) suggests reparametrising by $\theta'$ per cell; whether this makes the spike sweep scale-free is checkable on CA1 (W6).
+- **Persistence with noise in the complex.** Theorem 2(b) is for the exact filtration. The spike-side filtration of Proposition 5 is defined only up to the boundary layer, and it need not be monotone in $\theta$ (the violation ratio $\kappa_{x_\sigma}(\theta)$ is not monotone in general).
+
+## 6. Audit record
+
+Self-review on 1 December 2026 (not independent: the same model wrote and reviewed these proofs), following the `mathbox:proof-audit` checklist. Edge cases checked: infinite $a_f$, $b_f$ (empty $\tau$ or $\sigma$) in Lemma 2 and Theorem 1; degree-1 relations, whose divisor is the constant 1; Type-3 divisors left out of the scanned family (Remark 2.1); the boundary of the threshold range in Theorem 2's implementation note; the endpoint conventions in Remark 2.2, where the software ignores single-point differences. Corrections during the audit: Theorem 3(c) initially compared normalisations over $X$ and over the path without the $L_i\eta$ term; Proposition 5(1) initially used $\theta^*_\sigma$ instead of the essential supremum; Proposition 6 needs the smallest *peak* in the denominator, not $M$. External results used as stated: Curto et al. 2013 Lemma 4.2; the persistence stability theorem (Cohen-Steiner, Edelsbrunner, Harer 2007); Bernstein's inequality for Poisson variables.

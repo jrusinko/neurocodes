@@ -61,19 +61,26 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: not started.* Software and math.
+*Status: first round done (PR #6, 1 Dec 2026); math stays open with C1–C3 below.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
-- [ ] Critical threshold θ*_σ for each Type-1 relation, from rate maps and from spike data; threshold intervals for Type-2 relations.
-- [ ] Persistence diagram of the Type-1 filtration and its stability check (T8b).
-- [ ] OP5: define the persistent canonical form across thresholds and bin sizes; prove a stability theorem; say which parts are estimable from spikes.
+- [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
+- [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
+- [x] OP5 first round: persistent canonical form defined via the canonical margin c_f(θ); stability theorem (sup-norm ε moves every margin by ≤ ε); time scale = spatial widening of fields (spike code at 30% with 0.2 s smoothing ≈ rate-map code at about 9%); from spikes the plug-in max is inconsistent and the test-based sweep estimates a mass-weighted θ*_σ(m); with position, rate maps estimate everything with margin above ε_T.
+- [ ] C1: Type-2 relations from spikes under a boundary layer (with W2's dropout test).
+- [ ] C2: mass-weighted margin for all relations; bootstrap confidence bands for c_f from rate maps (sharper than the union bound).
+- [ ] C3: two-parameter (threshold × time scale) persistence summary that is stable and estimable.
+- **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or compare sweeps; report each relation's margin. W7: use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: not started.* Software and math.
+*Status: first results landed (PR for `neurocodes.convexity` and [`theory/margin-certificates.md`](theory/margin-certificates.md)); open with the next questions below.* Software and math.
 
-- [ ] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex).
-- [ ] For each obstruction, the κ̂ of the relation that removed the mandatory word, and a margin certificate.
-- [ ] OP4: a confidence lower bound for the margin γ (smallest atom probability) from data.
+- [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
+- [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
+- [x] OP4: a confidence lower bound for the margin γ is impossible (Proposition A); replaced by a certificate "real unless the true code has an atom ≤ m̄" with noise-aware bounds (Theorem D) and a refutation test that catches Proposition 7 (Proposition E).
+- [ ] Sharper refutation under dropout by inverting the noise channel with W2's δ̂ (margin note, Section 8.1).
+- [ ] Resolution scale m₀ for place cells and the matching sample size; multiplicity across obstructions.
+- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044), W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 

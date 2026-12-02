@@ -1,0 +1,171 @@
+from itertools import combinations
+
+import numpy as np
+import pytest
+
+from neurocodes.algebra import PseudoMonomial, in_neural_ideal
+from neurocodes.binarize import count_spikes, interval_bins, smoothed_rates
+from neurocodes.code import NeuralCode
+from neurocodes.simulate import simulate_linear_track
+from neurocodes.threshold import (
+    PersistencePair,
+    bottleneck_distance,
+    canonical_margin,
+    complement,
+    contains,
+    intersect,
+    merge_intervals,
+    normalize_rates,
+    spike_threshold_sweep,
+    threshold_sweep,
+    type1_persistence,
+    violation_margin,
+)
+
+
+def gaussians(centers, widths, x=None):
+    x = np.linspace(0, 1, 400) if x is None else x
+    V = np.exp(-0.5 * ((x[:, None] - np.asarray(centers)) / np.asarray(widths)) ** 2)
+    return V / V.max(axis=0)
+
+
+def is_subset(a, b, tol=1e-9):
+    """Every interval of a lies inside some interval of b."""
+    return all(any(c - tol <= lo and hi <= d + tol for c, d in b) for lo, hi in a)
+
+
+def test_interval_algebra():
+    assert merge_intervals([(0.5, 0.7), (0.1, 0.3), (0.25, 0.4), (0.9, 0.9)]) == [(0.1, 0.4), (0.5, 0.7)]
+    assert complement([(0.1, 0.4), (0.5, 0.7)], 0.0, 1.0) == [(0.0, 0.1), (0.4, 0.5), (0.7, 1.0)]
+    assert complement([], 0.2, 0.3) == [(0.2, 0.3)]
+    assert intersect([(0.0, 0.5), (0.6, 1.0)], [(0.4, 0.7)]) == [(0.4, 0.5), (0.6, 0.7)]
+    assert contains([(0.1, 0.2)], 0.15) and not contains([(0.1, 0.2)], 0.25)
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_sweep_matches_canonical_form_at_each_threshold(seed):
+    rng = np.random.default_rng(seed)
+    n = 5
+    V = gaussians(rng.uniform(0.1, 0.9, n), rng.uniform(0.04, 0.2, n))
+    sw = threshold_sweep(V, max_degree=3, theta_min=0.05)
+    # brute force: minimal elements of J_C(theta) among pseudo-monomials with sigma nonempty, degree <= 3
+    candidates = [
+        PseudoMonomial(s, t)
+        for d in range(1, 4)
+        for k in range(1, d + 1)
+        for s in combinations(range(n), k)
+        for t in combinations([j for j in range(n) if j not in s], d - k)
+    ]
+    for th in rng.uniform(0.05, 1.0, 40):
+        code = NeuralCode.from_binary_matrix(V >= th)
+        in_J = {q for q in candidates if in_neural_ideal(q, code)}
+        truth = {q for q in in_J if not any(d != q and d.divides(q) for d in in_J)}
+        assert sw.canonical_form_at(th) == truth
+
+
+def test_type1_bars_are_minimal_nonface_lifetimes():
+    rng = np.random.default_rng(3)
+    V = gaussians(rng.uniform(0.1, 0.9, 5), rng.uniform(0.05, 0.15, 5))
+    sw = threshold_sweep(V, max_degree=3, theta_min=0.0)
+    crit = sw.type1_critical()
+    for b in sw.bars:
+        if b.relation_type == 1:
+            s = b.pm.sigma
+            death = min(crit[s - {i}] for i in s)
+            assert b.canonical == [(pytest.approx(crit[s]), pytest.approx(death))]
+    # every set with theta*_sigma below all its facets' values has a bar
+    for s, t in crit.items():
+        if len(s) >= 2 and t < min(crit[s - {i}] for i in s):
+            assert sw.relation(PseudoMonomial(s, ())) is not None
+
+
+def test_gaussian_containment_interval_theorem_8c():
+    ci, cj, wi, wj = 0.5, 0.53, 0.05, 0.1
+    V = gaussians([ci, cj], [wi, wj], np.linspace(0, 1, 20001))
+    sw = threshold_sweep(V, max_degree=2, theta_min=0.01)
+    bars = sw.relation(PseudoMonomial({0}, {1}))
+    crit = np.exp(-((ci - cj) ** 2) / (2 * (wj - wi) ** 2))
+    assert len(bars.holds) == 1
+    lo, hi = bars.holds[0]
+    assert lo == pytest.approx(0.01) and hi == pytest.approx(crit, abs=2e-3)
+    assert sw.relation(PseudoMonomial({1}, {0})) is None  # wider field is never inside the narrower one
+
+
+def test_margins_signs_and_stability():
+    rng = np.random.default_rng(4)
+    V = gaussians(rng.uniform(0.1, 0.9, 4), rng.uniform(0.05, 0.2, 4))
+    W = normalize_rates(np.clip(V + rng.uniform(-0.02, 0.02, V.shape), 0, None))
+    eps = float(np.abs(W - V).max())
+    sw, sw2 = threshold_sweep(V, 3, 0.05), threshold_sweep(W, 3, 0.05)
+    thetas = np.linspace(0.05, 1, 300)[1:-1]
+    pms = {b.pm for b in sw.bars} | {b.pm for b in sw2.bars}
+    for pm in pms:
+        g1, g2 = violation_margin(V, pm, thetas), violation_margin(W, pm, thetas)
+        assert np.max(np.abs(g1 - g2)) <= eps + 1e-12
+        c1, c2 = canonical_margin(V, pm, thetas), canonical_margin(W, pm, thetas)
+        assert np.max(np.abs(c1 - c2)) <= eps + 1e-12
+        # c_f > 0 inside the canonical-form set, < 0 outside it
+        bars = sw.relation(pm)
+        inside = np.array([contains(bars.canonical, t) if bars else False for t in thetas])
+        assert np.all(c1[inside] >= -1e-12) and np.all(c1[~inside] <= 1e-12)
+        assert np.all(np.abs(np.diff(c1)) <= np.diff(thetas) + 1e-12)  # 1-Lipschitz in theta
+        # Theorem 1: robust part of the original is kept, and nothing appears outside the eps-envelope
+        new = sw2.relation(pm).canonical if sw2.relation(pm) else []
+        assert is_subset(sw.robust(pm, eps), new, tol=1e-9)
+        assert is_subset(new, sw.robust(pm, -eps), tol=1e-9)
+
+
+def test_persistence_on_a_circle_has_one_loop():
+    # 8 cells with periodic (von Mises) tuning on a circle: the cover's nerve is a circle
+    phi = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    centers = np.linspace(0, 2 * np.pi, 8, endpoint=False)
+    V = np.exp(4 * (np.cos(phi[:, None] - centers) - 1))
+    V /= V.max(axis=0)
+    pd = type1_persistence(V, max_dim=1, theta_min=0.05)
+    h1 = [p for p in pd if p.dim == 1]
+    h0_ess = [p for p in pd if p.dim == 0 and p.essential]
+    assert len(h0_ess) == 1
+    assert len(h1) == 1 and h1[0].persistence > 0.3
+    # a track (interval) has no loops
+    assert not [p for p in type1_persistence(gaussians(np.linspace(0.1, 0.9, 6), [0.1] * 6), 1) if p.dim == 1]
+
+
+def test_bottleneck_distance():
+    a = [PersistencePair(0, 1.0, 0.5), PersistencePair(0, 1.0, 0.1, essential=True)]
+    b = [PersistencePair(0, 0.9, 0.55), PersistencePair(0, 0.95, 0.1, essential=True)]
+    assert bottleneck_distance(a, a) == 0
+    assert bottleneck_distance(a, b) == pytest.approx(0.1)
+    # unmatched small point goes to the diagonal
+    c = a + [PersistencePair(0, 0.6, 0.5)]
+    assert bottleneck_distance(a, c) == pytest.approx(0.05)
+    assert bottleneck_distance(a, [PersistencePair(0, 1.0, 0.5)], truncated=False) == float("inf")
+    assert bottleneck_distance(a, [PersistencePair(0, 1.0, 0.5)]) == pytest.approx(0.4)
+
+
+def test_type1_persistence_stability():
+    rng = np.random.default_rng(5)
+    V = gaussians(rng.uniform(0.1, 0.9, 7), rng.uniform(0.05, 0.15, 7))
+    for _ in range(5):
+        W = normalize_rates(np.clip(V + rng.uniform(-0.05, 0.05, V.shape), 0, None))
+        eps = float(np.abs(W - V).max())
+        d = bottleneck_distance(type1_persistence(V, 1, 0.05), type1_persistence(W, 1, 0.05))
+        assert d <= eps + 1e-12
+
+
+def test_spike_sweep_finds_disjoint_pairs():
+    sim = simulate_linear_track(n_cells=6, n_laps=30, seed=1)
+    bins, seg = interval_bins(sim.laps, 0.05, return_index=True)
+    rates = smoothed_rates(count_spikes(sim.spike_times, bins), 0.05, 0.2, seg)
+    thetas = np.arange(0.2, 0.75, 0.1)
+    ss = spike_threshold_sweep(rates, thetas, max_degree=2)
+    far = [
+        (i, j)
+        for i in range(6)
+        for j in range(i + 1, 6)
+        if abs(sim.centers[i] - sim.centers[j]) > 4 * max(sim.widths[i], sim.widths[j])
+    ]
+    assert far
+    for i, j in far:
+        onset = ss.type1_onset({i, j})
+        assert np.isfinite(onset) and onset <= 0.4
+        assert ss.intervals(PseudoMonomial({i, j}, ()))
