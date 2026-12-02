@@ -1,0 +1,144 @@
+import itertools
+import random
+
+import numpy as np
+import pytest
+
+from neurocodes import NeuralCode
+from neurocodes.dimension import (
+    Witness,
+    classify_set,
+    closure,
+    dimension_lower_bound,
+    estimate_complex,
+    helly_bound,
+    leray_number,
+    leray_number_bruteforce,
+    minimal_nonfaces,
+    reduced_betti,
+    split_code,
+    verify_witness,
+    witness_tests,
+)
+
+F = frozenset
+
+
+def test_reduced_betti_basic():
+    assert reduced_betti({F()}) == {-1: 1}
+    assert reduced_betti(closure([{0, 1, 2}])) == {}
+    assert reduced_betti(closure([{0, 1}, {1, 2}, {0, 2}])) == {1: 1}
+    octa = closure([set(c) for c in itertools.product([0, 1], [2, 3], [4, 5])])
+    assert reduced_betti(octa) == {2: 1}
+    assert reduced_betti(closure([{0}, {1}])) == {0: 1}
+
+
+@pytest.mark.parametrize(
+    "gens,leray,helly",
+    [
+        ([{0, 1, 2}], 0, 0),
+        ([{0, 1}, {1, 2}, {0, 2}], 2, 2),
+        ([{0, 1}, {1, 2}, {2, 3}, {3, 0}], 2, 1),
+        ([{0, 1}, {1, 2}, {2, 3}], 1, 1),
+        ([set(c) for c in itertools.combinations(range(4), 3)], 3, 3),
+    ],
+)
+def test_leray_and_helly(gens, leray, helly):
+    cx = closure(gens)
+    assert leray_number(cx).leray == leray
+    assert leray_number_bruteforce(cx) == leray
+    assert helly_bound(cx) == helly
+
+
+def test_leray_links_matches_bruteforce_and_restrictions_are_lower_bounds():
+    rnd = random.Random(3)
+    for _ in range(150):
+        n = rnd.randint(3, 6)
+        cx = closure([set(rnd.sample(range(n), rnd.randint(1, min(n, 4)))) for _ in range(rnd.randint(1, 7))])
+        true = leray_number_bruteforce(cx)
+        assert leray_number(cx).leray == true
+        assert leray_number(cx, cap=2, max_link_of=1).leray <= min(true, 2)
+
+
+def test_minimal_nonfaces():
+    cx = closure([{0, 1}, {1, 2}, {0, 2}, {2, 3}])
+    assert minimal_nonfaces(cx) == {F({0, 1, 2}), F({0, 3}), F({1, 3})}
+
+
+def _sample(fields_fn, n_points, T, eps, dlt, seed):
+    """Bit-flip observations (model M1) of fields given as a (points x cells) indicator matrix."""
+    rng = np.random.default_rng(seed)
+    ind = fields_fn
+    x = rng.integers(0, ind.shape[0], T)
+    s = ind[x] * (1 - dlt) + (1 - ind[x]) * eps
+    return NeuralCode.from_binary_matrix(rng.random(s.shape) < s)
+
+
+def _ring_of_intervals():
+    """Four arcs covering a circle, each overlapping its neighbours: the nerve is a 4-cycle."""
+    t = (np.arange(400) + 0.5) / 400
+    arcs = [((t - c) % 1.0 < 0.3) for c in (0.0, 0.25, 0.5, 0.75)]
+    return np.column_stack(arcs).astype(float)
+
+
+def test_estimate_complex_recovers_cycle_and_bound_two():
+    code = _sample(_ring_of_intervals(), 400, 20000, 0.01, 0.1, 0)
+    est = estimate_complex(code, 0.3, max_size=4)
+    edges = sorted(tuple(sorted(f)) for f in est.faces if len(f) == 2)
+    assert edges == [(0, 1), (0, 3), (1, 2), (2, 3)]
+    assert F({0, 2}) in est.nonfaces and F({1, 3}) in est.nonfaces
+    wit = est.witnesses()
+    assert any(w.kind == "chordless cycle" and set(w.vertices) == {0, 1, 2, 3} for w in wit)
+    rep = dimension_lower_bound(code, (0.2, 0.3))
+    assert [r.bound for r in rep] == [2, 2]
+
+
+def test_interval_code_gives_bound_one():
+    x = (np.arange(500) + 0.5) / 500
+    ind = np.column_stack([(x > a) & (x < a + 0.25) for a in np.linspace(0, 0.75, 7)]).astype(float)
+    code = _sample(ind, 500, 20000, 0.01, 0.1, 1)
+    assert [r.bound for r in dimension_lower_bound(code, (0.2, 0.3, 0.5))] == [1, 1, 1]
+
+
+def test_independent_cells_give_no_witness():
+    rng = np.random.default_rng(2)
+    code = NeuralCode.from_binary_matrix(rng.random((20000, 6)) < 0.2)
+    est = estimate_complex(code, 0.3, max_size=4)
+    assert not est.nonfaces
+    assert dimension_lower_bound(code, (0.3,))[0].bound == 0
+
+
+def test_holdout_confirms_real_witness():
+    ind = _ring_of_intervals()
+    rng = np.random.default_rng(4)
+    x = rng.integers(0, ind.shape[0], 40000)
+    s = ind[x] * 0.9 + (1 - ind[x]) * 0.01
+    B = rng.random(s.shape) < s
+    search, hold = split_code(B, 0.5, gap=10)
+    rep = dimension_lower_bound(search, (0.3,), holdout=hold)[0]
+    assert rep.bound == 2 and rep.n_chordless_cycles >= 1
+    w = Witness("chordless cycle", (0, 1, 2, 3), 2)
+    assert verify_witness(w, hold, 0.3, 1e-3)
+    assert not verify_witness(Witness("chordless cycle", (0, 2, 1, 3), 2), hold, 0.3, 1e-3)
+
+
+def test_witness_tests_shapes():
+    assert len(witness_tests(Witness("empty simplex", (0, 1, 2), 2))) == 4
+    assert len(witness_tests(Witness("chordless cycle", (0, 1, 2, 3, 4), 2))) == 10
+    tests = witness_tests(Witness("octahedron", (0, 1, 2, 3, 4, 5), 3))
+    assert len(tests) == 3 + 12 + 8
+
+
+def test_classify_set_verdicts():
+    rng = np.random.default_rng(5)
+    a = rng.random(10000) < 0.3
+    b = rng.random(10000) < 0.3
+    code = NeuralCode.from_binary_matrix(np.column_stack([a, a, b & ~a]))
+    assert classify_set(code, {0, 1}) == "face"
+    assert classify_set(code, {0, 2}) == "nonface"
+
+
+def test_baseline_validation():
+    code = NeuralCode.from_binary_matrix(np.eye(3, dtype=bool))
+    with pytest.raises(ValueError):
+        estimate_complex(code, baseline="nope")

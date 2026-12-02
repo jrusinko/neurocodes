@@ -219,11 +219,25 @@ def helly_bound(faces) -> int:
 
 # ------------------------------------------------------------- estimation
 @dataclass
+class Witness:
+    """An induced subcomplex ``Δ[W]`` with known homology, every set of which was decided by a test."""
+
+    kind: str  # "empty simplex", "chordless cycle" or "octahedron"
+    vertices: tuple
+    bound: int  # the witness shows L(Δ) >= bound, hence embedding dimension >= bound
+
+    def describe(self, labels=None) -> str:
+        names = [labels[i] if labels is not None else i for i in self.vertices]
+        return f"{self.kind} on {names}: dimension >= {self.bound}"
+
+
+@dataclass
 class EstimatedComplex:
     """Co-activity complex estimated from a code with counts.
 
     ``faces`` is a simplicial complex: certified faces, plus (when
-    ``undetermined_as_face``) undetermined candidates.
+    ``undetermined_as_face``) undetermined candidates.  ``certified`` holds the
+    faces that passed the face test (and the vertices).
     """
 
     faces: set[Face]
@@ -231,21 +245,102 @@ class EstimatedComplex:
     undetermined: set[Face]  # candidates the data cannot decide
     stats: dict = field(default_factory=dict)  # σ -> (observed, expected)
     params: dict = field(default_factory=dict)
+    certified: set[Face] = field(default_factory=set)
 
     @property
     def dimension(self) -> int:
         return max(len(f) for f in self.faces) - 1
 
     def leray(self, cap: int | None = 4, max_link_of: int | None = 3) -> LerayResult:
+        """Leray number of ``faces`` (fragile: one misjudged set can create a high-dimensional sphere)."""
         return leray_number(self.faces, cap, max_link_of)
 
     def helly(self) -> int:
-        """Helly bound from certified non-faces whose facets are all faces."""
-        return max((len(s) - 1 for s in self.nonfaces if all(s - {i} in self.faces for i in s)), default=0)
+        """Helly bound from certified non-faces whose facets are all certified faces."""
+        return max((w.bound for w in self.witnesses(max_cycle=0, octahedra=False)), default=0)
 
     def f_vector(self) -> list[int]:
         c = Counter(len(f) for f in self.faces if f)
         return [c[k] for k in range(1, max(c, default=0) + 1)]
+
+    def witnesses(self, max_cycle: int = 6, octahedra: bool = True, limit: int = 1000) -> list[Witness]:
+        r"""Small induced subcomplexes, decided entirely by tests, that bound the dimension from below.
+
+        * **empty simplex**: a certified non-face σ all of whose facets are
+          certified faces; ``Δ[σ]`` is a (|σ|-2)-sphere, so ``L >= |σ| - 1``
+          (the Helly bound).
+        * **chordless cycle** ``v_1 … v_k`` (4 <= k <= ``max_cycle``): consecutive
+          pairs certified faces, all other pairs certified non-faces.  ``Δ[W]``
+          is a circle, so ``L >= 2``.  Impossible for intervals on a line.
+        * **octahedron**: six vertices in three certified non-face pairs, all
+          other pairs and all eight triangles certified faces.  ``Δ[W]`` is a
+          2-sphere, so ``L >= 3``.
+
+        Unlike :meth:`leray`, a witness only uses sets that were decided, so
+        undetermined sets cannot create it.
+        """
+        cert = self.certified
+        out: list[Witness] = []
+        for sg in self.nonfaces:
+            if len(sg) >= 3 and all(sg - {i} in cert for i in sg):
+                out.append(Witness("empty simplex", tuple(sorted(sg)), len(sg) - 1))
+        nonedge = {f for f in self.nonfaces if len(f) == 2}
+        adj: dict[int, set[int]] = {}
+        for f in cert:
+            if len(f) == 2:
+                u, v = tuple(f)
+                adj.setdefault(u, set()).add(v)
+                adj.setdefault(v, set()).add(u)
+
+        def nonadj(u, v):
+            return frozenset((u, v)) in nonedge
+
+        n_cycles = 0
+        if max_cycle >= 4:
+            seen = set()
+            for start in sorted(adj):
+                # induced paths start < ... with all internal vertices > start, closed back to start
+                stack = [(start, [start])]
+                while stack and n_cycles < limit:
+                    v, path = stack.pop()
+                    for w in adj[v]:
+                        if w <= start or w in path:
+                            continue
+                        # w must be non-adjacent (certified) to every path vertex except v (and possibly start)
+                        inner = path[1:-1]
+                        if not all(nonadj(w, u) for u in inner):
+                            continue
+                        newp = path + [w]
+                        k = len(newp)
+                        if k >= 4 and start in adj[w]:
+                            key = frozenset(newp)
+                            if key not in seen:
+                                seen.add(key)
+                                out.append(Witness("chordless cycle", tuple(newp), 2))
+                                n_cycles += 1
+                            continue
+                        if k < max_cycle and (k < 3 or nonadj(w, start)):
+                            stack.append((w, newp))
+        if octahedra:
+            pairs = sorted(tuple(sorted(f)) for f in nonedge)
+            pair_set = set(pairs)
+            found = 0
+            for a, b in pairs:
+                common = adj.get(a, set()) & adj.get(b, set())
+                for c, d in pairs:
+                    if (c, d) <= (a, b) or c not in common or d not in common:
+                        continue
+                    common2 = common & adj.get(c, set()) & adj.get(d, set())
+                    for e in common2:
+                        for f in common2:
+                            if e < f and (e, f) in pair_set and (e, f) > (c, d):
+                                tris = [frozenset((x, y, z)) for x in (a, b) for y in (c, d) for z in (e, f)]
+                                if all(t in cert for t in tris):
+                                    out.append(Witness("octahedron", (a, b, c, d, e, f), 3))
+                                    found += 1
+                    if found >= limit:
+                        break
+        return out
 
 
 def _upper_tail(k: int, mu: float) -> float:
@@ -289,7 +384,7 @@ def estimate_complex(
     ``min_rate`` drops neurons active in fewer than that fraction of observations.
     Consistency (Theorem E1 of the note): under the observation model M1 the
     output converges to the population complex ``Δ_r = {σ : ν_ρ > r ∀ ρ ⊆ σ}``.
-    
+
     """
     T = code.total
     if T == 0:
@@ -309,6 +404,7 @@ def estimate_complex(
     faces: set[Face] = {frozenset()} | {frozenset([i]) for i in verts}
     nonfaces: set[Face] = set()
     undetermined: set[Face] = set()
+    certified: set[Face] = {frozenset()} | {frozenset([i]) for i in verts}
     stats: dict = {}
     count = {frozenset([i]): p[i] * T for i in verts}  # O_σ for every face seen so far
     level = [frozenset([i]) for i in verts]
@@ -355,6 +451,7 @@ def estimate_complex(
                 nonfaces.add(c)
             elif o > r * e and _upper_tail(o, r * e) <= alpha:
                 faces.add(c)
+                certified.add(c)
                 new_level.append(c)
             else:
                 undetermined.add(c)
@@ -363,20 +460,91 @@ def estimate_complex(
                     new_level.append(c)
         level = new_level
     params = dict(
-        max_ratio=max_ratio, alpha=alpha, max_size=max_size, undetermined_as_face=undetermined_as_face, baseline=baseline
+        max_ratio=max_ratio,
+        alpha=alpha,
+        max_size=max_size,
+        undetermined_as_face=undetermined_as_face,
+        baseline=baseline,
     )
-    return EstimatedComplex(faces, nonfaces, undetermined, stats, params)
+    return EstimatedComplex(faces, nonfaces, undetermined, stats, params, certified)
+
+
+def _count(code: NeuralCode, sigma: frozenset) -> int:
+    return sum(k for w, k in code.counts.items() if sigma <= w)
+
+
+def classify_set(code: NeuralCode, sigma, max_ratio: float = 0.2, alpha: float = 1e-3, baseline: str = "facets") -> str:
+    """Verdict of the tests of :func:`estimate_complex` for one set: "face", "nonface" or "undetermined"."""
+    sigma = frozenset(sigma)
+    T = code.total
+    if len(sigma) < 2:
+        return "face" if _count(code, sigma) > 0 else "undetermined"
+    o = _count(code, sigma)
+    p = {i: _count(code, frozenset([i])) / T for i in sigma}
+    if baseline == "facets":
+        e = sum(p[i] * _count(code, sigma - {i}) for i in sigma) / len(sigma)
+    else:
+        e = T * float(np.prod(list(p.values())))
+    if e > 0 and o <= max_ratio * e and _poisson_cdf(o, e) <= alpha:
+        return "nonface"
+    if o > max_ratio * e and _upper_tail(o, max_ratio * e) <= alpha:
+        return "face"
+    return "undetermined"
+
+
+def witness_tests(w: Witness) -> list[tuple[frozenset, str]]:
+    """The sets a witness relies on, with the verdict each must get."""
+    v = w.vertices
+    if w.kind == "empty simplex":
+        sg = frozenset(v)
+        return [(sg, "nonface")] + [(sg - {i}, "face") for i in sg]
+    if w.kind == "chordless cycle":
+        k = len(v)
+        out = []
+        for a in range(k):
+            for b in range(a + 1, k):
+                adj = b == a + 1 or (a == 0 and b == k - 1)
+                out.append((frozenset((v[a], v[b])), "face" if adj else "nonface"))
+        return out
+    if w.kind == "octahedron":
+        pairs = [(v[0], v[1]), (v[2], v[3]), (v[4], v[5])]
+        out = [(frozenset(pr), "nonface") for pr in pairs]
+        for a, b in combinations(pairs, 2):
+            out += [(frozenset((x, y)), "face") for x in a for y in b]
+        out += [(frozenset((x, y, z)), "face") for x in pairs[0] for y in pairs[1] for z in pairs[2]]
+        return out
+    raise ValueError(w.kind)
+
+
+def _evidence(est: EstimatedComplex, w: Witness, r: float) -> float:
+    """Strength of a witness on the search data: the smallest -log p-value among its tests."""
+    worst = math.inf
+    for sg, want in witness_tests(w):
+        o, e = est.stats.get(sg, (None, None))
+        if o is None:
+            return 0.0
+        pv = _poisson_cdf(o, e) if want == "nonface" else _upper_tail(o, r * e)
+        worst = min(worst, -math.log(max(pv, 1e-300)))
+    return worst
+
+
+def verify_witness(w: Witness, holdout: NeuralCode, max_ratio: float, alpha: float, baseline: str = "facets") -> bool:
+    """True if every set of the witness gets the required verdict on held-out data."""
+    return all(classify_set(holdout, s, max_ratio, alpha, baseline) == want for s, want in witness_tests(w))
 
 
 @dataclass
 class DimensionReport:
     max_ratio: float
-    leray: int
+    bound: int  # max over decided witnesses: the reported lower bound
     helly: int
+    n_chordless_cycles: int
+    n_octahedra: int
+    leray: int  # Leray number of the estimated complex (undetermined filled in), capped
+    leray_if_undetermined_dropped: int
     n_faces: int
     n_undetermined: int
-    leray_if_undetermined_dropped: int
-    witness: list
+    examples: list
 
     def as_dict(self) -> dict:
         return dict(self.__dict__)
@@ -386,29 +554,101 @@ def dimension_lower_bound(
     code: NeuralCode,
     max_ratios=(0.1, 0.2, 0.3, 0.5),
     alpha: float = 1e-3,
-    max_size: int | None = None,
+    max_size: int | None = 4,
     min_rate: float = 0.0,
     baseline: str = "facets",
+    max_cycle: int = 6,
+    leray: bool = False,
     cap: int | None = 4,
     max_link_of: int | None = 3,
+    holdout: NeuralCode | None = None,
+    max_verify: int = 20,
 ) -> list[DimensionReport]:
-    """Leray and Helly lower bounds on the embedding dimension, for several thresholds ``r``.
+    """Lower bounds on the embedding dimension of convex receptive fields, for several thresholds ``r``.
 
-    A bound that holds across the grid of ``r`` is the one to report: small
-    atoms (tiny overlaps of several fields) can push a single ``r`` above the
-    true dimension (Proposition E4 of the note).  ``leray_if_undetermined_dropped``
-    recomputes the Leray number treating undetermined sets as non-faces; when
-    it differs from ``leray`` the data cannot settle the bound.
+    ``bound`` is the largest bound among *decided witnesses* (empty simplices,
+    chordless cycles, octahedra; see :meth:`EstimatedComplex.witnesses`).  It
+    is the number to report.  ``leray`` is the Leray number of the whole
+    estimated complex, computed twice (undetermined sets as faces, and as
+    non-faces); it is an upper reference only, because a single misjudged set
+    can create a high-dimensional sphere (Section E5 of the note).  A bound
+    that holds across the grid of ``r`` is more trustworthy than one at a
+    single ``r`` (small atoms, Proposition E4).
+
+    ``max_size`` limits the sets tested; witnesses of bound <= 3 use sets of
+    at most 4 neurons, and with sparse firing larger sets are mostly
+    untestable anyway.  ``leray=True`` adds the whole-complex Leray number
+    (expensive, and only meaningful with ``max_size=None``).
+
+    ``holdout``: a second code on the same neurons from separate (held-out)
+    bins, e.g. from :func:`split_code`.  Witnesses are then *found* on ``code``
+    and *confirmed* on ``holdout``: for each bound level, the ``max_verify``
+    witnesses with the strongest evidence on ``code`` are re-tested, each test
+    at level ``alpha / (number of tests at that level)``, and only confirmed
+    witnesses count.  This removes the selection bias of searching many
+    candidate witnesses on the same data; with independent bins, a false
+    witness at a given level survives with probability at most ``alpha``.
     """
     out = []
     for r in max_ratios:
         est = estimate_complex(code, r, alpha, max_size, True, min_rate, baseline)
-        lr = est.leray(cap, max_link_of)
-        if est.undetermined:
-            est2 = estimate_complex(code, r, alpha, max_size, False, min_rate, baseline)
-            l2 = est2.leray(cap, max_link_of).leray
-        else:
-            l2 = lr.leray
-        wit = [code.labels[i] for i in sorted(lr.witness_face)]
-        out.append(DimensionReport(r, lr.leray, est.helly(), len(est.faces) - 1, len(est.undetermined), l2, wit))
+        wit = est.witnesses(max_cycle=max_cycle)
+        if holdout is not None:
+            confirmed = []
+            for b in sorted({w.bound for w in wit}, reverse=True):
+                level = sorted((w for w in wit if w.bound == b), key=lambda w: -_evidence(est, w, r))[:max_verify]
+                n_tests = max(1, sum(len(witness_tests(w)) for w in level))  # Bonferroni within the level
+                confirmed += [w for w in level if verify_witness(w, holdout, r, alpha / n_tests, baseline)]
+            wit = confirmed
+        helly = max((w.bound for w in wit if w.kind == "empty simplex"), default=0)
+        # a certified non-face pair is two disjoint fields: Δ[{i,j}] is two points, so L >= 1
+        bound = max([int(any(len(f) == 2 for f in est.nonfaces))] + [w.bound for w in wit])
+        l1 = l2 = -1
+        if leray:
+            l1 = est.leray(cap, max_link_of).leray
+            l2 = l1
+            if est.undetermined:
+                l2 = estimate_complex(code, r, alpha, max_size, False, min_rate, baseline).leray(cap, max_link_of).leray
+        top = sorted(wit, key=lambda w: -w.bound)[:3]
+        out.append(
+            DimensionReport(
+                r,
+                bound,
+                helly,
+                sum(w.kind == "chordless cycle" for w in wit),
+                sum(w.kind == "octahedron" for w in wit),
+                l1,
+                l2,
+                len(est.faces) - 1,
+                len(est.undetermined),
+                [w.describe(code.labels) for w in top],
+            )
+        )
     return out
+
+
+def split_code(
+    B: np.ndarray, fraction: float = 0.5, gap: int = 0, labels=None, block: int | None = None
+) -> tuple[NeuralCode, NeuralCode]:
+    """Split a (bins x neurons) 0/1 matrix in time into a search part and a holdout part.
+
+    Without ``block``: the first ``fraction`` of the bins is for finding
+    witnesses, the rest (after dropping ``gap`` bins, at least the episode
+    length) for confirming them.  With ``block``: consecutive blocks of
+    ``block`` bins alternate between the parts (the first ``gap`` bins of each
+    block are dropped), which keeps slow drift of the fields out of the
+    comparison.
+    """
+    B = np.asarray(B).astype(bool)
+    if block is None:
+        cut = int(round(fraction * len(B)))
+        if not 0 < cut < len(B) - gap:
+            raise ValueError("both parts must be nonempty")
+        return NeuralCode.from_binary_matrix(B[:cut], labels), NeuralCode.from_binary_matrix(B[cut + gap :], labels)
+    idx = np.arange(len(B))
+    k, pos = idx // block, idx % block
+    keep = pos >= gap
+    a, b = keep & (k % 2 == 0), keep & (k % 2 == 1)
+    if not a.any() or not b.any():
+        raise ValueError("both parts must be nonempty")
+    return NeuralCode.from_binary_matrix(B[a], labels), NeuralCode.from_binary_matrix(B[b], labels)
