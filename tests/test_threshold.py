@@ -211,3 +211,26 @@ def test_bootstrap_band_shrinks_with_laps():
     sweep = threshold_sweep(bands[1].values, 2)
     cert = bands[1].certified(sweep)
     assert PseudoMonomial({0, 2}, ()) in {pm for pm, _ in cert}  # far-apart fields are certified disjoint
+
+
+def test_containment_sweep_removes_dropout_barrier():
+    from neurocodes.binarize import bin_centers, sample_at
+    from neurocodes.place import rate_maps
+    from neurocodes.threshold import containment_sweep, field_reference_at
+
+    sim = simulate_linear_track(
+        n_cells=3, n_laps=60, seed=4, lap_dropout=0.35, centers=[0.78, 0.8, 1.3], widths=[0.05, 0.11, 0.08]
+    )
+    bins, seg = interval_bins(sim.laps, 0.05, return_index=True)
+    counts = count_spikes(sim.spike_times, bins)
+    pos = sample_at(sim.times, sim.positions, bin_centers(bins))
+    maps = rate_maps(counts, pos, 0.05, [np.linspace(0, 1.6, 33)])
+    rates = smoothed_rates(counts, 0.05, 0.1, seg)
+    thetas = np.arange(0.2, 0.75, 0.1)
+    cs = containment_sweep(rates, thetas, field_reference_at(maps, pos, 0.1), seg, n_boot=100)
+    # U_0 ⊆ U_1 is true at every threshold here; 35% lap dropout defeats the plain ratio everywhere
+    assert cs.accepted[0, 1].all()
+    assert not cs.plain_ok()[0, 1].any()
+    assert cs.intervals(0, 1) == [(pytest.approx(thetas[0]), pytest.approx(thetas[-1]))]
+    # the wide field is never inside the narrow one, and far-apart fields are never nested
+    assert not cs.accepted[1, 0].any() and not cs.accepted[0, 2].any()

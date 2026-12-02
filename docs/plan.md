@@ -63,12 +63,12 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: round 1 merged (PR #6, 1 Dec 2026); round 2 (C2) in review (2 Dec 2026); math stays open with C1 and C3.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: rounds 1–2 merged (PRs #6, #13); round 3 (C1) in review (2 Dec 2026); math stays open with C3 and B1.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
 - [x] OP5 first round: persistent canonical form defined via the canonical margin c_f(θ); stability theorem (sup-norm ε moves every margin by ≤ ε); time scale = spatial widening of fields (spike code at 30% with 0.2 s smoothing ≈ rate-map code at about 9%); from spikes the plug-in max is inconsistent and the test-based sweep estimates a mass-weighted θ*_σ(m); with position, rate maps estimate everything with margin above ε_T.
-- [ ] C1: Type-2 relations from spikes under a boundary layer (with W2's dropout test).
+- [x] C1: Type-2 relations from spikes across thresholds (`containment_sweep` runs W2's dropout-corrected test at each threshold; Proposition 8: accepted where the rate maps' containment has margin u, whatever the dropout, rejected where violations have mass above m_θ; plain ratio stays ≥ δ_j/(1 − p_j)). Shared dropout across thresholds is not covered by the proof.
 - [x] C2: mass-weighted margin for all relations (`mass_canonical_margin`, Proposition 7: stable in the tuning curves and in the occupancy); lap-bootstrap band for rate maps (`bootstrap_band`, 90% coverage in simulation, width 0.14 at 40 laps) with certified relations.
 - [ ] B1: prove consistency of the lap bootstrap for the sup-norm error of normalised rate maps.
 - [ ] C3: two-parameter (threshold × time scale) persistence summary that is stable and estimable.

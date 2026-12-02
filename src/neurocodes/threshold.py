@@ -761,3 +761,104 @@ def bootstrap_band(
         Vb = norm_values(rate_maps(counts[rows], pos[rows], bin_duration, edges, smooth_bins=smooth_bins))
         errs[k] = np.nanmax(np.abs(Vb - V))
     return BootstrapBand(V, weights / weights.sum(), float(np.quantile(errs, level)), errs, level)
+
+
+# ------------------------------------- containment across thresholds (C1)
+@dataclass
+class ContainmentSweep:
+    """W2's dropout-aware containment test run at each threshold of a grid.
+
+    Arrays are (n, n, len(thetas)): row *i*, column *j* is ``U_i ⊆ U_j``.
+    ``kappa`` is the dropout-corrected ratio κ̃, ``kappa_raw`` the plain ratio
+    ``P(j off | i on) / (1 - p_j)``; ``accepted`` and ``certified`` are as in
+    :class:`neurocodes.dropout.ContainmentTable`.
+    """
+
+    thetas: np.ndarray
+    kappa: np.ndarray
+    kappa_raw: np.ndarray
+    accepted: np.ndarray
+    certified: np.ndarray
+    params: dict = field(default_factory=dict)
+
+    def intervals(self, i: int, j: int, which: str = "accepted") -> Intervals:
+        """Runs of grid thresholds where ``U_i ⊆ U_j`` was accepted (or certified), as ``(first, last)``."""
+        m = (self.accepted if which == "accepted" else self.certified)[i, j]
+        out, start = [], None
+        for k, ok in enumerate(m):
+            if ok and start is None:
+                start = k
+            if (not ok or k == len(m) - 1) and start is not None:
+                end = k if ok else k - 1
+                out.append((float(self.thetas[start]), float(self.thetas[end])))
+                start = None
+        return out
+
+    def plain_ok(self, max_ratio: float | None = None) -> np.ndarray:
+        """Where the *plain* ratio is below ``max_ratio`` (the large-sample acceptance rule of the plain test)."""
+        r = self.params.get("max_ratio", 0.3) if max_ratio is None else max_ratio
+        with np.errstate(invalid="ignore"):
+            return np.nan_to_num(self.kappa_raw, nan=np.inf) <= r
+
+
+def field_reference_at(maps, positions: np.ndarray, offset: float = 0.1):
+    """Reference bins for each threshold: bins whose position lies in the rate-map field at ``theta + offset``.
+
+    Returns a function ``theta -> (time bins, cells)`` boolean array.  Choosing
+    the reference field a little *inside* the threshold (``offset > 0``) keeps
+    the dropout estimate away from the field's boundary layer
+    (docs/theory/persistent-canonical-form.md, Proposition 8).
+    """
+    from .pipeline import field_reference
+
+    n = maps.rates.shape[0]
+    rates = np.nan_to_num(maps.rates)
+    peaks = rates.reshape(n, -1).max(axis=1)
+    norm = rates / np.where(peaks > 0, peaks, 1).reshape(-1, *([1] * (rates.ndim - 1)))
+
+    def ref(theta: float) -> np.ndarray:
+        fields = (norm >= min(theta + offset, 1.0)) & maps.visited[None]
+        return field_reference(fields, maps.edges, positions)
+
+    return ref
+
+
+def containment_sweep(
+    rates: np.ndarray,
+    thetas: Sequence[float],
+    reference_at,
+    groups: np.ndarray,
+    keep: np.ndarray | None = None,
+    peak_percentile: float = 99.0,
+    **test_params,
+) -> ContainmentSweep:
+    """Dropout-aware pairwise containment test (:func:`neurocodes.dropout.containment_test`) at each threshold.
+
+    Parameters
+    ----------
+    rates: (time bins, neurons) smoothed rates; neuron *i* is active at threshold
+        ``theta`` when its rate is at least ``theta`` times its own peak.
+    thetas: threshold grid.
+    reference_at: function ``theta -> (time bins, neurons)`` reference bins
+        (e.g. :func:`field_reference_at`), or a fixed array used at every threshold.
+    groups: lap or trial id per time bin.
+    keep: optional mask of time bins to analyse (e.g. bins with known position).
+    test_params: passed to ``containment_test`` (``max_ratio``, ``alpha``, ``n_boot``, ...).
+    """
+    from .dropout import containment_test
+
+    thetas = np.asarray(thetas, dtype=float)
+    keep = np.ones(len(rates), dtype=bool) if keep is None else np.asarray(keep, dtype=bool)
+    groups = np.asarray(groups)[keep]
+    n = rates.shape[1]
+    shape = (n, n, len(thetas))
+    K, KR = np.full(shape, np.nan), np.full(shape, np.nan)
+    A, C = np.zeros(shape, dtype=bool), np.zeros(shape, dtype=bool)
+    params: dict = {}
+    for k, th in enumerate(thetas):
+        active = binarize_rates(rates, th, peak_percentile)[keep]
+        ref = reference_at(th) if callable(reference_at) else np.asarray(reference_at, dtype=bool)
+        tab = containment_test(active, np.asarray(ref, dtype=bool)[keep], groups=groups, **test_params)
+        K[..., k], KR[..., k], A[..., k], C[..., k] = tab.kappa, tab.kappa_raw, tab.accepted, tab.certified
+        params = tab.params
+    return ContainmentSweep(thetas, K, KR, A, C, params)
