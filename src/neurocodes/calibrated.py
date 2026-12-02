@@ -151,8 +151,61 @@ def _poisson_p(k: float, E: float) -> float:
     return _poisson_cdf(k, E)
 
 
-def thinned_p(A: np.ndarray, sigma, tau, spacing: int, offset: int = 0) -> tuple[float, float, float]:
-    """Poisson p-value on every ``spacing``-th bin; returns (p, O_thin, E_thin)."""
+# ------------------------------------------------- exact conditional laws (Theorem 15)
+def _log_factorials(n: int) -> np.ndarray:
+    return np.concatenate([[0.0], np.cumsum(np.log(np.arange(1, n + 1)))])
+
+
+def _hyper_pmf(T: int, K: int, n: int, lf: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Support and pmf of |S cap B| for a uniform n-subset S of [T] and a fixed K-subset B."""
+    ks = np.arange(max(0, n + K - T), min(K, n) + 1)
+    logp = (lf[K] - lf[ks] - lf[K - ks]) + (lf[T - K] - lf[n - ks] - lf[T - K - n + ks]) - (lf[T] - lf[n] - lf[T - n])
+    return ks, np.exp(logp)
+
+
+def hyper_cdf(k: float, T: int, K: int, n: int, lf: np.ndarray | None = None) -> float:
+    """P(Hypergeometric <= k): |S cap B| <= k for a uniform n-subset S of [T] and |B| = K (Fisher's exact tail)."""
+    lf = _log_factorials(T) if lf is None else lf
+    ks, pm = _hyper_pmf(int(T), int(K), int(n), lf)
+    return float(min(1.0, pm[ks <= k].sum()))
+
+
+def intersection_cdf(k: float, T: int, sizes) -> float:
+    """P(|S_1 cap ... cap S_d| <= k) for independent uniform subsets of [T] with the given sizes.
+
+    This is the law of the violation count given the margins under i.i.d.
+    bins and independent factors (Theorem 10, Step 1).  Computed by the
+    recursion of Step 2: |X_{j+1}| given |X_j| = M is hypergeometric.
+    """
+    sizes = sorted(int(x) for x in sizes)
+    T = int(T)
+    if sizes[0] == 0:
+        return 1.0
+    lf = _log_factorials(T)
+    dist = np.zeros(sizes[0] + 1)
+    dist[sizes[0]] = 1.0
+    for n in sizes[1:-1]:
+        new = np.zeros(sizes[0] + 1)
+        for M in np.flatnonzero(dist > 1e-300):
+            ks, pm = _hyper_pmf(T, int(M), n, lf)
+            new[ks] += dist[M] * pm
+        dist = new
+    n = sizes[-1]
+    total = 0.0
+    for M in np.flatnonzero(dist > 1e-300):
+        ks, pm = _hyper_pmf(T, int(M), n, lf)
+        total += dist[M] * pm[ks <= k].sum()
+    return float(min(1.0, total))
+
+
+def thinned_p(
+    A: np.ndarray, sigma, tau, spacing: int, offset: int = 0, exact: bool = True
+) -> tuple[float, float, float]:
+    """p-value on every ``spacing``-th bin; returns (p, O_thin, E_thin).
+
+    ``exact``: the exact conditional tail given the margins (Fisher's exact
+    test for two factors; Theorem 15), otherwise the Poisson bound of Theorem 10.
+    """
     B = A[offset::spacing]
     Tt = len(B)
     if Tt == 0:
@@ -160,6 +213,8 @@ def thinned_p(A: np.ndarray, sigma, tau, spacing: int, offset: int = 0) -> tuple
     cols = _columns(B, sigma, tau)
     k = float(np.logical_and.reduce(cols).sum())
     E = Tt * float(np.prod([c.mean() for c in cols]))
+    if exact:
+        return intersection_cdf(k, Tt, [int(c.sum()) for c in cols]), k, E
     return _poisson_p(k, E), k, E
 
 
@@ -243,7 +298,9 @@ def loo_expected(A: np.ndarray, sigma, tau, weights=None) -> tuple[float, list[f
     return float(np.mean(lams)), lams
 
 
-def loo_p(A: np.ndarray, sigma, tau, method: str, spacing: int = 1, cont=None) -> tuple[float, float]:
+def loo_p(
+    A: np.ndarray, sigma, tau, method: str, spacing: int = 1, cont=None, exact: bool = True
+) -> tuple[float, float]:
     """Largest over factors c of the p-value for "factor c fires independently of the others".
 
     Returns (p, expected violation episodes averaged over c).  Valid when at
@@ -269,7 +326,11 @@ def loo_p(A: np.ndarray, sigma, tau, method: str, spacing: int = 1, cont=None) -
         if method in ("poisson", "thinned"):
             step = spacing if method == "thinned" else 1
             r, zz = rest[::step], z[::step]
-            ps.append(_poisson_p(float((r & zz).sum()), float(zz.mean()) * float(r.sum())))
+            k = float((r & zz).sum())
+            if method == "thinned" and exact:
+                ps.append(hyper_cdf(k, len(zz), int(r.sum()), int(zz.sum())))
+            else:
+                ps.append(_poisson_p(k, float(zz.mean()) * float(r.sum())))
         elif method == "episodes":
             k = int((Y & ~(cont & np.roll(Y, 1))).sum())
             ps.append(_poisson_p(k, eep))
@@ -293,6 +354,7 @@ def relation_tests(
     include_type3: bool = False,
     seed: int = 0,
     baseline: str = "facets",
+    exact: bool = True,
 ) -> list[CalibratedRelation]:
     """Minimal RF relations violated significantly less often than chance, with calibrated p-values.
 
@@ -324,6 +386,11 @@ def relation_tests(
         false positives it cannot certify that three or more sparse cells
         never fire together (embedding-dimension note, Remark E3).  The two
         agree for degree <= 2.
+
+    exact: for ``"thinned"``, use the exact conditional law of the violation
+        count given the margins (Fisher's exact test for pairs; Theorem 15)
+        instead of the Poisson bound.  Valid under the same hypotheses and
+        more powerful.
 
     Returns the accepted minimal relations, sorted by type, degree and kappa.
     """
@@ -362,11 +429,11 @@ def relation_tests(
             if not (Ei > 0 and k_obs <= max_ratio * Ei):
                 continue
             if use_loo(sigma, tau):
-                p = loo_p(A, sigma, tau, method, spacing_for(sigma, tau), cont)[0]
+                p = loo_p(A, sigma, tau, method, spacing_for(sigma, tau), cont, exact)[0]
             elif method == "poisson":
                 p = _poisson_p(k_obs, Ei)
             elif method == "thinned":
-                p = thinned_p(A, sigma, tau, spacing_for(sigma, tau))[0]
+                p = thinned_p(A, sigma, tau, spacing_for(sigma, tau), exact=exact)[0]
             elif method == "episodes":
                 k, Eep = episode_counts(A, sigma, tau, cont)
                 p = _poisson_p(k, Eep)

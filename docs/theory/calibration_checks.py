@@ -17,6 +17,7 @@ from neurocodes.calibrated import (
     _segments_mask,
     autocorrelation_times,
     episode_counts,
+    hyper_cdf,
     relation_tests,
     shift_p,
     thinned_p,
@@ -137,11 +138,12 @@ def pvalues(A, seg, sigma, tau, spacing):
         poisson=_poisson_p(O, E),
         episodes=_poisson_p(k, Eep),
         thinned=thinned_p(A, sigma, tau, spacing)[0],
+        thinned_poisson=thinned_p(A, sigma, tau, spacing, exact=False)[0],
         shift=shift_p(A, sigma, tau),
     )
 
 
-METHODS = ("poisson", "episodes", "thinned", "shift")
+METHODS = ("poisson", "episodes", "thinned_poisson", "thinned", "shift")
 
 # --- Check 2: size under the null (independent cells), p-values at 0.01 and 0.05 -------------
 reps = 1500 if FULL else 250
@@ -169,7 +171,8 @@ for name, make in [
     print(f"[info]   {name:22s} " + "  ".join(f"{m} {a:.3f}/{b:.3f}" for m, (a, b) in size[name].items()))
 # Binomial slack: 4 standard errors at the nominal level.
 slack = lambda a: a + 4 * math.sqrt(a * (1 - a) / (2 * reps))  # noqa: E731
-valid = all(size[s][m][i] <= slack(a) for s in size for m in ("episodes", "thinned", "shift") for i, a in enumerate((0.01, 0.05)))
+valid = all(size[s][m][i] <= slack(a) for s in size for m in ("episodes", "thinned_poisson", "thinned", "shift")
+            for i, a in enumerate((0.01, 0.05)))
 report(valid, "check2 episodes, thinned and shift p-values are calibrated (share <= nominal + 4 s.e.) in every null model")
 report(size["Markov, on-dwell 20"]["poisson"][0] > 0.05, "check2 the bin-level Poisson p-value is not (share at 0.01 is "
        f"{size['Markov, on-dwell 20']['poisson'][0]:.3f} with 20-bin episodes)")
@@ -261,5 +264,24 @@ print(f"[info] check5 triple with eps=0.001: kappa {np.mean(kap):.2f}, nu {np.me
       f"found in {found['independent']}/{R5} runs with the independence baseline, {found['facets']}/{R5} with facets")
 report(found["facets"] == R5 and found["independent"] == 0,
        "check5 the leave-one-out baseline certifies the triple; the independence baseline cannot")
+
+# --- Check 6 (Proposition 16): the mean of the leave-one-out p-values is not valid -------------
+R6 = 4000 if FULL else 800
+a6 = 0.05 / 3
+mean_rej = max_rej = 0
+for _ in range(R6):
+    b = rng.random(2000) < 0.5
+    c = np.where(rng.random(2000) < 0.1, b, ~b)
+    a = rng.random(2000) < 0.3
+    cols = [a, b, c]
+    ps = []
+    for k in range(3):
+        rest = np.logical_and.reduce([cols[j] for j in range(3) if j != k])
+        ps.append(hyper_cdf(int((rest & cols[k]).sum()), 2000, int(rest.sum()), int(cols[k].sum())))
+    mean_rej += np.mean(ps) <= a6
+    max_rej += max(ps) <= a6
+print(f"[info] check6 alpha={a6:.4f}: mean of p_c rejects {mean_rej / R6:.4f}, max rejects {max_rej / R6:.4f}")
+report(mean_rej / R6 > 1.5 * a6 and max_rej / R6 <= a6 + 4 * math.sqrt(a6 / R6),
+       "check6 averaging the leave-one-out p-values is anti-conservative; the maximum is not")
 print("ALL PASS" if ok else "SOME CHECK FAILED")
 sys.exit(0 if ok else 1)

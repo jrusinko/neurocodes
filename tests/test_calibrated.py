@@ -110,7 +110,7 @@ def test_shift_p_three_factors_runs():
 
 def test_thinned_p_uses_every_sth_bin():
     A = alternating(T=600)
-    p, k, E = thinned_p(A, (0, 1), (), spacing=10)
+    p, k, E = thinned_p(A, (0, 1), (), spacing=10, exact=False)
     assert k == 0 and E > 0 and p == pytest.approx(np.exp(-E))
 
 
@@ -147,3 +147,30 @@ def test_leave_one_out_equals_independence_for_pairs():
     A = rng.random((300, 2)) < 0.3
     mean, lams = loo_expected(A, (0, 1), ())
     assert lams[0] == pytest.approx(lams[1]) == pytest.approx(300 * A[:, 0].mean() * A[:, 1].mean())
+
+
+def test_intersection_cdf_matches_brute_force():
+    from itertools import combinations
+
+    from neurocodes.calibrated import hyper_cdf, intersection_cdf
+
+    T, sizes = 7, (3, 4, 2)
+    counts = {}
+    for a in combinations(range(T), sizes[0]):
+        for b in combinations(range(T), sizes[1]):
+            for c in combinations(range(T), sizes[2]):
+                k = len(set(a) & set(b) & set(c))
+                counts[k] = counts.get(k, 0) + 1
+    total = sum(counts.values())
+    for k in range(3):
+        brute = sum(v for kk, v in counts.items() if kk <= k) / total
+        assert intersection_cdf(k, T, sizes) == pytest.approx(brute)
+    assert hyper_cdf(0, 10, 3, 4) == pytest.approx(35 / 210)
+    assert intersection_cdf(0, 10, (3, 4)) == pytest.approx(35 / 210)
+
+
+def test_exact_thinned_is_at_least_as_powerful_as_poisson():
+    A = alternating(T=3000)
+    p_exact = thinned_p(A, (0, 1), (), spacing=10)[0]
+    p_pois = thinned_p(A, (0, 1), (), spacing=10, exact=False)[0]
+    assert p_exact <= p_pois
