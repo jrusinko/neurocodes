@@ -117,3 +117,19 @@ def test_lap_subsample_containment_counts():
     assert [c["n_draws"] for c in curve] == [2, 1]
     for c in curve:
         assert 0 <= c["certified"] <= c["recovered"] <= min(c["n_true"], c["n_accepted"])
+
+
+def test_threshold_free_comparison_on_simulated_track():
+    from neurocodes.predictions import _auc, threshold_free_comparison
+
+    assert _auc([3, 2, 1], [True, False, False]) == 1.0
+    s = simulate_linear_track(n_cells=8, n_laps=30, noise_rate=0.3, seed=3)
+    laps = s.laps[::2]
+    r = analyze_place_cells(s.spike_times, s.times, s.positions, laps, [np.linspace(0, 1.6, 33)], min_info=0.3)
+    o = threshold_free_comparison(r, s.spike_times, s.times, s.positions, laps, thetas=(0.2, 0.4), n_boot=10)
+    n = len(r.labels)
+    assert o["type1"]["n_pairs"] == n * (n - 1) // 2 and o["type2"]["n_pairs"] == n * (n - 1)
+    assert len(o["pairs"]["theta_star"]) == o["type1"]["n_pairs"]
+    assert 0 <= o["eps"] <= 1
+    # well-separated simulated fields: accepted disjoint pairs have low critical thresholds
+    assert o["type1"]["n_accepted_any"] > 0 and o["type1"]["auc_theta_star"] > 0.5

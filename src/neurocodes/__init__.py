@@ -12,6 +12,7 @@ from .algebra import (
 from .calibrated import CalibratedRelation, relation_tests
 from .code import NeuralCode
 from .convexity import (
+    certify_convexity,
     certify_obstruction,
     convexity_report,
     denoised_code,
@@ -29,6 +30,7 @@ __all__ = [
     "RFRelation",
     "approximate_canonical_form",
     "canonical_form",
+    "certify_convexity",
     "certify_obstruction",
     "convexity_report",
     "denoised_code",

@@ -137,12 +137,44 @@ def _unit_stats(active, reference, groups, zones=None) -> _UnitStats:
     return st
 
 
-def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, conditional):
-    """Conservative corrected ratio (Theorem H2): j's dropout from its most reliable zones.
+def _top_mean(eta, w, q):
+    """Weighted mean of the largest values of ``eta`` making up a fraction ``q`` of weight ``w``.
 
-    ``d_ij = 1 - P(j up | i up) (1 - η_j^min)``, where ``η_j(z)`` is j's dropout in
-    zone z on passes where j is up, and ``η_j^min`` its ``quantile`` over zones
-    (0: the minimum).  Field size from the reference bins.
+    eta, w: (..., n, Z); q: (..., m, n) fractions; returns (..., m, n).
+    """
+    lead = eta.shape[:-2]
+    n, Z = eta.shape[-2:]
+    e = np.where(np.isfinite(eta) & (w > 0), eta, -np.inf)
+    order = np.argsort(-e, axis=-1)
+    es = np.take_along_axis(np.where(np.isfinite(e), e, 0.0), order, -1)
+    ws = np.take_along_axis(np.where(np.isfinite(e), w, 0.0), order, -1)
+    tot = ws.sum(-1, keepdims=True)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        cw = np.concatenate([np.zeros((*lead, n, 1)), np.cumsum(ws, -1) / tot], -1)
+        cs = np.concatenate([np.zeros((*lead, n, 1)), np.cumsum(ws * es, -1) / tot], -1)
+    qq = np.broadcast_to(q, (*lead, q.shape[-2], n))
+    out = np.full(qq.shape, np.nan)
+    flat_cw, flat_cs = cw.reshape(-1, n, Z + 1), cs.reshape(-1, n, Z + 1)
+    flat_q, flat_out = qq.reshape(-1, q.shape[-2], n), out.reshape(-1, q.shape[-2], n)
+    for b in range(flat_q.shape[0]):
+        for j in range(n):
+            if not np.isfinite(flat_cw[b, j, -1]):
+                continue
+            x = np.clip(flat_q[b, :, j], 1e-12, 1.0)
+            flat_out[b, :, j] = np.interp(x, flat_cw[b, j], flat_cs[b, j]) / x
+    return flat_out.reshape(qq.shape)
+
+
+def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, conditional, mode="min"):
+    """Corrected ratio for dropout that varies across the field (Section 7 of the dropout note).
+
+    ``d_ij = 1 - P(j up | i up) (1 - η_ij)``, where ``η_j(z)`` is j's dropout in
+    zone z on passes where j is up.  ``mode="min"`` (Theorem H2): η_ij is the
+    ``quantile`` of η_j over zones (0: the minimum), conservative under any
+    profile.  ``mode="edge"`` (Theorem H5): η_ij is the mean of j's least
+    reliable zones making up a share ``min(1, 2 a_i / a_j)`` of its field, which
+    is exact for 1-D interval fields with symmetric unimodal reliability.
+    Field sizes from the reference bins.
     """
     with np.errstate(invalid="ignore", divide="ignore"):
         c = V / N[..., :, None]
@@ -151,15 +183,20 @@ def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, condit
         eta = np.where(zone_ok, Dz_up / Rz_up, np.nan)
         all_nan = ~zone_ok.any(axis=-1)
         eta = np.where(all_nan[..., None], 0.0, eta)  # placeholder, masked below
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", RuntimeWarning)
-            eta_min = np.nanquantile(eta, quantile, axis=-1)
-        eta_min = np.where(all_nan, np.nan, eta_min)
+        if mode == "edge":
+            q = np.minimum(1.0, 2 * a[..., :, None] / a[..., None, :])  # (.., i, j)
+            eta_ij = _top_mean(np.where(zone_ok, eta, np.nan), np.where(zone_ok, Rz_up, 0.0), q)
+            eta_ij = np.where(all_nan[..., None, :], np.nan, eta_ij)
+        else:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                eta_min = np.nanquantile(eta, quantile, axis=-1)
+            eta_ij = np.where(all_nan, np.nan, eta_min)[..., None, :]
         if conditional:
             up = AA / Ai[..., :, None]  # P(j up | i up)
         else:
             up = np.broadcast_to(Ai[..., None, :], c.shape)  # Ai holds P(j up) here
-        d = 1 - up * (1 - eta_min[..., None, :])
+        d = 1 - up * (1 - eta_ij)
         kappa = (c - d) / ((1 - d) * (1 - a[..., None, :]))
         raw = c / (1 - p[..., None, :])
     return kappa, raw, d
@@ -234,7 +271,7 @@ def containment_test(
     min_units: int = 8,
     seed: int = 0,
     zones=None,
-    robust: bool = False,
+    robust: bool | str = False,
     zone_min_bins: int = 20,
     zone_quantile: float = 0.0,
 ) -> ContainmentTable:
@@ -261,6 +298,10 @@ def containment_test(
         (Theorem H2 of the dropout note): *j*'s dropout is taken from its most
         reliable zone (on passes where it is up), so heterogeneity can only
         make κ̃ too large, never too small.  Costs recall when dropout varies a lot.
+        ``robust="edge"`` (Theorem H5) instead uses the mean dropout of *j*'s
+        least reliable zones covering a share ``2 a_i / a_j`` of its field: exact
+        (no bias either way) when fields are intervals on a line and each cell's
+        reliability is symmetric and unimodal, as for Gaussian tuning.
     zone_min_bins: zones with fewer reference bins (on up passes) are ignored.
     zone_quantile: use this quantile of the zone dropouts instead of the minimum.
 
@@ -279,8 +320,11 @@ def containment_test(
         if groups.shape != (T,):
             raise ValueError("groups must have one entry per bin")
         conditional = True if conditional is None else conditional
+    mode = {True: "min", "min": "min", "edge": "edge", False: None}.get(robust, "bad")
+    if mode == "bad":
+        raise ValueError("robust must be False, True, 'min' or 'edge'")
     if robust and zones is None:
-        raise ValueError("robust=True needs zones")
+        raise ValueError("robust mode needs zones")
     st = _unit_stats(active, reference, groups, zones if robust else None)
     K = len(st.T)
     if robust:
@@ -311,7 +355,7 @@ def containment_test(
         Dz_up = np.einsum("...kj,kjz->...jz", wa, st.Dz)
         if not conditional:
             Ai = Ai / w.sum(axis=-1)[..., None]  # marginal P(j up)
-        return _robust_kappa(N, V, P, Tt, R, Ai, AA, Rz_up, Dz_up, zone_ok, zone_quantile, conditional)
+        return _robust_kappa(N, V, P, Tt, R, Ai, AA, Rz_up, Dz_up, zone_ok, zone_quantile, conditional, mode)
 
     kappa, raw, d = (np.array(m, dtype=float) for m in ratios(np.ones(K)))
     rng = np.random.default_rng(seed)

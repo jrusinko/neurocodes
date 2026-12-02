@@ -114,3 +114,17 @@ def test_robust_mode_rejects_heterogeneity_artefact():
     assert abs(prof["skip"][0] - 0.2) < 0.08
     with pytest.raises(ValueError):
         containment_test(active, ref, groups, robust=True)
+
+
+def test_edge_mode_keeps_central_containment_and_rejects_straddler():
+    x = (np.arange(200) + 0.5) / 200
+    spans = [(0.35, 0.45), (0.25, 0.65), (0.55, 0.67)]
+    fields = np.array([(x >= a) & (x < b) for a, b in spans])
+    d = np.array([np.clip(0.05 + 0.8 * (np.abs(x - (a + b) / 2) / ((b - a) / 2)) ** 2, 0, 0.95) for a, b in spans])
+    active, ref, groups = simulate_passes(fields, n_passes=300, delta=d, lap_dropout=0.2, seed=1)
+    zones = np.tile(np.arange(200), 300)
+    edge = containment_test(active, ref, groups, zones=zones, robust="edge", n_boot=50)
+    assert edge.accepted[0, 1]  # contained at the centre
+    assert edge.kappa[2, 1] > 0.3  # sticks out of U_1: kappa0 = 0.28, edge ratio is an upper bound
+    with pytest.raises(ValueError):
+        containment_test(active, ref, groups, zones=zones, robust="other")

@@ -238,3 +238,15 @@ def test_helly_test_rejects_circle_not_line():
     assert not any(t.rejects for t in line)
     assert all(t.rejects for t in circle) and circle[0].pairs_intersect
     assert circle[0].helly_ratio < 0.1 < line[0].helly_ratio
+
+
+def test_helly_thinned_runs_and_keeps_power_on_independent_bins():
+    from neurocodes.interval import helly_test_thinned
+
+    rng = np.random.default_rng(9)
+    x = np.arange(60)
+    W = np.array([[(a <= v < b) if a < b else (v >= a or v < b) for (a, b) in [(0, 25), (20, 45), (40, 5)]] for v in x])
+    T = W[rng.integers(0, 60, 20000)]
+    B = np.where(T, rng.random(T.shape) >= 0.3, rng.random(T.shape) < 0.02)
+    h = helly_test_thinned(B, false_positive=0.02, dropout=0.3)
+    assert len(h) == 1 and h[0].rejects

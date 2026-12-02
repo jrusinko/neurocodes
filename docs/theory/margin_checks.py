@@ -10,8 +10,10 @@ import numpy as np
 
 from neurocodes import NeuralCode, significant_relations
 from neurocodes.convexity import (
+    certify_convexity,
     certify_obstruction,
     convexity_report,
+    cross_fitted_reference,
     noise_rate_bounds,
     required_bins,
     split_bins,
@@ -204,5 +206,64 @@ report(
     f"{J} obstructions, each at alpha={0.05 / J:.4f}: "
     + ", ".join("{" + ",".join(map(str, sorted(c.word))) + f"}} m_bar={c.m_bar:.1e}" for c in rep.certificates),
 )
+
+# --- Shared by M9 and M10: cells on a 2 m linear track, 0.25 m/s, 50 ms bins, laps back and forth. ---
+TRACK = 2.0
+EDGES = [np.linspace(0, TRACK, 201)]
+
+
+def track(fields, laps, eps, dlt):
+    step = 0.25 * 0.05
+    pos = np.concatenate([np.arange(0, TRACK, step) if k % 2 == 0 else np.arange(TRACK, 0, -step) for k in range(laps)])
+    ind = np.column_stack([np.any([(a < pos) & (pos < b) for a, b in f], axis=0) for f in fields])
+    return pos, flip(ind, eps, dlt)
+
+
+# --- Check M9: activity-picked reference bins (Proposition F'). Dropout 0.3, no false positives, 8 cells,
+# 2 laps, 1 cm spatial bins. Fields marked from the same activity (W2's activity_reference) bias the dropout
+# estimate down, so the bounds lose their guarantee (here Bonferroni slack hides it in the coverage count);
+# fields fitted on the first half and used on the second (cross_fitted_reference) are unbiased. ---
+from neurocodes.pipeline import activity_reference  # noqa: E402
+
+c8 = rng.uniform(0.2, 1.8, 8)
+w8 = rng.uniform(0.15, 0.35, 8)
+f8 = [[(c - w / 2, c + w / 2)] for c, w in zip(c8, w8)]
+cov = {"same": 0, "cross": 0}
+dhat = {"same": [], "cross": []}
+for _ in range(200):
+    pos, act = track(f8, 2, 0.0, 0.3)
+    ref = activity_reference(act, pos, EDGES)
+    train = np.arange(len(pos)) < len(pos) // 2
+    ref_x, _ = cross_fitted_reference(act, pos, EDGES, train)
+    for name, r in (("same", ref), ("cross", ref_x)):
+        _, db = noise_rate_bounds(act, reference=r, alpha=0.1)
+        cov[name] += bool(np.all(db >= 0.3))
+        dhat[name].append(np.mean([(~act[r[:, j], j]).mean() for j in range(8)]))
+report(
+    "M9 activity-picked bins",
+    cov["cross"] / 200 >= 0.9 and abs(np.mean(dhat["cross"]) - 0.3) < 0.01 and np.mean(dhat["same"]) < 0.27,
+    f"true dropout 0.30; mean estimate {np.mean(dhat['same']):.3f} same-data vs {np.mean(dhat['cross']):.3f} "
+    f"cross-fitted; all 8 bounds cover in {cov['same']}/200 vs {cov['cross']}/200 runs (alpha=0.1)",
+)
+
+# --- Check M10: end to end (certify_convexity: split, W1's thinned relation tests, per-cell block from
+# autocorrelation times, cross-fitted rate bounds, resolution m0 from speed and smoothing). 800 laps,
+# eps=0.001, dropout 0.1. A non-convex cell (two fields, each covered by one of two disjoint cells) is
+# certified; a convex code with a 2 cm gap (below the 10 cm resolution) is not certified. ---
+extra = [[(0.05, 0.25)], [(1.75, 1.95)]]
+cases = [
+    ("non-convex", [[(0.4, 0.6), (1.4, 1.6)], [(0.3, 0.65)], [(1.35, 1.7)]] + extra, "certified"),
+    ("2 cm gap", [[(0.5, 1.0)], [(0.3, 0.74)], [(0.76, 1.2)]] + extra, "inconclusive"),
+]
+for name, fields, want in cases:
+    pos, act = track(fields, 800, 0.001, 0.1)
+    rep = certify_convexity(act, pos, EDGES)
+    c = [x for x in rep.certificates if x.word == SIGMA]
+    report(
+        f"M10 end to end, {name}",
+        len(c) == 1 and c[0].verdict == want,
+        f"m0={c[0].resolution if c else None:.3f}, dropout bounds {np.round(rep.dropout, 3).tolist()}; "
+        + rep.summary().replace("\n", " | "),
+    )
 
 print("ALL PASS" if ok else "SOME CHECK FAILED")

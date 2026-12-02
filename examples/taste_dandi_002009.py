@@ -17,8 +17,9 @@ and rank profile, and the recovery of the truth code's relations from
 single-trial codes.  Results go to a JSON file; ``docs/results-taste.md``
 summarises them.
 
-Single-trial relations are tested two ways: the plain Poisson test of
-``significant_relations`` (provisional until W1's calibrated test lands) and
+Single-trial relations are tested three ways: W1's calibrated test
+(``relation_tests``, method "thinned"), the old Poisson test of
+``significant_relations`` for comparison, and
 W2's dropout-aware containment test (``containment_recovery``, cross-fitted
 reference fields).
 """
@@ -40,6 +41,7 @@ from neurocodes.boolean import (
     rank_profile,
     violation_null_pvalue,
 )
+from neurocodes.calibrated import relation_tests
 from neurocodes.compare import compare_relations
 from neurocodes.data.taste import load_taste_session
 from neurocodes.noise import significant_relations
@@ -110,13 +112,21 @@ def analyze_condition(s, window, stim, alphas=(1e-3, 1e-2)):
     cf_truth = truth_relations(M)
     truth = truth_code(M)
     rec = {}
+    Btr = B[trials][:, resp]
     for a in alphas:
-        found = significant_relations(code, max_degree=2, alpha=a)
-        cmp = compare_relations([r.pm for r in found], truth, cf_truth=cf_truth, max_degree=2, observed=code, alpha=a)
-        d = cmp.as_dict()
-        rec[str(a)] = {k: d[k] for k in d if k not in ("missed", "spurious")} | dict(
-            n_missed=len(cmp.missed), n_spurious=len(cmp.spurious)
-        )
+        # W1's calibrated test.  One row per trial; trials are separate deliveries, so
+        # spacing=1 (rows are in analysis order, not time order, so the default
+        # autocorrelation-based spacing would measure taste blocks, not dependence).
+        cal = relation_tests(Btr, max_degree=2, alpha=a, method="thinned", spacing=1, segments=np.arange(len(Btr)))
+        plain = significant_relations(code, max_degree=2, alpha=a)
+        for name, found in (("calibrated", cal), ("poisson", plain)):
+            cmp = compare_relations(
+                [r.pm for r in found], truth, cf_truth=cf_truth, max_degree=2, observed=code, alpha=a
+            )
+            d = cmp.as_dict()
+            rec[f"{name}|{a}"] = {k: d[k] for k in d if k not in ("missed", "spurious")} | dict(
+                n_missed=len(cmp.missed), n_spurious=len(cmp.spurious)
+            )
     # W2 dropout-aware containment test, with cross-fitted reference fields
     rec["w2_crossfit"] = containment_recovery(s, window, stim=stim, split=True)
     out.update(

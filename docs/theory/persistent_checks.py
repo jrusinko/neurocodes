@@ -305,4 +305,41 @@ report(
     f"acceptance bound tested at {n_acc} (u, theta) pairs, rejection bound at {n_rej}; violations {viol}",
 )
 
+# --- Check 11: Theorem 9 (bootstrap validity; tied peaks break the normalised band) -------
+def lam11(pos, tie):
+    cc, ww = np.array([0.3, 0.8, 1.3]), np.array([0.08, 0.1, 0.09])
+    L = peak * np.exp(-0.5 * ((pos[:, None] - cc) / ww) ** 2) + 0.3
+    if tie:  # cell 0 gets a second field of the same height: two bins tie for its peak
+        L[:, 0] += peak * np.exp(-0.5 * ((pos - 1.0) / 0.08) ** 2)
+    return L
+
+
+laps11, reps11 = 40, 150
+pos11 = np.concatenate([v * tt if k % 2 == 0 else length - v * tt for k in range(laps11)])
+seg11 = np.repeat(np.arange(laps11), len(tt))
+cov11 = {}
+for tie in (False, True):
+    mu11 = lam11(pos11, tie) * b9
+    pop = rate_maps(mu11, pos11, b9, edges9, 1.0)
+    P = pop.rates.reshape(3, -1).T[pop.visited.ravel()]
+    P = P / P.max(axis=0)
+    for method in ("normalized", "relative"):
+        hits = 0
+        for r in range(reps11):
+            cnt = np.random.default_rng(5000 + r).poisson(mu11)
+            band = bootstrap_band(cnt, pos11, b9, edges9, seg11, n_boot=60, level=0.9, seed=r, method=method)
+            hits += np.abs(band.values - P).max() <= band.eps
+        cov11[(tie, method)] = hits / reps11
+good11 = (
+    cov11[(False, "normalized")] >= 0.83
+    and cov11[(True, "relative")] >= 0.9
+    and cov11[(True, "normalized")] < cov11[(False, "normalized")] - 0.05
+)
+report(
+    "check11 Theorem 9",
+    good11,
+    "coverage at nominal 0.90 (40 laps, 150 sessions): "
+    + "; ".join(f"{'tied' if t else 'single'} peak, {m}: {c:.3f}" for (t, m), c in cov11.items()),
+)
+
 print("ALL PASS" if ok_all else "SOME CHECKS FAILED")

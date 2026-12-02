@@ -14,7 +14,8 @@
 | D4 | Pairwise disjointness under shared dropout: Theorem 3(a) holds verbatim with each δ_i replaced by its lap-averaged value. | Proved here, checked numerically | The first half of OP3. Shared dropout does not affect Type-1 pairs at all. |
 | H1 | Dropout that varies across the field: exact bias of the corrected ratio, (1 − β)(δ̄_j^{(i)} − δ̄_j)/((1 − δ̄_j)(1 − a_j)), where δ̄_j^{(i)} is *j*'s dropout averaged over where *i* fires. | Proved here, checked numerically | Explains the CA1 errors in both directions. |
 | H2 | Using *j*'s dropout in its most reliable zone gives a corrected ratio that is never below the truth: heterogeneity can no longer create false containments. | Proved here, checked numerically | `robust=True`. On CA1: precision 0.47 → 0.57 (exact) and 0.68 → 0.77 (near), recall 0.44 → 0.26. |
-| H3 | Non-identifiability: with heterogeneous dropout, no test that uses the code (co-firing) plus any rearrangement-invariant summary of each cell's own map can tell some containments from non-containments with κ⁰ = 2h. Interval fields with unimodal reliability do not rescue it (H4 refuted); symmetric unimodal profiles might (H4′). | Proved here, checked numerically | Answers OP11 in the negative for per-cell scalars: the trade-off between H2's soundness and recall cannot be removed without more structure. |
+| H3 | Non-identifiability: with heterogeneous dropout, no test that uses the code (co-firing) plus any rearrangement-invariant summary of each cell's own map can tell some containments from non-containments with κ⁰ = 2h. Interval fields with unimodal reliability do not rescue it (H4 refuted). | Proved here, checked numerically | Answers OP11 in the negative for per-cell scalars in general. |
+| H5 | For interval fields with symmetric unimodal reliability (and $a_i\le a_j/2$), the **edge dropout** (mean of *j*'s least reliable zones covering a share $2a_i/a_j$) makes containment identifiable: κ̃ ≤ 0 for containments, κ̃ ≥ κ⁰ otherwise. | Proved here, checked numerically | Proves H4′. `robust="edge"` keeps recall where `robust=True` loses it. |
 
 ## 1. The corrected ratio
 
@@ -177,7 +178,7 @@ Using the rate-map field as reference instead gives recall 0.45, certified recal
 
 - **Finite-sample validity of the p-value.** The normal-bootstrap p-value is asymptotic (D2a). An exact or conservative version would use the paired lap structure, for example a sign or permutation test over laps on $V_k-N_k\hat\delta_{j|i}$. This belongs with W1.
 - **Minimax rate for the paired design.** D2 covers two independent samples. When dropout is lap-level and the two samples are paired by lap, the required number of laps can be much smaller. A matching lower bound for the paired model is open.
-- **Heterogeneous dropout**: see Section 7. H3 shows that per-cell scalars cannot resolve it in general; Conjecture H4′ (interval fields with symmetric unimodal reliability) is the open route; the unimodal-only version H4 is false.
+- **Heterogeneous dropout**: see Section 7. H3 shows that per-cell scalars cannot resolve it in general; Theorem H5 settles interval fields with symmetric unimodal reliability; the unimodal-only version H4 is false. Open: robustness of H5 to mild asymmetry, and 2-D fields.
 - **General f with shared dropout.** D3(c) is pairwise. For |τ| ≥ 2 the correction (1.2) needs the joint conditional dropout of τ given σ's passes. The estimator exists (condition on all of σ being up). Its exactness under M3 needs the analogue of (c) for products, which is not written out here.
 - **Triples under shared dropout** (end of Section 3).
 
@@ -219,7 +220,27 @@ So no consistent test can use only co-firing and per-cell scalars once dropout v
 
 **Conjecture H4 is false as first stated (refuted 2 December 2026).** The first version said that interval fields with unimodal reliability make containment identifiable from the code plus per-cell rearrangement-invariant summaries. *Counterexample (proof sketch, checked numerically in check 5).* Take U_j an interval with an asymmetric unimodal dropout profile: low near one end, rising slowly to 0.9 towards the far end and quickly to 0.4 towards the near end. Let *i* be an interval of fixed length m with no dropout. As *i* slides inside U_j, $c_{ij}$ is the window average of δ_j, which varies continuously over [min, max] ≈ [0.11, 0.87]. Placing *i* across the near end, with a share β of its length outside, gives $c_{ij}=\beta+(1-\beta)\cdot(\text{window average of the remaining part})$, which stays inside [0.11, 0.87] for a range of β with κ⁰ ≥ r = 0.3 (38 of the 100 placements tried). By the intermediate value theorem a contained placement has the same $c_{ij}$. Both configurations have the same 2 × 2 law and the same per-cell value distributions, so they cannot be told apart.
 
-**Conjecture H4′ (open).** If each δ_j is *symmetric* and unimodal on its interval field, then for 1-D interval fields the largest $c_{ij}$ reachable by a contained interval of *i*'s length is the window average at either end, which is a function of the decreasing rearrangement of δ_j (so of rearrangement-invariant summaries). Every placement sticking out of U_j by a share β exceeds it. So containment would be identifiable, with a margin that grows with β. In the numerical example of check 5, no non-containment with κ⁰ ≥ r falls in the contained range. What remains is a proof, and a test that uses this threshold.
+### 7.3a Symmetric reliability on interval fields (H4′ proved as Theorem H5)
+
+*Added 2 December 2026.* **Setting.** On a line, μ is uniform near the fields. U_j = [c − L, c + L] with $\delta_j(x)=g(|x-c|)$ for a nondecreasing $g:[0,L]\to[0,1)$: dropout is symmetric and smallest at the centre, as for a thresholded Gaussian tuning curve. U_i is an interval of length m ≤ L (so $a_i\le a_j/2$), and *i*'s own dropout is constant. ε ≡ 0. Define the **edge dropout**
+$$d^{\mathrm{edge}}_{ij}=\frac1m\int_{L-m}^{L}g(u)\,du,$$
+which is the mean of the largest values of δ_j occupying a share $m/L=2a_i/a_j$ of U_j. It depends only on the distribution of δ_j's values over U_j and on $a_i/a_j$, so it is a rearrangement-invariant summary.
+
+**Lemma H5.1 (Proved here).** For every interval W ⊆ U_j of length m ≤ L, $\frac1m\int_W\delta_j\,d\mu\le d^{\mathrm{edge}}_{ij}$.
+
+*Proof.* Fix t ∈ [0, L]. The set $\{x\in U_j:|x-c|>t\}$ is two intervals of length L − t, one at each end, separated by a gap of length 2t. If W meets only one of them, $|W\cap\{|x-c|>t\}|\le\min(m,L-t)$. If W meets both, W contains the gap, so m ≥ 2t and the intersection has length $m-2t\le L-t$, because $t\ge0\ge m-L$. In both cases the share of W with $|x-c|>t$ is at most $\min(1,(L-t)/m)$, which is the share for the end window $E=[c+L-m,c+L]$. Since δ_j is a nondecreasing function of $|x-c|$, every upper level set $\{\delta_j>s\}$ is of the form $\{|x-c|>t\}$ or $\{|x-c|\ge t\}$ (same measure), and the layer-cake formula $\frac1m\int_W\delta_j=\int_0^1\frac{|W\cap\{\delta_j>s\}|}m\,ds$ gives the bound by the average over E, which is $d^{\mathrm{edge}}_{ij}$. $\square$
+
+**Theorem H5 (Proved here; checked numerically).** In this setting let β be the share of U_i outside U_j, so $\kappa^0=\beta/(1-a_j)$, and set $\tilde\kappa^{\mathrm{edge}}_{ij}=(c_{ij}-d^{\mathrm{edge}}_{ij})/((1-d^{\mathrm{edge}}_{ij})(1-a_j))$.
+
+(a) If U_i ⊆ U_j, then $c_{ij}\le d^{\mathrm{edge}}_{ij}$, so $\tilde\kappa^{\mathrm{edge}}_{ij}\le0$.
+
+(b) If not, then $c_{ij}\ge\beta+(1-\beta)\,d^{\mathrm{edge}}_{ij}$, so $\tilde\kappa^{\mathrm{edge}}_{ij}\ge\kappa^0$.
+
+So, with the edge dropout, every containment is accepted for large T and every pair with κ⁰ > r is rejected: the decision "containment vs κ⁰ > r" is identifiable from the code plus rearrangement-invariant per-cell summaries, with separation $c\ge d^{\mathrm{edge}}+\beta(1-d^{\mathrm{edge}})$. This proves Conjecture H4′.
+
+*Proof.* With constant dropout for *i*, *i*'s on-bins are spread uniformly over U_i, so $c_{ij}$ is β (outside U_j, where *j* is off) plus (1 − β) times the average of δ_j over $U_i\cap U_j$. (a) β = 0 and Lemma H5.1. (b) Since m ≤ L < 2L, U_i sticks out of U_j on one side only, so if β < 1, $U_i\cap U_j$ is a terminal segment $[c+L-m(1-\beta),c+L]$ (or its mirror image). The average of the nondecreasing g over a terminal segment $[L-k,L]$ decreases as k grows, so the average over this segment is at least the average over $[L-m,L]$, which is $d^{\mathrm{edge}}$. If β = 1, $c_{ij}=1$. Then $c_{ij}-d^{\mathrm{edge}}\ge\beta(1-d^{\mathrm{edge}})$; divide by $(1-d^{\mathrm{edge}})(1-a_j)$. $\square$
+
+**Remarks.** (1) *Lap gains.* Under Model M3 with $\eta_j(x)=g(|x-c|)$, use $d=1-\Pr(G_j=1\mid G_i=1)(1-\eta^{\mathrm{edge}})$; the proof is the same, because the gain factor multiplies both sides. (2) *Why symmetry matters.* The H4 counterexample above has an asymmetric g, and there the largest contained window average is at the *less* reliable end, which a straddling placement at the other end can match. (3) *Scope.* The hypotheses m ≤ L and symmetric unimodal reliability are needed for the proof. For $a_i>a_j/2$ the software uses the field mean (share capped at 1), which is not covered by H5. (4) *Software.* `containment_test(..., zones=z, robust="edge")`. Unlike `robust=True` (H2), it gives up nothing on true containments when its hypotheses hold, and like H2 it never makes a non-containment look better than it is.
 
 ### 7.4 Results
 
@@ -263,4 +284,20 @@ The robust mode removes most acceptances with κ⁰ ≥ r (near-precision 0.74�
 **Reading.**
 1. **About half of CA1 dropout is whole skipped laps** (median 0.51 of laps with no activity in the cell's own field), the kind D1–D3 handle exactly. The rest is within-lap (median η̄ = 0.37) and does vary across the field: from about 0.2 in a cell's most reliable 5 cm zone to about 0.55 in its least reliable one. The guess in Section 5 that the dropout was mostly spatial was wrong.
 2. **The robust mode trades recall for precision as H2 predicts**: precision rises 0.47 → 0.57 (exact) and 0.68 → 0.77 (κ⁰ < r), recall falls 0.44 → 0.26. Both modes stay far above the plain test (recall 0.07).
-3. **Which to use.** For a list of containments to trust, use `robust=True`. For recall, or to rank candidate relations, use the default and treat κ̃ as an estimate with the H1 bias. H3 says no per-cell fix removes this trade-off in general; H4′ (symmetric unimodal reliability) is the route that might.
+3. **Which to use.** For a list of containments to trust, use `robust=True`. For recall, or to rank candidate relations, use the default and treat κ̃ as an estimate with the H1 bias. H3 says no per-cell fix removes this trade-off in general; Theorem H5 removes it in theory for symmetric reliability on interval fields (`robust="edge"`), but on CA1 that mode does not beat the default (Section 7.5).
+
+### 7.5 The edge mode in practice
+
+`examples/dropout_containment.py` re-run with `robust="edge"`, conditional on laps.
+
+| setting | recall: default / min / edge | precision, exact containment: default / min / edge | precision, κ⁰ < r: default / min / edge |
+|---|---|---|---|
+| simulations, no lap dropout | 1.00 / 0.95 / 1.00 | 0.28 / 0.43 / 0.27 | 0.79 / 0.94 / 0.77 |
+| simulations, 30% lap dropout | 1.00 / 0.90 / 1.00 | 0.32 / 0.44 / 0.30 | 0.80 / 0.90 / 0.75 |
+| simulations, 50% lap dropout | 1.00 / 0.71 / 0.96 | 0.28 / 0.34 / 0.28 | 0.74 / 0.88 / 0.73 |
+| CA1, 10 runs pooled | 0.44 / 0.26 / 0.43 | 0.47 / 0.57 / 0.39 | 0.68 / 0.77 / 0.60 |
+
+**Reading.**
+1. **The edge mode keeps recall, as H5(a) says.** It loses nothing on true containments in simulations and almost nothing on CA1 (0.43 against 0.44). The min mode (H2) loses a quarter to a half.
+2. **It does not raise precision; on CA1 it lowers it** (0.47 → 0.39 exact, 0.68 → 0.60 near). H5(b) only promises κ̃ ≥ κ⁰ for non-containments. Accepted pairs with 0 < κ⁰ < r (near-containments) are still accepted, and more pairs are accepted overall (542 against 461). On CA1 the extra acceptances are partly real violations. Likely reasons, none tested yet: reliability profiles that are not symmetric (place fields on a novel track are often skewed against the running direction), pairs with $a_i>a_j/2$ outside H5's hypotheses, and the edge zones being the noisiest to estimate.
+3. **Recommendation, unchanged:** `robust=True` (min) for a list of containments to trust, the default for recall. The edge mode is the right tool only where symmetry can be checked. A test of symmetry per cell (compare the dropout profile with its mirror image) would make it usable and is the next item.
