@@ -1,0 +1,170 @@
+# Calibrated relation tests for autocorrelated activity
+
+*Research note, 1 December 2026, workstream W1 (open problems OP1 and OP10 of the [research update](../research-update-2026-12.md)). Notation follows [`statistical-canonical-form.md`](statistical-canonical-form.md) (Theorems 1–9); the results here are numbered 10–14. Code: [`neurocodes.calibrated`](../../src/neurocodes/calibrated.py). Numerical checks: [`calibration_checks.py`](calibration_checks.py) (about 20 s; `--full` for the numbers quoted below, about 10 minutes); CI runs the short version.*
+
+Status labels are as in the theory notes: *Proved here*, *Known* (cited, used as stated), *Checked numerically*, *Conjecture*.
+
+## Summary
+
+| # | Result | Status | What it means for the software |
+|---|---|---|---|
+| T10 | With independent bins, the Poisson p-value with the plug-in mean Ê is conservative, for relations of every degree, wherever the test can accept (O ≤ Ê − 1, guaranteed when α ≤ e^{−1/(1−r)}). | Proved here, from known results (Hoeffding 1956; Grace–Walsh–Szegő) | **Settles OP10.** The original test is valid for independent bins. Its only problem is dependence between bins. |
+| T11 | Keeping every s-th bin gives an exactly level-α test when activity is stationary and (s−1)-dependent. | Proved here | `method="thinned"` (the default) has a validity proof. |
+| T12 | The per-relation circular-shift test is exactly level α when the shifted cells' laws are invariant under rotation, including the version with random cosets used for three or more cells. | Proved here; stationary (non-cyclic) case checked numerically | `method="shift"` is the best-calibrated test in every simulation. |
+| P13 | The shift test can never give p below (2g+1)/T when the two cells' activity is separated by g bins. | Proved here | Explains why the shift test has little power on lap data. |
+| T14 | For degree ≥ 3, a *leave-one-out* baseline (each factor against the product of the others; the facet ratio ν of the [embedding-dimension note](embedding-dimension.md)) gives valid p-values under every method that has a proof above, against the larger null "some factor is independent of the rest". | Proved here; checked numerically | `baseline="facets"` (default) certifies that three sparse cells never fire together despite false positives, which the independence baseline cannot (Remark E3 there). |
+| — | Counting violation *episodes* instead of bins. | Conjecture (Poisson clumping heuristic), checked numerically | `method="episodes"`: conservative in every simulation, the most powerful on short recordings. |
+
+**Recommendation.** Use `relation_tests(..., method="thinned")` (or `relation_test="thinned"` in `analyze_place_cells`). Use `"episodes"` as a second opinion, and `"shift"` for long recordings without a clear episode length. The bin-level Poisson test should no longer be used to report per-relation p-values on binned spike data.
+
+**What to report.** Each accepted relation now comes with κ̂ = O/Ê (for degree ≥ 3 with the default leave-one-out baseline, Ê is the mean of the λ_c of §2a), its p-value, the number of violation episodes observed and expected under independence (`expected_episodes`, the effective number of independent chances to see a violation), the spacing s and n_eff = T/s, and a `fragile` flag (κ̂ > r/2, or p > α/10).
+
+**The practical rule.** A relation can only be certified when the expected number of violation *episodes*, not bins, is at least about ln(1/α) ≈ 7 at α = 10⁻³; in the simulations below, power rises steeply between 10 and 30 expected episodes. On a linear track with 50 ms bins that means roughly 40–80 laps for two fields of 20% of the track each, compared with the ≈ 690 bins (10 laps) that the bin-level formula of Proposition 2 suggests.
+
+## 0. Setting
+
+Fix a relation $f=x_\sigma\prod_{j\in\tau}(1-x_j)$ of degree $d=|\sigma|+|\tau|\ge2$ and write its **factors** as $z_c=x_c$ for $c\in\sigma$ and $z_c=1-x_c$ for $c\in\tau$, so $f(W_t)=Y_t=\prod_c z_{c,t}$. Let
+$$O=\sum_{t=1}^TY_t,\qquad N_c=\sum_{t=1}^Tz_{c,t},\qquad \hat E=T\prod_c\frac{N_c}{T},$$
+which is the $\hat E_f$ of the theory notes, since $1-\hat p_j=N_c/T$ for $c=j\in\tau$. The bin-level test accepts when $O\le r\hat E$ and $F_{\rm Pois}(O;\hat E)\le\alpha$.
+
+**Null hypotheses.** All validity statements are about the null hypothesis that the $d$ cells of $f$ fire **independently within each bin**, which gives $\kappa_f=1$. They do not cover the composite null "$\kappa_f\ge r$". The hypotheses on the time structure differ:
+
+- $H_0^{\rm iid}$: the rows $W_1,\dots,W_T$ (restricted to the cells of $f$) are i.i.d., and within a row the $d$ factors are independent.
+- $H_0^{m}$: the process $(W_t)_{t\in\mathbb Z}$ (restricted to the cells of $f$) is strictly stationary and $m$-dependent, and within a row the $d$ factors are independent. Cross-correlations between cells at nonzero lags are allowed.
+- $H_0^{\rm cyc}$: the factor vectors $Z_c=(z_{c,1},\dots,z_{c,T})$ are independent random vectors, and the laws of $Z_c$ for $c\ne c_1$ (all but the first factor) are invariant under the cyclic rotation $\rho:t\mapsto t+1\bmod T$.
+
+## 1. OP10: the Poisson p-value is conservative for independent bins
+
+**Theorem 10 (Proved here).** Assume $H_0^{\rm iid}$. Then for every $T$, every relation of degree $d\ge2$, and every integer $k\le\hat E-1$,
+$$\Pr(O\le k\mid N_1,\dots,N_d)\ \le\ F_{\rm Pois}(k;\hat E).$$
+Consequently:
+
+(a) for every $\alpha$, $\Pr\big(F_{\rm Pois}(O;\hat E)\le\alpha\ \text{and}\ O\le\hat E-1\big)\le\alpha$;
+
+(b) if $\alpha\le e^{-1/(1-r)}$ ($0.24$ for $r=0.3$), the probability that `significant_relations` accepts $f$ is at most $\alpha$.
+
+*Known results used.*
+(K1) *Grace–Walsh–Szegő coincidence theorem* (e.g. Wagner, *Multivariate stable polynomials*, Bull. AMS 48 (2011), §2; Borcea–Brändén, *Lee–Yang problems and the geometry of multivariate polynomials*, Lett. Math. Phys. 2008): if $g$ is a symmetric multiaffine polynomial in $T$ variables and $\zeta_1,\dots,\zeta_T$ lie in a convex circular region $C$, there is $\zeta\in C$ with $g(\zeta_1,\dots,\zeta_T)=g(\zeta,\dots,\zeta)$.
+(K2) *Stability is preserved by specialisation and diagonalisation* (Wagner 2011, Lemma 2.4): if $g\in\mathbb R[z_1,\dots,z_T]$ is stable (no zeros with all $\operatorname{Im}z_i>0$), then setting a variable to a real number gives a stable polynomial or $0$, and setting $z_i=z_j$ gives a stable polynomial. A univariate real stable polynomial is real-rooted.
+(K3) *Hoeffding*, On the distribution of the number of successes in independent trials, Ann. Math. Statist. 27 (1956), Theorem 4: if $S$ is a sum of $n$ independent Bernoulli($p_i$) variables, $p_i\in[0,1]$, $\bar p=\frac1n\sum p_i$, and $0\le k\le n\bar p-1$ is an integer, then $\Pr(S\le k)\le\Pr(\mathrm{Bin}(n,\bar p)\le k)$.
+
+*Proof.* **Step 1 (the conditional law).** Under $H_0^{\rm iid}$ the factor vectors $Z_1,\dots,Z_d$ are independent and each has i.i.d. Bernoulli entries. Given $N_c$, the set $S_c=\{t:z_{c,t}=1\}$ is therefore a uniformly random $N_c$-subset of $[T]$, and the $S_c$ are independent. So, given the margins, $O=|S_1\cap\dots\cap S_d|$ and
+$$\mathbb E[O\mid N]=\sum_t\prod_c\Pr(t\in S_c)=T\prod_c\frac{N_c}T=\hat E.$$
+**Step 2 ($O$ is a sum of independent Bernoullis given the margins).** Let $X_k=S_1\cap\dots\cap S_k$. We show by induction on $k$ that $X_k$ is exchangeable (its law is invariant under permutations of $[T]$) and that the probability generating function (pgf) of $|X_k|$ is real-rooted. For $k=1$, $|X_1|=N_1$ has pgf $z^{N_1}$. Suppose it holds for $k$. Let $g(z_1,\dots,z_T)=\mathbb E\prod_{t\in X_k}z_t$, a multiaffine polynomial with nonnegative coefficients, symmetric because $X_k$ is exchangeable, with $g(z,\dots,z)$ the pgf of $|X_k|$. A real-rooted polynomial with nonnegative coefficients has all its roots in $(-\infty,0]$, so $g(z,\dots,z)\ne0$ on the open upper half-plane $\mathcal H$, which is a convex circular region. By (K1), $g(\zeta_1,\dots,\zeta_T)=g(\zeta,\dots,\zeta)\ne0$ for all $\zeta_i\in\mathcal H$; that is, $g$ is stable. For a fixed set $S$ with $|S|=s$, $h_S(z)=\mathbb E z^{|X_k\cap S|}$ is obtained from $g$ by setting $z_t=1$ for $t\notin S$ and $z_t=z$ for $t\in S$; by (K2) it is real-rooted ($h_S(1)=1$, so it is not $0$). By exchangeability $h_S$ depends only on $s$. Since $S_{k+1}$ is independent of $X_k$, $|X_{k+1}|=|X_k\cap S_{k+1}|$ has pgf $h_{S}$ with $s=N_{k+1}$, which is real-rooted, and $X_{k+1}$ is exchangeable as the intersection of independent exchangeable random sets. Finally, a pgf with only real roots, all $\le0$, factors as $\prod_i(q_i+p_iz)$ with $p_i\in[0,1]$, $q_i=1-p_i$ (divide each factor $z+\rho_i$ by $1+\rho_i$), which is the pgf of a sum of independent Bernoulli($p_i$) variables.
+
+**Step 3 (comparison with Poisson).** Let $S=O$ given the margins, a sum of $n$ independent Bernoullis with mean $\lambda=\hat E$ (Steps 1–2). Adding Bernoulli($0$) summands, $S$ is also such a sum with $n'$ summands for every $n'\ge n$, still with mean $\lambda$, so (K3) gives $\Pr(S\le k)\le\Pr(\mathrm{Bin}(n',\lambda/n')\le k)$ for all $n'\ge n$ and integers $k\le\lambda-1$. As $n'\to\infty$, $\mathrm{Bin}(n',\lambda/n')\to\mathrm{Poisson}(\lambda)$ pointwise in the pmf, so $\Pr(S\le k)\le F_{\rm Pois}(k;\lambda)$.
+
+(a) Conditional on the margins, $\hat E$ is fixed and $F_{\rm Pois}(k;\hat E)$ increases in $k$. If no integer $k\le\hat E-1$ has $F_{\rm Pois}(k;\hat E)\le\alpha$, the event is empty. Otherwise let $k^*$ be the largest such integer; the event is $\{O\le k^*\}$, and $\Pr(O\le k^*\mid N)\le F_{\rm Pois}(k^*;\hat E)\le\alpha$. Average over $N$.
+
+(b) Acceptance needs $\alpha\ge F_{\rm Pois}(O;\hat E)\ge F_{\rm Pois}(0;\hat E)=e^{-\hat E}$, so $\hat E\ge\ln(1/\alpha)\ge1/(1-r)$, and then $O\le r\hat E=\hat E-(1-r)\hat E\le\hat E-1$. So acceptance lies inside the event of (a). $\square$
+
+**Remarks.** (i) Step 1 shows that the plug-in $\hat E$ is *exactly* the conditional mean of $O$, for every degree, so the plug-in causes no bias; the only approximation is the shape of the distribution, and Steps 2–3 show it errs on the safe side. (ii) The exact conditional test (for $d=2$ it is Fisher's exact test, a hypergeometric tail) is valid and more powerful; the Poisson bound is kept for simplicity. (iii) Nothing is claimed for $k>\hat E-1$; the test never needs it. (iv) For the code, `_poisson_p` returns 1 when $O>\hat E-1$, so (a) applies to every method that uses it, whatever $\alpha$ and $r$.
+
+**Checked numerically** (check 1). Exact conditional laws for $d=2$ ($T\le60$) and $d=3$ ($T\le30$) in the full run: the ratio $\Pr(O\le k\mid N)/F_{\rm Pois}(k;\hat E)$ over all margins and all $k\le\hat E-1$ never exceeds 0.88 (492,220 cases); all 1,820 conditional pgfs for $d=3$, $T\le14$, are real-rooted. This checks Steps 2–3 independently of (K1)–(K3).
+
+## 2. Dependent bins
+
+### Thinning
+
+**Theorem 11 (Proved here).** Assume $H_0^{m}$ and let $s\ge m+1$ and an offset $c$ be fixed in advance. The rows $W_c,W_{c+s},W_{c+2s},\dots$ are i.i.d., so Theorem 10 applies to them: the thinned test (Poisson test on the kept rows, with $O_s\le\hat E_s-1$ required) has level $\alpha$, for every relation degree. Accepting only when, in addition, $\hat\kappa\le r$ on the full data keeps the level at most $\alpha$.
+
+*Proof.* Kept rows are at least $m+1$ apart. By $m$-dependence, $\{W_{c+is}\}_{i<j}$ is independent of $W_{c+js}$ for each $j$, so by induction the kept rows are mutually independent; by stationarity they are identically distributed. Within-row independence of the factors is part of $H_0^m$. Adding a further condition to acceptance shrinks the event. $\square$
+
+*In the code* the spacing is chosen from the data: for each relation, the largest over its cells of the first lag at which the cell's autocorrelation falls to $\rho_0=0.1$ (`autocorrelation_times`). A data-chosen spacing is not covered by Theorem 11, and real activity is only approximately $m$-dependent; the calibration with this rule is *checked numerically* (Section 3). Pass `spacing=` to fix it in advance.
+
+The price is power: only $T/s$ bins are used, so the expected count drops from $\hat E$ to about $\hat E/s$. Since the activity is autocorrelated over about $s$ bins anyway, the effective information loss is smaller than the factor $s$ suggests (Section 3).
+
+### Circular shifts
+
+The test keeps the first factor fixed, rotates the others, and compares $O$ with the rotated counts. With two factors it uses all $T$ rotations: $p=\#\{k\in\mathbb Z_T:S_k\le S_0\}/T$, where $S_k=\sum_tz_{1,t}z_{2,t+k}$ (indices mod $T$), computed for all $k$ at once with an FFT. With $d\ge3$ factors, let $G=\mathbb Z_T^{d-1}$ act by rotating factors $2,\dots,d$ independently and $H=\{0\}^{d-2}\times\mathbb Z_T$ (rotations of the last factor only). Draw $g_1,\dots,g_B$ i.i.d. uniform on $G$, set $g_0=0$, and use all $(B+1)T$ elements of the cosets $g_b+H$:
+$$p=\frac{\#\{(b,h):S(g_b+h)\le S(0)\}}{(B+1)T}.$$
+
+**Theorem 12 (Proved here).** Under $H_0^{\rm cyc}$, $\Pr(p\le\alpha)\le\alpha$ for both versions.
+
+*Proof.* Let $D=(Z_1,\dots,Z_d)$ and let $U$ be uniform on $G$, independent of everything. Under $H_0^{\rm cyc}$, $U\cdot D$ has the same law as $D$ (independence of the factors and rotation invariance of factors $2,\dots,d$). So $p$ has the law of the same statistic computed from $U\cdot D$, which compares $S(U)$ with the values $S(U+g_b+h)$, where now $S$ is computed from $D$. The cosets $C_b=U+g_b+H$ ($b=0,\dots,B$) are i.i.d. uniform on $G/H$, because $U,U+g_1,\dots,U+g_B$ are i.i.d. uniform on $G$ ($G$ is abelian). Given the multiset of cosets and $D$, the observed point $U$ lies in $C_0$, which by exchangeability of the i.i.d. $C_b$ is a uniformly chosen member of the multiset, and within $C_0$ it is uniform. So $U$ is uniform over the $(B+1)T$ points (with multiplicity), and $p$ is the share of points whose value is at most the value at a uniformly chosen point. For any list of $M$ values $v_i$ and $c_i=\#\{j:v_j\le v_i\}$, at most $m$ indices have $c_i\le m$ (if $i^\star$ has the largest value among them, $c_{i^\star}$ is at least their number). Hence $\Pr(p\le\alpha)\le\lfloor\alpha M\rfloor/M\le\alpha$. The two-factor version is the case $d=2$, where $H=G$ and $B=0$. $\square$
+
+A stationary process on a finite window is not rotation invariant: rotation joins the end of the recording to its start. How much this matters depends on the process; in every simulation in Section 3 the shift test's level is within binomial error of nominal (*checked numerically*). Only factors $2,\dots,d$ need the invariance; the first factor can be anything.
+
+**Proposition 13 (Proved here).** For $d=2$, suppose that whenever $z_{1,t}=1$, also $z_{2,t+j}=0$ for all $|j|\le g$ (indices mod $T$). Then $p\ge(2g+1)/T$.
+
+*Proof.* $S_k=0=S_0$ for all $|k|\le g$. $\square$
+
+So with fields separated by $g$ bins the shift test needs $T\ge(2g+1)/\alpha$ bins: for two place fields 16 bins apart at $\alpha=10^{-3}$, about 33,000 bins (27 minutes of running at 50 ms). Rotations by less than the gap leave the cells disjoint, so under the shift null disjointness is not surprising. This is the ambiguity of Amarasingham, Geman and Harrison (PNAS 2015) in concrete form: the shift null asks whether the *alignment* of two cells is special, and nearby alignments are just as disjoint.
+
+### Episodes
+
+Let an *episode* be a maximal run of consecutive violating bins within a segment (lap or trial), and $O_{\rm ep}$ the number of episodes. If the cells are independent processes, each stationary, the expected number of episode starts is
+$$\mathbb E\,O_{\rm ep}=T\pi-n_{\rm pairs}\,\pi^{11},\qquad \pi^{11}=\prod_c\Pr(z_{c,t-1}=z_{c,t}=1),$$
+where $n_{\rm pairs}$ is the number of consecutive pairs of bins within segments. (A start at $t$ is "$Y_t=1$ and not $Y_{t-1}=1$", and independence of the cells factorises both probabilities.) The test plugs in empirical frequencies and uses a Poisson tail for $O_{\rm ep}$.
+
+*Conjecture (Poisson clumping heuristic; Aldous 1989).* For rare violations and activity with short memory, episode starts are approximately a Poisson process, so this test is approximately valid. Nothing is proved; in every simulation below it is conservative.
+
+`expected_episodes` is reported for every relation and every method. With zero violation episodes the episode test gives $p=e^{-\hat E_{\rm ep}}$, so the analogue of Proposition 2 is: **a relation is detectable only if $\hat E_{\rm ep}\ge\ln(1/\alpha)$**.
+
+## 2a. Degree ≥ 3: the leave-one-out baseline
+
+The embedding-dimension note (W8, Remark E3) shows that comparing a degree-3 relation with the product of all marginals, $\hat E=T\prod_c\hat p_c$, fails with false positives: if two cells of $\sigma$ overlap strongly, a false-positive rate $\varepsilon_j$ of the third already gives $\kappa\gtrsim\varepsilon_j\mu(U_\rho)/(p_j\prod_{\rho}p_i)$, which exceeds $r$ for sparse cells, so the relation "these three never fire together" is never accepted. The fix is to compare each factor with the *others jointly*. For a factor $c$ let $R_c=\{t:z_{c',t}=1\ \forall c'\ne c\}$, $O_{-c}=|R_c|$ and
+$$\lambda_c=\hat p_c\,O_{-c},\qquad \hat E^{\rm loo}=\frac1d\sum_c\lambda_c,\qquad \hat\nu=O/\hat E^{\rm loo}.$$
+For Type-1 relations $\hat\nu$ is the ratio $\hat\nu_\sigma$ of that note, whose population version satisfies $\nu_\sigma\le|\sigma|\max_i\varepsilon_i/p_i$ for a true non-face (its Theorem E2(a)), with no geometric loss in $|\sigma|$. For $d=2$ every $\lambda_c$ equals $\hat E$, so nothing changes for pairs. `relation_tests(..., baseline="facets")` (the default) accepts a relation of degree ≥ 3 when $\hat\nu\le r$ and $p^{\rm loo}=\max_cp_c\le\alpha$, where $p_c$ tests "factor $c$ is independent of the others": a Poisson tail with mean $\lambda_c$ (on thinned rows for `"thinned"`), a rotation of factor $c$ against the product of the others for `"shift"`, or an episode count with expectation $T\hat p_c\hat q_{-c}-n_{\rm pairs}\hat p^{11}_c\hat q^{11}_{-c}$ for `"episodes"`.
+
+**Theorem 14 (Proved here).** Let $H_0^{(c)}$ be the hypothesis that, within each bin, factor $c$ is independent of the vector of the other factors (other cells of the relation may depend on each other arbitrarily), and $H_0^{\cup}=\bigcup_cH_0^{(c)}$.
+(a) Under i.i.d. rows and $H_0^{(c)}$, for every integer $k\le\lambda_c-1$, $\Pr(O\le k\mid Z_{c'}\,(c'\ne c),\,N_c)\le F_{\rm Pois}(k;\lambda_c)$. Hence the Poisson version of $p_c$ is valid, and the thinned version is valid under $H_0^{m}$ with $H_0^{(c)}$ in place of full within-bin independence (Theorem 11's argument).
+(b) If the vector $Z_c$ is independent of the other factors' vectors and its law is rotation invariant, the shift version of $p_c$ is exactly valid (Theorem 12 with $d=2$, first factor $\prod_{c'\ne c}Z_{c'}$).
+(c) In each case $\Pr(p^{\rm loo}\le\alpha)\le\alpha$ under $H_0^{\cup}$ (with the corresponding time hypotheses).
+
+*Proof.* (a) Under i.i.d. rows and $H_0^{(c)}$, the column $Z_c$ is independent of the other columns and has i.i.d. entries, so given $N_c$ and the other columns, $S_c$ is a uniform $N_c$-subset of $[T]$ independent of the fixed set $R_c$, and $O=|S_c\cap R_c|$ is hypergeometric with mean $N_c|R_c|/T=\lambda_c$. This is the case $X_1=S_c$, $S=R_c$ of Step 2 of Theorem 10, so $O$ is a sum of independent Bernoullis given the conditioning, and Step 3 gives the bound. Validity of the test follows as in Theorem 10(a), and thinning as in Theorem 11. (b) is Theorem 12 applied to the pair $(\prod_{c'\ne c}Z_{c'},Z_c)$. (c) If $H_0^{(c)}$ holds, $\{p^{\rm loo}\le\alpha\}\subseteq\{p_c\le\alpha\}$. $\square$
+
+The null $H_0^{\cup}$ is larger than full independence, so rejecting it says more: *every* cell of the relation fires less often with the others than chance predicts. The price is power when one $O_{-c}$ is small (the smallest $\lambda_c$ drives the maximum).
+
+**Checked numerically** (check 5). Size: three independent cells with 10-bin episodes, Type-1 and Type-2 triples: the leave-one-out p-values are at or below nominal level for all three methods. Power: three cells that overlap pairwise but never all together (atoms $\{0,1\}$: 1.5%, $\{0,2\}$ and $\{1,2\}$: 0.25% each, singletons 1% each), dropout 0.1, false positives 0.001, $10^6$ i.i.d. bins: $\kappa\approx1.8>r$ but $\nu\approx0.18<r$; the triple is certified in 20 of 20 runs with `baseline="facets"` and in 0 of 20 with `"independent"`. (Full run; the leave-one-out p-values were well below nominal level in size, at most 0.006 where 0.05 is allowed, because the maximum over factors is conservative.)
+
+## 3. Calibration and power (checked numerically)
+
+Numbers below are from `python docs/theory/calibration_checks.py --full`.
+
+**Calibration** (check 2). Independent cells; share of p-values at most 0.01 and 0.05 (nominal 0.01/0.05), 3,000 relations (Type 1 and Type 2 pairs) per row. Markov models have stationary P(on) = 0.15 and 4,000 bins; "lap-locked" is a cell firing on 20% of each lap (laps of 60–100 bins, skipped on 10% of laps) paired with an independent Markov cell with 16-bin episodes.
+
+| Null model | bin Poisson | episodes | thinned | shift |
+|---|---|---|---|---|
+| Markov, on-dwell 1 bin | 0.001 / 0.013 | 0.001 / 0.013 | 0.001 / 0.013 | 0.008 / 0.039 |
+| Markov, on-dwell 5 bins | **0.035 / 0.085** | 0.000 / 0.006 | 0.001 / 0.006 | 0.006 / 0.040 |
+| Markov, on-dwell 20 bins | **0.168 / 0.232** | 0.001 / 0.005 | 0.000 / 0.001 | 0.011 / 0.049 |
+| lap-locked + Markov | **0.090 / 0.158** | 0.000 / 0.002 | 0.000 / 0.004 | 0.010 / 0.052 |
+
+**Regression target from the theory notes** (check 3; check 2 of `checks.py`): ten independent neurons, P(on) = 0.05, 20-bin episodes, 4,000 bins, α = 10⁻³, r = 0.3. Share of the 45 pairs called disjoint:
+
+bin Poisson **0.242**; thinned, episodes and shift **0.000** (900 pairs each).
+
+**Power** (check 4). A simulated track: laps of 60–100 bins, four cells with fields [0.10, 0.30), [0.50, 0.70), [0.15, 0.25) and [0.60, 0.95), each skipping its field on 10% of laps, plus flicker (P(on) = 0.01, 3-bin episodes). True relations: U0∩U1 = ∅ (16-bin gap), U0∩U3 = ∅, U2 ⊆ U0. Share of 200 sessions in which the relation is accepted at α = 10⁻³, r = 0.3 (the bin-level Poisson column is shown for reference only; it is not valid):
+
+| Laps | Relation | T | Ê | κ | expected episodes | spacing | bin Poisson | episodes | thinned | shift |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 10 | U0∩U1=∅ | 795 | 28 | 0.11 | 3.7 | 12 | (0.94) | 0.00 | 0.00 | 0.00 |
+| 10 | U0∩U3=∅ | 795 | 48 | 0.08 | 4.9 | 18 | (0.97) | 0.00 | 0.00 | 0.00 |
+| 10 | U2⊆U0 | 795 | 64 | 0.20 | 10.4 | 12 | (0.77) | 0.09 | 0.01 | 0.00 |
+| 20 | U0∩U1=∅ | 1588 | 56 | 0.10 | 7.4 | 12 | (0.97) | 0.07 | 0.00 | 0.00 |
+| 20 | U0∩U3=∅ | 1588 | 97 | 0.08 | 9.8 | 18 | (0.99) | 0.13 | 0.03 | 0.00 |
+| 20 | U2⊆U0 | 1588 | 127 | 0.21 | 20.6 | 12 | (0.80) | 0.70 | 0.28 | 0.00 |
+| 40 | U0∩U1=∅ | 3184 | 114 | 0.11 | 14.8 | 12 | (0.99) | 0.48 | 0.60 | 0.01 |
+| 40 | U0∩U3=∅ | 3184 | 194 | 0.07 | 19.5 | 18 | (1.00) | 0.77 | 0.87 | 0.07 |
+| 40 | U2⊆U0 | 3184 | 255 | 0.20 | 41.5 | 12 | (0.93) | 0.93 | 0.90 | 0.04 |
+| 80 | U0∩U1=∅ | 6355 | 228 | 0.10 | 29.9 | 12 | (1.00) | 0.97 | 1.00 | 0.07 |
+| 80 | U0∩U3=∅ | 6355 | 386 | 0.08 | 39.2 | 18 | (1.00) | 1.00 | 1.00 | 0.07 |
+| 80 | U2⊆U0 | 6355 | 507 | 0.21 | 82.5 | 12 | (0.96) | 0.96 | 0.96 | 0.81 |
+
+**Reading the tables.**
+
+- The bin-level Poisson test is anti-conservative as soon as activity is clumped (17% of p-values below 0.01 when 1% is allowed).
+- The shift test is calibrated at its nominal level throughout, but on lap data it is the least powerful, as Proposition 13 predicts.
+- The thinned and episode tests are conservative (their level is well below nominal) and have similar power. The episode test is ahead on short recordings (containment at 20 laps); thinning is ahead on long ones. Both need on the order of 15–30 expected violation episodes, i.e. 40–80 laps, for disjointness of two 20% fields.
+- Containment detection plateaus at 90–96% because the containing cell skips 10% of its passes, which puts κ̂ above the cutoff in some sessions (Theorem 3); this is the Type-2 barrier, not a calibration issue.
+
+## 4. Consequences and next questions
+
+- **Software.** `neurocodes.calibrated.relation_tests` implements the four methods; `analyze_place_cells(..., relation_test="thinned")` uses it in the pipeline and in `shuffle_test`. The default of `analyze_place_cells` is unchanged (`"poisson"`) so earlier results reproduce; the CA1 (W6) and taste (W7) analyses should switch to `"thinned"`.
+- **Detectability.** Proposition 2's bound $T\hat\pi\ge\ln(1/\alpha)$ should be read in episodes: $\hat E_{\rm ep}\ge\ln(1/\alpha)$.
+- **Open.** (1) A proof that the episode test is valid under a mixing condition, with a rate. (2) A validity bound for the shift test on stationary, non-cyclic processes (the junction effect), e.g. for $m$-dependent processes. (3) Thinning with a data-chosen spacing: validity when the spacing is estimated. (4) Combining the $s$ residue classes of the thinned test without losing the exactness of Theorem 11 (Bonferroni over classes is valid but weaker). (5) The exact conditional test for degree ≥ 3 (a mixture of hypergeometric laws, Step 2) would add power at no cost in validity. (6) Composite nulls $\kappa_f\ge r'$ instead of independence. (7) Power of the leave-one-out test, and whether averaging the $p_c$ (instead of the maximum) keeps validity under $H_0^\cup$.
+
+## 5. Audit record
+
+Self-review on 1 December 2026 (the same model wrote and reviewed the proofs; not an independent audit). Checked: Step 1's conditional mean for Type-2 factors ($1-\hat p_j=N_c/T$); Step 2's use of (K1) needs a *convex* circular region because $g$ may have degree below $T$ (the half-plane is convex); the specialisation in (K2) cannot give the zero polynomial because $h_S(1)=1$; Theorem 10(b)'s chain $e^{-\hat E}\le\alpha\le e^{-1/(1-r)}$; Theorem 12's coset argument needs $G$ abelian and the observed coset to be one of i.i.d. uniform cosets. External leaves (K1)–(K3) are used as stated in the cited sources and were not re-proved; check 1 tests the conclusion they lead to on 492,220 exact cases. The wording of (K3) for Bernoulli(0) summands was taken from secondary statements, not re-read in the 1956 paper; if it required $p_i>0$, Step 3 would instead combine (K3) with $n$ summands and the Anderson–Samuels (1967) binomial–Poisson comparison, whose condition $k\le\lambda-\lambda/(n+1)$ is implied by $k\le\lambda-1$.

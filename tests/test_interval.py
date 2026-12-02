@@ -1,0 +1,209 @@
+import itertools
+
+import numpy as np
+import pytest
+
+from neurocodes import NeuralCode
+from neurocodes.interval import (
+    PQTree,
+    consecutive_ones_order,
+    decode_positions,
+    fit_intervals,
+    greedy_interval_subcode,
+    has_c1p_bruteforce,
+    incompatibility_bipartite,
+    interval_order,
+    is_interval_code,
+    max_subarray,
+)
+
+
+def random_instance(rng, k, m, p):
+    items = list(range(k))
+    subsets = [set(np.flatnonzero(rng.random(k) < p).tolist()) for _ in range(m)]
+    return items, subsets
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_pq_tree_frontiers_equal_bruteforce(seed):
+    """The PQ-tree represents exactly the orders in which every subset is consecutive."""
+    rng = np.random.default_rng(seed)
+    for _ in range(150):
+        k = int(rng.integers(1, 7))
+        items, subsets = random_instance(rng, k, int(rng.integers(1, 5)), float(rng.uniform(0.2, 0.7)))
+        brute = has_c1p_bruteforce(items, subsets)
+        t = consecutive_ones_order(items, subsets)
+        if not brute:
+            assert t is None, (subsets, t.root)
+        else:
+            assert t is not None, subsets
+            assert t.all_frontiers() == brute, (subsets, t.root)
+
+
+def test_pq_tree_planted_orders():
+    """Subsets that are intervals of a hidden order are always accepted, and the hidden order is admissible."""
+    rng = np.random.default_rng(1)
+    for _ in range(100):
+        k = int(rng.integers(5, 40))
+        hidden = list(rng.permutation(k))
+        subsets = []
+        for _ in range(int(rng.integers(1, 30))):
+            a, b = sorted(rng.integers(0, k + 1, 2))
+            subsets.append(hidden[a:b])
+        t = consecutive_ones_order(list(range(k)), subsets)
+        assert t is not None
+        order = t.frontier()
+        pos = {x: i for i, x in enumerate(order)}
+        for s in subsets:
+            if s:
+                assert max(pos[x] for x in s) - min(pos[x] for x in s) + 1 == len(s)
+        r = t.random_frontier(rng)
+        assert sorted(r) == list(range(k))
+
+
+def test_reduce_failure_leaves_tree_usable():
+    t = PQTree("abc")
+    assert t.reduce("ab") and t.reduce("bc")
+    assert not t.reduce("ac")
+    assert t.all_frontiers() == {tuple("abc"), tuple("cba")}
+
+
+def test_track_code_is_interval_code():
+    # Figure 1 of Rosen-Zhang
+    code = NeuralCode(["1000", "1100", "0100", "0110", "0111", "0011", "0001", "0000"])
+    assert is_interval_code(code)
+    assert is_interval_code(code, dense=True)
+    order = interval_order(code)
+    assert order is not None and len(order) == 7
+
+
+def test_non_interval_codes():
+    # three pairwise-overlapping fields with no triple overlap, closing a cycle
+    code = NeuralCode(["100", "010", "001", "110", "011", "101", "000"])
+    assert not is_interval_code(code)
+    # Rosen-Zhang Example 3.5 (columns a,b,c,d as codewords on 4 neurons)
+    code2 = NeuralCode(["1100", "1010", "0101", "1111"])
+    assert not is_interval_code(code2)
+
+
+def test_sparse_but_not_dense():
+    # U1 = U2 ∪ U3 with U2, U3 disjoint: fine on a discretised line, impossible with open intervals on R
+    code = NeuralCode(["000", "110", "101"])
+    assert is_interval_code(code)
+    assert not is_interval_code(code, dense=True)
+    assert is_interval_code(NeuralCode(["000", "110", "100", "101"]), dense=True)
+
+
+def test_mcconnell_certificate_agrees():
+    rng = np.random.default_rng(2)
+    for _ in range(200):
+        n = int(rng.integers(2, 6))
+        words = {frozenset(np.flatnonzero(rng.random(n) < 0.4).tolist()) for _ in range(int(rng.integers(2, 8)))}
+        assert is_interval_code(words, n=n) == incompatibility_bipartite(words, n=n)
+
+
+def _dense_codes(n, k=6):
+    """Every code of n open intervals of R (empty, bounded, rays, or R) with endpoints in {0..k-1}, read everywhere."""
+    inf = float("inf")
+    opts = [None, (-inf, inf)] + [(a, b) for a in [-inf, *range(k)] for b in [*range(k), inf] if a < b]
+    pts = [x / 2 for x in range(-2, 2 * k + 1)]
+    codes = set()
+    for arr in itertools.product(opts, repeat=n):
+        words = set()
+        for x in pts:
+            words.add(frozenset(i for i, u in enumerate(arr) if u is not None and u[0] < x < u[1]))
+        codes.add(frozenset(words))
+    return codes
+
+
+def test_dense_against_geometric_enumeration():
+    """Dense regime: compare with every arrangement of open intervals on a small grid (independent of Rosen-Zhang)."""
+    for n in (2, 3):
+        realizable = _dense_codes(n)
+        all_words = [frozenset(c) for r in range(n + 1) for c in itertools.combinations(range(n), r)]
+        for r in range(1, len(all_words) + 1):
+            for code in itertools.combinations(all_words, r):
+                code = frozenset(code)
+                assert is_interval_code(code, n=n, dense=True) == (code in realizable), sorted(map(sorted, code))
+
+
+def test_max_subarray_and_fit():
+    assert max_subarray(np.array([-1, 2, 3, -10, 4])) == (1, 3, 5.0)
+    assert max_subarray(np.array([-1.0, -2.0])) == (0, 0, 0.0)
+    B = np.array([[0, 1], [1, 1], [1, 0], [0, 0], [1, 0], [0, 0]], dtype=bool)
+    f = fit_intervals(B)
+    assert f.intervals.tolist() == [[1, 3], [0, 2]]
+    assert f.flips == 1.0  # the lone 1 at row 4
+
+
+def test_greedy_keeps_frequent_interval_words():
+    # true track code with big counts, plus rare noise words, one of which breaks C1P
+    counts = {
+        "1000": 50,
+        "1100": 40,
+        "0100": 50,
+        "0110": 30,
+        "0010": 50,
+        "0011": 30,
+        "0001": 50,
+        "0000": 80,
+        "1001": 3,
+        "1010": 2,
+    }
+    code = NeuralCode(counts)
+    fit = greedy_interval_subcode(code)
+    true_words = {frozenset(i for i, c in enumerate(s) if c == "1") for s, k in counts.items() if k >= 30} - {
+        frozenset()
+    }
+    assert true_words <= set(fit.kept)
+    assert frozenset({0, 3}) in fit.rejected
+    assert fit.first_rejected_count == 3
+    blocks = fit.neuron_blocks(4)
+    centers = blocks.mean(axis=1)
+    assert list(np.argsort(centers)) in ([0, 1, 2, 3], [3, 2, 1, 0])
+
+
+def test_decode_positions():
+    order = [frozenset({0}), frozenset({0, 1}), frozenset({1})]
+    rows = np.array([[1, 0], [1, 1], [0, 1], [0, 0]], dtype=bool)
+    assert decode_positions(rows, order, 2).tolist() == [0, 1, 2, -1]
+
+
+def _circular_brute(words, n):
+    words = list(words)
+    for perm in itertools.permutations(words):
+        ok = True
+        for i in range(n):
+            pos = [k for k, w in enumerate(perm) if i in w]
+            if not pos:
+                continue
+            # consecutive on a circle: some rotation makes them consecutive
+            m = len(perm)
+            if not any(sorted((p - r) % m for p in pos) == list(range(len(pos))) for r in range(m)):
+                ok = False
+                break
+        if ok:
+            return True
+    return False
+
+
+def test_circular_against_bruteforce():
+    from neurocodes.interval import is_circular_interval_code
+
+    rng = np.random.default_rng(5)
+    for _ in range(300):
+        n = int(rng.integers(2, 5))
+        words = {frozenset(np.flatnonzero(rng.random(n) < 0.5).tolist()) for _ in range(int(rng.integers(1, 7)))}
+        assert is_circular_interval_code(words, n=n) == _circular_brute(words, n), words
+    # three arcs covering a circle pairwise overlapping: circular but not linear
+    code = NeuralCode(["100", "110", "010", "011", "001", "101"])
+    assert is_circular_interval_code(code) and not is_interval_code(code)
+
+
+def test_cyclic_triple_agreement():
+    from neurocodes.interval import cyclic_triple_agreement
+
+    x = np.arange(6.0)
+    assert cyclic_triple_agreement(x, x) == 1.0
+    assert cyclic_triple_agreement(x, x[::-1]) == 1.0  # reflection
+    assert cyclic_triple_agreement(x, (x + 2) % 6) == 1.0  # rotation

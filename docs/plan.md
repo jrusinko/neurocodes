@@ -37,13 +37,15 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W1. Calibrated relation tests (OP1, OP10, T9)
 
-*Status: not started.* Software and math. **Priority: highest; W6 and W7 depend on it.**
+*Status: first result in review (PR #10); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–13).
 
-- [ ] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values.
-- [ ] Prove validity (level α) for stationary, autocorrelated activity for at least one of them; compare power.
-- [ ] Report per relation: κ̂ = O/Ê, effective number of independent episodes, fragility flag (κ̂ within a factor of 2 of `max_ratio`).
-- [ ] Regression target: check 2 of `docs/theory/checks.py` gives a false-acceptance share near α at 20-bin episodes.
-- [ ] OP10: Poisson vs binomial lower tail with a plug-in mean (prove or refute conservativeness for independent bins).
+- [x] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values (`neurocodes.calibrated.relation_tests`; `relation_test=` option in `analyze_place_cells`).
+- [x] Validity proved: thinning is exactly level α for stationary m-dependent activity (T11); circular shifts are exact for rotation-invariant laws (T12). Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
+- [x] Report per relation: κ̂, p-value, violation episodes observed and expected, spacing and n_eff, fragility flag (κ̂ > r/2 or p > α/10).
+- [x] Regression target: at 20-bin episodes the false-disjoint share is 0.000 for all three tests (bin-level Poisson: 0.242).
+- [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
+- [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
+- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; exact conditional test for degree ≥ 3; composite null κ ≥ r'.
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
@@ -73,22 +75,26 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: first results landed (PR for `neurocodes.convexity` and [`theory/margin-certificates.md`](theory/margin-certificates.md)); open with the next questions below.* Software and math.
+*Status: round 1 merged (PR #5); round 2 (proof re-check, holdout, sharper refutation) in PR #11. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 8.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
 - [x] OP4: a confidence lower bound for the margin γ is impossible (Proposition A); replaced by a certificate "real unless the true code has an atom ≤ m̄" with noise-aware bounds (Theorem D) and a refutation test that catches Proposition 7 (Proposition E).
-- [ ] Sharper refutation under dropout by inverting the noise channel with W2's δ̂ (margin note, Section 8.1).
+- [x] Re-check of the proofs (round 2): certificates must be computed on bins not used to select the obstruction; `split_bins` and `convexity_report(..., holdout=)` added (Section 4.1).
+- [x] Sharper refutation under dropout with assumed rate bounds (Proposition C(e)); refutes Proposition 7's obstruction at 5% dropout.
+- [ ] Refutation with *estimated* rates (W2's δ̂), accounting for estimation error.
 - [ ] Resolution scale m₀ for place cells and the matching sample size; multiplicity across obstructions.
-- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044), W8 (denoised code for open-field data).
+- [ ] Independent (human) review of the margin note's proofs.
+- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044 with a holdout split), W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 
-*Status: not started.* Math and software.
+*Status: first results in PR #9 ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
 
-- [ ] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes.
-- [ ] OP6: a tractable statistical version (fewest word changes to an interval code, or a likelihood version), with complexity and consistency results.
-- [ ] Apply to DANDI 000044 inferred codes; compare with the measured place fields.
+- [x] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes: `neurocodes.interval` (line, open intervals on ℝ, and circle via Tucker's reduction), checked against brute force.
+- [x] OP6: fewest deletions is NP-hard (Known); fewest flips along a fixed order is exact by maximum subarray (P3); plug-in consistency with an explicit bound (T5); the interval threshold θ̂ (P6–P7); consistency of the interval fit along the true order, with a likelihood version for dropout > ½ (T9). Checks in `docs/theory/interval_checks.py` (CI).
+- [x] Applied to DANDI 000044: the measured fields' code is not an interval code in 7 of 10 runs (split fields); with ≥ 15 cells the spike code alone recovers the cells' track order (|ρ| 0.51–0.89 vs null ≈ 0.2, p = 0.01); fails in Gatsby, where cells firing at both track ends glue the ends.
+- [ ] Next: margin-free Helly-type test of 1-D convexity from accepted triple relations; consistency of the two-step estimator under dropout > ½; "at most two intervals per cell" codes; Conjecture 10 (NP-hardness of fewest flips). For W7: consecutive-ones order of tastes with trials.
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 

@@ -9,12 +9,14 @@ from .algebra import (
     rf_relations,
     variety,
 )
+from .calibrated import CalibratedRelation, relation_tests
 from .code import NeuralCode
-from .convexity import certify_obstruction, convexity_report, denoised_code, local_obstructions
+from .convexity import certify_obstruction, convexity_report, denoised_code, local_obstructions, split_bins
 from .noise import significant_relations
 from .threshold import spike_threshold_sweep, threshold_sweep, type1_persistence
 
 __all__ = [
+    "CalibratedRelation",
     "NeuralCode",
     "PseudoMonomial",
     "RFRelation",
@@ -25,8 +27,10 @@ __all__ = [
     "denoised_code",
     "in_neural_ideal",
     "local_obstructions",
+    "relation_tests",
     "rf_relations",
     "significant_relations",
+    "split_bins",
     "spike_threshold_sweep",
     "threshold_sweep",
     "type1_persistence",
