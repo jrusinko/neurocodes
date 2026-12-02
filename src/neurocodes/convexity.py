@@ -41,7 +41,10 @@ The noise enters only through *upper bounds* on each cell's false-positive
 rate (``false_positive``) and dropout rate (``dropout``), which the user
 supplies (defaults 0: the noise-free reading).  Bounds assume independent
 bins; with activity in episodes of about ``L`` bins, pass ``block=L``
-(valid for ``(L-1)``-dependent bins, theory notes Theorem 9).
+(valid for ``(L-1)``-dependent bins, theory notes Theorem 9).  The guarantee
+also needs the bins used for the bounds to be separate from those used to
+find the obstruction: split with :func:`split_bins` and pass ``holdout=`` to
+:func:`convexity_report` (margin note, Section 4.1).
 """
 
 from __future__ import annotations
@@ -507,7 +510,10 @@ def certify_obstruction(
     def all_on(s):
         return W[:, sorted(s)].all(axis=1) if s else np.ones(len(words), dtype=bool)
 
-    k_bounds = 2 + len(nonfaces) + len(star_facets) + (1 if outside else 0)
+    # one bound each: word upper/lower, non-faces, outside, star facets, plus the
+    # upper bounds on the Hamming neighbours used by the sharp lower bounds
+    neighbours = {w ^ {i} for w in [word, *star_facets] for i in star}
+    k_bounds = 2 + len(nonfaces) + len(star_facets) + (1 if outside else 0) + len(neighbours)
     a = alpha / k_bounds
 
     def on_factor(s):
@@ -523,9 +529,36 @@ def certify_obstruction(
         cand = [eps[i] for i in w] + [dlt[j] for j in star - w]
         return max(cand) if cand else 0.0
 
+    nb_upper: dict[frozenset, float] = {}
+
+    def upper_region(v):
+        if v not in nb_upper:
+            off = sorted(star - v)
+            k = on_factor(v) * (float(np.prod(1 - eps[off])) if off else 1.0)
+            nb_upper[v] = min(1.0, binomial_upper(restricted_equals(v), T, a, block) / k)
+        return nb_upper[v]
+
     def lower_region(w, c):
+        lo = binomial_lower(c, T, a, block)
         e = eta(w)
-        return max(0.0, (binomial_lower(c, T, a, block) - e) / (1 - e))
+        crude = (lo - e) / (1 - e)  # Proposition C(d)
+        # Proposition C(e): contamination from one-flip neighbours (each at most its
+        # upper bound, times its flip rate) and from everything else (at most the
+        # product of the two largest flip rates), with total mass at most 1.
+        rate = {i: (eps[i] if i in w else dlt[i]) for i in star}
+        top = sorted(rate.values(), reverse=True)
+        eta2 = top[0] * top[1] if len(top) > 1 else 0.0
+        items = sorted(((rate[i], upper_region(w ^ {i})) for i in star), reverse=True)
+        items.append((eta2, 1.0))
+        items.sort(reverse=True)
+        room, contam = 1.0, 0.0
+        for r_i, cap in items:
+            take = min(cap, room)
+            contam += take * r_i
+            room -= take
+            if room <= 0:
+                break
+        return max(0.0, crude, lo - contam)
 
     w_lo = lower_region(word, wc)
 
@@ -598,6 +631,7 @@ def convexity_report(
     max_ratio: float | None = None,
     observed_only: bool = False,
     max_words: int = 200_000,
+    holdout: NeuralCode | None = None,
 ) -> ConvexityReport:
     """Denoise with ``relations``, find local obstructions, and certify each one.
 
@@ -605,10 +639,33 @@ def convexity_report(
     :func:`neurocodes.noise.significant_relations` on ``raw``.  With
     ``observed_only`` the denoised code keeps only words seen in ``raw``
     (needed when few relations were certified and the variety is huge).
+
+    ``holdout``: bins *not* used to find ``relations`` (see :func:`split_bins`).
+    The certificates are then computed on them, which is what the guarantee
+    of Theorem D needs: the obstruction and its star are chosen from ``raw``,
+    and confidence bounds computed on the same bins are not valid after that
+    selection (margin note, Section 4.1).  Without a holdout the bounds are
+    descriptive.
     """
     den = denoised_code(relations, raw.n, observed=raw if observed_only else None, max_words=max_words)
     obs = local_obstructions(den)
+    data = raw if holdout is None else holdout
     certs = [
-        certify_obstruction(raw, den, o.word, relations, false_positive, dropout, alpha, block, max_ratio) for o in obs
+        certify_obstruction(data, den, o.word, relations, false_positive, dropout, alpha, block, max_ratio) for o in obs
     ]
     return ConvexityReport(den, obs, certs)
+
+
+def split_bins(B: np.ndarray, fraction: float = 0.5, gap: int = 0, labels=None) -> tuple[NeuralCode, NeuralCode]:
+    """Split a (bins x neurons) 0/1 matrix in time into a selection part and a holdout part.
+
+    The first ``fraction`` of the bins builds the code used to find relations
+    and obstructions; the rest, after dropping ``gap`` bins (use at least the
+    episode length, so the parts are nearly independent), is the holdout for
+    :func:`convexity_report`.
+    """
+    B = np.asarray(B).astype(bool)
+    cut = int(round(fraction * len(B)))
+    if not 0 < cut < len(B) - gap:
+        raise ValueError("both parts must be nonempty")
+    return NeuralCode.from_binary_matrix(B[:cut], labels), NeuralCode.from_binary_matrix(B[cut + gap :], labels)

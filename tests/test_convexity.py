@@ -16,6 +16,7 @@ from neurocodes.convexity import (
     link_status,
     local_obstructions,
     reduced_betti_gf2,
+    split_bins,
 )
 
 F = frozenset
@@ -187,3 +188,28 @@ def test_certificate_rejects_non_face():
     code = _split_code(10_000, np.random.default_rng(5))
     with pytest.raises(ValueError):
         certify_obstruction(code, {F({0, 1}), F({0, 2})}, F({1, 2}))
+
+
+def test_sharp_lower_bound_refutes_under_dropout():
+    # crude bound C(d) alone cannot refute here; C(e) can, and stays below the true atom h/3
+    h = 0.05
+    code = _gap_code(h, 200_000, np.random.default_rng(6), eps=0.005, dlt=0.05)
+    den = {F(), F({1}), F({0, 1}), F({0, 2}), F({2})}
+    cert = certify_obstruction(code, den, F({0}), false_positive=0.005, dropout=0.05)
+    assert cert.verdict == "refuted"
+    assert 0 < cert.word_lower <= h / 3
+
+
+def test_split_bins_and_holdout():
+    rng = np.random.default_rng(8)
+    xs = rng.uniform(-1, 4, 200_000)
+    ind = np.column_stack(
+        [((0 < xs) & (xs < 1)) | ((2 < xs) & (xs < 3)), (-0.5 < xs) & (xs < 1), (2 < xs) & (xs < 3.5)]
+    )
+    sel, hold = split_bins(ind, 0.5, gap=10)
+    assert sel.total == 100_000 and hold.total == 100_000 - 10
+    rep = convexity_report(sel, significant_relations(sel, 3, 0.3, 1e-3), holdout=hold)
+    assert rep.certificates[0].T == hold.total
+    assert rep.certificates[0].verdict == "certified"
+    with pytest.raises(ValueError):
+        split_bins(ind[:5], 0.5, gap=10)
