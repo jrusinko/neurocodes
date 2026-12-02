@@ -255,4 +255,33 @@ report("H3 non-identifiability: same code law and per-cell summaries, kappa0 = 0
        f"joint law A {np.round(joint(Ui_A), 4)}, B {np.round(joint(Ui_B), 4)}; "
        f"kappa0 A {k0(Ui_A):.2f}, B {k0(Ui_B):.2f}")
 
+# H4 refuted / H4' supported: interval fields, unimodal dropout profiles, i an interval with no dropout.
+Gq = 20000
+xq = (np.arange(Gq) + 0.5) / Gq
+in_j = (xq >= 0.2) & (xq < 0.8)
+
+
+def profile(peak, left_hi, right_hi):
+    left = 0.05 + (left_hi - 0.05) * np.sqrt(np.clip((peak - xq) / (peak - 0.2), 0, None))
+    right = 0.05 + (right_hi - 0.05) * np.clip((xq - peak) / (0.8 - peak), 0, None)
+    return np.where(in_j, np.where(xq < peak, left, right), 1.0)
+
+
+def overlaps(d, m=0.06, r=0.3, aj=0.6):
+    cont = [d[(xq >= s0) & (xq < s0 + m)].mean() for s0 in np.linspace(0.2, 0.8 - m, 400)]
+    lo_c, hi_c = min(cont), max(cont)
+    n = 0
+    for b in np.linspace(0.05, 0.9, 50):
+        for lo in (0.8 - m * (1 - b), 0.2 - m * b):
+            c = d[(xq >= lo) & (xq < lo + m)].mean()
+            n += (b / (1 - aj) >= r) and lo_c <= c <= hi_c
+    return n
+
+
+n_asym, n_sym = overlaps(profile(0.65, 0.9, 0.4)), overlaps(profile(0.5, 0.6, 0.6))
+report("H4 refuted: asymmetric unimodal profile, non-containments (kappa0 >= r) inside the contained c-range",
+       n_asym > 0, f"{n_asym} such placements")
+report("H4' example: symmetric unimodal profile separates contained and non-contained placements", n_sym == 0,
+       f"{n_sym} overlapping placements")
+
 print("ALL PASS" if ok else "SOME CHECKS FAILED")
