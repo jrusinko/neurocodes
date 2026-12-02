@@ -59,7 +59,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Simulations: Type-2 recall 0.01 → 1.00 at 30% lap dropout. CA1 (DANDI 000044, 10 runs): pairwise Type-2 recall 0.07 → 0.44, precision 0.47 against an 8% base rate.
 - [x] Heterogeneous dropout δ_j(x): bias formula (H1), conservative `robust=True` mode (H2), and non-identifiability from per-cell summaries (H3). CA1 dropout is about half skipped laps, half within-lap (zones 0.2–0.55). Robust mode: precision 0.47 → 0.57, recall 0.44 → 0.26.
 - [x] Conjecture H4 (interval fields + unimodal reliability) refuted by an asymmetric counterexample.
-- [ ] Conjecture H4′: symmetric unimodal reliability on interval fields makes containment identifiable; prove it and build the threshold test (links to W5).
+- [x] Conjecture H4′ proved (Theorem H5): edge dropout makes containment identifiable for symmetric unimodal reliability on interval fields; `robust="edge"`. On CA1 it keeps recall (0.43) but lowers precision (0.39), so it is not the default.
+- [ ] Per-cell symmetry test for dropout profiles (mirror comparison), to decide where the edge mode applies; check skew against running direction on CA1.
 - [ ] Exact or conservative p-value using the lap pairing (with W1); minimax rate for the paired design.
 - [ ] Extend the conditional correction to |τ| ≥ 2 (U_i ⊆ U_j ∪ U_k) and to triples under shared dropout.
 - [ ] Hand to W7 (taste): trials give reference bins directly (responsive tastant trials); hand to W6: re-run Type-2 predictions with `dropout_containment`.
