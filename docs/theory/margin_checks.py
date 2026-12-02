@@ -9,7 +9,13 @@ from collections import Counter
 import numpy as np
 
 from neurocodes import NeuralCode, significant_relations
-from neurocodes.convexity import certify_obstruction, convexity_report, split_bins
+from neurocodes.convexity import (
+    certify_obstruction,
+    convexity_report,
+    noise_rate_bounds,
+    required_bins,
+    split_bins,
+)
 
 rng = np.random.default_rng(0)
 F = frozenset
@@ -130,5 +136,73 @@ for name, fields, lo, hi, e, d, want in [
     rep = convexity_report(sel, significant_relations(sel, 3, 0.3, 1e-3), e, d, max_ratio=0.3, holdout=hold)
     c = rep.certificates[0] if rep.certificates else None
     report(f"M5 holdout {name}", c is not None and c.verdict == want, rep.summary().replace("\n", " | "))
+
+# --- Check M6: estimated noise rates (Proposition F). Rate bounds from bins inside / outside each field
+# cover the true rates; with them, the M4 code is still refuted on a holdout (total level 0.025 + 0.025). ---
+h, eps, dlt = 0.05, 0.005, 0.05
+cover = 0
+for _ in range(100):
+    xs = rng.uniform(-1, 2, 20_000)
+    ind = gap_fields(xs, h)
+    eb, db = noise_rate_bounds(flip(ind, eps, dlt), reference=ind, outside=~ind, alpha=0.1)
+    cover += bool(np.all(eb >= eps) and np.all(db >= dlt))
+report("M6 rate coverage", cover >= 90, f"all 6 rate bounds above the truth in {cover}/100 runs (alpha=0.1)")
+xs = rng.uniform(-1, 2, 400_000)
+ind = gap_fields(xs, h)
+B = flip(ind, eps, dlt)
+sel, hold = split_bins(B, 0.5, gap=100)
+eb, db = noise_rate_bounds(B[200_100:], reference=ind[200_100:], outside=~ind[200_100:], alpha=0.025)
+rep = convexity_report(sel, significant_relations(sel, 3, 0.3, 1e-3), eb, db, alpha=0.025, max_ratio=0.3, holdout=hold)
+c = rep.certificates[0] if rep.certificates else None
+report(
+    "M6 estimated rates",
+    c is not None and c.verdict == "refuted" and 0 < c.word_lower <= h / 3,
+    f"dropout bounds {np.round(db, 4).tolist()}; " + rep.summary().replace("\n", " | "),
+)
+
+# --- Check M7: power (Proposition G). Non-convex code with eps=0.01, delta=0.02. With the true pattern
+# probabilities q, required_bins gives T at which P(m_bar >= m0) <= beta; simulate at T and at T/4. ---
+eps, dlt, m0, beta = 0.01, 0.02, 0.03, 0.1
+big = flip(split_fields(rng.uniform(-1, 4, 2_000_000)), eps, dlt)
+q = [np.mean(big[:, 0] & ~big[:, 1] & ~big[:, 2]), np.mean(big.all(axis=1))]  # word among star; non-face 012
+keep = [(1 - dlt) * (1 - eps) ** 2, (1 - dlt) ** 3]
+DEN2 = DEN  # same denoised code shape: {}, 1, 01, 02, 2 with {0} missing
+k = certify_obstruction(code_from(big[:1000]), DEN2, SIGMA, false_positive=eps, dropout=dlt).n_bounds
+T_req = required_bins(q, keep, m0, 0.05, beta, k)
+rates = {}
+for T_ in (T_req, T_req // 4):
+    fails = 0
+    for _ in range(200):
+        cc = certify_obstruction(
+            code_from(flip(split_fields(rng.uniform(-1, 4, T_)), eps, dlt)),
+            DEN2,
+            SIGMA,
+            false_positive=eps,
+            dropout=dlt,
+        )
+        fails += cc.m_bar >= m0
+    rates[T_] = fails / 200
+report(
+    "M7 power",
+    rates[T_req] <= beta,
+    f"m0={m0}: required T={T_req}; share with m_bar >= m0 is {rates[T_req]:.3f} at T and "
+    f"{rates[T_req // 4]:.3f} at T/4 (beta={beta})",
+)
+
+# --- Check M8: many obstructions (Proposition H). Two independent copies of the non-convex code on 6 cells.
+# The product code has several obstructions ({0,3} and the faces above it); each is certified at
+# alpha / (number of obstructions), so all hold together with probability >= 1 - alpha. ---
+xs = rng.uniform(-1, 4, 200_000)
+ys = rng.uniform(-1, 4, 200_000)
+B = np.column_stack([split_fields(xs), split_fields(ys)])
+sel, hold = split_bins(B, 0.5)
+rep = convexity_report(sel, significant_relations(sel, 3, 0.3, 1e-3), max_ratio=0.3, holdout=hold)
+J = len(rep.certificates)
+report(
+    "M8 familywise",
+    J >= 2 and all(c.verdict == "certified" and abs(c.alpha - 0.05 / J) < 1e-12 for c in rep.certificates),
+    f"{J} obstructions, each at alpha={0.05 / J:.4f}: "
+    + ", ".join("{" + ",".join(map(str, sorted(c.word))) + f"}} m_bar={c.m_bar:.1e}" for c in rep.certificates),
+)
 
 print("ALL PASS" if ok else "SOME CHECK FAILED")

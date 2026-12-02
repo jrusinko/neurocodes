@@ -397,6 +397,7 @@ class MarginCertificate:
     m_bar: float
     gamma_lower: float
     removed_by: list[RemovingRelation] = field(default_factory=list)
+    n_bounds: int = 0  # confidence statements, each at level alpha / n_bounds
 
     @property
     def ratio(self) -> float:
@@ -603,6 +604,7 @@ def certify_obstruction(
         m_bar=m_bar,
         gamma_lower=gamma,
         removed_by=removed,
+        n_bounds=k_bounds,
     )
 
 
@@ -632,6 +634,7 @@ def convexity_report(
     observed_only: bool = False,
     max_words: int = 200_000,
     holdout: NeuralCode | None = None,
+    familywise: bool = True,
 ) -> ConvexityReport:
     """Denoise with ``relations``, find local obstructions, and certify each one.
 
@@ -646,12 +649,17 @@ def convexity_report(
     and confidence bounds computed on the same bins are not valid after that
     selection (margin note, Section 4.1).  Without a holdout the bounds are
     descriptive.
+
+    ``familywise``: divide ``alpha`` by the number of obstructions, so that
+    all certificates hold simultaneously with probability >= 1 - alpha
+    (margin note, Proposition H).  With ``False`` each holds on its own.
     """
     den = denoised_code(relations, raw.n, observed=raw if observed_only else None, max_words=max_words)
     obs = local_obstructions(den)
     data = raw if holdout is None else holdout
+    a = alpha / len(obs) if (familywise and obs) else alpha
     certs = [
-        certify_obstruction(data, den, o.word, relations, false_positive, dropout, alpha, block, max_ratio) for o in obs
+        certify_obstruction(data, den, o.word, relations, false_positive, dropout, a, block, max_ratio) for o in obs
     ]
     return ConvexityReport(den, obs, certs)
 
@@ -669,3 +677,148 @@ def split_bins(B: np.ndarray, fraction: float = 0.5, gap: int = 0, labels=None) 
     if not 0 < cut < len(B) - gap:
         raise ValueError("both parts must be nonempty")
     return NeuralCode.from_binary_matrix(B[:cut], labels), NeuralCode.from_binary_matrix(B[cut + gap :], labels)
+
+
+# ------------------------------------------------------- estimated noise rates
+
+
+def noise_rate_bounds(
+    active,
+    reference=None,
+    outside=None,
+    alpha: float = 0.05,
+    block: int = 1,
+    default_false_positive: float = 0.0,
+    default_dropout: float = 0.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Upper confidence bounds on each cell's false-positive and dropout rates, from data.
+
+    ``reference[t, j]`` marks bins known to lie in cell *j*'s field (as in
+    :func:`neurocodes.dropout.estimate_dropout`); the share of them in which *j*
+    is off estimates ``delta_j``.  ``outside[t, j]`` marks bins known to lie
+    outside *j*'s field; the share in which *j* is on estimates ``eps_j``.
+    Each estimate is replaced by its Chernoff upper bound (:func:`binomial_upper`,
+    with ``block`` for dependent bins), and ``alpha`` is split over all bounds
+    computed, so all hold together with probability >= 1 - alpha (margin note,
+    Proposition F).  Cells without such bins get the defaults, which are then
+    assumptions, not estimates.
+
+    The bins must really be inside (outside) the fields.  Marking them with
+    fields estimated from the same activity, as the place-cell pipeline does,
+    makes the bounds approximate.
+
+    Returns ``(false_positive, dropout)``, arrays of length n, for
+    :func:`certify_obstruction` and :func:`convexity_report`.
+    """
+    active = np.asarray(active, dtype=bool)
+    T, n = active.shape
+    eps = np.full(n, float(default_false_positive))
+    dlt = np.full(n, float(default_dropout))
+    jobs = []
+    for marks, rate, count_on in ((reference, dlt, False), (outside, eps, True)):
+        if marks is None:
+            continue
+        marks = np.asarray(marks, dtype=bool)
+        if marks.shape != active.shape:
+            raise ValueError("reference/outside must have the same shape as active")
+        for j in range(n):
+            m = int(marks[:, j].sum())
+            if m:
+                k = int((active[:, j] & marks[:, j]).sum()) if count_on else int((~active[:, j] & marks[:, j]).sum())
+                jobs.append((rate, j, k, m))
+    for rate, j, k, m in jobs:
+        rate[j] = min(1 - 1e-9, binomial_upper(k, m, alpha / len(jobs), block))
+    return eps, dlt
+
+
+# ------------------------------------------------------ resolution and power
+
+
+def resolution_mass(positions, length: float) -> float:
+    """Smallest occupancy probability of any interval of the given length (1-D stimulus).
+
+    ``positions`` are the stimulus values of the analysed bins (e.g. track
+    position).  An atom smaller than this would be a region shorter than
+    ``length`` that the animal barely visits; on a track with roughly uniform
+    occupancy over length L it is about ``length / L``.  Use it as the
+    resolution ``m0`` in the certificate's proviso (margin note, Section 5).
+    """
+    x = np.sort(np.asarray(positions, dtype=float).ravel())
+    if len(x) == 0 or length <= 0:
+        raise ValueError("need positions and a positive length")
+    lo, hi = x[0], x[-1]
+    if hi - lo <= length:
+        return 1.0
+    starts = np.linspace(lo, hi - length, 2000)
+    counts = np.searchsorted(x, starts + length, side="right") - np.searchsorted(x, starts, side="left")
+    return float(counts.min() / len(x))
+
+
+def resolution_length(positions, bin_size: float, smoothing: float = 0.0) -> float:
+    """A default length scale for :func:`resolution_mass`: median speed x max(bin, 2 x smoothing width).
+
+    Activity is binned at ``bin_size`` seconds and smoothed with a Gaussian of
+    ``smoothing`` seconds, so regions crossed faster than that are not resolved
+    as separate codewords.  This is a modelling choice, not a theorem.
+    """
+    pos = np.asarray(positions, dtype=float).ravel()
+    speed = float(np.median(np.abs(np.diff(pos)))) / bin_size
+    return speed * max(bin_size, 2 * smoothing)
+
+
+def _kl_v(u: float, c: float) -> float | None:
+    """The v < u with kl(v, u) = c, or None when kl(0, u) <= c."""
+    if _kl(0.0, u) <= c:
+        return None
+    lo, hi = 0.0, u
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if _kl(mid, u) > c:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+def certification_failure_bound(q, keep, m0: float, T: int, alpha: float, k: int, block: int = 1) -> float:
+    r"""Upper bound on ``P(m_bar >= m0)`` (margin note, Proposition G).
+
+    ``q[i]`` are the true probabilities of the observed patterns behind
+    ``m_bar`` (the word among its star, each non-face all on, the word with an
+    outside cell on), ``keep[i]`` the matching noise factors of Proposition
+    C(a)-(c), ``k`` the number of bounds in the certificate (they are computed
+    at level ``alpha / k``), ``block`` as in :func:`binomial_upper`.
+    """
+    teff = T // block
+    if teff <= 0:
+        return 1.0
+    c = math.log(block * k / alpha) / teff
+    total = 0.0
+    for qi, ki in zip(np.atleast_1d(q), np.atleast_1d(keep)):
+        u = m0 * ki
+        v = _kl_v(u, c) if u < 1 else None
+        if v is None or v <= qi:
+            return 1.0
+        if qi > 0:  # with q = 0 the pattern never occurs and q-hat = 0 < v
+            total += block * math.exp(-teff * _kl(v, qi))
+    return min(1.0, total)
+
+
+def required_bins(q, keep, m0: float, alpha: float, beta: float, k: int, block: int = 1, max_T: int = 10**9) -> int:
+    """Smallest ``T`` (to within 1%) with :func:`certification_failure_bound` <= ``beta``.
+
+    Raises ``ValueError`` if there is none below ``max_T``.
+    """
+    T = max(block, 16)
+    while certification_failure_bound(q, keep, m0, T, alpha, k, block) > beta:
+        T *= 2
+        if T > max_T:
+            raise ValueError("not certifiable at this resolution (the patterns are too frequent) or max_T too small")
+    lo, hi = T // 2, T
+    while hi - lo > max(1, hi // 100):
+        mid = (lo + hi) // 2
+        if certification_failure_bound(q, keep, m0, mid, alpha, k, block) <= beta:
+            hi = mid
+        else:
+            lo = mid
+    return hi
