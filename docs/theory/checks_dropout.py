@@ -1,4 +1,4 @@
-"""Numerical checks for docs/theory/dropout-containment.md (Theorems D1-D3).
+"""Numerical checks for docs/theory/dropout-containment.md (Theorems D1-D3, H1-H3).
 
 Run: python docs/theory/checks_dropout.py   (about 20 seconds)
 Each check prints PASS/FAIL with the numbers compared.
@@ -188,5 +188,71 @@ aa0, aa2 = Fs[0].mean(), Fs[2].mean()
 pred = aa0 * (1 - d_marg) * e + aa2 * (1 - d_marg) * e + (1 - aa0 - aa2) * e * e
 report("D4 disjointness under shared dropout matches Theorem 3(a) with lap-averaged dropout", abs(q01 - pred) < 0.0015,
        f"q = {q01:.4f}, formula {pred:.4f}")
+
+# --- Check 5: heterogeneous dropout (Section 7: H1, H2, H3) --------------------------------
+# Exact population values on a grid, M1 with eps = 0 and position-dependent dropout delta_j(x).
+Gh = 400
+xh = (np.arange(Gh) + 0.5) / Gh
+rng_h = np.random.default_rng(7)
+h1_err, h2_ok, h2_min_gap = 0.0, True, np.inf
+for _ in range(300):
+    # random intervals for i and j, random smooth dropout profiles in [0, 0.95]
+    ci, cj = rng_h.uniform(0.2, 0.8, 2)
+    wi, wj = rng_h.uniform(0.03, 0.12), rng_h.uniform(0.08, 0.25)
+    Ui, Uj = np.abs(xh - ci) < wi, np.abs(xh - cj) < wj
+    if not Ui.any() or Uj.all():
+        continue
+    prof = lambda c, w, lo, hi: np.clip(lo + (hi - lo) * (1 - np.exp(-0.5 * ((xh - c) / w) ** 2)), 0, 0.95)  # noqa: E731
+    di = prof(ci + rng_h.normal(0, wi), wi, rng_h.uniform(0, 0.3), rng_h.uniform(0.3, 0.95))
+    dj = prof(cj + rng_h.normal(0, wj / 2), wj / 2, rng_h.uniform(0, 0.3), rng_h.uniform(0.3, 0.95))
+    si, sj = Ui * (1 - di), Uj * (1 - dj)
+    if si.sum() == 0 or sj.sum() == 0:
+        continue
+    pi_, pj_ = si.mean(), sj.mean()
+    c = np.mean(si * (1 - sj)) / pi_
+    aj = Uj.mean()
+    dbar = 1 - pj_ / aj  # j's dropout averaged over its field (what reference bins estimate)
+    w_in = si * Uj
+    d_loc = np.sum(w_in * dj) / w_in.sum() if w_in.sum() > 0 else 0.0  # i-weighted local dropout
+    beta = np.sum(si * ~Uj) / si.sum()
+    k_prime = beta / (1 - aj)
+    k_marg = (c - dbar) / (1 - dbar - pj_)
+    h1 = k_prime + (1 - beta) * (d_loc - dbar) / ((1 - dbar) * (1 - aj))
+    h1_err = max(h1_err, abs(k_marg - h1))
+    dmin = dj[Uj].min()
+    k_rob = (c - dmin) / ((1 - dmin) * (1 - aj))
+    h2_ok &= k_rob >= k_prime - 1e-12
+    h2_min_gap = min(h2_min_gap, k_rob - k_prime)
+report("H1 bias formula for the marginal correction, 300 random heterogeneous configurations", h1_err < 1e-10,
+       f"max |difference| = {h1_err:.1e}")
+report("H2 robust correction (minimum zone dropout) never falls below kappa' (no false acceptances)", h2_ok,
+       f"min(kappa_robust - kappa') = {h2_min_gap:.2e}")
+
+# H3: two configurations with the same code law and the same rearrangement-invariant summaries,
+# one a containment (kappa0 = 0), the other not (kappa0 = 2h).
+h, m = 0.4, 0.1
+X = (np.arange(1000) + 0.5) / 1000
+Uj = X < 0.5
+dj = np.where(X < 0.25, 0.0, h) * Uj  # reliable zone [0, .25), unreliable zone [.25, .5)
+Ui_A = (X >= 0.30) & (X < 0.30 + m)  # inside the unreliable zone
+Ui_B = ((X >= 0.05) & (X < 0.05 + m * (1 - h))) | ((X >= 0.7) & (X < 0.7 + m * h))  # reliable zone + outside
+sj = Uj * (1 - dj)
+
+
+def joint(Ui):
+    si = Ui.astype(float)
+    return np.array([np.mean(si * sj), np.mean(si * (1 - sj)), np.mean((1 - si) * sj), np.mean((1 - si) * (1 - sj))])
+
+
+def k0(Ui):
+    return np.mean(Ui & ~Uj) / (Ui.mean() * (1 - Uj.mean()))
+
+
+same_law = np.allclose(joint(Ui_A), joint(Ui_B), atol=1e-12)
+same_maps = np.isclose(Ui_A.mean(), Ui_B.mean())  # i has no dropout; j's map is the same function in both
+report("H3 non-identifiability: same code law and per-cell summaries, kappa0 = 0 vs 2h",
+       same_law and same_maps and k0(Ui_A) == 0 and abs(k0(Ui_B) - 2 * h) < 1e-9,
+       f"joint law A {np.round(joint(Ui_A), 4)}, B {np.round(joint(Ui_B), 4)}; "
+       f"kappa0 A {k0(Ui_A):.2f}, B {k0(Ui_B):.2f}")
 
 print("ALL PASS" if ok else "SOME CHECKS FAILED")

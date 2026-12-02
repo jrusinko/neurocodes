@@ -256,6 +256,19 @@ def activity_reference(active: np.ndarray, pos: np.ndarray, edges, fraction: flo
     return field_reference(fields, edges, pos)
 
 
+def spatial_zone(pos: np.ndarray, edges) -> np.ndarray:
+    """Flat spatial-bin index of each time bin (-1 where position is unknown or off the grid)."""
+    pos2 = pos[:, None] if pos.ndim == 1 else pos
+    ok = ~np.isnan(pos2).any(axis=1)
+    idx = []
+    for d, e in enumerate(edges):
+        k = np.searchsorted(e, np.nan_to_num(pos2[:, d]), side="right") - 1
+        ok &= (k >= 0) & (k < len(e) - 1)
+        idx.append(np.clip(k, 0, len(e) - 2))
+    flat = np.ravel_multi_index(idx, tuple(len(e) - 1 for e in edges))
+    return np.where(ok, flat, -1)
+
+
 def truth_containments(fields: np.ndarray, visited: np.ndarray) -> np.ndarray:
     """(n, n) boolean: ``U_i ⊆ U_j`` for the measured fields (on visited bins), i != j, U_i non-empty."""
     f = fields.reshape(fields.shape[0], -1)[:, visited.ravel()]
@@ -292,6 +305,7 @@ def dropout_containment(
     positions: np.ndarray,
     intervals: Sequence[tuple[float, float]],
     reference: str = "activity",
+    robust: bool = False,
     **test_params,
 ):
     """Dropout-aware pairwise containment test for an analysed session.
@@ -300,12 +314,14 @@ def dropout_containment(
     only to mark each cell's *reference bins*, from which its dropout (one
     number per cell) is estimated; each lap is one group.  ``reference`` is
     ``"activity"`` (:func:`activity_reference`, default) or ``"field"`` (the
-    rate-map place field).  Returns
+    rate-map place field).  ``robust=True`` uses the conservative correction
+    for dropout that varies across the field (zones = spatial bins).  The
+    report includes how dropout splits into skipped laps and within-lap misses.  Returns
     ``(table, report)``, where ``report`` compares the plain and the
     dropout-aware tests with the measured fields' pairwise containments.
     """
     from .algebra import implied_by
-    from .dropout import containment_test
+    from .dropout import containment_test, dropout_profile
 
     p = result.params
     cells = p["cells"]
@@ -322,7 +338,10 @@ def dropout_containment(
         raise ValueError("reference must be 'activity' or 'field'")
     params = dict(max_ratio=p["max_ratio"], alpha=p["alpha"])
     params.update(test_params)
-    table = containment_test(active[has_pos][:, cells], ref[has_pos], groups=seg[has_pos], **params)
+    zones = spatial_zone(pos, result.maps.edges)
+    act, ref, grp, zones = active[has_pos][:, cells], ref[has_pos], seg[has_pos], zones[has_pos]
+    table = containment_test(act, ref, groups=grp, zones=zones, robust=robust, **params)
+    prof = dropout_profile(act, ref, grp, zones)
     truth = truth_containments(result.fields, result.maps.visited)
     plain = np.zeros_like(truth)
     rel = [r.pm for r in result.relations]
@@ -347,5 +366,9 @@ def dropout_containment(
         kappa_corr=float(np.corrcoef(k0[off], table.kappa[off])[0, 1]) if off.sum() > 2 else float("nan"),
         kappa_raw_corr=float(np.corrcoef(k0[off], table.kappa_raw[off])[0, 1]) if off.sum() > 2 else float("nan"),
         median_delta=float(np.nanmedian(np.diagonal(table.delta, 1))) if len(cells) > 1 else float("nan"),
+        median_skip=float(np.nanmedian(prof["skip"])),
+        median_eta=float(np.nanmedian(prof["eta"])),
+        median_eta_min=float(np.nanmedian(prof["eta_min"])),
+        median_eta_max=float(np.nanmedian(prof["eta_max"])),
     )
     return table, report

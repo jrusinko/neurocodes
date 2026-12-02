@@ -87,3 +87,30 @@ def test_pipeline_recovers_containments_under_lap_dropout():
     table, rep = dropout_containment(r, s.spike_times, s.times, s.positions, laps)
     assert table.accepted[0, 1]
     assert rep["dropout_recall"] >= rep["plain_recall"]
+
+
+def _graded(c, w, lo, hi, x=X):
+    return np.clip(hi - (hi - lo) * np.exp(-0.5 * ((x - c) / w) ** 2), 0, 1)
+
+
+def test_robust_mode_rejects_heterogeneity_artefact():
+    # cell 3 lies partly outside cell 4, whose dropout is high at its edges: the
+    # marginal correction is fooled, the robust one is not
+    from neurocodes.dropout import dropout_profile
+
+    fields = np.array([(X >= 0.10) & (X < 0.20), (X >= 0.05) & (X < 0.30), (X >= 0.45) & (X < 0.60),
+                       (X >= 0.52) & (X < 0.70)])
+    d = np.full((4, 100), 0.1)
+    d[3] = _graded(0.60, 0.03, 0.05, 0.95)
+    active, ref, groups = simulate_passes(fields, n_passes=200, delta=d, lap_dropout=0.2, seed=0)
+    zones = np.tile(np.arange(100), 200)
+    plain = containment_test(active, ref, groups, n_boot=50)
+    rob = containment_test(active, ref, groups, zones=zones, robust=True, n_boot=50)
+    assert plain.kappa[2, 3] < rob.kappa[2, 3]
+    assert not rob.accepted[2, 3]
+    assert rob.accepted[0, 1]
+    prof = dropout_profile(active, ref, groups, zones)
+    assert prof["eta_max"][3] > 0.8 and prof["eta_min"][3] < 0.2
+    assert abs(prof["skip"][0] - 0.2) < 0.08
+    with pytest.raises(ValueError):
+        containment_test(active, ref, groups, robust=True)

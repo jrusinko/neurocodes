@@ -30,6 +30,7 @@ respects the dependence between bins of the same pass.
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass, field
 from statistics import NormalDist
 
@@ -92,9 +93,11 @@ class _UnitStats:
     R: np.ndarray  # (K, n) reference bins of j
     D: np.ndarray  # (K, n) reference bins of j with j off
     A: np.ndarray  # (K, n) 1 if i is on in one of its own reference bins in the group (its gain was up)
+    Rz: np.ndarray | None = None  # (K, n, Z) reference bins of j in zone z
+    Dz: np.ndarray | None = None  # (K, n, Z) of those, bins with j off
 
 
-def _unit_stats(active, reference, groups) -> _UnitStats:
+def _unit_stats(active, reference, groups, zones=None) -> _UnitStats:
     ids, inv = np.unique(groups, return_inverse=True)
     K, n = len(ids), active.shape[1]
     order = np.argsort(inv, kind="stable")
@@ -106,6 +109,12 @@ def _unit_stats(active, reference, groups) -> _UnitStats:
     R = np.zeros((K, n))
     D = np.zeros((K, n))
     T = np.diff(bounds).astype(float)
+    if zones is not None:
+        _, zinv = np.unique(np.asarray(zones), return_inverse=True)
+        zinv = zinv[order]
+        Z = int(zinv.max()) + 1 if len(zinv) else 0
+        Rz = np.zeros((K, n, Z))
+        Dz = np.zeros((K, n, Z))
     for k in range(K):
         w = a[bounds[k] : bounds[k + 1]]
         rk = ref[bounds[k] : bounds[k + 1]]
@@ -113,12 +122,48 @@ def _unit_stats(active, reference, groups) -> _UnitStats:
         V[k] = N[k][:, None] - w.T @ w
         R[k] = rk.sum(axis=0)
         D[k] = (rk & (w == 0)).sum(axis=0)
+        if zones is not None:
+            onehot = np.eye(Z)[zinv[bounds[k] : bounds[k + 1]]]  # (bins, Z)
+            Rz[k] = rk.T.astype(float) @ onehot
+            Dz[k] = (rk & (w == 0)).T.astype(float) @ onehot
     # A cell's pass state is read from its own field: activity elsewhere may be
     # a false positive and says nothing about whether its gain was up.
     up = (R - D) > 0
     no_ref = R.sum(axis=0) == 0
     up[:, no_ref] = N[:, no_ref] > 0
-    return _UnitStats(N=N, V=V, P=N, T=T, R=R, D=D, A=up.astype(float))
+    st = _UnitStats(N=N, V=V, P=N, T=T, R=R, D=D, A=up.astype(float))
+    if zones is not None:
+        st.Rz, st.Dz = Rz, Dz
+    return st
+
+
+def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, conditional):
+    """Conservative corrected ratio (Theorem H2): j's dropout from its most reliable zones.
+
+    ``d_ij = 1 - P(j up | i up) (1 - η_j^min)``, where ``η_j(z)`` is j's dropout in
+    zone z on passes where j is up, and ``η_j^min`` its ``quantile`` over zones
+    (0: the minimum).  Field size from the reference bins.
+    """
+    with np.errstate(invalid="ignore", divide="ignore"):
+        c = V / N[..., :, None]
+        p = P / T[..., None]
+        a = R / T[..., None]
+        eta = np.where(zone_ok, Dz_up / Rz_up, np.nan)
+        all_nan = ~zone_ok.any(axis=-1)
+        eta = np.where(all_nan[..., None], 0.0, eta)  # placeholder, masked below
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            eta_min = np.nanquantile(eta, quantile, axis=-1)
+        eta_min = np.where(all_nan, np.nan, eta_min)
+        if conditional:
+            up = AA / Ai[..., :, None]  # P(j up | i up)
+        else:
+            up = np.broadcast_to(Ai[..., None, :], c.shape)  # Ai holds P(j up) here
+        d = 1 - up * (1 - eta_min[..., None, :])
+        kappa = (c - d) / ((1 - d) * (1 - a[..., None, :]))
+        raw = c / (1 - p[..., None, :])
+    return kappa, raw, d
+
 
 
 def _kappa_from_sums(N, V, P, T, R, D, Rc, Dc, conditional):
@@ -188,6 +233,10 @@ def containment_test(
     n_boot: int = 400,
     min_units: int = 8,
     seed: int = 0,
+    zones=None,
+    robust: bool = False,
+    zone_min_bins: int = 20,
+    zone_quantile: float = 0.0,
 ) -> ContainmentTable:
     """Dropout-aware test of all pairwise containments ``U_i ⊆ U_j``.
 
@@ -206,6 +255,14 @@ def containment_test(
         its own reference bins (robust to dropout shared across cells, Theorem D3).  Default: True
         when ``groups`` is given, False otherwise.
     min_units: require *i* to be active in its own field in at least this many groups.
+    zones: (T,) stimulus label per bin (spatial bin, tastant).  Needed for
+        ``robust``; only used to split each cell's own reference bins.
+    robust: conservative correction for dropout that varies across the field
+        (Theorem H2 of the dropout note): *j*'s dropout is taken from its most
+        reliable zone (on passes where it is up), so heterogeneity can only
+        make κ̃ too large, never too small.  Costs recall when dropout varies a lot.
+    zone_min_bins: zones with fewer reference bins (on up passes) are ignored.
+    zone_quantile: use this quantile of the zone dropouts instead of the minimum.
 
     The p-values use a normal approximation with a cluster-bootstrap standard
     error.  They are asymptotic (theory note, Proposition D2), not exact.
@@ -222,8 +279,13 @@ def containment_test(
         if groups.shape != (T,):
             raise ValueError("groups must have one entry per bin")
         conditional = True if conditional is None else conditional
-    st = _unit_stats(active, reference, groups)
+    if robust and zones is None:
+        raise ValueError("robust=True needs zones")
+    st = _unit_stats(active, reference, groups, zones if robust else None)
     K = len(st.T)
+    if robust:
+        rz_full = np.einsum("kj,kjz->jz", st.A, st.Rz)
+        zone_ok = rz_full >= zone_min_bins
 
     def sums(w):
         """Weighted sums over groups; w is (K,) or (B, K)."""
@@ -238,7 +300,20 @@ def containment_test(
         Dc = np.einsum("...ki,kj->...ij", wa, st.D)
         return N, V, P, Tt, R, D, Rc, Dc
 
-    kappa, raw, d = (np.array(m, dtype=float) for m in _kappa_from_sums(*sums(np.ones(K)), conditional))
+    def ratios(w):
+        if not robust:
+            return _kappa_from_sums(*sums(w), conditional)
+        N, V, P, Tt, R, _, _, _ = sums(w)
+        wa = w[..., :, None] * st.A
+        Ai = wa.sum(axis=-2)
+        AA = np.einsum("...ki,kj->...ij", wa, st.A)
+        Rz_up = np.einsum("...kj,kjz->...jz", wa, st.Rz)
+        Dz_up = np.einsum("...kj,kjz->...jz", wa, st.Dz)
+        if not conditional:
+            Ai = Ai / w.sum(axis=-1)[..., None]  # marginal P(j up)
+        return _robust_kappa(N, V, P, Tt, R, Ai, AA, Rz_up, Dz_up, zone_ok, zone_quantile, conditional)
+
+    kappa, raw, d = (np.array(m, dtype=float) for m in ratios(np.ones(K)))
     rng = np.random.default_rng(seed)
     se = np.full((n, n), np.nan)
     if K >= 2 and n_boot > 0:
@@ -246,7 +321,7 @@ def containment_test(
         for start in range(0, n_boot, 100):  # chunks keep memory bounded
             b = min(100, n_boot - start)
             w = rng.multinomial(K, np.full(K, 1 / K), size=b).astype(float)
-            draws.append(_kappa_from_sums(*sums(w), conditional)[0])
+            draws.append(ratios(w)[0])
         kb = np.concatenate(draws)
         fin = np.isfinite(kb)
         good = fin.sum(axis=0)
@@ -290,7 +365,14 @@ def containment_test(
         accepted=accepted,
         certified=certified,
         params=dict(
-            max_ratio=max_ratio, alpha=alpha, conditional=conditional, n_groups=K, n_boot=n_boot, min_units=min_units
+            max_ratio=max_ratio,
+            alpha=alpha,
+            conditional=conditional,
+            n_groups=K,
+            n_boot=n_boot,
+            min_units=min_units,
+            robust=robust,
+            zone_quantile=zone_quantile,
         ),
     )
 
@@ -330,8 +412,9 @@ def simulate_passes(
 
     ``fields`` is (n, G) boolean: cell *i*'s receptive field on G stimulus points,
     each pass visits every point once.  Per bin, a cell in its field is off with
-    probability ``delta`` (bin-level dropout); outside, on with probability
-    ``eps``.  Per pass, each cell is silenced in its field with probability
+    probability ``delta`` (bin-level dropout; a scalar, one value per cell, or
+    an (n, G) array for dropout that depends on the stimulus point); outside, on
+    with probability ``eps``.  Per pass, each cell is silenced in its field with probability
     ``lap_dropout`` (independent across cells), and all cells together with
     probability ``shared_dropout`` (a shared, lap-wide gain).
 
@@ -341,7 +424,9 @@ def simulate_passes(
     rng = np.random.default_rng(seed)
     F = np.asarray(fields, dtype=bool)
     n, G = F.shape
-    eps, delta, lap = (np.broadcast_to(np.asarray(v, dtype=float), (n,)) for v in (eps, delta, lap_dropout))
+    eps, lap = (np.broadcast_to(np.asarray(v, dtype=float), (n,)) for v in (eps, lap_dropout))
+    dl = np.asarray(delta, dtype=float)
+    dl = np.broadcast_to(dl[:, None] if dl.ndim == 1 else dl, (n, G))
     ref = np.tile(F.T, (n_passes, 1))  # (n_passes*G, n)
     groups = np.repeat(np.arange(n_passes), G)
     gain = rng.random((n_passes, n)) >= lap
@@ -349,5 +434,37 @@ def simulate_passes(
     gain &= ~shared[:, None]
     g = np.repeat(gain, G, axis=0)
     u = rng.random(ref.shape)
-    active = np.where(ref, g & (u >= delta), u < eps)
+    d_bin = np.tile(dl.T, (n_passes, 1))
+    active = np.where(ref, g & (u >= d_bin), u < eps)
     return active, ref, groups
+
+
+def dropout_profile(active, reference, groups, zones, zone_min_bins: int = 20) -> dict:
+    """How each cell's dropout splits into skipped passes and within-pass, zone-dependent misses.
+
+    A pass counts as *up* for cell *j* when *j* is on in at least one of its
+    reference bins in that pass.  Returns a dict of arrays (n = cells, Z = zones):
+
+    ``delta`` (n,) overall dropout in reference bins; ``skip`` (n,) share of
+    passes with reference bins in which *j* is not up; ``eta`` (n,) dropout in
+    reference bins on up passes; ``eta_zone`` (n, Z) the same per zone (NaN for
+    zones with fewer than ``zone_min_bins`` bins); ``eta_min``, ``eta_median``,
+    ``eta_max`` (n,) over the usable zones.  ``delta ≈ 1 - (1 - skip)(1 - eta)``
+    (exact when every pass has the same number of reference bins).
+    """
+    active, reference = _as_bool(active, "active"), _as_bool(reference, "reference")
+    st = _unit_stats(active, reference, np.asarray(groups), zones)
+    has = st.R > 0
+    up = st.A * has
+    with np.errstate(invalid="ignore", divide="ignore"):
+        delta = st.D.sum(0) / st.R.sum(0)
+        skip = 1 - up.sum(0) / has.sum(0)
+        eta = (up * st.D).sum(0) / (up * st.R).sum(0)
+        rz = np.einsum("kj,kjz->jz", up, st.Rz)
+        dz = np.einsum("kj,kjz->jz", up, st.Dz)
+        eta_zone = np.where(rz >= zone_min_bins, dz / rz, np.nan)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        stats = {k: f(eta_zone, axis=1) for k, f in (("eta_min", np.nanmin), ("eta_median", np.nanmedian),
+                                                        ("eta_max", np.nanmax))}
+    return dict(delta=delta, skip=skip, eta=eta, eta_zone=eta_zone, **stats)
