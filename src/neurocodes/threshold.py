@@ -1,0 +1,624 @@
+r"""Threshold sweeps and the persistent canonical form.
+
+A receptive field is usually defined by a threshold: neuron ``i`` is active at
+a stimulus ``x`` when its normalised rate ``lam_i(x) / max lam_i`` is at least
+``theta``.  Every choice of ``theta`` gives a code ``C(theta)`` and a canonical
+form ``CF(theta)``.  This module tracks the whole family at once.
+
+For a pseudo-monomial ``f = x_sigma prod_{j in tau} (1 - x_j)`` write, at each
+stimulus point ``x``,
+
+* ``b_f(x) = min_{i in sigma} lam_i(x)`` (``+inf`` if ``sigma`` is empty),
+* ``a_f(x) = max_{j in tau} lam_j(x)`` (``-inf`` if ``tau`` is empty).
+
+The codeword at ``x`` violates ``f`` exactly when ``a_f(x) < theta <= b_f(x)``,
+so ``f`` fails at ``theta`` iff ``theta`` lies in the union of the intervals
+``(a_f(x), b_f(x)]``.  The *violation margin*
+
+.. math::  g_f(\theta) = \max_x \min\big(b_f(x) - \theta,\ \theta - a_f(x)\big)
+
+is positive where ``f`` fails and negative where it holds, and the *canonical
+margin* ``c_f(theta) = min(-g_f(theta), min_k g_{f/k}(theta))`` (``f/k`` drops one
+factor) is positive where ``f`` is in the canonical form and negative where it
+is not.  Both move by at most ``eps`` when every normalised tuning curve moves
+by at most ``eps`` in the sup norm (docs/theory/persistent-canonical-form.md,
+Theorem 1), so the sets ``{c_f > eps}`` are the parts of the canonical form
+that survive any such perturbation.
+
+Everything is computed exactly, as unions of intervals in ``theta``, from a
+matrix of normalised rates (points x neurons): spatial bins of rate maps, or
+any other finite stimulus set.  Interval endpoints are reported as numbers;
+whether an endpoint itself belongs to a set is not tracked (it is a single
+threshold value).
+
+For spike data without the stimulus, the exact sweep is the wrong estimator
+(the maximum over time bins of noisy rates grows with recording length).
+:func:`spike_threshold_sweep` instead runs the statistical canonical form of
+:mod:`neurocodes.noise` on a grid of thresholds.
+
+The Type-1 part of the sweep is a filtered simplicial complex (Theorem 8(b) of
+the statistical-canonical-form notes): :func:`type1_persistence` computes its
+persistence diagram and :func:`bottleneck_distance` compares diagrams.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from itertools import combinations
+
+import numpy as np
+
+from .algebra import PseudoMonomial
+from .binarize import binarize_rates, count_spikes, interval_bins, smoothed_rates
+from .code import NeuralCode
+from .noise import significant_relations
+
+Intervals = list[tuple[float, float]]
+
+
+# ------------------------------------------------------------------ intervals
+TOL = 1e-12  # interval pieces and gaps shorter than this are floating-point artefacts
+
+
+def merge_intervals(iv: Iterable[tuple[float, float]], tol: float = TOL) -> Intervals:
+    """Union of intervals, as sorted disjoint ``(lo, hi)`` pairs with ``lo < hi``.
+
+    Pieces shorter than ``tol`` are dropped and gaps shorter than ``tol`` are closed.
+    """
+    iv = sorted((float(a), float(b)) for a, b in iv if b - a > tol)
+    out: Intervals = []
+    for a, b in iv:
+        if out and a <= out[-1][1] + tol:
+            if b > out[-1][1]:
+                out[-1] = (out[-1][0], b)
+        else:
+            out.append((a, b))
+    return out
+
+
+def complement(iv: Intervals, lo: float, hi: float) -> Intervals:
+    """``[lo, hi]`` minus a union of disjoint sorted intervals."""
+    out, cur = [], lo
+    for a, b in iv:
+        if a > cur:
+            out.append((cur, min(a, hi)))
+        cur = max(cur, b)
+        if cur >= hi:
+            break
+    if cur < hi:
+        out.append((cur, hi))
+    return [(a, b) for a, b in out if b - a > TOL]
+
+
+def intersect(x: Intervals, y: Intervals) -> Intervals:
+    """Intersection of two unions of disjoint sorted intervals."""
+    i = j = 0
+    out = []
+    while i < len(x) and j < len(y):
+        a, b = max(x[i][0], y[j][0]), min(x[i][1], y[j][1])
+        if b - a > TOL:
+            out.append((a, b))
+        if x[i][1] < y[j][1]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
+def total_length(iv: Intervals) -> float:
+    return float(sum(b - a for a, b in iv))
+
+
+def contains(iv: Intervals, theta: float) -> bool:
+    return any(a < theta < b for a, b in iv)
+
+
+# ------------------------------------------------------------- normalisation
+def normalize_rates(rates: np.ndarray, peaks: np.ndarray | None = None) -> np.ndarray:
+    """(points, neurons) rates divided by each neuron's peak (rows with NaN dropped).
+
+    Neurons whose peak is 0 get all-zero columns.
+    """
+    r = np.asarray(rates, dtype=float)
+    r = r[~np.isnan(r).any(axis=1)]
+    peaks = np.nanmax(r, axis=0) if peaks is None else np.asarray(peaks, dtype=float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        out = np.where(peaks[None, :] > 0, r / peaks[None, :], 0.0)
+    return out
+
+
+def rate_map_values(maps) -> np.ndarray:
+    """Normalised rates at the visited spatial bins of a :class:`~neurocodes.place.RateMaps`."""
+    n = maps.rates.shape[0]
+    vals = maps.rates.reshape(n, -1).T[maps.visited.ravel()]
+    return normalize_rates(np.nan_to_num(vals))
+
+
+# ----------------------------------------------------------- margins and sets
+def _ab(values: np.ndarray, pm: PseudoMonomial) -> tuple[np.ndarray, np.ndarray]:
+    N = values.shape[0]
+    s, t = sorted(pm.sigma), sorted(pm.tau)
+    b = values[:, s].min(axis=1) if s else np.full(N, np.inf)
+    a = values[:, t].max(axis=1) if t else np.full(N, -np.inf)
+    return a, b
+
+
+def fail_set(values: np.ndarray, pm: PseudoMonomial, lo: float, hi: float, s: float = 0.0) -> Intervals:
+    """Thresholds in ``[lo, hi]`` where the violation margin ``g_f`` exceeds ``s``.
+
+    With ``s = 0`` these are the thresholds where the relation ``f`` fails
+    (up to endpoints).  ``g_f(theta) > s`` iff some point has
+    ``a_f(x) + s < theta < b_f(x) - s``.
+    """
+    if not pm.sigma and not pm.tau:
+        return [(lo, hi)]
+    a, b = _ab(values, pm)
+    a = np.maximum(a + s, lo)
+    b = np.minimum(b - s, hi)
+    keep = b > a
+    return merge_intervals(zip(a[keep], b[keep]))
+
+
+def violation_margin(values: np.ndarray, pm: PseudoMonomial, thetas: np.ndarray) -> np.ndarray:
+    """``g_f(theta)`` on a grid of thresholds (positive: f fails, negative: f holds)."""
+    thetas = np.asarray(thetas, dtype=float)
+    if not pm.sigma and not pm.tau:
+        return np.full(thetas.shape, np.inf)
+    a, b = _ab(values, pm)
+    m = np.minimum(b[:, None] - thetas[None, :], thetas[None, :] - a[:, None])
+    return m.max(axis=0)
+
+
+def _divisors(pm: PseudoMonomial) -> list[PseudoMonomial]:
+    """Pseudo-monomials obtained by dropping one factor."""
+    out = [PseudoMonomial(pm.sigma - {i}, pm.tau) for i in pm.sigma]
+    out += [PseudoMonomial(pm.sigma, pm.tau - {j}) for j in pm.tau]
+    return out
+
+
+def canonical_margin(
+    values: np.ndarray, pm: PseudoMonomial, thetas: np.ndarray, include_type3: bool = False
+) -> np.ndarray:
+    """``c_f(theta)`` on a grid (positive: f is in the canonical form, negative: it is not).
+
+    With ``include_type3=False``, divisors with empty ``sigma`` are treated as
+    outside the scanned family (as in :func:`neurocodes.noise.significant_relations`).
+    """
+    c = -violation_margin(values, pm, thetas)
+    for d in _divisors(pm):
+        if not d.sigma and not include_type3:
+            continue
+        c = np.minimum(c, violation_margin(values, d, thetas))
+    return c
+
+
+# ------------------------------------------------------------- the exact sweep
+@dataclass
+class RelationBars:
+    """Where one relation holds and where it is in the canonical form, as unions of threshold intervals."""
+
+    pm: PseudoMonomial
+    holds: Intervals
+    canonical: Intervals
+
+    @property
+    def relation_type(self) -> int:
+        return self.pm.relation_type
+
+    @property
+    def persistence(self) -> float:
+        """Total length of thresholds at which the relation is in the canonical form."""
+        return total_length(self.canonical)
+
+    @property
+    def longest_bar(self) -> float:
+        return max((b - a for a, b in self.canonical), default=0.0)
+
+    def describe(self, labels=None) -> str:
+        bars = ", ".join(f"({a:.3f}, {b:.3f}]" for a, b in self.canonical)
+        return f"{self.pm.describe(labels)}  in CF for theta in {bars}"
+
+
+@dataclass
+class ThresholdSweep:
+    """The persistent canonical form of a finite set of normalised tuning values.
+
+    ``values`` is (points, neurons) with entries in [0, 1]; ``bars`` lists every
+    scanned relation that is in the canonical form for some threshold in
+    ``[theta_min, theta_max]``.
+    """
+
+    values: np.ndarray
+    theta_min: float
+    theta_max: float
+    max_degree: int
+    include_type3: bool
+    bars: list[RelationBars] = field(default_factory=list)
+    labels: list | None = None
+
+    def __post_init__(self):
+        self._index = {b.pm: b for b in self.bars}
+
+    def relation(self, pm: PseudoMonomial) -> RelationBars | None:
+        return self._index.get(pm)
+
+    def canonical_form_at(self, theta: float) -> set[PseudoMonomial]:
+        """Scanned canonical-form relations at one threshold (avoid exact breakpoints)."""
+        return {b.pm for b in self.bars if contains(b.canonical, theta)}
+
+    def robust(self, pm: PseudoMonomial, eps: float) -> Intervals:
+        """``{theta: c_f(theta) > eps}``: where ``f`` stays in the canonical form under any eps-perturbation.
+
+        With ``eps < 0`` this is the larger set of thresholds where ``f`` *could*
+        be in the canonical form of some curves within ``|eps|`` of these.
+        """
+        lo, hi = self.theta_min, self.theta_max
+        out = complement(fail_set(self.values, pm, lo, hi, -eps), lo, hi)
+        for d in _divisors(pm):
+            if not d.sigma and not self.include_type3:
+                continue
+            out = intersect(out, fail_set(self.values, d, lo, hi, eps))
+            if not out:
+                break
+        return out
+
+    def margin(self, pm: PseudoMonomial, thetas: np.ndarray) -> np.ndarray:
+        return canonical_margin(self.values, pm, thetas, self.include_type3)
+
+    def type1_critical(self) -> dict[frozenset, float]:
+        """``theta*_sigma = max_x min_{i in sigma} lam_i(x)`` for every scanned set (Theorem 8(b))."""
+        n = self.values.shape[1]
+        out = {}
+        for k in range(1, self.max_degree + 1):
+            for s in combinations(range(n), k):
+                out[frozenset(s)] = float(self.values[:, list(s)].min(axis=1).max())
+        return out
+
+    def summary(self, labels=None, min_persistence: float = 0.0) -> list[dict]:
+        labels = labels if labels is not None else self.labels
+        rows = []
+        for b in sorted(self.bars, key=lambda b: -b.persistence):
+            if b.persistence < min_persistence:
+                continue
+            rows.append(
+                dict(
+                    relation=b.pm.describe(labels),
+                    type=b.relation_type,
+                    degree=b.pm.degree,
+                    bars=[(round(x, 4), round(y, 4)) for x, y in b.canonical],
+                    persistence=round(b.persistence, 4),
+                )
+            )
+        return rows
+
+
+def threshold_sweep(
+    values: np.ndarray,
+    max_degree: int = 2,
+    theta_min: float = 0.05,
+    theta_max: float = 1.0,
+    include_type3: bool = False,
+    labels: Sequence | None = None,
+) -> ThresholdSweep:
+    """Exact persistent canonical form (degree <= ``max_degree``) over ``[theta_min, theta_max]``.
+
+    Parameters
+    ----------
+    values:
+        (points, neurons) normalised rates in [0, 1], e.g. from
+        :func:`rate_map_values` or :func:`normalize_rates`.  Points may be
+        spatial bins, stimuli, or anything else; only which points exist
+        matters, not how often they were visited.
+    max_degree:
+        largest ``|sigma| + |tau|`` scanned.
+    theta_min, theta_max:
+        threshold range.  Near 0 every field covers everything, so the range
+        normally starts a little above 0.
+    include_type3:
+        also scan relations with empty ``sigma`` (``X`` covered by a union).
+    """
+    V = np.asarray(values, dtype=float)
+    n = V.shape[1]
+    lo, hi = float(theta_min), float(theta_max)
+    fails: dict[PseudoMonomial, Intervals] = {}
+
+    def F(pm):
+        if pm not in fails:
+            fails[pm] = fail_set(V, pm, lo, hi)
+        return fails[pm]
+
+    bars = []
+    for deg in range(1, max_degree + 1):
+        for s in range(0 if include_type3 else 1, deg + 1):
+            for sigma in combinations(range(n), s):
+                rest = [j for j in range(n) if j not in sigma]
+                for tau in combinations(rest, deg - s):
+                    pm = PseudoMonomial(sigma, tau)
+                    holds = complement(F(pm), lo, hi)
+                    if not holds:
+                        continue
+                    cf = holds
+                    for d in _divisors(pm):
+                        if not d.sigma and not include_type3:
+                            continue
+                        cf = intersect(cf, F(d))
+                        if not cf:
+                            break
+                    if cf:
+                        bars.append(RelationBars(pm, holds, cf))
+    return ThresholdSweep(V, lo, hi, max_degree, include_type3, bars, list(labels) if labels is not None else None)
+
+
+# --------------------------------------------------- Type-1 persistent homology
+@dataclass
+class PersistencePair:
+    dim: int
+    birth: float  # threshold at which the class appears (thresholds decrease)
+    death: float  # threshold at which it disappears; theta_min if essential
+    essential: bool = False
+
+    @property
+    def persistence(self) -> float:
+        return self.birth - self.death
+
+
+def type1_filtration(values: np.ndarray, max_size: int = 3, theta_min: float = 0.05) -> dict[tuple, float]:
+    """Simplices (sets of neurons, size <= ``max_size``) with their critical thresholds ``theta*_sigma >= theta_min``.
+
+    A set ``sigma`` is a face of the code's simplicial complex exactly for
+    ``theta <= theta*_sigma``, so as the threshold *decreases* this is a
+    filtered simplicial complex.
+    """
+    V = np.asarray(values, dtype=float)
+    n = V.shape[1]
+    filt: dict[tuple, float] = {}
+    for i in range(n):
+        t = float(V[:, i].max())
+        if t >= theta_min:
+            filt[(i,)] = t
+    for k in range(2, max_size + 1):
+        for s in combinations(range(n), k):
+            if any(f not in filt for f in combinations(s, k - 1)):
+                continue
+            t = float(V[:, list(s)].min(axis=1).max())
+            if t >= theta_min:
+                filt[s] = t
+    return filt
+
+
+def persistence_diagram(
+    filt: dict[tuple, float], theta_min: float = 0.0, max_dim: int | None = None
+) -> list[PersistencePair]:
+    """Persistence (Z/2 coefficients) of a decreasing-threshold filtration by standard column reduction.
+
+    ``filt`` maps each simplex (sorted tuple) to the threshold at which it
+    enters; faces must enter no later than cofaces (``filt[face] >= filt[s]``).
+    Pairs of zero persistence are dropped.  Classes never killed are reported
+    with ``death = theta_min`` and ``essential=True``.
+    """
+    simplices = sorted(filt, key=lambda s: (-filt[s], len(s), s))
+    index = {s: k for k, s in enumerate(simplices)}
+    top = max_dim if max_dim is not None else max(len(s) for s in simplices) - 2
+    cols: list[set] = []
+    for s in simplices:
+        cols.append({index[f] for f in combinations(s, len(s) - 1)} if len(s) > 1 else set())
+    low_of: dict[int, int] = {}
+    paired = set()
+    pairs = []
+    for j, col in enumerate(cols):
+        while col:
+            low = max(col)
+            if low in low_of:
+                col ^= cols[low_of[low]]
+            else:
+                low_of[low] = j
+                paired.update((low, j))
+                b, d = filt[simplices[low]], filt[simplices[j]]
+                dim = len(simplices[low]) - 1
+                if b > d and dim <= top:
+                    pairs.append(PersistencePair(dim, b, d))
+                break
+    for k, s in enumerate(simplices):
+        dim = len(s) - 1
+        if k not in paired and not cols[k] and dim <= top:
+            pairs.append(PersistencePair(dim, filt[s], theta_min, essential=True))
+    return pairs
+
+
+def type1_persistence(values: np.ndarray, max_dim: int = 1, theta_min: float = 0.05) -> list[PersistencePair]:
+    """Persistence diagram of the Type-1 filtration in homological dimensions ``<= max_dim``."""
+    filt = type1_filtration(values, max_size=max_dim + 2, theta_min=theta_min)
+    if not filt:
+        return []
+    return persistence_diagram(filt, theta_min=theta_min, max_dim=max_dim)
+
+
+def _can_match(A: np.ndarray, B: np.ndarray, delta: float) -> bool:
+    """Is there a matching of A ∪ diag(B) with B ∪ diag(A) with all costs <= delta (L-infinity)."""
+    nA, nB = len(A), len(B)
+    size = nA + nB
+    adj: list[list[int]] = [[] for _ in range(size)]
+    halfA = (A[:, 0] - A[:, 1]) / 2 if nA else np.empty(0)
+    halfB = (B[:, 0] - B[:, 1]) / 2 if nB else np.empty(0)
+    for i in range(nA):
+        for j in range(nB):
+            if max(abs(A[i, 0] - B[j, 0]), abs(A[i, 1] - B[j, 1])) <= delta:
+                adj[i].append(j)
+        if halfA[i] <= delta:
+            adj[i].append(nB + i)  # A point to its own diagonal copy
+    for j in range(nB):
+        if halfB[j] <= delta:
+            adj[nA + j].append(j)  # diagonal copy of B_j matched to B_j
+        for i in range(nA):
+            adj[nA + j].append(nB + i)  # diagonal to diagonal is free
+    match_r = [-1] * size
+
+    def augment(u, seen):
+        for v in adj[u]:
+            if v in seen:
+                continue
+            seen.add(v)
+            if match_r[v] == -1 or augment(match_r[v], seen):
+                match_r[v] = u
+                return True
+        return False
+
+    return all(augment(u, set()) for u in range(size))
+
+
+def bottleneck_distance(
+    d1: Sequence[PersistencePair], d2: Sequence[PersistencePair], dim: int | None = None, truncated: bool = True
+) -> float:
+    """Bottleneck (L-infinity) distance between two persistence diagrams.
+
+    With ``truncated=True`` (the default) essential classes are treated as
+    ordinary points dying at ``theta_min``: this is the diagram of the
+    filtration with every value clipped below at ``theta_min``, which is what
+    the stability theorem applies to when the sweep stops at ``theta_min``.
+    With ``truncated=False`` essential classes are matched among themselves by
+    sorted birth (``inf`` if their numbers differ).  With ``dim=None`` the
+    maximum over dimensions is returned.
+    """
+    dims = {p.dim for p in d1} | {p.dim for p in d2} if dim is None else {dim}
+    best = 0.0
+    for k in dims:
+        if not truncated:
+            e1 = sorted(p.birth for p in d1 if p.dim == k and p.essential)
+            e2 = sorted(p.birth for p in d2 if p.dim == k and p.essential)
+            if len(e1) != len(e2):
+                return float("inf")
+            if e1:
+                best = max(best, float(np.max(np.abs(np.array(e1) - np.array(e2)))))
+        A = np.array([(p.birth, p.death) for p in d1 if p.dim == k and (truncated or not p.essential)]).reshape(-1, 2)
+        B = np.array([(p.birth, p.death) for p in d2 if p.dim == k and (truncated or not p.essential)]).reshape(-1, 2)
+        cands = {0.0}
+        cands.update(((A[:, 0] - A[:, 1]) / 2).tolist())
+        cands.update(((B[:, 0] - B[:, 1]) / 2).tolist())
+        for i in range(len(A)):
+            for j in range(len(B)):
+                cands.add(float(max(abs(A[i, 0] - B[j, 0]), abs(A[i, 1] - B[j, 1]))))
+        c = sorted(cands)
+        lo, hi = 0, len(c) - 1
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if _can_match(A, B, c[mid]):
+                hi = mid
+            else:
+                lo = mid + 1
+        best = max(best, c[lo])
+    return best
+
+
+# --------------------------------------------------------------- from spikes
+@dataclass
+class SpikeSweep:
+    """Statistical canonical form on a grid of thresholds (from spikes, no stimulus used).
+
+    ``accepted[pm]`` is a boolean array over ``thetas``: whether ``pm`` was in
+    the statistical canonical form at each threshold.  ``ratio[pm]`` holds the
+    observed/expected violation ratio where accepted (NaN elsewhere).
+    """
+
+    thetas: np.ndarray
+    accepted: dict[PseudoMonomial, np.ndarray]
+    ratio: dict[PseudoMonomial, np.ndarray]
+    n_bins: int
+    params: dict = field(default_factory=dict)
+
+    def intervals(self, pm: PseudoMonomial) -> Intervals:
+        """Runs of grid thresholds where ``pm`` was accepted, as ``(first, last)`` grid values."""
+        acc = self.accepted.get(pm)
+        if acc is None:
+            return []
+        out, start = [], None
+        for k, ok in enumerate(acc):
+            if ok and start is None:
+                start = k
+            if (not ok or k == len(acc) - 1) and start is not None:
+                end = k if ok else k - 1
+                out.append((float(self.thetas[start]), float(self.thetas[end])))
+                start = None
+        return out
+
+    def type1_onset(self, sigma) -> float:
+        """Smallest grid threshold from which ``x_sigma`` is accepted at every larger grid threshold
+        up to the last threshold where it is accepted at all (NaN if never accepted).
+
+        This is the spike-based estimate of the Type-1 critical threshold; by
+        the theory notes it estimates a *mass-weighted* critical threshold, not
+        ``theta*_sigma`` itself.
+        """
+        acc = self.accepted.get(PseudoMonomial(sigma, ()))
+        if acc is None or not acc.any():
+            return float("nan")
+        ks = np.flatnonzero(acc)
+        last = ks[-1]
+        k = last
+        while k - 1 >= 0 and acc[k - 1]:
+            k -= 1
+        return float(self.thetas[k])
+
+    def persistence(self, pm: PseudoMonomial) -> float:
+        """Fraction of the threshold grid on which ``pm`` was accepted."""
+        acc = self.accepted.get(pm)
+        return float(acc.mean()) if acc is not None else 0.0
+
+
+def spike_threshold_sweep(
+    rates: np.ndarray,
+    thetas: Sequence[float],
+    max_degree: int = 2,
+    max_ratio: float = 0.3,
+    alpha: float = 1e-3,
+    peak_percentile: float = 99.0,
+    keep: np.ndarray | None = None,
+) -> SpikeSweep:
+    """Statistical canonical form at each threshold of a grid.
+
+    ``rates`` is (time bins, neurons), e.g. from
+    :func:`neurocodes.binarize.smoothed_rates`.  At threshold ``theta`` a
+    neuron is active when its rate is at least ``theta`` times its own peak
+    (:func:`neurocodes.binarize.binarize_rates`), and relations are found with
+    :func:`neurocodes.noise.significant_relations`.  ``keep`` optionally
+    selects time bins after binarisation (e.g. bins with valid position).
+    """
+    thetas = np.asarray(thetas, dtype=float)
+    acc: dict[PseudoMonomial, np.ndarray] = {}
+    rat: dict[PseudoMonomial, np.ndarray] = {}
+    n_bins = 0
+    for k, th in enumerate(thetas):
+        active = binarize_rates(rates, th, peak_percentile)
+        if keep is not None:
+            active = active[keep]
+        n_bins = active.shape[0]
+        code = NeuralCode.from_binary_matrix(active)
+        for r in significant_relations(code, max_degree, max_ratio, alpha):
+            if r.pm not in acc:
+                acc[r.pm] = np.zeros(len(thetas), dtype=bool)
+                rat[r.pm] = np.full(len(thetas), np.nan)
+            acc[r.pm][k] = True
+            rat[r.pm][k] = r.ratio
+    params = dict(max_degree=max_degree, max_ratio=max_ratio, alpha=alpha, peak_percentile=peak_percentile)
+    return SpikeSweep(thetas, acc, rat, n_bins, params)
+
+
+def multiscale_spike_sweep(
+    spike_times: Sequence[np.ndarray],
+    intervals: Sequence[tuple[float, float]],
+    thetas: Sequence[float],
+    scales: Sequence[tuple[float, float]],
+    **kwargs,
+) -> dict[tuple[float, float], SpikeSweep]:
+    """:func:`spike_threshold_sweep` for several ``(bin_size, smooth_sigma)`` pairs (seconds).
+
+    This is the two-parameter (threshold x time scale) version of the
+    persistent canonical form as far as it can be estimated from spikes.
+    """
+    out = {}
+    for bin_size, sigma in scales:
+        bins, seg = interval_bins(intervals, bin_size, return_index=True)
+        counts = count_spikes(spike_times, bins)
+        rates = smoothed_rates(counts, bin_size, sigma, seg)
+        out[(bin_size, sigma)] = spike_threshold_sweep(rates, thetas, **kwargs)
+    return out
