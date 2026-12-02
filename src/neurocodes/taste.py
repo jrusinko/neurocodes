@@ -290,7 +290,7 @@ def containment_recovery(
     q: float = 0.05,
     max_ratio: float = 0.3,
     alpha: float = 1e-3,
-    min_units: int = 4,
+    min_units: int = 8,
     n_boot: int = 200,
     seed: int = 0,
     ref_p: float = 0.05,
