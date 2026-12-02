@@ -65,8 +65,15 @@ def simulate_open_field(
     width: float = 0.12,
     noise_rate: float = 0.2,
     seed: int = 0,
+    speed_scale: float = 10.0,
 ) -> SimulatedSession:
-    """Random walk in a square box with 2-D Gaussian place fields."""
+    """Random walk in a square box with 2-D Gaussian place fields.
+
+    ``speed_scale`` sets the running speed: the mean speed is about
+    ``0.13 * speed_scale`` box widths per second.  The default (10) is fast,
+    about 1.3 box widths/s; ``speed_scale=2`` gives about 0.25 m/s in a 1 m box,
+    typical of a rat or mouse foraging.
+    """
     rng = np.random.default_rng(seed)
     centers = rng.uniform(0.15 * size, 0.85 * size, (n_cells, 2))
     widths = width * rng.uniform(0.7, 1.3, n_cells)
@@ -76,7 +83,7 @@ def simulate_open_field(
     v = np.zeros(2)
     for t in range(len(times)):
         v = 0.95 * v + rng.normal(0, 0.03, 2)
-        p = p + v * dt * 10
+        p = p + v * dt * speed_scale
         for d in range(2):  # reflect off the walls
             if p[d] < 0 or p[d] > size:
                 v[d] = -v[d]
