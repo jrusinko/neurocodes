@@ -8,6 +8,7 @@ from neurocodes import NeuralCode, PseudoMonomial, canonical_form, significant_r
 from neurocodes.convexity import (
     binomial_lower,
     binomial_upper,
+    certification_failure_bound,
     certify_obstruction,
     convexity_report,
     denoised_code,
@@ -15,7 +16,11 @@ from neurocodes.convexity import (
     facets,
     link_status,
     local_obstructions,
+    noise_rate_bounds,
     reduced_betti_gf2,
+    required_bins,
+    resolution_length,
+    resolution_mass,
     split_bins,
 )
 
@@ -213,3 +218,55 @@ def test_split_bins_and_holdout():
     assert rep.certificates[0].verdict == "certified"
     with pytest.raises(ValueError):
         split_bins(ind[:5], 0.5, gap=10)
+
+
+def test_noise_rate_bounds():
+    rng = np.random.default_rng(9)
+    T, n = 20_000, 3
+    ind = rng.random((T, n)) < 0.3
+    act = np.where(ind, rng.random((T, n)) >= 0.2, rng.random((T, n)) < 0.01)
+    eps, dlt = noise_rate_bounds(act, reference=ind, outside=~ind, alpha=0.05)
+    assert np.all(dlt >= 0.2) and np.all(dlt < 0.23)
+    assert np.all(eps >= 0.01) and np.all(eps < 0.015)
+    eps0, dlt0 = noise_rate_bounds(act, reference=ind, default_false_positive=0.02)
+    assert np.all(eps0 == 0.02)
+    with pytest.raises(ValueError):
+        noise_rate_bounds(act, reference=ind[:10])
+
+
+def test_resolution_mass_and_length():
+    rng = np.random.default_rng(10)
+    pos = rng.uniform(0, 2.0, 100_000)  # a 2 m track
+    assert resolution_mass(pos, 0.02) == pytest.approx(0.01, rel=0.15)
+    assert resolution_mass(pos, 5.0) == 1.0
+    t = np.arange(0, 100, 0.05)
+    lap = 0.2 * t % 2.0  # 0.2 m/s
+    assert resolution_length(lap, bin_size=0.05, smoothing=0.2) == pytest.approx(0.2 * 0.4, rel=0.05)
+
+
+def test_power_bound_and_required_bins():
+    # all patterns absent: m_bar <= ln(k/alpha)/T, so T just above ln(k/alpha)/(-ln(1-m0)) suffices
+    T = required_bins([0.0, 0.0], [1.0, 1.0], 0.01, 0.05, 0.1, k=10)
+    assert 520 <= T <= 545
+    assert certification_failure_bound([0.0], [1.0], 0.01, T, 0.05, 10) == 0.0
+    # a pattern more frequent than m0 * keep can never be certified
+    assert certification_failure_bound([0.05], [1.0], 0.01, 10**7, 0.05, 10) == 1.0
+    with pytest.raises(ValueError):
+        required_bins([0.05], [1.0], 0.01, 0.05, 0.1, k=10, max_T=10**6)
+
+
+def test_familywise_alpha_split():
+    rng = np.random.default_rng(11)
+    xs, ys = rng.uniform(-1, 4, 100_000), rng.uniform(-1, 4, 100_000)
+
+    def fields(x):
+        return np.column_stack([((0 < x) & (x < 1)) | ((2 < x) & (x < 3)), (-0.5 < x) & (x < 1), (2 < x) & (x < 3.5)])
+
+    code = code_from(np.column_stack([fields(xs), fields(ys)]), 6)
+    rel = significant_relations(code, 3, 0.3, 1e-3)
+    fam = convexity_report(code, rel, alpha=0.05)
+    each = convexity_report(code, rel, alpha=0.05, familywise=False)
+    J = len(fam.certificates)
+    assert J >= 2
+    assert all(c.alpha == pytest.approx(0.05 / J) for c in fam.certificates)
+    assert all(c.alpha == 0.05 for c in each.certificates)

@@ -105,3 +105,15 @@ def test_activity_by_distance_is_flat_under_bitflip():
     prof = activity_by_distance(d, max_dist=4)
     assert prof[0] == pytest.approx(0.8, abs=0.01)
     assert np.allclose(prof[1:], 0.05, atol=0.01)
+
+
+def test_lap_subsample_containment_counts():
+    from neurocodes.predictions import lap_subsample_containment
+
+    s = simulate_linear_track(n_cells=8, n_laps=30, noise_rate=0.3, seed=2)
+    laps = s.laps[::2]
+    r = analyze_place_cells(s.spike_times, s.times, s.positions, laps, [np.linspace(0, 1.6, 33)], min_info=0.3)
+    curve = lap_subsample_containment(r, s.spike_times, s.times, s.positions, laps, [8, len(laps)], n_draws=2)
+    assert [c["n_draws"] for c in curve] == [2, 1]
+    for c in curve:
+        assert 0 <= c["certified"] <= c["recovered"] <= min(c["n_true"], c["n_accepted"])

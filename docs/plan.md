@@ -37,7 +37,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W1. Calibrated relation tests (OP1, OP10, T9)
 
-*Status: first result in review (PR #10); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–13).
+*Status: PR #10 merged (calibrated tests, T10–T14); exact conditional p-values (T15–P16) in review (PR #21); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–16).
 
 - [x] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values (`neurocodes.calibrated.relation_tests`; `relation_test=` option in `analyze_place_cells`).
 - [x] Validity proved: thinning is exactly level α for stationary m-dependent activity (T11); circular shifts are exact for rotation-invariant laws (T12). Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
@@ -45,6 +45,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Regression target: at 20-bin episodes the false-disjoint share is 0.000 for all three tests (bin-level Poisson: 0.242).
 - [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
 - [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
+- [x] Exact conditional p-values for the thinned test (Fisher's exact test for pairs, a hypergeometric recursion for 3+ cells), now the default: much more power at the same validity (T15). Averaging leave-one-out p-values is invalid; the maximum stays (P16).
 - [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; exact conditional test for degree ≥ 3; composite null κ ≥ r'.
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
@@ -57,19 +58,20 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] OP3: shared dropout helps the plain test iff lap gains are positively correlated (D3a); biases the marginal correction (D3b); the conditional correction is exact (D3c). Type-1 pairs unaffected (D4).
 - [x] Simulations: Type-2 recall 0.01 → 1.00 at 30% lap dropout. CA1 (DANDI 000044, 10 runs): pairwise Type-2 recall 0.07 → 0.44, precision 0.47 against an 8% base rate.
 - [x] Heterogeneous dropout δ_j(x): bias formula (H1), conservative `robust=True` mode (H2), and non-identifiability from per-cell summaries (H3). CA1 dropout is about half skipped laps, half within-lap (zones 0.2–0.55). Robust mode: precision 0.47 → 0.57, recall 0.44 → 0.26.
-- [ ] Conjecture H4: containment identifiable for interval fields with unimodal reliability (links to W5).
+- [x] Conjecture H4 (interval fields + unimodal reliability) refuted by an asymmetric counterexample.
+- [ ] Conjecture H4′: symmetric unimodal reliability on interval fields makes containment identifiable; prove it and build the threshold test (links to W5).
 - [ ] Exact or conservative p-value using the lap pairing (with W1); minimax rate for the paired design.
 - [ ] Extend the conditional correction to |τ| ≥ 2 (U_i ⊆ U_j ∪ U_k) and to triples under shared dropout.
 - [ ] Hand to W7 (taste): trials give reference bins directly (responsive tastant trials); hand to W6: re-run Type-2 predictions with `dropout_containment`.
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: round 1 merged (PR #6, 1 Dec 2026); round 2 (C2) in review (2 Dec 2026); math stays open with C1 and C3.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: rounds 1–2 merged (PRs #6, #13); round 3 (C1) in review (2 Dec 2026); math stays open with C3 and B1.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
 - [x] OP5 first round: persistent canonical form defined via the canonical margin c_f(θ); stability theorem (sup-norm ε moves every margin by ≤ ε); time scale = spatial widening of fields (spike code at 30% with 0.2 s smoothing ≈ rate-map code at about 9%); from spikes the plug-in max is inconsistent and the test-based sweep estimates a mass-weighted θ*_σ(m); with position, rate maps estimate everything with margin above ε_T.
-- [ ] C1: Type-2 relations from spikes under a boundary layer (with W2's dropout test).
+- [x] C1: Type-2 relations from spikes across thresholds (`containment_sweep` runs W2's dropout-corrected test at each threshold; Proposition 8: accepted where the rate maps' containment has margin u, whatever the dropout, rejected where violations have mass above m_θ; plain ratio stays ≥ δ_j/(1 − p_j)). Shared dropout across thresholds is not covered by the proof.
 - [x] C2: mass-weighted margin for all relations (`mass_canonical_margin`, Proposition 7: stable in the tuning curves and in the occupancy); lap-bootstrap band for rate maps (`bootstrap_band`, 90% coverage in simulation, width 0.14 at 40 laps) with certified relations.
 - [ ] B1: prove consistency of the lap bootstrap for the sup-norm error of normalised rate maps.
 - [ ] C3: two-parameter (threshold × time scale) persistence summary that is stable and estimable.
@@ -77,35 +79,39 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: round 1 merged (PR #5); round 2 (proof re-check, holdout, sharper refutation) in PR #11. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 8.* Software and math.
+*Status: rounds 1–2 merged (PRs #5, #11); round 3 (estimated noise rates, resolution and power, many obstructions) in PR #18. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
 - [x] OP4: a confidence lower bound for the margin γ is impossible (Proposition A); replaced by a certificate "real unless the true code has an atom ≤ m̄" with noise-aware bounds (Theorem D) and a refutation test that catches Proposition 7 (Proposition E).
 - [x] Re-check of the proofs (round 2): certificates must be computed on bins not used to select the obstruction; `split_bins` and `convexity_report(..., holdout=)` added (Section 4.1).
-- [x] Sharper refutation under dropout with assumed rate bounds (Proposition C(e)); refutes Proposition 7's obstruction at 5% dropout.
-- [ ] Refutation with *estimated* rates (W2's δ̂), accounting for estimation error.
-- [ ] Resolution scale m₀ for place cells and the matching sample size; multiplicity across obstructions.
-- [ ] Independent (human) review of the margin note's proofs.
-- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044 with a holdout split), W8 (denoised code for open-field data).
+- [x] Sharper refutation under dropout (Proposition C(e)).
+- [x] Estimated noise rates from inside/outside-field bins (Proposition F, `noise_rate_bounds`; uses W2's reference-bin idea).
+- [x] Resolution m₀ (`resolution_mass`, `resolution_length`) and power / sample size with a noise floor (Proposition G, `required_bins`).
+- [x] Family-wise control across obstructions (Proposition H, default in `convexity_report`).
+- [ ] Rate bounds from activity-selected reference bins (W2's default) with a valid correction.
+- [ ] Use W1's calibrated counts instead of `block` inside the confidence bounds.
+- [ ] Independent (human) review of the margin note's proofs. **Outputs to:** W6 (run on DANDI 000044 with a holdout split and report each session's noise floor), W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 
-*Status: first results in PR #9 ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
+*Status: first results in PRs #9 and #17 ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
 
 - [x] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes: `neurocodes.interval` (line, open intervals on ℝ, and circle via Tucker's reduction), checked against brute force.
 - [x] OP6: fewest deletions is NP-hard (Known); fewest flips along a fixed order is exact by maximum subarray (P3); plug-in consistency with an explicit bound (T5); the interval threshold θ̂ (P6–P7); consistency of the interval fit along the true order, with a likelihood version for dropout > ½ (T9). Checks in `docs/theory/interval_checks.py` (CI).
 - [x] Applied to DANDI 000044: the measured fields' code is not an interval code in 7 of 10 runs (split fields); with ≥ 15 cells the spike code alone recovers the cells' track order (|ρ| 0.51–0.89 vs null ≈ 0.2, p = 0.01); fails in Gatsby, where cells firing at both track ends glue the ends.
-- [ ] Next: margin-free Helly-type test of 1-D convexity from accepted triple relations; consistency of the two-step estimator under dropout > ½; "at most two intervals per cell" codes; Conjecture 10 (NP-hardness of fewest flips). For W7: consecutive-ones order of tastes with trials.
+- [x] Helly-type test (Lemma 11, Theorem H): level α under any dropout < 1, consistent; no false rejections on simulated tracks; on CA1 122 triples rejected in Achilles at block 1 (enriched 2–3× for non-1-D measured fields), none at block 5. Needs W1's dependence calibration.
+- [ ] Next: consistency of the two-step estimator under dropout > ½; "at most two intervals per cell" codes; Conjecture 10 (NP-hardness of fewest flips). For W7: consecutive-ones order of tastes with trials.
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 
-*Status: first pass done, numbers provisional (PR for W6; [results](results-ca1-predictions.md)).* Data analysis. Final numbers after W1–W3.
+*Status: re-run with W1 and W2 done (PR #14 first pass; [results](results-ca1-predictions.md)). Next: threshold-free comparison with W3's sweep.* Data analysis.
 
 - [x] Pool laps across sessions on the same track. Cells cannot be matched across sessions in DANDI 000044, so laps are subsampled within sessions and relations are pooled across the four 1.6 m sessions. Result: Type-1 recall rises with laps (0.31 → 0.46; ceiling 0.63) and Type-2 does not (0.17 flat; ceiling 0.22). Prediction confirmed.
 - [x] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation (`neurocodes.predictions`). The Type-2 barrier separates recoverable containments (strict recall 0.36) from the rest (0.05). The bit-flip model overstates Type-1 noise, because false positives sit at field edges. Independence given position matches the pooled ratios.
 - [x] Strict recall (implied by *true* inferred relations only) added. About half of the lenient recall came through spurious divisors.
-- [ ] Re-run with W1's calibrated tests (PR #10) and W2's containment test (PR #7) once they merge.
+- [x] Re-run with W1's calibrated test and W2's containment test. Calibrated Type-1 recall falls to 0.04 (strict 0.03; 115 relations, precision 0.89) and still rises with laps; these sessions are short of violation episodes. With W2's test, pairwise containment recall rises with laps (0.13 → 0.45, precision 0.47), so the dropout barrier is removed, as Theorem D1 predicts. Robust mode: 0.05 → 0.27, precision 0.58.
+- [ ] Re-run the plug-in extrapolation with the calibrated test's effective sample size (episodes, not bins).
 - [ ] Redo the comparison across thresholds with W3's sweep (`neurocodes.threshold`) instead of a fixed field threshold; at 10% vs 30% the ground truth changes a lot.
 - [ ] Theory follow-up: a version of Theorem 3(a) with ε_i measured on U_j (boundary layer), and an interval for the small "shared variability helps containment" effect (OP3).
 

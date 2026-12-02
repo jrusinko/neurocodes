@@ -207,3 +207,34 @@ def test_cyclic_triple_agreement():
     assert cyclic_triple_agreement(x, x) == 1.0
     assert cyclic_triple_agreement(x, x[::-1]) == 1.0  # reflection
     assert cyclic_triple_agreement(x, (x + 2) % 6) == 1.0  # rotation
+
+
+def test_helly_lemma_triple_equals_a_pair():
+    """Lemma 11: for any three intervals of a path, the triple overlap equals some pairwise overlap."""
+    rng = np.random.default_rng(7)
+    for _ in range(500):
+        ivs = []
+        for _ in range(3):
+            a, b = sorted(rng.integers(0, 12, 2))
+            ivs.append(set(range(a, b)))
+        triple = ivs[0] & ivs[1] & ivs[2]
+        assert any(triple == ivs[p] & ivs[q] for p, q in [(0, 1), (0, 2), (1, 2)])
+
+
+def test_helly_test_rejects_circle_not_line():
+    from neurocodes.interval import helly_test
+
+    rng = np.random.default_rng(8)
+    x = np.arange(60)
+
+    def code(cfg, d=0.3, N=5000):
+        W = np.array([[(a <= v < b) if a < b else (v >= a or v < b) for (a, b) in cfg] for v in x])
+        T = W[rng.integers(0, 60, N)]
+        B = np.where(T, rng.random(T.shape) >= d, rng.random(T.shape) < 0.02)
+        return NeuralCode.from_binary_matrix(B)
+
+    line = helly_test(code([(0, 30), (20, 45), (25, 60)]), false_positive=0.02, dropout=0.3)
+    circle = helly_test(code([(0, 25), (20, 45), (40, 5)]), false_positive=0.02, dropout=0.3)
+    assert not any(t.rejects for t in line)
+    assert all(t.rejects for t in circle) and circle[0].pairs_intersect
+    assert circle[0].helly_ratio < 0.1 < line[0].helly_ratio

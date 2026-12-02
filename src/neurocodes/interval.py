@@ -773,3 +773,124 @@ def _orient(x: float, y: float, z: float) -> int:
     # the cyclic order of three distinct reals is the parity of their permutation
     inv = int(x > y) + int(x > z) + int(y > z)
     return 1 if inv % 2 == 0 else -1
+
+
+# ---------------------------------------------------------------------------
+# Helly-type test of 1-D convexity (no global margin needed)
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class HellyTriple:
+    """Evidence that three cells cannot have interval fields; see :func:`helly_test`."""
+
+    cells: tuple[int, int, int]
+    n_triple: int  # bins with all three active
+    n_pairs: tuple[int, int, int]  # bins with each pair active: (i,j), (i,k), (j,k)
+    pairs_intersect: bool  # every pair certified to overlap (above false-positive co-firing)
+    pair_violations: tuple[bool, bool, bool]  # triple co-firing certified below the 1-D floor, per pair
+    margin: float  # min over pairs of (1-D floor lower bound) / (triple upper bound); > 1 needed
+
+    @property
+    def rejects(self) -> bool:
+        """True when the three cells are certified not to have interval fields (implies ``pairs_intersect``)."""
+        return all(self.pair_violations)
+
+    @property
+    def helly_ratio(self) -> float:
+        """Triple co-firing over the smallest pair co-firing (near 1 - dropout for interval fields)."""
+        m = min(self.n_pairs)
+        return self.n_triple / m if m else float("nan")
+
+    def describe(self, labels=None) -> str:
+        name = (lambda i: str(labels[i])) if labels is not None else str
+        i, j, k = self.cells
+        return (
+            f"cells {name(i)}, {name(j)}, {name(k)}: pairs co-fire in {self.n_pairs} bins, "
+            f"all three in {self.n_triple} (ratio {self.helly_ratio:.2f}, margin {self.margin:.2f})"
+        )
+
+
+def _per(x, n) -> np.ndarray:
+    return np.broadcast_to(np.asarray(x, dtype=float), (n,)).copy()
+
+
+def helly_test(
+    code: NeuralCode,
+    false_positive=0.0,
+    dropout=0.0,
+    alpha: float = 0.05,
+    block: int = 1,
+    min_pair: int = 1,
+) -> list[HellyTriple]:
+    """Test every triple of cells for the 1-D Helly property, allowing bit-flip noise.
+
+    In one dimension the overlap of any three intervals *equals* the overlap
+    of two of them (Lemma 11 of ``docs/theory/interval-codes.md``).
+    So for interval fields, when cells p and q fire together inside their
+    overlap, the third cell r is in its field and fires with probability
+    1 - delta_r.  With false-positive rates ``false_positive`` (upper bounds
+    eps_i) and dropout rates ``dropout`` (upper bounds delta_i), Theorem H of
+    ``docs/theory/interval-codes.md`` gives, for some pair (p, q),
+
+        P(i, j, k on) >= (1 - delta_r) * (P(p, q on) - eps_p P(q on) - eps_q P(p on)).
+
+    A triple is rejected when, for all three pairs, an upper confidence bound
+    for P(i, j, k on) is below a lower confidence bound for the right-hand
+    side.  (``pairs_intersect`` reports whether each pair co-fires more than
+    false positives alone allow, eps_q P(p on) + eps_p P(q on); a rejection
+    implies it.)  The rates only need to bound the truth: s_i(x) >= 1 - delta_i
+    inside the field and <= eps_i outside, so dropout may vary along the track.
+    Each triple's test has level ``alpha`` for independent bins, or for (block - 1)-dependent bins with ``block``; a
+    family-wise level needs ``alpha`` divided by the number of triples.
+
+    Only triples whose three pairs each co-fire in at least ``min_pair`` bins
+    are returned (others cannot be rejected).
+    """
+    from .convexity import binomial_lower, binomial_upper
+
+    n, N = code.n, code.total
+    eps, dlt = _per(false_positive, n), _per(dropout, n)
+    single = np.zeros(n)
+    pair: dict[tuple[int, int], int] = {}
+    trip: dict[tuple[int, int, int], int] = {}
+    for w, c in code.counts.items():
+        s = sorted(w)
+        for i in s:
+            single[i] += c
+        for p in itertools.combinations(s, 2):
+            pair[p] = pair.get(p, 0) + c
+        for t in itertools.combinations(s, 3):
+            trip[t] = trip.get(t, 0) + c
+    a = alpha / 4  # four bounds are used by the designated pair (see the proof of Theorem H)
+    up_single = [binomial_upper(single[i], N, a, block) for i in range(n)]
+    lo_pair = {p: binomial_lower(c, N, a, block) for p, c in pair.items() if c >= min_pair}
+    nbrs: dict[int, set[int]] = {}
+    for i, j in lo_pair:
+        nbrs.setdefault(i, set()).add(j)
+        nbrs.setdefault(j, set()).add(i)
+    out = []
+    for i in sorted(nbrs):
+        for j in sorted(x for x in nbrs[i] if x > i):
+            for k in sorted(x for x in nbrs[i] & nbrs[j] if x > j):
+                pairs = [(i, j), (i, k), (j, k)]
+                third = [k, j, i]
+                nt = trip.get((i, j, k), 0)
+                up_t = binomial_upper(nt, N, a, block)
+                inter = all(lo_pair[(p, q)] > eps[q] * up_single[p] + eps[p] * up_single[q] for p, q in pairs)
+                viol, ratios = [], []
+                for (p, q), r in zip(pairs, third):
+                    floor = (1 - dlt[r]) * (lo_pair[(p, q)] - eps[p] * up_single[q] - eps[q] * up_single[p])
+                    viol.append(up_t < floor)
+                    ratios.append(floor / up_t if up_t > 0 else float("inf"))
+                out.append(
+                    HellyTriple(
+                        cells=(i, j, k),
+                        n_triple=nt,
+                        n_pairs=tuple(pair[p] for p in pairs),
+                        pairs_intersect=inter,
+                        pair_violations=tuple(viol),
+                        margin=float(min(ratios)),
+                    )
+                )
+    return out

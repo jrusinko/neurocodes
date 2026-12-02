@@ -183,4 +183,63 @@ for seed in range(3):
     rhos.append(order_agreement(gg, r.code.n, s.centers[r.params["cells"]])["order_rho"])
 report("check5 simulated track: field order recovered", min(rhos) > 0.8, f"|rho| per seed {np.round(rhos, 2).tolist()}")
 
+
+# --- Checks 6-8: Theorem H, the Helly-type test ----------------------------------------------------------------
+from neurocodes.interval import helly_test  # noqa: E402
+from neurocodes.simulate import simulate_open_field  # noqa: E402
+
+
+def arcs(cfg, m):
+    xx = np.arange(m)
+    return np.array([[(a <= x < b) if a < b else (x >= a or x < b) for (a, b) in cfg] for x in xx])
+
+
+def rejection_rate(W, N, e, d, reps, rng, est_d=None):
+    rej = 0
+    for _ in range(reps):
+        T = W[rng.integers(0, len(W), N)]
+        B = np.where(T, rng.random(T.shape) >= d, rng.random(T.shape) < e)
+        h = helly_test(NeuralCode.from_binary_matrix(B), false_positive=e, dropout=d if est_d is None else est_d)
+        rej += any(t.rejects for t in h)
+    return rej / reps
+
+
+# check 6: level at the equality case of (H): three identical intervals, no false positives
+r6 = rejection_rate(arcs([(10, 40)] * 3, 60), 5000, 0.0, 0.5, 100, rng)
+report("check6 Theorem H level, identical intervals (delta=0.5)", r6 <= 0.05, f"rejection rate {r6:.2f} <= 0.05")
+# dropout varying along the track (0.2 to 0.7), bound delta=0.7
+Wl = arcs([(0, 30), (20, 45), (25, 60)], 60)
+rej = 0
+for _ in range(50):
+    x = rng.integers(0, 60, 5000)
+    T = Wl[x]
+    dx = (0.2 + 0.5 * x / 59)[:, None]
+    B = np.where(T, rng.random(T.shape) >= dx, rng.random(T.shape) < 0.02)
+    rej += any(t.rejects for t in helly_test(NeuralCode.from_binary_matrix(B), false_positive=0.02, dropout=0.7))
+report("check6b Theorem H level, dropout varying 0.2-0.7", rej / 50 <= 0.05, f"rejection rate {rej / 50:.2f}")
+# check 7: power for three arcs of a circle (pairwise overlapping, empty triple)
+Wc = arcs([(0, 25), (20, 45), (40, 5)], 60)
+p_lo = rejection_rate(Wc, 5000, 0.02, 0.3, 30, rng)
+p_hi = rejection_rate(Wc, 20000, 0.02, 0.6, 30, rng)
+report(
+    "check7 Theorem H power, circle",
+    p_lo >= 0.9 and p_hi >= 0.9,
+    f"delta 0.3, N 5000: {p_lo:.2f}; delta 0.6, N 20000: {p_hi:.2f}",
+)
+# check 8: simulated place cells: no false rejections on a track, many in a 2-D arena
+s = simulate_linear_track(n_cells=30, noise_rate=0.5, n_laps=80, lap_dropout=0.3, seed=0)
+r = analyze_place_cells(s.spike_times, s.times, s.positions, s.laps[::2], [np.linspace(0, 1.6, 33)], min_info=0.3)
+h1 = helly_test(r.code, false_positive=0.01, dropout=0.5)
+s2 = simulate_open_field(n_cells=20, duration=2400, noise_rate=0.3, seed=0)
+r2 = analyze_place_cells(
+    s2.spike_times, s2.times, s2.positions, [(0, s2.times[-1])], [np.linspace(0, 1, 21)] * 2, min_info=0.3
+)
+h2 = helly_test(r2.code, false_positive=0.01, dropout=0.5)
+n1, n2 = sum(t.rejects for t in h1), sum(t.rejects for t in h2)
+report(
+    "check8 simulated place cells: track vs 2-D arena",
+    n1 == 0 and n2 >= 20,
+    f"track: {n1} of {len(h1)} triples rejected; arena: {n2} of {len(h2)}",
+)
+
 print("ALL PASS" if ok_all else "SOME CHECKS FAILED")

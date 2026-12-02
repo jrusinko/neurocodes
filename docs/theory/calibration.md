@@ -1,6 +1,6 @@
 # Calibrated relation tests for autocorrelated activity
 
-*Research note, 1 December 2026, workstream W1 (open problems OP1 and OP10 of the [research update](../research-update-2026-12.md)). Notation follows [`statistical-canonical-form.md`](statistical-canonical-form.md) (Theorems 1–9); the results here are numbered 10–14. Code: [`neurocodes.calibrated`](../../src/neurocodes/calibrated.py). Numerical checks: [`calibration_checks.py`](calibration_checks.py) (about 20 s; `--full` for the numbers quoted below, about 10 minutes); CI runs the short version.*
+*Research note, 1 December 2026, workstream W1 (open problems OP1 and OP10 of the [research update](../research-update-2026-12.md)). Notation follows [`statistical-canonical-form.md`](statistical-canonical-form.md) (Theorems 1–9); the results here are numbered 10–16. Code: [`neurocodes.calibrated`](../../src/neurocodes/calibrated.py). Numerical checks: [`calibration_checks.py`](calibration_checks.py) (about 20 s; `--full` for the numbers quoted below, about 10 minutes); CI runs the short version.*
 
 Status labels are as in the theory notes: *Proved here*, *Known* (cited, used as stated), *Checked numerically*, *Conjecture*.
 
@@ -13,13 +13,15 @@ Status labels are as in the theory notes: *Proved here*, *Known* (cited, used as
 | T12 | The per-relation circular-shift test is exactly level α when the shifted cells' laws are invariant under rotation, including the version with random cosets used for three or more cells. | Proved here; stationary (non-cyclic) case checked numerically | `method="shift"` is the best-calibrated test in every simulation. |
 | P13 | The shift test can never give p below (2g+1)/T when the two cells' activity is separated by g bins. | Proved here | Explains why the shift test has little power on lap data. |
 | T14 | For degree ≥ 3, a *leave-one-out* baseline (each factor against the product of the others; the facet ratio ν of the [embedding-dimension note](embedding-dimension.md)) gives valid p-values under every method that has a proof above, against the larger null "some factor is independent of the rest". | Proved here; checked numerically | `baseline="facets"` (default) certifies that three sparse cells never fire together despite false positives, which the independence baseline cannot (Remark E3 there). |
+| T15 | Under the hypotheses of Theorems 10, 11 and 14, the exact conditional tail of the violation count given the margins (Fisher's exact test for pairs; a recursion of hypergeometric laws for three or more factors) is a valid p-value. | Proved here; checked numerically | `method="thinned"` now uses it by default (`exact=True`): same validity, much more power (disjoint pair at 40 laps: 0.60 → 0.84; containment at 10 laps: 0.01 → 0.56). |
+| P16 | For the leave-one-out test the maximum of the per-factor p-values cannot be replaced by their mean: under "some factor is independent of the rest" the mean can reject with probability near dα. | Proved here by example; checked numerically | The maximum stays. |
 | — | Counting violation *episodes* instead of bins. | Conjecture (Poisson clumping heuristic), checked numerically | `method="episodes"`: conservative in every simulation, the most powerful on short recordings. |
 
 **Recommendation.** Use `relation_tests(..., method="thinned")` (or `relation_test="thinned"` in `analyze_place_cells`). Use `"episodes"` as a second opinion, and `"shift"` for long recordings without a clear episode length. The bin-level Poisson test should no longer be used to report per-relation p-values on binned spike data.
 
 **What to report.** Each accepted relation now comes with κ̂ = O/Ê (for degree ≥ 3 with the default leave-one-out baseline, Ê is the mean of the λ_c of §2a), its p-value, the number of violation episodes observed and expected under independence (`expected_episodes`, the effective number of independent chances to see a violation), the spacing s and n_eff = T/s, and a `fragile` flag (κ̂ > r/2, or p > α/10).
 
-**The practical rule.** A relation can only be certified when the expected number of violation *episodes*, not bins, is at least about ln(1/α) ≈ 7 at α = 10⁻³; in the simulations below, power rises steeply between 10 and 30 expected episodes. On a linear track with 50 ms bins that means roughly 40–80 laps for two fields of 20% of the track each, compared with the ≈ 690 bins (10 laps) that the bin-level formula of Proposition 2 suggests.
+**The practical rule.** A relation can only be certified when the expected number of violation *episodes*, not bins, is at least about ln(1/α) ≈ 7 at α = 10⁻³; in the simulations below, power rises steeply between 10 and 30 expected episodes. On a linear track with 50 ms bins that means roughly 40 laps for two fields of 20% of the track each (with the exact thinned test of Theorem 15), compared with the ≈ 690 bins (10 laps) that the bin-level formula of Proposition 2 suggests.
 
 ## 0. Setting
 
@@ -118,18 +120,30 @@ The null $H_0^{\cup}$ is larger than full independence, so rejecting it says mor
 
 **Checked numerically** (check 5). Size: three independent cells with 10-bin episodes, Type-1 and Type-2 triples: the leave-one-out p-values are at or below nominal level for all three methods. Power: three cells that overlap pairwise but never all together (atoms $\{0,1\}$: 1.5%, $\{0,2\}$ and $\{1,2\}$: 0.25% each, singletons 1% each), dropout 0.1, false positives 0.001, $10^6$ i.i.d. bins: $\kappa\approx1.8>r$ but $\nu\approx0.18<r$; the triple is certified in 20 of 20 runs with `baseline="facets"` and in 0 of 20 with `"independent"`. (Full run; the leave-one-out p-values were well below nominal level in size, at most 0.006 where 0.05 is allowed, because the maximum over factors is conservative.)
 
+## 2b. Exact conditional p-values
+
+The Poisson bound of Theorem 10 is conservative, and much more so when cells are active in a large share of bins (the conditional law of $O$ has variance well below its mean). The exact conditional law is available.
+
+**Theorem 15 (Proved here).** (a) Under $H_0^{\rm iid}$ let $G(k)=\Pr(|S_1\cap\dots\cap S_d|\le k)$ for independent uniform subsets of $[T]$ of sizes $N_1,\dots,N_d$ (the observed margins). Then $p^{\rm ex}=G(O)$ satisfies $\Pr(p^{\rm ex}\le\alpha)\le\alpha$ for every $\alpha$, and $p^{\rm ex}\le F_{\rm Pois}(O;\hat E)$ whenever $O\le\hat E-1$. (b) Under $H_0^{(c)}$ and i.i.d. rows, $p^{\rm ex}_c=\Pr(\mathrm{Hyp}(T,|R_c|,N_c)\le O)$ is valid, and $p_c^{\rm ex}\le F_{\rm Pois}(O;\lambda_c)$ for $O\le\lambda_c-1$. (c) Both hold on thinned rows under $H_0^m$ (Theorem 11) and give the leave-one-out maximum of Theorem 14(c).
+
+*Proof.* (a) By Step 1 of Theorem 10, $G$ is the conditional distribution function of $O$ given the margins, and for any random variable $X$ with distribution function $G$, $\Pr(G(X)\le\alpha)\le\alpha$ (let $x^*=\max\{x:G(x)\le\alpha\}$; then $\{G(X)\le\alpha\}=\{X\le x^*\}$ has probability $G(x^*)\le\alpha$). Average over the margins. The comparison is Steps 2–3. (b) is the same argument with the hypergeometric law of Theorem 14(a). (c) As in Theorems 11 and 14. $\square$
+
+$G$ is computed by the recursion of Step 2: $M_1=N_1$, and given $M_j$, $M_{j+1}\sim\mathrm{Hyp}(T,M_j,N_{j+1})$; for $d=2$ it is Fisher's exact (one-sided) test. `intersection_cdf` and `hyper_cdf` in `neurocodes.calibrated` implement it with a table of log-factorials; a brute-force enumeration is in the unit tests.
+
+**Proposition 16 (Proved here by example; checked numerically).** In Theorem 14 the maximum cannot be replaced by the mean of the $p_c$. *Example.* Three factors with i.i.d. bins: $a\sim$ Bernoulli(0.3) independent of the others, $b\sim$ Bernoulli(0.5), and $c=1-b$ except that with probability 0.1 it copies $b$. $H_0^{(a)}$ holds. Factors $b$ and $c$ are rarely on together, so $\lambda_a=\hat p_a|B\cap C|$ is moderate (about 30 for $T=2000$) and $p_a$ is close to uniform, while $O=|A\cap B\cap C|\approx\lambda_a$ is far below $\lambda_b=\hat p_b|A\cap C|$ and $\lambda_c$, so $p_b,p_c\approx0$. Then $\frac13\sum_cp_c\approx p_a/3$, which is at most $\alpha$ with probability about $3\alpha$. Check 6 (full run): at $\alpha=1/60$ the mean rejects in 3.9% of 4,000 runs (2.3α), the maximum in 1.1%. (The rule that twice the mean of valid p-values is valid needs every $p_c$ to be valid, which $H_0^\cup$ does not give.)
+
 ## 3. Calibration and power (checked numerically)
 
 Numbers below are from `python docs/theory/calibration_checks.py --full`.
 
 **Calibration** (check 2). Independent cells; share of p-values at most 0.01 and 0.05 (nominal 0.01/0.05), 3,000 relations (Type 1 and Type 2 pairs) per row. Markov models have stationary P(on) = 0.15 and 4,000 bins; "lap-locked" is a cell firing on 20% of each lap (laps of 60–100 bins, skipped on 10% of laps) paired with an independent Markov cell with 16-bin episodes.
 
-| Null model | bin Poisson | episodes | thinned | shift |
-|---|---|---|---|---|
-| Markov, on-dwell 1 bin | 0.001 / 0.013 | 0.001 / 0.013 | 0.001 / 0.013 | 0.008 / 0.039 |
-| Markov, on-dwell 5 bins | **0.035 / 0.085** | 0.000 / 0.006 | 0.001 / 0.006 | 0.006 / 0.040 |
-| Markov, on-dwell 20 bins | **0.168 / 0.232** | 0.001 / 0.005 | 0.000 / 0.001 | 0.011 / 0.049 |
-| lap-locked + Markov | **0.090 / 0.158** | 0.000 / 0.002 | 0.000 / 0.004 | 0.010 / 0.052 |
+| Null model | bin Poisson | episodes | thinned, Poisson bound | thinned, exact (default) | shift |
+|---|---|---|---|---|---|
+| Markov, on-dwell 1 bin | 0.001 / 0.013 | 0.001 / 0.013 | 0.001 / 0.013 | 0.010 / 0.043 | 0.008 / 0.039 |
+| Markov, on-dwell 5 bins | **0.035 / 0.085** | 0.000 / 0.006 | 0.001 / 0.006 | 0.004 / 0.036 | 0.006 / 0.040 |
+| Markov, on-dwell 20 bins | **0.168 / 0.232** | 0.001 / 0.005 | 0.000 / 0.001 | 0.003 / 0.020 | 0.011 / 0.049 |
+| lap-locked + Markov | **0.090 / 0.158** | 0.000 / 0.002 | 0.000 / 0.004 | 0.003 / 0.021 | 0.010 / 0.052 |
 
 **Regression target from the theory notes** (check 3; check 2 of `checks.py`): ten independent neurons, P(on) = 0.05, 20-bin episodes, 4,000 bins, α = 10⁻³, r = 0.3. Share of the 45 pairs called disjoint:
 
@@ -137,34 +151,36 @@ bin Poisson **0.242**; thinned, episodes and shift **0.000** (900 pairs each).
 
 **Power** (check 4). A simulated track: laps of 60–100 bins, four cells with fields [0.10, 0.30), [0.50, 0.70), [0.15, 0.25) and [0.60, 0.95), each skipping its field on 10% of laps, plus flicker (P(on) = 0.01, 3-bin episodes). True relations: U0∩U1 = ∅ (16-bin gap), U0∩U3 = ∅, U2 ⊆ U0. Share of 200 sessions in which the relation is accepted at α = 10⁻³, r = 0.3 (the bin-level Poisson column is shown for reference only; it is not valid):
 
-| Laps | Relation | T | Ê | κ | expected episodes | spacing | bin Poisson | episodes | thinned | shift |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 10 | U0∩U1=∅ | 795 | 28 | 0.11 | 3.7 | 12 | (0.94) | 0.00 | 0.00 | 0.00 |
-| 10 | U0∩U3=∅ | 795 | 48 | 0.08 | 4.9 | 18 | (0.97) | 0.00 | 0.00 | 0.00 |
-| 10 | U2⊆U0 | 795 | 64 | 0.20 | 10.4 | 12 | (0.77) | 0.09 | 0.01 | 0.00 |
-| 20 | U0∩U1=∅ | 1588 | 56 | 0.10 | 7.4 | 12 | (0.97) | 0.07 | 0.00 | 0.00 |
-| 20 | U0∩U3=∅ | 1588 | 97 | 0.08 | 9.8 | 18 | (0.99) | 0.13 | 0.03 | 0.00 |
-| 20 | U2⊆U0 | 1588 | 127 | 0.21 | 20.6 | 12 | (0.80) | 0.70 | 0.28 | 0.00 |
-| 40 | U0∩U1=∅ | 3184 | 114 | 0.11 | 14.8 | 12 | (0.99) | 0.48 | 0.60 | 0.01 |
-| 40 | U0∩U3=∅ | 3184 | 194 | 0.07 | 19.5 | 18 | (1.00) | 0.77 | 0.87 | 0.07 |
-| 40 | U2⊆U0 | 3184 | 255 | 0.20 | 41.5 | 12 | (0.93) | 0.93 | 0.90 | 0.04 |
-| 80 | U0∩U1=∅ | 6355 | 228 | 0.10 | 29.9 | 12 | (1.00) | 0.97 | 1.00 | 0.07 |
-| 80 | U0∩U3=∅ | 6355 | 386 | 0.08 | 39.2 | 18 | (1.00) | 1.00 | 1.00 | 0.07 |
-| 80 | U2⊆U0 | 6355 | 507 | 0.21 | 82.5 | 12 | (0.96) | 0.96 | 0.96 | 0.81 |
+| Laps | Relation | T | Ê | κ | expected episodes | spacing | bin Poisson | episodes | thinned, Poisson bound | thinned, exact | shift |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 10 | U0∩U1=∅ | 795 | 28 | 0.11 | 3.7 | 12 | (0.94) | 0.00 | 0.00 | **0.00** | 0.00 |
+| 10 | U0∩U3=∅ | 795 | 48 | 0.08 | 4.9 | 18 | (0.97) | 0.00 | 0.00 | **0.01** | 0.00 |
+| 10 | U2⊆U0 | 795 | 64 | 0.20 | 10.4 | 12 | (0.77) | 0.09 | 0.01 | **0.56** | 0.00 |
+| 20 | U0∩U1=∅ | 1588 | 56 | 0.10 | 7.4 | 12 | (0.97) | 0.07 | 0.00 | **0.07** | 0.00 |
+| 20 | U0∩U3=∅ | 1588 | 97 | 0.08 | 9.8 | 18 | (0.99) | 0.13 | 0.03 | **0.37** | 0.00 |
+| 20 | U2⊆U0 | 1588 | 127 | 0.21 | 20.6 | 12 | (0.80) | 0.70 | 0.28 | **0.80** | 0.00 |
+| 40 | U0∩U1=∅ | 3184 | 114 | 0.11 | 14.8 | 12 | (0.99) | 0.48 | 0.60 | **0.84** | 0.01 |
+| 40 | U0∩U3=∅ | 3184 | 194 | 0.07 | 19.5 | 18 | (1.00) | 0.77 | 0.87 | **0.98** | 0.07 |
+| 40 | U2⊆U0 | 3184 | 255 | 0.20 | 41.5 | 12 | (0.93) | 0.93 | 0.90 | **0.93** | 0.04 |
+| 80 | U0∩U1=∅ | 6355 | 228 | 0.10 | 29.9 | 12 | (1.00) | 0.97 | 1.00 | **1.00** | 0.07 |
+| 80 | U0∩U3=∅ | 6355 | 386 | 0.08 | 39.2 | 18 | (1.00) | 1.00 | 1.00 | **1.00** | 0.07 |
+| 80 | U2⊆U0 | 6355 | 507 | 0.21 | 82.5 | 12 | (0.96) | 0.96 | 0.96 | **0.96** | 0.81 |
 
 **Reading the tables.**
 
 - The bin-level Poisson test is anti-conservative as soon as activity is clumped (17% of p-values below 0.01 when 1% is allowed).
 - The shift test is calibrated at its nominal level throughout, but on lap data it is the least powerful, as Proposition 13 predicts.
-- The thinned and episode tests are conservative (their level is well below nominal) and have similar power. The episode test is ahead on short recordings (containment at 20 laps); thinning is ahead on long ones. Both need on the order of 15–30 expected violation episodes, i.e. 40–80 laps, for disjointness of two 20% fields.
+- The episode test and the thinned test with the Poisson bound are conservative (level well below nominal) and have similar power. The exact thinned test (Theorem 15) is close to nominal level for short memory and stays below it for long memory, and it is the most powerful valid test in every row: containment is found in 56% of sessions with 10 laps (Poisson bound: 1%), and disjointness of two 20% fields in 84% with 40 laps (60%).
 - Containment detection plateaus at 90–96% because the containing cell skips 10% of its passes, which puts κ̂ above the cutoff in some sessions (Theorem 3); this is the Type-2 barrier, not a calibration issue.
 
 ## 4. Consequences and next questions
 
 - **Software.** `neurocodes.calibrated.relation_tests` implements the four methods; `analyze_place_cells(..., relation_test="thinned")` uses it in the pipeline and in `shuffle_test`. The default of `analyze_place_cells` is unchanged (`"poisson"`) so earlier results reproduce; the CA1 (W6) and taste (W7) analyses should switch to `"thinned"`.
 - **Detectability.** Proposition 2's bound $T\hat\pi\ge\ln(1/\alpha)$ should be read in episodes: $\hat E_{\rm ep}\ge\ln(1/\alpha)$.
-- **Open.** (1) A proof that the episode test is valid under a mixing condition, with a rate. (2) A validity bound for the shift test on stationary, non-cyclic processes (the junction effect), e.g. for $m$-dependent processes. (3) Thinning with a data-chosen spacing: validity when the spacing is estimated. (4) Combining the $s$ residue classes of the thinned test without losing the exactness of Theorem 11 (Bonferroni over classes is valid but weaker). (5) The exact conditional test for degree ≥ 3 (a mixture of hypergeometric laws, Step 2) would add power at no cost in validity. (6) Composite nulls $\kappa_f\ge r'$ instead of independence. (7) Power of the leave-one-out test, and whether averaging the $p_c$ (instead of the maximum) keeps validity under $H_0^\cup$.
+- **Open.** (1) A proof that the episode test is valid under a mixing condition, with a rate. (2) A validity bound for the shift test on stationary, non-cyclic processes (the junction effect), e.g. for $m$-dependent processes. (3) Thinning with a data-chosen spacing: validity when the spacing is estimated. (4) Combining the $s$ residue classes of the thinned test without losing the exactness of Theorem 11 (Bonferroni over classes is valid but weaker). (5) ~~The exact conditional test for degree ≥ 3~~ Done: Theorem 15. (6) Composite nulls $\kappa_f\ge r'$ instead of independence. (7) Power of the leave-one-out test (averaging the $p_c$ is not valid: Proposition 16).
 
 ## 5. Audit record
+
+Theorem 15 and Proposition 16 (2 December 2026): the super-uniformity of $G(X)$ for a discrete $X$ was checked at atoms of $G$; the exact laws were checked against brute-force enumeration (unit tests) and against check 1's independent recursion.
 
 Self-review on 1 December 2026 (the same model wrote and reviewed the proofs; not an independent audit). Checked: Step 1's conditional mean for Type-2 factors ($1-\hat p_j=N_c/T$); Step 2's use of (K1) needs a *convex* circular region because $g$ may have degree below $T$ (the half-plane is convex); the specialisation in (K2) cannot give the zero polynomial because $h_S(1)=1$; Theorem 10(b)'s chain $e^{-\hat E}\le\alpha\le e^{-1/(1-r)}$; Theorem 12's coset argument needs $G$ abelian and the observed coset to be one of i.i.d. uniform cosets. External leaves (K1)–(K3) are used as stated in the cited sources and were not re-proved; check 1 tests the conclusion they lead to on 492,220 exact cases. The wording of (K3) for Bernoulli(0) summands was taken from secondary statements, not re-read in the 1956 paper; if it required $p_i>0$, Step 3 would instead combine (K3) with $n$ summands and the Anderson–Samuels (1967) binomial–Poisson comparison, whose condition $k\le\lambda-\lambda/(n+1)$ is implied by $k\le\lambda-1$.
