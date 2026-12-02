@@ -75,17 +75,19 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: round 1 merged (PR #5); round 2 (proof re-check, holdout, sharper refutation) in PR #11. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 8.* Software and math.
+*Status: rounds 1–2 merged (PRs #5, #11); round 3 (estimated noise rates, resolution and power, many obstructions) in the W4 round-3 PR. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
 - [x] OP4: a confidence lower bound for the margin γ is impossible (Proposition A); replaced by a certificate "real unless the true code has an atom ≤ m̄" with noise-aware bounds (Theorem D) and a refutation test that catches Proposition 7 (Proposition E).
 - [x] Re-check of the proofs (round 2): certificates must be computed on bins not used to select the obstruction; `split_bins` and `convexity_report(..., holdout=)` added (Section 4.1).
-- [x] Sharper refutation under dropout with assumed rate bounds (Proposition C(e)); refutes Proposition 7's obstruction at 5% dropout.
-- [ ] Refutation with *estimated* rates (W2's δ̂), accounting for estimation error.
-- [ ] Resolution scale m₀ for place cells and the matching sample size; multiplicity across obstructions.
-- [ ] Independent (human) review of the margin note's proofs.
-- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044 with a holdout split), W8 (denoised code for open-field data).
+- [x] Sharper refutation under dropout (Proposition C(e)).
+- [x] Estimated noise rates from inside/outside-field bins (Proposition F, `noise_rate_bounds`; uses W2's reference-bin idea).
+- [x] Resolution m₀ (`resolution_mass`, `resolution_length`) and power / sample size with a noise floor (Proposition G, `required_bins`).
+- [x] Family-wise control across obstructions (Proposition H, default in `convexity_report`).
+- [ ] Rate bounds from activity-selected reference bins (W2's default) with a valid correction.
+- [ ] Use W1's calibrated counts instead of `block` inside the confidence bounds.
+- [ ] Independent (human) review of the margin note's proofs. **Outputs to:** W6 (run on DANDI 000044 with a holdout split and report each session's noise floor), W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 
