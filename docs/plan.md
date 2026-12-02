@@ -47,7 +47,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
-*Status: first results in (PR #7); heterogeneous dropout (Section 7 of the note) added in the follow-up PR. Ongoing: Conjecture H4, paired-design sample size.* Math and software.
+*Status: first results in (PR #7); heterogeneous dropout (Section 7 of the note) added in PR #16. Ongoing: Conjecture H4, paired-design sample size.* Math and software.
 
 - [x] Estimator of each cell's dropout δ̂_j from reference bins (field passes on laps, or trials); conditional on the other cell's laps when dropout is shared.
 - [x] Corrected ratio κ̃ (Theorem D1): equals the fields' noise-free ratio, removes the barrier δ_j < r(1 − p_j); true containment gives κ̃ = ε_i/p_i.
