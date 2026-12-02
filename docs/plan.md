@@ -99,11 +99,14 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 
-*Status: not started.* Data analysis. Starts with the current pipeline; final numbers after W1–W3.
+*Status: first pass done, numbers provisional (PR for W6; [results](results-ca1-predictions.md)).* Data analysis. Final numbers after W1–W3.
 
-- [ ] Pool laps across sessions on the same track. Prediction: Type-1 recall rises with data, Type-2 recall does not (unless dropout < r(1 − p_j)).
-- [ ] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation.
-- [ ] Re-run with W1's calibrated tests, W2's containment test and W3's sweep as they land.
+- [x] Pool laps across sessions on the same track. Cells cannot be matched across sessions in DANDI 000044, so laps are subsampled within sessions and relations are pooled across the four 1.6 m sessions. Result: Type-1 recall rises with laps (0.31 → 0.46; ceiling 0.63) and Type-2 does not (0.17 flat; ceiling 0.22). Prediction confirmed.
+- [x] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation (`neurocodes.predictions`). The Type-2 barrier separates recoverable containments (strict recall 0.36) from the rest (0.05). The bit-flip model overstates Type-1 noise, because false positives sit at field edges. Independence given position matches the pooled ratios.
+- [x] Strict recall (implied by *true* inferred relations only) added. About half of the lenient recall came through spurious divisors.
+- [ ] Re-run with W1's calibrated tests (PR #10) and W2's containment test (PR #7) once they merge.
+- [ ] Redo the comparison across thresholds with W3's sweep (`neurocodes.threshold`) instead of a fixed field threshold; at 10% vs 30% the ground truth changes a lot.
+- [ ] Theory follow-up: a version of Theorem 3(a) with ε_i measured on U_j (boundary layer), and an interval for the small "shared variability helps containment" effect (OP3).
 
 ## W7. Taste (DANDI 002009) and Boolean-matrix structure (OP8)
 

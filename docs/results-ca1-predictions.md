@@ -1,0 +1,100 @@
+# CA1: do the theory's predictions hold? (W6, provisional)
+
+*December 2026. **Provisional numbers**: they use the current pipeline (per-bin Poisson test, single 30% threshold). They will be re-run when the calibrated tests (W1), the dropout-aware containment test (W2) and the threshold sweep (W3) are on `main`. To reproduce: `python examples/ca1_theory_predictions.py` (about 6 minutes; add `--cache DIR` to keep a local copy of the tables).*
+
+## What was tested
+
+The theory notes ([statistical-canonical-form.md](theory/statistical-canonical-form.md)) make three predictions about the noise-tolerant relation test:
+
+1. **Theorem 1.** With enough data a relation *f* is accepted exactly when its violation ratio κ_f (violations observed / expected if the cells fired independently) is below r = 0.3.
+2. **Theorem 3.** Under bit-flip noise (false-positive rate ε_i outside the field, dropout δ_i inside it), disjointness (Type 1) depends on false positives, and containment (Type 2) depends on the dropout of the *containing* cell. A containment U_i ⊆ U_j can never be certified if δ_j ≥ r(1 − p_j) (Corollary 3.1).
+3. **Consequence.** More laps raise Type-1 recall but not Type-2 recall.
+
+For place cells every quantity in these statements can be measured, since the fields are known. For each session and running direction the new module `neurocodes.predictions`:
+
+- estimates each cell's field share a_i, ε_i, δ_i and its lap-level dropout (share of passes through its field with no activity);
+- computes, for every true relation (canonical form of the measured fields, degree ≤ 3), the observed κ̂ = O/Ê with a lap-bootstrap 90% interval, and two predictions:
+  - **bit-flip κ**: the model of Theorem 3, with the measured ε_i and δ_i;
+  - **tuning κ**: cells independent *given position*, each with its measured P(active | position). It is cross-fitted (each cell's tuning comes from a different fold of laps), so the prediction cannot absorb the cells' joint lap-to-lap fluctuations;
+- measures recall with 25%, 50%, 75% and 100% of the laps (10 random lap subsets each, ground truth held fixed), and extrapolates to 2×, 4× and unlimited laps with Theorem 1's rule (accept iff κ̂ < r and the Poisson test passes at the scaled Ê).
+
+**Why "pooling sessions" means pooling relations.** The task was to pool laps across sessions on the same track. In DANDI 000044 that is not possible for the same cells: each session is a different rat (or a different novel room), and units are spike-sorted per session. So laps are pooled *within* a session (by subsampling, to see how recall grows), and *relations* are pooled across the four 1.6 m sessions. The 2 m track session (Cicero 09/17) is reported separately; the earlier results page listed it as 1.6 m, which was wrong.
+
+## Results (1.6 m track, 4 sessions × 2 directions; 2,466 Type-1 and 12,299 Type-2 true relations)
+
+Two recall columns are reported. **Recall** is the existing metric: a true relation counts when some inferred relation divides it. **Strict recall** only counts inferred relations that are themselves true. The difference matters: about half of all "recovered" relations were implied only by a *spurious* lower-degree relation (typically a near-miss pair whose fields touch in one 5 cm bin).
+
+### 1. More data: Type 1 rises, Type 2 does not ✔
+
+![Recall vs. laps](figures/ca1_recall_vs_laps.png)
+
+| laps used | Type-1 recall (strict) | Type-2 recall (strict) |
+|---|---|---|
+| 25% | 0.31 (0.15) | 0.17 (0.07) |
+| 50% | 0.40 (0.21) | 0.17 (0.08) |
+| 75% | 0.44 (0.24) | 0.17 (0.08) |
+| 100% | 0.46 (0.25) | 0.17 (0.08) |
+| plug-in, 2× laps | 0.38 | 0.20 |
+| plug-in, 4× laps | 0.46 | 0.21 |
+| plug-in, unlimited (κ̂ < r) | **0.63** | **0.22** |
+
+The prediction holds. Type-1 recall grows steadily with laps and has room to grow (its ceiling under Theorem 1 is about 0.63). Type-2 recall is flat from a quarter of the laps on and its ceiling is 0.22: for most containments, more laps of the same kind will not help. (The plug-in rows count a relation only when it passes the test itself, so at 100% they sit below the observed recall, which also counts implied relations. Compare their *shape*, not their level.)
+
+### 2. The Type-2 barrier is sharp ✔
+
+Of the 477 single containments U_i ⊆ U_j, only **5%** have the containing cell's dropout below the barrier, δ_j < r(1 − p_j). Strict recall is **0.36** for those and **0.05** for the rest. Dropout is high on these novel tracks: the median cell is silent in more than half of the 50 ms bins inside its field, and misses its field entirely on many laps.
+
+### 3. The bit-flip model is right in kind but wrong in size; position tuning fits
+
+![Predicted vs. observed κ](figures/ca1_kappa_predicted_vs_observed.png)
+
+| | observed κ̂ (pooled ΣO/ΣÊ) | bit-flip κ | tuning κ | share with κ < r: observed / bit-flip / tuning |
+|---|---|---|---|---|
+| Type 1 | 0.34 | 0.53 | 0.34 | 0.63 / 0.05 / 0.45 |
+| Type 2 | 0.71 | 0.82 | 0.74 | 0.22 / 0.00 / 0.07 |
+
+- **The bit-flip model is too pessimistic, mainly for Type 1.** It predicts that only 5% of the true disjointness relations could ever be certified; 63% can. The reason is that false positives are not spread evenly outside the field, as the model assumes. They sit in a boundary layer next to it (Remark 8.1). Pooled over cells, P(active) is 0.36 inside the field, **0.14** one 5 cm bin outside, 0.06 three bins out and **0.02** at 30–40 cm. Two disjoint fields a long way apart therefore see much less spurious co-activity than the average ε_i implies. Theorem 3(a) is correct as stated, but its bound uses the average ε. A version with ε_i measured *on U_j* (cell i's false-positive rate inside cell j's field) would be the useful form.
+- **Independence given position explains the pooled ratios** (0.34 vs 0.34 for Type 1; 0.74 vs 0.71 for Type 2). Per relation the agreement is moderate: the tuning model gets the "κ < r" verdict right for 66% of Type-1 and 82% of Type-2 relations, with Spearman correlations 0.32 and 0.59. Many κ̂ come from small Ê, so per-relation scatter is expected.
+- **Shared variability helps containment a little.** Observed Type-2 ratios are slightly lower than the tuning model predicts (0.71 vs 0.74, and lower in every 1.6 m direction-run). Cells that drop out together make violations of U_i ⊆ U_j rarer. That is the direction the shared-noise conjecture in the theory notes (open problem 3) predicts, but the effect is small and has no confidence interval yet.
+- **Medians mislead for Type 1.** The median per-relation κ̂ (0.09) is far below the pooled ratio (0.34). Violations come in clumps (Theorem 9), so a relation with a small Ê often shows zero violations by chance. That is the calibration problem W1 addresses.
+
+### 4. Field threshold (sensitivity check)
+
+PR #6 (W3) showed that smoothing spikes over 0.2 s widens activity, so "30% of peak" in the spike code corresponds to roughly 10% of peak on the rate map. Rerunning with fields at 10% of the map peak (`--field-threshold 0.1`):
+
+- The bit-flip model fits much better (pooled Type-1 κ 0.20 vs observed 0.11; share with κ < r 0.71 vs 0.88). The in-field dropout falls, and P(active) one bin outside the field drops from 0.14 to 0.04. Much of the "noise" at 30% was a mismatch between the two thresholds.
+- The Type-2 barrier gets *worse*: no single containment is below it (0 of 465), and strict Type-2 recall is 0.04.
+- The ground truth changes a lot. Wider fields overlap more, so most true Type-1 relations become triples, which are hard to certify (strict Type-1 recall 0.08 against a lenient 0.80). That large gap shows the lenient recall metric should be retired in favour of the strict one.
+
+The threshold choice therefore changes the ground truth as much as it changes the fit. W3's sweep (critical thresholds from rate maps, `neurocodes.threshold`) is the right way to make the comparison threshold-free; this is the first thing to redo.
+
+## Per direction-run (30% fields)
+
+| session | dir | cells | laps | T1 recall (strict) | T1 κ̂ / bit-flip / tuning | T2 recall (strict) | T2 κ̂ / bit-flip / tuning |
+|---|---|---|---|---|---|---|---|
+| Buddy 06/27 | in | 11 | 31 | 0.52 (0.52) | 0.15 / 0.39 / 0.15 | 0.16 (0.05) | 0.74 / 0.87 / 0.81 |
+| Buddy 06/27 | out | 17 | 35 | 0.34 (0.26) | 0.43 / 0.57 / 0.43 | 0.27 (0.07) | 0.57 / 0.74 / 0.64 |
+| Gatsby 08/02 | in | 12 | 44 | 0.36 (0.36) | 0.50 / 0.57 / 0.38 | 0.22 (0.04) | 0.79 / 0.86 / 0.81 |
+| Gatsby 08/02 | out | 14 | 42 | 0.38 (0.35) | 0.37 / 0.50 / 0.33 | 0.13 (0.03) | 0.74 / 0.83 / 0.77 |
+| Achilles 10/25 | in | 46 | 49 | 0.53 (0.32) | 0.31 / 0.48 / 0.31 | 0.14 (0.05) | 0.76 / 0.85 / 0.79 |
+| Achilles 10/25 | out | 55 | 43 | 0.43 (0.20) | 0.35 / 0.56 / 0.35 | 0.19 (0.10) | 0.67 / 0.80 / 0.70 |
+| Cicero 09/01 | in | 5 | 64 | 0.00 (0.00) | 1.57 / 0.86 / 1.60 | 0.00 (0.00) | 0.81 / 0.91 / 0.84 |
+| Cicero 09/01 | out | 5 | 76 | 1.00 (1.00) | 0.06 / 0.41 / 0.14 | 0.12 (0.00) | 0.88 / 0.93 / 0.92 |
+| Cicero 09/17 (2 m) | in | 8 | 59 | 0.25 (0.25) | 0.57 / 0.58 / 0.60 | 0.10 (0.03) | 0.75 / 0.85 / 0.82 |
+| Cicero 09/17 (2 m) | out | 9 | 47 | 0.30 (0.30) | 0.50 / 0.59 / 0.58 | 0.00 (0.00) | 0.78 / 0.89 / 0.87 |
+
+κ columns are pooled ratios (ΣO/ΣÊ and the Ê-weighted predictions). Achilles contributes most of the pooled relations. Full per-relation and per-cell tables (ε_i, δ_i, lap dropout, κ̂ with intervals, both predictions, barrier) are written to `results/ca1_predictions/predictions.json`.
+
+## What this means
+
+- **Confirmed:** Type-1 recall grows with data and Type-2 does not; the Type-2 barrier separates recoverable from unrecoverable containments almost cleanly (0.36 vs 0.05 strict recall).
+- **Corrected:** the bit-flip model's *average* false-positive rate overstates Type-1 noise, because spurious activity sits at field edges. Predictions should use the position-dependent rates, or ε_i measured on the other cell's field.
+- **For the software:** report strict recall, not the lenient one; prefer the threshold-free comparison of W3; and for Type 2, a test that compares P(j off | i on) with δ̂_j (W2) is needed, since more laps will not fix the current test.
+- **For taste:** containment-type relations will only be certifiable for neurons that respond reliably on almost every trial. That should be checked per neuron before any Type-2 claim.
+
+## Still to do (W6)
+
+- Re-run with W1's calibrated test (PR #10), which will change which Type-1 relations count as detectable and add valid intervals.
+- Re-run Type 2 with W2's dropout-aware containment test (PR #7).
+- Redo the comparison across thresholds with W3's sweep instead of a fixed field threshold.
+- Add a confidence interval for the "shared variability helps containment" effect (lap-shuffle surrogate).

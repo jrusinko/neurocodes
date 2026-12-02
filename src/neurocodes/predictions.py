@@ -1,0 +1,492 @@
+r"""Test the theory's predictions on place-cell data (theory notes, Theorems 1, 3 and 9).
+
+For place cells the receptive fields are measured, so every quantity in the
+bit-flip observation model (M1) can be estimated directly:
+
+* ``a_i`` -- the share of analysed time bins in which the animal is inside
+  cell *i*'s field;
+* ``eps_i`` -- the false-positive rate, P(i active | outside its field);
+* ``delta_i`` -- the dropout rate, P(i silent | inside its field).
+
+From these the model predicts the violation ratio
+:math:`\kappa_f = q_f / \pi_f` of every true relation *f* (Theorem 3), and
+Theorem 1 says that with unlimited data *f* is accepted iff
+:math:`\kappa_f < r` (``max_ratio``).  This module compares the predicted
+:math:`\kappa_f` with the observed :math:`\hat\kappa_f = O_f/\hat E_f`
+computed from the spike-derived code, and measures how recall grows with the
+number of laps.
+
+Two predictions are computed for each relation:
+
+``kappa_bitflip``
+    M1 with bit-flip noise: cell *i* is active with probability
+    ``1 - delta_i`` inside its field and ``eps_i`` outside, independently
+    of the other cells given position.  This is the model of Theorem 3.
+``kappa_tuning``
+    M1 with position-dependent rates: cell *i* is active at position *x* with
+    the observed probability P(i active | x), independently of the other
+    cells given position.  It keeps the field shape (soft edges), so the gap
+    between it and the observed ratio isolates *noise correlations*: cells
+    that co-vary beyond what position explains (shared lap-to-lap gain,
+    theta sequences).
+
+Observed ratios come with a confidence interval from a bootstrap over laps,
+which respects the autocorrelation within a lap (Theorem 9 shows the
+per-bin Poisson p-value does not).
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+
+from .algebra import PseudoMonomial, implied_by, in_neural_ideal
+from .binarize import bin_centers, interval_bins, sample_at
+from .code import NeuralCode
+from .compare import compare_relations
+from .noise import _poisson_cdf, significant_relations
+from .pipeline import PlaceAnalysis, spike_code
+
+
+# ----------------------------------------------------------------- inputs
+@dataclass
+class TrackData:
+    """Time-binned activity of the analysed cells, with position and lap of each bin.
+
+    Only bins with a known position are kept, exactly as in
+    :func:`neurocodes.pipeline.analyze_place_cells`, so ``active`` is the
+    data from which the pipeline inferred its relations.
+    """
+
+    active: np.ndarray  # (T, n) bool, spike-derived activity
+    xbin: np.ndarray  # (T,) int, flat spatial bin of each time bin
+    lap: np.ndarray  # (T,) int, index of the interval (lap) of each time bin
+    fields: np.ndarray  # (n, n_xbins) bool, measured place fields
+    pos: np.ndarray | None = None  # (T, d) position of each bin
+
+    @property
+    def in_field(self) -> np.ndarray:
+        """(T, n) bool: the animal is inside the cell's measured field."""
+        return self.fields[:, self.xbin].T
+
+    @property
+    def n_laps(self) -> int:
+        return int(self.lap.max()) + 1 if len(self.lap) else 0
+
+
+def _flat_spatial_bin(pos2: np.ndarray, edges: Sequence[np.ndarray]) -> np.ndarray:
+    idx = []
+    for d, e in enumerate(edges):
+        k = np.searchsorted(e, pos2[:, d], side="right") - 1
+        idx.append(np.clip(k, 0, len(e) - 2))
+    shape = tuple(len(e) - 1 for e in edges)
+    return np.ravel_multi_index(tuple(idx), shape)
+
+
+def track_data(
+    result: PlaceAnalysis,
+    spike_times: Sequence[np.ndarray],
+    pos_times: np.ndarray,
+    positions: np.ndarray,
+    intervals: Sequence[tuple[float, float]],
+) -> TrackData:
+    """Rebuild the binned activity of the analysed cells, with position and lap labels.
+
+    ``spike_times``, ``pos_times``, ``positions`` and ``intervals`` must be
+    the arguments given to :func:`~neurocodes.pipeline.analyze_place_cells`.
+    """
+    p = result.params
+    cells = p["cells"]
+    bins, seg = interval_bins(intervals, p["bin_size"], return_index=True)
+    _, _, active = spike_code(
+        [spike_times[c] for c in cells], intervals, p["bin_size"], p["smooth_sigma"], p["active_fraction"]
+    )
+    pos = sample_at(pos_times, positions, bin_centers(bins))
+    pos2 = pos[:, None] if pos.ndim == 1 else pos
+    ok = ~np.isnan(pos2).any(axis=1)
+    xbin = _flat_spatial_bin(pos2[ok], result.maps.edges)
+    fields = result.fields.reshape(len(cells), -1)
+    return TrackData(active[ok], xbin, seg[ok], fields, pos2[ok])
+
+
+# ------------------------------------------------------------ noise rates
+@dataclass
+class NoiseRates:
+    a: np.ndarray  # share of bins inside the field
+    eps: np.ndarray  # P(active | outside field)
+    delta: np.ndarray  # P(silent | inside field)
+    p: np.ndarray  # P(active)
+    lap_dropout: np.ndarray  # share of field passes (laps entering the field) with no activity in the field
+
+
+def noise_rates(data: TrackData) -> NoiseRates:
+    """Bin-level false-positive and dropout rates of each cell, and its lap-level dropout."""
+    act, inf = data.active, data.in_field
+    n_in = inf.sum(axis=0)
+    n_out = (~inf).sum(axis=0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        delta = 1 - (act & inf).sum(axis=0) / n_in
+        eps = (act & ~inf).sum(axis=0) / n_out
+    lap_drop = np.full(act.shape[1], np.nan)
+    L = data.n_laps
+    if L:
+        passes = np.zeros((L, act.shape[1]), dtype=bool)
+        hits = np.zeros((L, act.shape[1]), dtype=bool)
+        np.logical_or.at(passes, data.lap, inf)
+        np.logical_or.at(hits, data.lap, act & inf)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            lap_drop = 1 - hits.sum(axis=0) / passes.sum(axis=0)
+    return NoiseRates(a=inf.mean(axis=0), eps=eps, delta=delta, p=act.mean(axis=0), lap_dropout=lap_drop)
+
+
+def activity_by_distance(data: TrackData, max_dist: int = 10) -> np.ndarray:
+    """P(active) as a function of distance (in spatial bins) from the cell's field, pooled over cells.
+
+    Entry 0 is inside the field (1 - mean dropout); entry k > 0 is k bins
+    outside it.  The bit-flip model assumes entries 1, 2, ... are all equal
+    (to eps); a decay with distance is the boundary layer of Remark 8.1.
+    Uses the flat spatial index, so it is meant for 1-D tracks.
+    """
+    nx = data.fields.shape[1]
+    hits = np.zeros(max_dist + 1)
+    tot = np.zeros(max_dist + 1)
+    grid = np.arange(nx)
+    for i in range(data.fields.shape[0]):
+        fb = np.flatnonzero(data.fields[i])
+        if not len(fb):
+            continue
+        dist = np.abs(grid[:, None] - fb[None, :]).min(axis=1)
+        d = np.minimum(dist[data.xbin], max_dist)
+        hits += np.bincount(d, weights=data.active[:, i], minlength=max_dist + 1)
+        tot += np.bincount(d, minlength=max_dist + 1)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return hits / tot
+
+
+# -------------------------------------------------------------- predicted κ
+def occupancy_weights(data: TrackData) -> np.ndarray:
+    """Share of analysed bins in each spatial bin (the stimulus distribution mu)."""
+    w = np.bincount(data.xbin, minlength=data.fields.shape[1]).astype(float)
+    return w / w.sum()
+
+
+def bitflip_rates(fields: np.ndarray, eps: np.ndarray, delta: np.ndarray) -> np.ndarray:
+    """(n, n_xbins) activation probabilities s_i(x) of the bit-flip model."""
+    f = fields.astype(float)
+    return (1 - delta)[:, None] * f + eps[:, None] * (1 - f)
+
+
+def tuning_rates(data: TrackData, edges: Sequence[np.ndarray] | None = None, n_folds: int = 1):
+    """Observed P(active | spatial bin), shape (n_folds, n, n_xbins), and the occupancy weights.
+
+    With ``n_folds > 1`` the laps are split into folds (lap index modulo
+    ``n_folds``) and the rates are estimated in each fold separately, so that
+    :func:`crossfit_kappa` can take each cell's rate from a different fold.
+    ``edges`` gives a spatial grid other than the one of the place fields
+    (needs ``data.pos``).
+    """
+    if edges is None:
+        xb, nx = data.xbin, data.fields.shape[1]
+    else:
+        xb = _flat_spatial_bin(data.pos, edges)
+        nx = int(np.prod([len(e) - 1 for e in edges]))
+    n = data.active.shape[1]
+    S = np.zeros((n_folds, n, nx))
+    fold = data.lap % n_folds
+    for f in range(n_folds):
+        m = fold == f
+        occ = np.bincount(xb[m], minlength=nx).astype(float)
+        for i in range(n):
+            hits = np.bincount(xb[m], weights=data.active[m, i], minlength=nx)
+            S[f, i] = np.where(occ > 0, hits / np.maximum(occ, 1), np.nan)
+    # a spatial bin never visited in some fold: fall back to the pooled estimate
+    if n_folds > 1:
+        occ = np.bincount(xb, minlength=nx).astype(float)
+        pooled = np.zeros((n, nx))
+        for i in range(n):
+            pooled[i] = np.bincount(xb, weights=data.active[:, i], minlength=nx) / np.maximum(occ, 1)
+        S = np.where(np.isnan(S), pooled[None], S)
+    S = np.nan_to_num(S)
+    w = np.bincount(xb, minlength=nx).astype(float)
+    return S, w / w.sum()
+
+
+def crossfit_kappa(pm: PseudoMonomial, S_folds: np.ndarray, weights: np.ndarray) -> float:
+    r"""Predicted :math:`\kappa_f` under conditional independence given position, cross-fitted.
+
+    Estimating every cell's tuning from the same bins builds their noise
+    correlation into the prediction (with one bin per position the
+    "prediction" would equal the observation).  Here the *k*-th cell of the
+    relation takes its tuning from fold ``(c + k) mod K``, and the result is
+    averaged over the K rotations ``c``; so no two cells share data, as long
+    as K is at least the degree of the relation.
+    """
+    K = S_folds.shape[0]
+    cells = sorted(pm.sigma | pm.tau)
+    if K < len(cells):
+        raise ValueError(f"need at least {len(cells)} folds for a degree-{len(cells)} relation")
+    q = pi = 0.0
+    for c in range(K):
+        S = np.empty((len(cells), S_folds.shape[2]))
+        for k, cell in enumerate(cells):
+            S[k] = S_folds[(c + k) % K, cell]
+        sub = PseudoMonomial([cells.index(i) for i in pm.sigma], [cells.index(j) for j in pm.tau])
+        qq, pp = _q_pi(sub, S, weights)
+        q += qq
+        pi += pp
+    return q / pi if pi > 0 else float("nan")
+
+
+def _q_pi(pm: PseudoMonomial, S: np.ndarray, weights: np.ndarray) -> tuple[float, float]:
+    sig, tau = sorted(pm.sigma), sorted(pm.tau)
+    g = np.ones(S.shape[1])
+    for i in sig:
+        g = g * S[i]
+    for j in tau:
+        g = g * (1 - S[j])
+    p = S @ weights
+    return float(g @ weights), float(np.prod(p[sig]) * np.prod(1 - p[tau]))
+
+
+def predicted_kappa(pm: PseudoMonomial, S: np.ndarray, weights: np.ndarray) -> float:
+    r"""Violation ratio :math:`\kappa_f = q_f/\pi_f` when cells are independent given the stimulus.
+
+    ``S[i, x]`` is the probability that cell *i* is active at stimulus *x* and
+    ``weights`` is the stimulus distribution (theory notes, Section 0).
+    """
+    q, pi = _q_pi(pm, S, weights)
+    return q / pi if pi > 0 else float("nan")
+
+
+def type2_barrier(rates: NoiseRates, j: int, r: float) -> float:
+    """Largest dropout of the containing cell j for which U_i ⊆ U_j can be certified: r(1 - p_j) (Corollary 3.1)."""
+    return r * (1 - rates.p[j])
+
+
+# ------------------------------------------------------------- observed κ̂
+def _lap_counts(data: TrackData, pm: PseudoMonomial):
+    """Per-lap bins, violations, and active counts of the cells in the relation."""
+    cells = sorted(pm.sigma | pm.tau)
+    A = data.active
+    v = np.ones(len(A), dtype=bool)
+    for i in pm.sigma:
+        v &= A[:, i]
+    for j in pm.tau:
+        v &= ~A[:, j]
+    L = data.n_laps
+    T_l = np.bincount(data.lap, minlength=L).astype(float)
+    O_l = np.bincount(data.lap, weights=v, minlength=L)
+    act_l = np.column_stack([np.bincount(data.lap, weights=A[:, c], minlength=L) for c in cells])
+    return cells, T_l, O_l, act_l
+
+
+def _ratio(pm, cells, T, n_obs, act):
+    """O / E for (possibly batched) totals; act has the cells on the last axis."""
+    p = act / T[..., None]
+    E = T.copy()
+    for k, c in enumerate(cells):
+        E = E * (p[..., k] if c in pm.sigma else 1 - p[..., k])
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return n_obs / E, E
+
+
+def observed_kappa(data: TrackData, pm: PseudoMonomial, n_boot: int = 500, level: float = 0.9, rng=None) -> dict:
+    r"""Observed :math:`\hat\kappa_f = O_f/\hat E_f` with a lap-bootstrap confidence interval."""
+    rng = np.random.default_rng(0) if rng is None else rng
+    cells, T_l, O_l, act_l = _lap_counts(data, pm)
+    k, E = _ratio(pm, cells, np.array(T_l.sum()), np.array(O_l.sum()), act_l.sum(axis=0))
+    lo = hi = float("nan")
+    L = len(T_l)
+    if n_boot and L > 1:
+        W = rng.multinomial(L, np.full(L, 1 / L), size=n_boot).astype(float)
+        kb, _ = _ratio(pm, cells, W @ T_l, W @ O_l, W @ act_l)
+        kb = kb[np.isfinite(kb)]
+        if len(kb):
+            lo, hi = np.quantile(kb, [(1 - level) / 2, (1 + level) / 2])
+    return dict(
+        observed=float(O_l.sum()), expected=float(E), kappa_hat=float(k), kappa_lo=float(lo), kappa_hi=float(hi)
+    )
+
+
+# ------------------------------------------------------------ relation table
+def relation_table(
+    result: PlaceAnalysis,
+    data: TrackData,
+    n_boot: int = 500,
+    seed: int = 0,
+    n_folds: int = 4,
+    fine_factor: int = 2,
+) -> tuple[list[dict], NoiseRates]:
+    """One row per true relation (canonical form of the measured fields, degree <= max_degree).
+
+    Columns: relation, type, degree, observed and expected violations,
+    ``kappa_hat`` with its lap-bootstrap interval, ``kappa_bitflip``,
+    ``kappa_tuning`` (cross-fitted over ``n_folds`` lap folds, on the
+    field grid and on a grid ``fine_factor`` times finer), whether the pipeline recovered it (implied by the
+    inferred relations), whether it was detectable (E >= ln(1/alpha)), and
+    for single containments U_i ⊆ U_j the dropout of j and its barrier.
+    """
+    p = result.params
+    r, alpha = p["max_ratio"], p["alpha"]
+    rates = noise_rates(data)
+    w = occupancy_weights(data)
+    S_bf = bitflip_rates(data.fields, np.nan_to_num(rates.eps), np.nan_to_num(rates.delta))
+    S_tu, w_tu = tuning_rates(data, n_folds=n_folds)
+    fine = None
+    if fine_factor and fine_factor > 1 and data.pos is not None:
+        fine_edges = [np.linspace(e[0], e[-1], fine_factor * (len(e) - 1) + 1) for e in result.maps.edges]
+        fine = tuning_rates(data, fine_edges, n_folds=n_folds)
+    inferred = [q.pm for q in result.relations]
+    true_inferred = [q for q in inferred if in_neural_ideal(q, result.truth_code)]
+    rng = np.random.default_rng(seed)
+    rows = []
+    order = sorted(result.cf_truth, key=lambda q: (q.relation_type, q.degree, sorted(q.sigma), sorted(q.tau)))
+    for pm in order:
+        obs = observed_kappa(data, pm, n_boot=n_boot, rng=rng)
+        row = dict(
+            relation=pm.describe(result.labels),
+            sigma=sorted(pm.sigma),
+            tau=sorted(pm.tau),
+            type=pm.relation_type,
+            degree=pm.degree,
+            **obs,
+            kappa_bitflip=predicted_kappa(pm, S_bf, w),
+            kappa_tuning=crossfit_kappa(pm, S_tu, w_tu),
+            kappa_tuning_fine=crossfit_kappa(pm, *fine) if fine is not None else float("nan"),
+            recovered=bool(implied_by(pm, inferred)),
+            # implied by an inferred relation that is itself true (a true relation
+            # can also be "implied" by a spurious divisor, e.g. a near-miss pair)
+            recovered_strict=bool(implied_by(pm, true_inferred)),
+            accepted=bool(pm in inferred),
+            detectable=bool(obs["expected"] >= math.log(1 / alpha)),
+        )
+        if pm.relation_type == 2 and len(pm.sigma) == 1 and len(pm.tau) == 1:
+            j = next(iter(pm.tau))
+            row.update(delta_container=float(rates.delta[j]), barrier=float(type2_barrier(rates, j, r)))
+        rows.append(row)
+    return rows, rates
+
+
+def summarize_predictions(rows: list[dict], r: float) -> dict:
+    """Per relation type: how well predicted κ matches κ̂, and the recall ceilings they imply."""
+    out = {}
+    for t in (1, 2):
+        R = [x for x in rows if x["type"] == t]
+        if not R:
+            continue
+        kh = np.array([x["kappa_hat"] for x in R])
+        kb = np.array([x["kappa_bitflip"] for x in R])
+        kt = np.array([x["kappa_tuning"] for x in R])
+        ok = np.isfinite(kh) & np.isfinite(kb) & np.isfinite(kt)
+        n_obs = np.array([x["observed"] for x in R])
+        E = np.array([x["expected"] for x in R])
+        good = ok & (E > 0)
+        Es = E[good].sum()
+        out[t] = dict(
+            # ratio estimators pooled over relations: the median of per-relation
+            # ratios is biased low when E is small and violations come in clumps
+            pooled_kappa_hat=float(n_obs[good].sum() / Es) if Es else float("nan"),
+            pooled_kappa_bitflip=float((kb[good] * E[good]).sum() / Es) if Es else float("nan"),
+            pooled_kappa_tuning=float((kt[good] * E[good]).sum() / Es) if Es else float("nan"),
+            n=len(R),
+            recall=float(np.mean([x["recovered"] for x in R])),
+            recall_strict=float(np.mean([x["recovered_strict"] for x in R])),
+            detectable=float(np.mean([x["detectable"] for x in R])),
+            median_kappa_hat=float(np.nanmedian(kh)),
+            median_kappa_bitflip=float(np.nanmedian(kb)),
+            median_kappa_tuning=float(np.nanmedian(kt)),
+            # Theorem 1: with unlimited data a relation is accepted iff kappa < r
+            ceiling_hat=float(np.mean(kh[np.isfinite(kh)] < r)) if np.isfinite(kh).any() else float("nan"),
+            ceiling_bitflip=float(np.mean(kb[np.isfinite(kb)] < r)),
+            ceiling_tuning=float(np.mean(kt[np.isfinite(kt)] < r)),
+            agree_bitflip=float(np.mean((kb[ok] < r) == (kh[ok] < r))) if ok.any() else float("nan"),
+            agree_tuning=float(np.mean((kt[ok] < r) == (kh[ok] < r))) if ok.any() else float("nan"),
+            spearman_bitflip=_spearman(kb[ok], kh[ok]),
+            spearman_tuning=_spearman(kt[ok], kh[ok]),
+        )
+        B = [x for x in R if "barrier" in x and np.isfinite(x["delta_container"])]
+        if B:
+            below = [x for x in B if x["delta_container"] < x["barrier"]]
+            above = [x for x in B if x["delta_container"] >= x["barrier"]]
+            out[t].update(
+                n_single_containments=len(B),
+                share_below_barrier=len(below) / len(B),
+                recall_below_barrier=float(np.mean([x["recovered_strict"] for x in below])) if below else float("nan"),
+                recall_above_barrier=float(np.mean([x["recovered_strict"] for x in above])) if above else float("nan"),
+            )
+    return out
+
+
+def _spearman(x, y) -> float:
+    if len(x) < 3:
+        return float("nan")
+    rx = np.argsort(np.argsort(x)).astype(float)
+    ry = np.argsort(np.argsort(y)).astype(float)
+    if rx.std() == 0 or ry.std() == 0:
+        return float("nan")
+    return float(np.corrcoef(rx, ry)[0, 1])
+
+
+def predicted_acceptance(kappa: float, expected: float, scale: float, r: float, alpha: float) -> bool:
+    """Plug-in prediction of acceptance with ``scale`` times the data (bins treated as independent)."""
+    E = expected * scale
+    if not (np.isfinite(kappa) and E > 0) or kappa > r:
+        return False
+    return _poisson_cdf(kappa * E, E) <= alpha
+
+
+# -------------------------------------------------------- recall vs. laps
+def lap_subsample_recall(
+    result: PlaceAnalysis,
+    spike_times: Sequence[np.ndarray],
+    pos_times: np.ndarray,
+    positions: np.ndarray,
+    intervals: Sequence[tuple[float, float]],
+    n_laps: Sequence[int],
+    n_draws: int = 10,
+    seed: int = 0,
+) -> list[dict]:
+    """Type-1 and Type-2 recall when only ``k`` randomly chosen laps are used, for each ``k``.
+
+    The ground truth (fields measured from *all* laps) and the selected cells
+    are held fixed; only the spike data given to the relation test shrink.
+    """
+    p = result.params
+    cells = p["cells"]
+    spikes = [spike_times[c] for c in cells]
+    intervals = list(intervals)
+    rng = np.random.default_rng(seed)
+    out = []
+    for k in n_laps:
+        k = min(int(k), len(intervals))
+        draws = 1 if k == len(intervals) else n_draws
+        rec = {1: [], 2: [], "strict1": [], "strict2": [], "all": []}
+        for _ in range(draws):
+            sub = sorted(rng.choice(len(intervals), size=k, replace=False))
+            laps = [intervals[i] for i in sub]
+            bins, _, active = spike_code(spikes, laps, p["bin_size"], p["smooth_sigma"], p["active_fraction"])
+            pos = sample_at(pos_times, positions, bin_centers(bins))
+            pos2 = pos[:, None] if pos.ndim == 1 else pos
+            code = NeuralCode.from_binary_matrix(active[~np.isnan(pos2).any(axis=1)])
+            rel = significant_relations(code, p["max_degree"], p["max_ratio"], p["alpha"])
+            pms = [q.pm for q in rel]
+            c = compare_relations(pms, result.truth_code, result.cf_truth, p["max_degree"])
+            strict = [q for q in pms if in_neural_ideal(q, result.truth_code)]
+            for t in (1, 2):
+                got, tot = (c.by_type or {}).get(t, (0, 0))
+                rec[t].append((got, tot))
+                truth_t = [q for q in result.cf_truth if q.relation_type == t]
+                rec[f"strict{t}"].append((sum(implied_by(q, strict) for q in truth_t), len(truth_t)))
+            rec["all"].append((c.n_truth - len(c.missed), c.n_truth))
+        row = dict(n_laps=k, n_draws=draws)
+        for key, vals in rec.items():
+            got = np.array([g for g, _ in vals], dtype=float)
+            tot = np.array([t for _, t in vals], dtype=float)
+            name = f"type{key}" if isinstance(key, int) else key
+            row[f"{name}_got"] = float(got.mean())
+            row[f"{name}_n"] = float(tot.mean())
+        out.append(row)
+    return out
