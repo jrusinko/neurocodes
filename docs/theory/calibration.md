@@ -116,7 +116,7 @@ For Type-1 relations $\hat\nu$ is the ratio $\hat\nu_\sigma$ of that note, whose
 
 The null $H_0^{\cup}$ is larger than full independence, so rejecting it says more: *every* cell of the relation fires less often with the others than chance predicts. The price is power when one $O_{-c}$ is small (the smallest $\lambda_c$ drives the maximum).
 
-**Checked numerically** (check 5). Size: three independent cells with 10-bin episodes, Type-1 and Type-2 triples: the leave-one-out p-values are at or below nominal level for all three methods. Power: three cells that overlap pairwise but never all together (atoms $\{0,1\}$: 1.5%, $\{0,2\}$ and $\{1,2\}$: 0.25% each, singletons 1% each), dropout 0.1, false positives 0.001, $10^6$ i.i.d. bins: $\kappa\approx1.6>r$ but $\nu\approx0.16<r$; the triple is certified in every run with `baseline="facets"` and in none with `"independent"`.
+**Checked numerically** (check 5). Size: three independent cells with 10-bin episodes, Type-1 and Type-2 triples: the leave-one-out p-values are at or below nominal level for all three methods. Power: three cells that overlap pairwise but never all together (atoms $\{0,1\}$: 1.5%, $\{0,2\}$ and $\{1,2\}$: 0.25% each, singletons 1% each), dropout 0.1, false positives 0.001, $10^6$ i.i.d. bins: $\kappa\approx1.8>r$ but $\nu\approx0.18<r$; the triple is certified in 20 of 20 runs with `baseline="facets"` and in 0 of 20 with `"independent"`. (Full run; the leave-one-out p-values were well below nominal level in size, at most 0.006 where 0.05 is allowed, because the maximum over factors is conservative.)
 
 ## 3. Calibration and power (checked numerically)
 
