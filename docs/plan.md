@@ -49,14 +49,15 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
-*Status: first results in (PR #7): [theory/dropout-containment.md](theory/dropout-containment.md), `neurocodes.dropout`. Ongoing: heterogeneous dropout on real data.* Math and software.
+*Status: first results in (PR #7); heterogeneous dropout (Section 7 of the note) added in PR #16. Ongoing: Conjecture H4, paired-design sample size.* Math and software.
 
 - [x] Estimator of each cell's dropout δ̂_j from reference bins (field passes on laps, or trials); conditional on the other cell's laps when dropout is shared.
 - [x] Corrected ratio κ̃ (Theorem D1): equals the fields' noise-free ratio, removes the barrier δ_j < r(1 − p_j); true containment gives κ̃ = ε_i/p_i.
 - [x] Consistency (D2a) and sample size Θ((δ+Δ) log(1/α)/Δ²) with matching upper and lower bounds (D2), for two independent samples.
 - [x] OP3: shared dropout helps the plain test iff lap gains are positively correlated (D3a); biases the marginal correction (D3b); the conditional correction is exact (D3c). Type-1 pairs unaffected (D4).
 - [x] Simulations: Type-2 recall 0.01 → 1.00 at 30% lap dropout. CA1 (DANDI 000044, 10 runs): pairwise Type-2 recall 0.07 → 0.44, precision 0.47 against an 8% base rate.
-- [ ] Heterogeneous dropout δ_j(x): real CA1 δ̂ is 0.6–0.8, mostly spatial; estimate dropout weighted by where the other cell fires, or lower the activity threshold (with W3).
+- [x] Heterogeneous dropout δ_j(x): bias formula (H1), conservative `robust=True` mode (H2), and non-identifiability from per-cell summaries (H3). CA1 dropout is about half skipped laps, half within-lap (zones 0.2–0.55). Robust mode: precision 0.47 → 0.57, recall 0.44 → 0.26.
+- [ ] Conjecture H4: containment identifiable for interval fields with unimodal reliability (links to W5).
 - [ ] Exact or conservative p-value using the lap pairing (with W1); minimax rate for the paired design.
 - [ ] Extend the conditional correction to |τ| ≥ 2 (U_i ⊆ U_j ∪ U_k) and to triples under shared dropout.
 - [ ] Hand to W7 (taste): trials give reference bins directly (responsive tastant trials); hand to W6: re-run Type-2 predictions with `dropout_containment`.

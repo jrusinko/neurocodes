@@ -37,13 +37,17 @@ KEYS = [
     "kappa_corr",
     "kappa_raw_corr",
     "median_delta",
+    "median_skip",
+    "median_eta",
+    "median_eta_min",
+    "median_eta_max",
 ]
 
 
 def simulations(n_seeds: int = 5) -> list[dict]:
     rows = []
     for lap, shared in [(0.0, 0.0), (0.15, 0.0), (0.3, 0.0), (0.5, 0.0), (0.0, 0.3), (0.3, 0.3)]:
-        for conditional in (True, False):
+        for conditional, robust in ((True, False), (False, False), (True, True)):
             reps = []
             for seed in range(n_seeds):
                 s = simulate_linear_track(
@@ -53,9 +57,11 @@ def simulations(n_seeds: int = 5) -> list[dict]:
                 for d in (0, 1):
                     laps = s.laps[d::2]
                     r = analyze_place_cells(s.spike_times, s.times, s.positions, laps, edges)
-                    _, rep = dropout_containment(r, s.spike_times, s.times, s.positions, laps, conditional=conditional)
+                    _, rep = dropout_containment(
+                        r, s.spike_times, s.times, s.positions, laps, conditional=conditional, robust=robust
+                    )
                     reps.append(rep)
-            row = dict(lap_dropout=lap, shared_dropout=shared, conditional=conditional)
+            row = dict(lap_dropout=lap, shared_dropout=shared, conditional=conditional, robust=robust)
             row.update({k: float(np.nanmean([x[k] for x in reps])) for k in KEYS})
             rows.append(row)
             print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in row.items()})
@@ -84,10 +90,10 @@ def dandi() -> list[dict]:
             r = analyze_place_cells(spikes, t, x, laps, edges)
             if len(r.labels) < 2:
                 continue
-            for ref in ("activity", "field"):
-                table, rep = dropout_containment(r, spikes, t, x, laps, reference=ref)
+            for ref, robust in (("activity", False), ("field", False), ("activity", True)):
+                table, rep = dropout_containment(r, spikes, t, x, laps, reference=ref, robust=robust)
                 row = dict(session=Path(asset.path).stem.split("_ses-")[1].split("_")[0], direction=direction)
-                row.update(reference=ref, n_cells=len(r.labels), n_laps=len(laps), **rep)
+                row.update(reference=ref, robust=robust, n_cells=len(r.labels), n_laps=len(laps), **rep)
                 rows.append(row)
                 print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in row.items()})
     return rows

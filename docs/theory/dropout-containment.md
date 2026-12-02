@@ -12,6 +12,9 @@
 | D2 | Consistency of the plug-in test, and a sample-size bound: telling a containment from an excess Δ of violations needs Θ((δ + Δ) log(1/α)/Δ²) independent units, both for *i*-on units and for dropout reference units. Matching upper and lower bounds up to a constant factor. | Proved here, checked numerically | Sets the data needed per relation. With δ = 0.4 and a 10% field, about 50 independent passes are a hard floor at α = 10⁻³. |
 | D3 | Shared dropout (a lap-level gain with any joint law across cells). (a) It **helps** the plain test: the ratio of a true containment drops from δ_j/(1 − p_j) to δ_{j\|i}/(1 − p_j) when gains are positively correlated. (b) It **biases** the marginal correction towards accepting false containments, by a computable amount. (c) Estimating *j*'s dropout only from passes where *i* was up removes the bias exactly. | Proved here, checked numerically | Settles the OP3 conjecture for containment (true for positively correlated gains, false for negatively correlated ones). The software conditions on *i*'s passes by default. |
 | D4 | Pairwise disjointness under shared dropout: Theorem 3(a) holds verbatim with each δ_i replaced by its lap-averaged value. | Proved here, checked numerically | The first half of OP3. Shared dropout does not affect Type-1 pairs at all. |
+| H1 | Dropout that varies across the field: exact bias of the corrected ratio, (1 − β)(δ̄_j^{(i)} − δ̄_j)/((1 − δ̄_j)(1 − a_j)), where δ̄_j^{(i)} is *j*'s dropout averaged over where *i* fires. | Proved here, checked numerically | Explains the CA1 errors in both directions. |
+| H2 | Using *j*'s dropout in its most reliable zone gives a corrected ratio that is never below the truth: heterogeneity can no longer create false containments. | Proved here, checked numerically | `robust=True`. On CA1: precision 0.47 → 0.57 (exact) and 0.68 → 0.77 (near), recall 0.44 → 0.26. |
+| H3 | Non-identifiability: with heterogeneous dropout, no test that uses the code (co-firing) plus any rearrangement-invariant summary of each cell's own map can tell some containments from non-containments with κ⁰ = 2h. | Proved here, checked numerically | Answers OP11 in the negative for per-cell scalars: the trade-off between H2's soundness and recall cannot be removed without more structure (Conjecture H4). |
 
 ## 1. The corrected ratio
 
@@ -166,14 +169,96 @@ Using the rate-map field as reference instead gives recall 0.45, certified recal
 
 **Reading.**
 1. **Type-2 recall rises from 7% to 44%.** This is the gap the place-cell results attributed to lap-to-lap variability, and the corrected test closes most of it in every session with enough cells. Precision is well above the base rate, and two thirds of accepted pairs are at least near-containments.
-2. **Dropout in real CA1 is very high: the median δ̂ is 0.58–0.78.** That is far beyond the barrier r(1 − p_j) ≈ 0.27, which is why the plain test recovers almost nothing. Much of it is not lap skipping but the activity threshold: on most laps a cell's smoothed rate exceeds 30% of its own peak only near the field centre.
+2. **Dropout in real CA1 is very high: the median δ̂ is 0.58–0.78.** That is far beyond the barrier r(1 − p_j) ≈ 0.27, which is why the plain test recovers almost nothing. Section 7.4 splits it: about half is whole skipped laps, the rest is within-lap and varies across the field. *(An earlier version of this note guessed it was mostly spatial; the split in 7.4 shows otherwise.)*
 3. **The correction is noisy at this dropout level.** The denominator 1 − δ_j − p_j is small, so κ̃ correlates with the fields' κ⁰ at about 0.67 (median), no better than the plain ratio does (0.71); in simulations with δ ≈ 0.2–0.6 both were 0.98–0.99. Few relations are *certified*, because the standard errors are large with 30–60 laps (Theorem D2 puts the floor near 50 independent laps for δ = 0.4 at α = 10⁻³).
-4. **Heterogeneous dropout (Remark 1.3) is the likely main error source.** A narrow field near the centre of a wide one sees a lower dropout than the wide cell's average, so κ̃ comes out negative; one near the edge sees a higher one. Lowering the activity threshold, or estimating dropout weighted by where the other cell fires, are the next things to try (W6 and Section 6).
+4. **Heterogeneous dropout (Remark 1.3) is a main error source.** A narrow field near the centre of a wide one sees a lower dropout than the wide cell's average, so κ̃ comes out negative; one near the edge sees a higher one. Section 7 makes this exact and gives a conservative fix.
 
 ## 6. What is not proved, and next questions
 
 - **Finite-sample validity of the p-value.** The normal-bootstrap p-value is asymptotic (D2a). An exact or conservative version would use the paired lap structure, for example a sign or permutation test over laps on $V_k-N_k\hat\delta_{j|i}$. This belongs with W1.
 - **Minimax rate for the paired design.** D2 covers two independent samples. When dropout is lap-level and the two samples are paired by lap, the required number of laps can be much smaller. A matching lower bound for the paired model is open.
-- **Heterogeneous dropout** (Remark 1.3). In real CA1 data, δ̂_j is 0.6–0.8, and much of it is spatial: cells cross the activity threshold only near their field centre on most laps. A model with δ_j(x) and an estimator of the dropout weighted by where *i* fires (without using pairwise position information) is the natural next step.
+- **Heterogeneous dropout**: see Section 7. H3 shows that per-cell scalars cannot resolve it in general; Conjecture H4 (interval fields with unimodal reliability) is the open route.
 - **General f with shared dropout.** D3(c) is pairwise. For |τ| ≥ 2 the correction (1.2) needs the joint conditional dropout of τ given σ's passes. The estimator exists (condition on all of σ being up). Its exactness under M3 needs the analogue of (c) for products, which is not written out here.
 - **Triples under shared dropout** (end of Section 3).
+
+## 7. Heterogeneous dropout (OP11)
+
+*Added 2 December 2026.* Sections 1–3 give each cell one dropout rate. Here the dropout of *j* depends on the stimulus: $s_j(x)=(1-\delta_j(x))\mathbf 1_{U_j}(x)$, with ε ≡ 0 (Model M1 otherwise). Write $\bar\delta_j=\int_{U_j}\delta_j\,d\mu/a_j$ for the field average, which is what reference bins estimate, and $p_j=a_j(1-\bar\delta_j)$. For cell *i*, write
+$$\beta=\frac{\int_{U_i\setminus U_j}s_i\,d\mu}{\int s_i\,d\mu},\qquad \bar\delta^{(i)}_j=\frac{\int_{U_i\cap U_j}s_i\,\delta_j\,d\mu}{\int_{U_i\cap U_j}s_i\,d\mu},\qquad \kappa'=\frac{\beta}{1-a_j}.$$
+β is the share of *i*'s activity that falls outside U_j, and $\bar\delta^{(i)}_j$ is *j*'s dropout averaged over where *i* fires inside U_j. $\kappa'$ is the noise-free ratio weighted by *i*'s firing; it equals κ⁰ when *i*'s own dropout is constant, and is 0 exactly when U_i ⊆ U_j (up to null sets).
+
+### 7.1 The bias
+
+**Theorem H1 (Proved here; checked numerically).** $c_{ij}=\beta+(1-\beta)\bar\delta^{(i)}_j$, and the marginal corrected ratio (1.1) is
+$$\tilde\kappa_{ij}=\kappa'+\frac{(1-\beta)\big(\bar\delta^{(i)}_j-\bar\delta_j\big)}{(1-\bar\delta_j)(1-a_j)}.$$
+
+*Proof.* A bin with *i* on has $x\in U_i$; it lies outside U_j with probability β (where *j* is always off) and inside with probability 1 − β, where *j* is off with probability $\bar\delta^{(i)}_j$ on average (cells are independent given x). Substitute into (1.1) with $1-\bar\delta_j-p_j=(1-\bar\delta_j)(1-a_j)$: the numerator is $\beta(1-\bar\delta_j)+(1-\beta)(\bar\delta^{(i)}_j-\bar\delta_j)$. $\square$
+
+Theorem D3(b) is the special case where the variation is across laps instead of positions. The sign of the bias is the sign of $\bar\delta^{(i)}_j-\bar\delta_j$: a cell firing where *j* is unusually reliable makes κ̃ too small (risk of a false containment), one firing where *j* is unreliable makes it too large (a missed containment).
+
+### 7.2 A conservative correction
+
+Let $d\le\inf_{x\in U_j}\delta_j(x)$, for example *j*'s dropout in its most reliable zone. Define
+$$\tilde\kappa^{\mathrm{rob}}_{ij}(d)=\frac{c_{ij}-d}{(1-d)(1-a_j)}.$$
+
+**Theorem H2 (Proved here; checked numerically).** (a) $\tilde\kappa^{\mathrm{rob}}_{ij}(d)\ge\kappa'$. So heterogeneity can only make the robust ratio too large: if κ' > r the pair is rejected for large T, whatever the dropout profile. (b) Under containment, $\tilde\kappa^{\mathrm{rob}}_{ij}(d)=(\bar\delta^{(i)}_j-d)/((1-d)(1-a_j))\le(\sup_{U_j}\delta_j-d)/((1-d)(1-a_j))$, so the recall cost is set by the spread of *j*'s dropout.
+
+*Proof.* (a) By H1, $c_{ij}-d=\beta+(1-\beta)\bar\delta^{(i)}_j-d\ge\beta+(1-\beta)d-d=\beta(1-d)$, using $\bar\delta^{(i)}_j\ge d$. Divide by $(1-d)(1-a_j)>0$. (b) Put β = 0. $\square$
+
+With lap-level gains (Model M3 plus position-dependent bin dropout $\eta_j(x)$), the same argument applies with $d=1-\Pr(G_j=1\mid G_i=1)(1-\inf\eta_j)$: *j*'s dropout given *i* is up is $1-\Pr(G_j=1\mid G_i=1)(1-\bar\eta^{(i)}_j)\ge d$.
+
+**Software.** `containment_test(..., zones=z, robust=True)` takes the zone label of each bin (spatial bin on a track; tastant for taste), estimates $\eta_j(z)$ from *j*'s reference bins on laps where *j* is up, and uses its minimum over zones with at least 20 bins (or a chosen quantile, `zone_quantile`), together with $\Pr(j\text{ up}\mid i\text{ up})$ and the field size $\hat a_j$ from the reference bins. The estimated minimum is biased low (a minimum of noisy estimates), which only makes the test more conservative. `dropout_profile` reports, per cell, the share of skipped laps, the within-lap dropout and its spread across zones.
+
+### 7.3 What cannot be done with per-cell summaries
+
+**Theorem H3 (Proved here; checked numerically).** Call a per-cell summary *rearrangement-invariant* if it depends on a cell's activity map $x\mapsto s_j(x)$ only through the distribution of its values under μ (examples: δ̄_j, a_j, min and quantiles of the dropout over the field). For every $h\in(0,1)$ there are two configurations of two cells on X = [0, 1) with uniform μ such that (i) the joint law of $(W_i,W_j)$ is the same, (ii) every rearrangement-invariant summary of each cell is the same, (iii) in the first U_i ⊆ U_j, and in the second κ⁰ = 2h.
+
+*Proof.* Let U_j = [0, 1/2) with $\delta_j=0$ on [0, 1/4) and $\delta_j=h$ on [1/4, 1/2), the same in both configurations, and let *i* have no dropout and a field of mass m ≤ 1/4. In configuration A, U_i ⊂ [1/4, 1/2). In configuration B, U_i is a set of mass m(1 − h) in [0, 1/4) together with a set of mass mh in [1/2, 1). In both, $\Pr(i\text{ on})=m$, $\Pr(i\text{ on},j\text{ on})=m(1-h)$ and $\Pr(i\text{ on},j\text{ off})=mh$; the other two cells of the 2 × 2 table follow from $\Pr(j\text{ on})$, which is the same. Cell *j* is identical, and cell *i*'s map is the indicator of a set of mass m in both, so all rearrangement-invariant summaries agree. In B, $\mu(U_i\setminus U_j)=mh$, so κ⁰ = mh/(m · 1/2) = 2h. $\square$
+
+So no consistent test can use only co-firing and per-cell scalars once dropout varies across fields: OP11's hoped-for estimator does not exist in that generality. H2 is the sound choice in that class, and its recall loss is unavoidable there. What breaks the example is geometry: in B, *i*'s field is split into two pieces on either side of *j*'s unreliable zone.
+
+**Conjecture H4.** If fields are intervals on a line and each cell's reliability $1-\delta_j(x)$ is unimodal on its field (rising to a peak, then falling), then containment is identifiable from the code plus per-cell rearrangement-invariant summaries. (Interval fields are the setting of W5; unimodality is what Gaussian tuning curves give after thresholding.)
+
+### 7.4 Results
+
+**Simulations** (`examples/dropout_containment.py --sim`; the simulated fields are Gaussian, so dropout is low at the centre and high at the edges: zone dropout from 0.01 to 0.39 within a field). Default vs robust (conditional on laps in both), mean over 10 runs per row:
+
+| lap dropout | shared | recall, default | recall, robust | precision (κ⁰ < r), default | precision (κ⁰ < r), robust | precision (exact), default | precision (exact), robust |
+|---|---|---|---|---|---|---|---|
+| 0 | 0 | 1.00 | 0.95 | 0.79 | 0.94 | 0.28 | 0.43 |
+| 0.15 | 0 | 1.00 | 0.83 | 0.74 | 0.90 | 0.32 | 0.47 |
+| 0.3 | 0 | 1.00 | 0.90 | 0.80 | 0.90 | 0.32 | 0.44 |
+| 0.5 | 0 | 1.00 | 0.71 | 0.74 | 0.88 | 0.28 | 0.34 |
+| 0 | 0.3 | 1.00 | 0.89 | 0.81 | 0.93 | 0.30 | 0.40 |
+| 0.3 | 0.3 | 0.98 | 0.82 | 0.75 | 0.86 | 0.26 | 0.38 |
+
+The robust mode removes most acceptances with κ⁰ ≥ r (near-precision 0.74–0.81 → 0.86–0.94) at a recall cost of 5–29 points. Its certified recall is low (0.02–0.29), because the minimum over zones is a noisy statistic and its bootstrap spread is wide.
+
+**CA1, where does the dropout come from?** `dropout_profile` on DANDI 000044 (activity reference, medians over cells):
+
+| session | dir | δ̂ | laps skipped | within-lap dropout η̄ | η, most reliable zone | η, least reliable zone | recall, default | recall, robust | precision (κ⁰ < r), default | robust |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Buddy 06/27 | in | 0.77 | 0.76 | 0.27 | 0.09 | 0.50 | 0.00 | 0.00 | 0.00 | – |
+| Buddy 06/27 | out | 0.66 | 0.58 | 0.33 | 0.21 | 0.58 | 0.36 | 0.18 | 0.64 | 0.73 |
+| Gatsby 08/02 | in | 0.78 | 0.56 | 0.36 | 0.19 | 0.53 | 0.43 | 0.09 | 0.83 | 0.67 |
+| Gatsby 08/02 | out | 0.64 | 0.40 | 0.32 | 0.09 | 0.54 | 0.45 | 0.25 | 0.67 | 0.70 |
+| Cicero 09/17 | in | 0.63 | 0.60 | 0.38 | 0.19 | 0.57 | 0.00 | 0.00 | – | – |
+| Cicero 09/17 | out | 0.61 | 0.80 | 0.37 | 0.29 | 0.42 | 0.07 | 0.00 | 1.00 | 0.00 |
+| Achilles 10/25 | in | 0.64 | 0.44 | 0.38 | 0.26 | 0.55 | 0.40 | 0.27 | 0.77 | 0.78 |
+| Achilles 10/25 | out | 0.58 | 0.40 | 0.33 | 0.15 | 0.50 | 0.53 | 0.30 | 0.62 | 0.78 |
+| Cicero 09/01 | in | 0.61 | 0.34 | 0.41 | 0.20 | 0.58 | 0.00 | 0.00 | – | 0.00 |
+| Cicero 09/01 | out | 0.72 | 0.45 | 0.56 | 0.29 | 0.67 | 1.00 | 1.00 | 0.75 | 0.75 |
+
+("–": no accepted pairs.) Pooled over the ten runs:
+
+| | default | robust |
+|---|---|---|
+| recall of pairwise containments | 0.44 | 0.26 |
+| accepted pairs | 461 | 222 |
+| precision, exact containment (base rate 8%) | 0.47 | 0.57 |
+| precision, κ⁰ < r | 0.68 | 0.77 |
+
+**Reading.**
+1. **About half of CA1 dropout is whole skipped laps** (median 0.51 of laps with no activity in the cell's own field), the kind D1–D3 handle exactly. The rest is within-lap (median η̄ = 0.37) and does vary across the field: from about 0.2 in a cell's most reliable 5 cm zone to about 0.55 in its least reliable one. The guess in Section 5 that the dropout was mostly spatial was wrong.
+2. **The robust mode trades recall for precision as H2 predicts**: precision rises 0.47 → 0.57 (exact) and 0.68 → 0.77 (κ⁰ < r), recall falls 0.44 → 0.26. Both modes stay far above the plain test (recall 0.07).
+3. **Which to use.** For a list of containments to trust, use `robust=True`. For recall, or to rank candidate relations, use the default and treat κ̃ as an estimate with the H1 bias. H3 says no per-cell fix removes this trade-off in general; H4 is the route that might.
