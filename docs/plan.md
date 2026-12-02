@@ -134,7 +134,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Estimator of the co-activity complex with a facet baseline ν̂ (`neurocodes.dimension`); consistency under M1 (Theorem E1) and conditions for recovering the true complex (Theorem E2). Witness-based bounds (empty simplices, chordless cycles, octahedra) with held-out confirmation.
 - [x] Thresholding can inflate the bound (Proposition E4: four intervals give a chordless cycle at r = 0.5); the whole-complex Leray number is too fragile to report.
 - [x] Open-field place cells, DANDI 000552: dimension 2 in all 3 sessions with ≥ 37 single-field cells with Poisson held-out tests; linear tracks 1 (same cells). Same-bin bounds overshoot to 3.
-- [x] Calibrated held-out confirmation (W1's thinned and shift tests, PR #17): valid, but confirms only 1 on these data.
+- [x] Calibrated held-out confirmation (W1's thinned and shift tests, PR #27): valid, but confirms only 1 on these data.
 - [ ] Gain power for the calibrated confirmation: whole-session confirmation with correction over candidates, pooling across sessions, or episode-level face tests.
 - [ ] E5: can the thresholded complex of planar convex sets have Leray number 3? Construct or rule out.
 - [ ] Calibrated search step (W1's leave-one-out p-value in place of the averaged ratio).
