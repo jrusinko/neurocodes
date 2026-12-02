@@ -75,7 +75,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: rounds 1–2 merged (PRs #5, #11); round 3 (estimated noise rates, resolution and power, many obstructions) in the W4 round-3 PR. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
+*Status: rounds 1–2 merged (PRs #5, #11); round 3 (estimated noise rates, resolution and power, many obstructions) in PR #18. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
