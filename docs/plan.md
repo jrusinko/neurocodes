@@ -113,7 +113,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Re-run with W1's calibrated test and W2's containment test. Calibrated Type-1 recall falls to 0.04 (strict 0.03; 115 relations, precision 0.89) and still rises with laps; these sessions are short of violation episodes. With W2's test, pairwise containment recall rises with laps (0.13 → 0.45, precision 0.47), so the dropout barrier is removed, as Theorem D1 predicts. Robust mode: 0.05 → 0.27, precision 0.58.
 - [x] Re-run with W1's exact conditional p-values (PR #21): 227 relations, precision 0.88, strict Type-1 recall 0.04 (still rising with laps); plain Type-2 unchanged (barrier), W2 numbers unchanged.
 - [ ] Re-run the plug-in extrapolation with the calibrated test's effective sample size (episodes, not bins).
-- [ ] Redo the comparison across thresholds with W3's sweep (`neurocodes.threshold`) instead of a fixed field threshold; at 10% vs 30% the ground truth changes a lot.
+- [x] Comparison across thresholds with W3's sweep (`threshold_free_comparison`, `examples/ca1_threshold_free.py`): map θ* ranks spike disjointness (AUC 0.86), map containment persistence ranks W2 acceptances (AUC 0.84), and 79% of W2 containments hold at some map threshold (base rate 26%). The lap-bootstrap band is 0.5–1.0 on CA1, so nothing is certified yet.
+- [ ] Certified intervals with W3's relative band (PR #24) once merged; likely needs more laps or a per-field band.
 - [ ] Theory follow-up: a version of Theorem 3(a) with ε_i measured on U_j (boundary layer), and an interval for the small "shared variability helps containment" effect (OP3).
 
 ## W7. Taste (DANDI 002009) and Boolean-matrix structure (OP8)
