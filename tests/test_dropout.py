@@ -1,0 +1,89 @@
+import numpy as np
+import pytest
+
+from neurocodes.dropout import (
+    barrier,
+    containment_test,
+    corrected_ratio,
+    estimate_dropout,
+    sample_size,
+    simulate_passes,
+)
+from neurocodes.pipeline import analyze_place_cells, dropout_containment, field_kappa, truth_containments
+from neurocodes.simulate import simulate_linear_track
+
+X = np.arange(100) / 100
+FIELDS = np.array(
+    [
+        (X >= 0.10) & (X < 0.20),  # 0 inside 1
+        (X >= 0.05) & (X < 0.30),
+        (X >= 0.50) & (X < 0.60),  # 2 overlaps 3, not contained
+        (X >= 0.55) & (X < 0.75),
+    ]
+)
+
+
+def test_estimate_dropout_counts_off_reference_bins():
+    active = np.array([[1, 0], [0, 0], [1, 1], [0, 1]], dtype=bool)
+    ref = np.array([[1, 0], [1, 0], [1, 1], [0, 0]], dtype=bool)
+    d = estimate_dropout(active, ref)
+    assert d[0] == pytest.approx(1 / 3) and d[1] == 0.0
+
+
+def test_containment_survives_heavy_dropout():
+    active, ref, groups = simulate_passes(FIELDS, n_passes=80, eps=0.002, delta=0.1, lap_dropout=0.5, seed=0)
+    tab = containment_test(active, ref, groups, max_ratio=0.3, alpha=1e-3, n_boot=200)
+    assert tab.kappa_raw[0, 1] > 0.5  # the plain test cannot accept it
+    assert tab.accepted[0, 1]
+    assert not tab.accepted[2, 3] and not tab.accepted[1, 0]
+    assert tab.relations()[0].describe() == "U_0 ⊆ U_1"
+
+
+def test_conditional_dropout_handles_shared_dropout():
+    active, ref, groups = simulate_passes(FIELDS, n_passes=400, delta=0.1, lap_dropout=0.2, shared_dropout=0.4, seed=1)
+    marg = containment_test(active, ref, groups, conditional=False, n_boot=50)
+    cond = containment_test(active, ref, groups, conditional=True, n_boot=50)
+    k0 = 0.5 / (1 - 0.2)  # half of U_2 lies outside U_3, which covers 20% of the stimulus
+    assert abs(cond.kappa[2, 3] - k0) < 0.08
+    assert marg.kappa[2, 3] < k0 - 0.15  # biased towards accepting a false containment
+
+
+def test_corrected_ratio_general_relation_and_errors():
+    active, ref, _ = simulate_passes(FIELDS[[0, 1, 2]], n_passes=300, delta=[0.0, 0.5, 0.5], seed=2)
+    d = estimate_dropout(active, ref)
+    assert abs(corrected_ratio(active, [0], [1, 2], d)) < 0.05
+    with pytest.raises(ValueError):
+        corrected_ratio(active, [], [1], d)
+
+
+def test_degenerate_pairs_are_not_accepted():
+    active = np.zeros((40, 2), dtype=bool)
+    active[:5, 0] = True
+    ref = np.zeros_like(active)
+    tab = containment_test(active, ref, block=5, n_boot=20)
+    assert not tab.accepted.any()
+
+
+def test_sample_size_and_barrier():
+    lo, up = sample_size(0.4, 0.16, 1e-3)
+    assert 40 < lo < up
+    assert barrier(0.1, 0.3) == pytest.approx(0.27)
+    with pytest.raises(ValueError):
+        sample_size(0.9, 0.2, 1e-3)
+
+
+def test_pipeline_recovers_containments_under_lap_dropout():
+    s = simulate_linear_track(
+        n_cells=4, n_laps=60, seed=0, lap_dropout=0.3, noise_rate=0.1,
+        centers=[0.5, 0.5, 1.0, 1.15], widths=[0.05, 0.12, 0.08, 0.08],
+    )
+    laps = s.laps[0::2]
+    edges = [np.linspace(0, 1.6, 33)]
+    r = analyze_place_cells(s.spike_times, s.times, s.positions, laps, edges, cells=[0, 1, 2, 3])
+    truth = truth_containments(r.fields, r.maps.visited)
+    assert truth[0, 1]
+    k0 = field_kappa(r.fields, r.maps.occupancy, r.maps.visited)
+    assert k0[0, 1] == 0
+    table, rep = dropout_containment(r, s.spike_times, s.times, s.positions, laps)
+    assert table.accepted[0, 1]
+    assert rep["dropout_recall"] >= rep["plain_recall"]

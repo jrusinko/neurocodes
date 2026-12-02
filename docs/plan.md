@@ -49,12 +49,17 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
-*Status: not started.* Math and software.
+*Status: first results in (PR #7): [theory/dropout-containment.md](theory/dropout-containment.md), `neurocodes.dropout`. Ongoing: heterogeneous dropout on real data.* Math and software.
 
-- [ ] Estimator of each cell's dropout δ̂_j from passes through its field (laps) or from trials.
-- [ ] Test of P(j off | i on) against δ̂_j; prove consistency and find the sample size needed (minimax if possible).
-- [ ] OP3: extend T3 to dropout shared across cells (a lap-level gain); settle the conjecture that shared dropout helps containment.
-- [ ] Simulation check and CA1 check: Type-2 recall with the new test vs the current one.
+- [x] Estimator of each cell's dropout δ̂_j from reference bins (field passes on laps, or trials); conditional on the other cell's laps when dropout is shared.
+- [x] Corrected ratio κ̃ (Theorem D1): equals the fields' noise-free ratio, removes the barrier δ_j < r(1 − p_j); true containment gives κ̃ = ε_i/p_i.
+- [x] Consistency (D2a) and sample size Θ((δ+Δ) log(1/α)/Δ²) with matching upper and lower bounds (D2), for two independent samples.
+- [x] OP3: shared dropout helps the plain test iff lap gains are positively correlated (D3a); biases the marginal correction (D3b); the conditional correction is exact (D3c). Type-1 pairs unaffected (D4).
+- [x] Simulations: Type-2 recall 0.01 → 1.00 at 30% lap dropout. CA1 (DANDI 000044, 10 runs): pairwise Type-2 recall 0.07 → 0.44, precision 0.47 against an 8% base rate.
+- [ ] Heterogeneous dropout δ_j(x): real CA1 δ̂ is 0.6–0.8, mostly spatial; estimate dropout weighted by where the other cell fires, or lower the activity threshold (with W3).
+- [ ] Exact or conservative p-value using the lap pairing (with W1); minimax rate for the paired design.
+- [ ] Extend the conditional correction to |τ| ≥ 2 (U_i ⊆ U_j ∪ U_k) and to triples under shared dropout.
+- [ ] Hand to W7 (taste): trials give reference bins directly (responsive tastant trials); hand to W6: re-run Type-2 predictions with `dropout_containment`.
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
@@ -81,11 +86,12 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W5. Noisy interval codes on the track (OP6)
 
-*Status: not started.* Math and software.
+*Status: first results in PR #9 ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
 
-- [ ] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes.
-- [ ] OP6: a tractable statistical version (fewest word changes to an interval code, or a likelihood version), with complexity and consistency results.
-- [ ] Apply to DANDI 000044 inferred codes; compare with the measured place fields.
+- [x] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes: `neurocodes.interval` (line, open intervals on ℝ, and circle via Tucker's reduction), checked against brute force.
+- [x] OP6: fewest deletions is NP-hard (Known); fewest flips along a fixed order is exact by maximum subarray (P3); plug-in consistency with an explicit bound (T5); the interval threshold θ̂ (P6–P7); consistency of the interval fit along the true order, with a likelihood version for dropout > ½ (T9). Checks in `docs/theory/interval_checks.py` (CI).
+- [x] Applied to DANDI 000044: the measured fields' code is not an interval code in 7 of 10 runs (split fields); with ≥ 15 cells the spike code alone recovers the cells' track order (|ρ| 0.51–0.89 vs null ≈ 0.2, p = 0.01); fails in Gatsby, where cells firing at both track ends glue the ends.
+- [ ] Next: margin-free Helly-type test of 1-D convexity from accepted triple relations; consistency of the two-step estimator under dropout > ½; "at most two intervals per cell" codes; Conjecture 10 (NP-hardness of fewest flips). For W7: consecutive-ones order of tastes with trials.
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 
@@ -113,6 +119,9 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W9. Stability of homological invariants of polarized neural ideals (OP9)
 
-*Status: not started.* Pure math, lower priority.
+*Status: first result in [`theory/polarized-stability.md`](theory/polarized-stability.md). Open, next question listed.* Pure math, lower priority.
 
-- [ ] Are regularity and projective dimension of the polarized neural ideal (Kara–Lew 2026) stable under adding rare words and removing small atoms? Bounds or counterexamples; small-n computations.
+- [x] Are regularity and projective dimension of the polarized neural ideal (Kara–Lew 2026) stable under adding rare words and removing small atoms? **No.** One word can move reg by n − 1 and pdim by n − 2 (proved families, including a large nondegenerate code and a distance-1 word); about half of one-word changes at n = 4 and 73% of noise words added to n = 5 interval codes change them. Multigraded Betti numbers are stable away from the flipped neurons' variables (proved). Computations: exhaustive n = 3, 4, search at n = 5.
+- [x] Pipeline rule: compute homological invariants only on the denoised code after the T4 margin check (no code change needed today).
+- [ ] Prove or refute the conjecture |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 for one-word changes.
+- [ ] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes.
