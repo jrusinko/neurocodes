@@ -1,6 +1,6 @@
 # Taste codes in gustatory cortex (DANDI 002009): first results
 
-*Workstream W7, December 2026. **Provisional.** The single-trial relation tests use the current Poisson test (`significant_relations`), not W1's calibrated test, and the pooled p-values assume neurons are independent (see the theory note, open problem 2). Re-run with `examples/taste_dandi_002009.py`. Theory: [theory/taste-boolean-structure.md](theory/taste-boolean-structure.md).*
+*Workstream W7, December 2026. Single-trial relations now use W1's calibrated test (`relation_tests`, method "thinned") and W2's dropout-aware containment test. **Still provisional:** the pooled p-values of sections 2–3 assume neurons are independent (see the theory note, open problem 2). Re-run with `examples/taste_dandi_002009.py`. Theory: [theory/taste-boolean-structure.md](theory/taste-boolean-structure.md).*
 
 ## Data and method
 
@@ -65,22 +65,29 @@ Type-2 (containment) relations, calcium-late epoch, all 26 sessions:
 
 | Test | Condition | Truth relations | Recovered | Accepted | Precision |
 |---|---|---|---|---|---|
-| Plain Poisson test (`significant_relations`, α = 10⁻³) | control | 107,985 | 52 | 61 | 85% |
+| Old Poisson test (`significant_relations`, α = 10⁻³) | control | 107,985 | 52 | 67 | 85%* |
+| **W1 calibrated test** (`relation_tests`, thinned, exact conditional p, α = 10⁻³) | control | 107,985 | **1,483** | 1,855 | 88%* |
+| W1 calibrated test, α = 10⁻² | control | 107,985 | 2,914 | 4,022 | 87%* |
 | W2 dropout-aware test, reference = M (reuses the tested trials) | control | 107,985 | 4,228 | 4,836 | 87% |
 | **W2 dropout-aware test, cross-fitted reference** | control | 107,985 | **2,544** | **3,034** | **84%** |
 | W2, cross-fitted | stimulation | 100,113 | 2,505 | 2,806 | 89% |
 
 The W2 test is `neurocodes.dropout.containment_test` (PR #7, merged), with one group per trial, κ̃ ≤ 0.3, α = 10⁻³, at least 8 field trials and 200 bootstrap draws, called through `neurocodes.taste.containment_recovery`. In the **cross-fitted** run, the 12 trials of each taste are split into halves. The reference (which trials count as in a neuron's field) for one half comes from fields measured on the other half, so a trial's own activity never decides whether it is a field trial. Cross-fitting removes 40% of the recoveries of the reused run, which is the size of the optimism in the first estimate. Precision stays the same. Per group (control trials, cross-fitted): ChrimsonR 1,392 of 86,092 (precision 78%), tdTomato 1,152 of 21,893 (precision 93%); 19 of 21 and 4 of 5 sessions recover at least one.
 
-Type-1 (disjoint fields): 5 of 22,615 recovered by the plain test. W2 does not address Type-1.
+\*For the W1 and Poisson rows, "Accepted" and precision count all accepted relations of degree ≤ 2 (Type 1 and Type 2); "Recovered" is Type 2 only.
+
+**W1's exact conditional p-values (PR #21) are much more powerful on trial-level codes.** Each row of the code is one trial, so the test runs with `spacing=1` (no thinning; the rows are stored in analysis order, not time order, so the default autocorrelation-based spacing is overridden). Before #21 the thinned test at spacing 1 reduced to the Poisson test and gave identical relations. With exact conditional p-values it recovers about 30 times more containments than the Poisson test at α = 10⁻³ (1,483 vs 52) at the same precision, and 149 disjoint pairs (Type 1) where the Poisson test found 5. Results by condition (Type-2 recovered / accepted relations, α = 10⁻³): ChrimsonR late control 1,016 / 1,324, late stimulation 1,036 / 1,342, early control 382 / 468; tdTomato late control 467 / 531. The late epoch again carries more structure than the early one.
+
+**W1 and W2 now give comparable Type-2 recovery** (1,483 vs 2,544 cross-fitted, both 84–88% precise). They correct different things: W1 the calibration of the independence test, W2 the dropout of the containing neuron. Combining them (a dropout-corrected ratio with an exact conditional p-value) is a natural next step for W1/W2.
+
+Type-1 (disjoint fields): 149 of 27,835 recovered by W1 at α = 10⁻³ (5 by the Poisson test). W2 does not address Type-1.
 
 - **Single trials are very noisy relative to the fields.** The median dropout (field taste, neuron off) is 0.48 and the median false-positive rate (non-field taste, neuron on) is 0.20 in ChrimsonR late control. With 48 trials the plain test is blocked exactly as Corollary 3.1 predicts: a containment is never accepted once δ_j > r(1 − p_j), and here δ_j ≈ 0.5 > 0.2.
-- **W2's correction lifts Type-2 recovery about 50-fold at the same precision,** even with the cross-fitted reference. Recall is still low (2.4%). Most true containments involve neurons active on few trials, and the test needs at least 8 field trials for the containing neuron.
-- Type-1 recovery stays near zero. Broadly tuned neurons are rarely disjoint, and the narrowly tuned ones are active on few trials, so the expected violations are below the detection floor ln(1/α) ≈ 6.9 (`detectable`).
+- **W2's correction lifts Type-2 recovery about 50-fold over the Poisson test at the same precision,** even with the cross-fitted reference. Recall is still low (2.4%). Most true containments involve neurons active on few trials, and the test needs at least 8 field trials for the containing neuron.
+- Type-1 recovery stays low (0.5%). Broadly tuned neurons are rarely disjoint, and the narrowly tuned ones are active on few trials, so the expected violations are below the detection floor ln(1/α) ≈ 6.9 (`detectable`).
 
 ## Next
 
-1. Switch the single-trial tests to W1's calibrated test (PR #10) when it merges. Here each trial is one observation, so the episode problem W1 fixes is milder than for binned place-cell data, but its p-values should still replace the Poisson ones.
-2. Use W3's threshold sweep (merged) for the activity threshold instead of a fixed 95th percentile.
-3. Mixture and sucrose-concentration sessions: interval fields along a known 1-D stimulus (OP6/OP8).
-4. A trial-permutation null that keeps the dependence between neurons for the pooled order and rank tests (theory note, open problem 2).
+1. Use W3's threshold sweep (merged) for the activity threshold instead of a fixed 95th percentile.
+2. Mixture and sucrose-concentration sessions: interval fields along a known 1-D stimulus (OP6/OP8).
+3. A trial-permutation null that keeps the dependence between neurons for the pooled order and rank tests (theory note, open problem 2).
