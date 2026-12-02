@@ -79,7 +79,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W5. Noisy interval codes on the track (OP6)
 
-*Status: first results in PR #7 ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
+*Status: first results in PR #9 ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
 
 - [x] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes: `neurocodes.interval` (line, open intervals on ℝ, and circle via Tucker's reduction), checked against brute force.
 - [x] OP6: fewest deletions is NP-hard (Known); fewest flips along a fixed order is exact by maximum subarray (P3); plug-in consistency with an explicit bound (T5); the interval threshold θ̂ (P6–P7); consistency of the interval fit along the true order, with a likelihood version for dropout > ½ (T9). Checks in `docs/theory/interval_checks.py` (CI).
