@@ -36,7 +36,7 @@ from neurocodes.binarize import bin_centers, interval_bins, sample_at
 from neurocodes.compare import circular_shift, empirical_p
 from neurocodes.data.dandi import list_assets
 from neurocodes.data.nwb import load_session
-from neurocodes.interval import analyze_code_intervals, is_interval_code, order_agreement
+from neurocodes.interval import analyze_code_intervals, helly_test, is_interval_code, order_agreement
 from neurocodes.pipeline import analyze_place_cells, spike_code
 
 DANDISET = "000044"
@@ -81,6 +81,28 @@ def stats(code: NeuralCode, truth: NeuralCode, field_pos: np.ndarray) -> dict:
         flips_per_obs=a.flips_per_observation,
         **pair_scores(a.fitted_code, truth),
     )
+
+
+HELLY = dict(false_positive=0.01, dropout=0.5, alpha=0.05)
+
+
+def helly_stats(code: NeuralCode, truth: NeuralCode) -> dict:
+    """Helly-type 1-D test (Theorem H): rejected triples, and whether the measured fields agree."""
+
+    def non1d(t):
+        return not is_interval_code(truth.restrict(list(t.cells)))
+
+    out = {}
+    for blk in (1, 5, 20):
+        h = helly_test(code, block=blk, **HELLY)
+        rej = [t for t in h if t.rejects]
+        out[f"helly_rejected_b{blk}"] = len(rej)
+        out[f"helly_rejected_fields_non1d_b{blk}"] = float(np.mean([non1d(t) for t in rej])) if rej else float("nan")
+        if blk == 1:
+            out["helly_candidates"] = len(h)
+            out["helly_fields_non1d_base"] = float(np.mean([non1d(t) for t in h])) if h else float("nan")
+            out["helly_examples"] = [t.describe(code.labels) for t in sorted(rej, key=lambda t: -t.margin)[:5]]
+    return out
 
 
 def shuffled_codes(spikes, intervals, pos_ok, params, n, seed=0):
@@ -148,6 +170,7 @@ def run(asset_path, url, n_shuffles):
             raw_code_is_interval=is_interval_code(r.code),
             scf_type1_recall=r.comparison.as_dict().get("type1_recall", float("nan")),
             **obs,
+            **helly_stats(r.code, r.truth_code),
         )
         for k in (
             "order_rho",
@@ -175,7 +198,10 @@ def run(asset_path, url, n_shuffles):
             f"flips/obs {r_['flips_per_obs']:.2f} (null {r_['null_flips_per_obs']:.2f}) | "
             f"type-1 P/R {r_['type1_precision']:.2f}/{r_['type1_recall']:.2f} "
             f"(null {r_['null_type1_precision']:.2f}/{r_['null_type1_recall']:.2f}; "
-            f"SCF R {r_['scf_type1_recall']:.2f}) [{time.time() - t0:.0f}s]",
+            f"SCF R {r_['scf_type1_recall']:.2f}) | Helly rejections b1/b5/b20 "
+            f"{r_['helly_rejected_b1']}/{r_['helly_rejected_b5']}/{r_['helly_rejected_b20']} of "
+            f"{r_['helly_candidates']} (fields non-1-D: {r_['helly_rejected_fields_non1d_b1']:.2f}, "
+            f"base {r_['helly_fields_non1d_base']:.2f}) [{time.time() - t0:.0f}s]",
             flush=True,
         )
     return rows

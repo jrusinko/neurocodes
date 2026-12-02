@@ -16,6 +16,7 @@
 | P6–P7 | The greedy interval subcode keeps the whole true code under the margin condition, and its first rejected frequency θ̂ is exactly the threshold above which the frequent-word code is an interval code | Proved here, checked numerically | θ̂ is a threshold-free statistic for "how far from 1-D" a noisy code is. |
 | T9 | Along the true order, the maximum-subarray interval is consistent for the fewest-flip fit when ε, δ < ½, and for the likelihood fit whenever ε < 1 − δ | Proved here, checked numerically | With heavy dropout (δ > ½, common on a novel track) use the likelihood version, not fewest flips. |
 | C10 | Fewest bit flips over all orders is NP-hard | Conjecture | |
+| L11, TH | The overlap of any three intervals equals the overlap of two of them. Hence, under bit-flip noise with *any* dropout < 1 (even varying along the track), interval fields satisfy a three-cell inequality; `helly_test` rejects it at level α. | Proved here, checked numerically | A test of 1-D convexity that needs no global margin, only bounds on the noise rates of the three cells. No false rejections on simulated tracks; many in 2-D arenas. |
 
 ## 0. Setting
 
@@ -105,13 +106,48 @@ So $\hat\theta$ needs no tuning parameter: it is the frequency at which a freque
 
 **The practical estimator** (`analyze_code_intervals`): order the frequent words by the greedy interval subcode, place each observation at its nearest kept word, and fit fewest-flip intervals along that order (Proposition 3). Its flip count is an upper bound on $d_{\rm flip}$. Theorem 9 covers the last step when the placement is right; consistency of the placement step under noise is open (it holds on the event of Theorem 5 when nearest-word decoding is correct, which needs flips per word to be rare).
 
+## 3b. A Helly-type test without a global margin
+
+Theorem 5 needs every bit to flip much less often than the rarest true word appears, which fails for CA1. The test here looks at three cells at a time and only needs upper bounds on their noise rates. It uses a fact special to dimension 1.
+
+**Lemma 11** (*Proved here*). For any three intervals $I_1,I_2,I_3$ of $\mathbb R$ (open, closed or half-open, possibly empty), or any three sets of consecutive bins of a path, $I_1\cap I_2\cap I_3=I_p\cap I_q$ for some $p
+e q$.
+
+*Proof.* Write each nonempty $I_s=L_s\cap R_s$ with $L_s$ a left-bounded half-line ($(a_s,\infty)$ or $[a_s,\infty)$, or $\mathbb R$) and $R_s$ a right-bounded one. Left half-lines are totally ordered by inclusion, and so are right half-lines. Let $L_p$ be the smallest of $L_1,L_2,L_3$ and $R_q$ the smallest of the $R_s$. Then $I_1\cap I_2\cap I_3=L_p\cap R_q$. If $p
+e q$, $I_p\cap I_q=(L_p\cap L_q)\cap(R_p\cap R_q)=L_p\cap R_q$. If $p=q$, then for any $r
+e p$, $I_p\cap I_r=L_p\cap R_p=I_p=L_p\cap R_q$. If some $I_s$ is empty, take $p=s$ and any $q$. For a path, use half-lines of integers. ∎
+
+In $\mathbb R^2$ this fails badly: three discs can meet pairwise in large regions and all together in an arbitrarily small one (or not at all). That is why the test below is specific to dimension 1, and why the Helly number $d+1$ in dimension $d$ gives only a combinatorial obstruction without a noise-robust version (a question for W8).
+
+**Noise model.** As M1 (bins i.i.d., cells independent given the stimulus $x$), with fields $U_i$ and firing probabilities $s_i(x)$ that only need to satisfy
+$$s_i(x)\ge1-\delta_i\ \text{ on }U_i,\qquad s_i(x)\le\varepsilon_i\ \text{ off }U_i.$$
+So dropout and false positives may vary along the track; $\delta_i,\varepsilon_i$ are upper bounds. Write $p_i=\Pr(i\text{ on})$, $q_{pq}=\Pr(p,q\text{ on})$, $q_{ijk}=\Pr(i,j,k\text{ on})$.
+
+**Theorem H** (*Proved here*). (a) If $U_i,U_j,U_k$ are intervals, then for the pair $\{p,q\}$ of Lemma 11 and the third cell $r$,
+$$q_{ijk}\ \ge\ (1-\delta_r)\big(q_{pq}-\varepsilon_p\,p_q-\varepsilon_q\,p_p\big).\tag{H}$$
+(b) If $U_p\cap U_q=\emptyset$, then $q_{pq}\le\varepsilon_q p_p+\varepsilon_p p_q$. If $U_i\cap U_j\cap U_k=\emptyset$, then $q_{ijk}\le\varepsilon_i q_{jk}+\varepsilon_j q_{ik}+\varepsilon_k q_{ij}$.
+
+*Proof.* (a) $q_{ijk}\ge\Pr(i,j,k\text{ on},\,x\in U_{pq})=\mathbb E[\mathbf 1_{U_{pq}}(x)s_p s_q s_r]$. By Lemma 11, $U_{pq}=U_{ijk}\subseteq U_r$, so $s_r\ge1-\delta_r$ there, and the expectation is at least $(1-\delta_r)\Pr(p,q\text{ on},x\in U_{pq})$. Finally $\Pr(p,q\text{ on},x\notin U_{pq})\le\mathbb E[\mathbf 1_{U_p^c}s_ps_q]+\mathbb E[\mathbf 1_{U_q^c}s_ps_q]\le\varepsilon_p\,\mathbb E[s_q]+\varepsilon_q\,\mathbb E[s_p]$. (b) The same bound, since then $x\notin U_{pq}$ always. For the triple, each bin with all three on has $x$ outside some $U_s$; on $U_i^c$ the probability is $\le\varepsilon_i\,\mathbb E[s_js_k]$ by conditional independence, and so on. ∎
+
+**The test** (`helly_test`). For each triple, take Chernoff upper confidence bounds for $q_{ijk}$, $p_p$, $p_q$ and a lower bound for $q_{pq}$, each at level $\alpha/4$ (`binomial_upper`/`binomial_lower` of the margin notes, with `block` for dependent bins). Reject "these three cells have interval fields" when, **for all three pairs**, the upper bound for $q_{ijk}$ is below the lower bound for the right side of (H).
+
+**Corollary H1** (*Proved here*: level). If the three fields are intervals, the test rejects with probability at most $\alpha$, for i.i.d. bins, and for $(b-1)$-dependent stationary bins with `block` $=b$ (Lemma B of [`margin-certificates.md`](margin-certificates.md)). *Proof.* By Lemma 11 one pair $\{p,q\}$ satisfies (H). Rejection needs the inequality to fail for that pair between the bounds; if all four bounds for that pair hold (probability $\ge1-\alpha$), the bounds respect (H) and the test cannot reject. ∎
+
+**Corollary H2** (*Proved here*: consistency). If, for each pair $\{p,q\}$ of the triple, $(1-\delta_r)(q_{pq}-\varepsilon_pp_q-\varepsilon_qp_p)>q_{ijk}$ (with the assumed bounds $\delta,\varepsilon$), the rejection probability tends to 1 as $N\to\infty$ (with fixed `block`). By (b) this holds when the triple overlap is empty, the pairs overlap enough and $\varepsilon$ is small; dropout only enters through the factor $1-\delta_r$. *Proof.* The confidence bounds converge to the true values (their width is $O(\sqrt{\log(b/\alpha)\,b/N})$). ∎
+
+**What is gained over Theorem 5.** The condition is local (three cells, their pair co-firing against their false-positive rates) instead of global (every word against the rarest atom), and dropout of any size below 1 is allowed, including dropout that varies along the track. The price: one must supply upper bounds $\varepsilon,\delta$, and a $\delta$ that is too small makes the test anti-conservative. With W2's estimates (CA1 dropout 0.6–0.8) the factor $1-\delta$ is small, so more data per triple are needed.
+
+*Not covered:* dropout shared across cells on a lap (a lap-level gain) breaks conditional independence. When lap gains are positively correlated, firing of $p$ and $q$ makes $r$'s lap more likely to be "up", which should only raise $q_{ijk}$ (*Conjecture*: the test stays valid; compare W2's result D3a).
+
+*Checked numerically* (checks 6–8): with three identical intervals (the equality case of (H), the hardest null) and $\delta=0.5$, the rejection rate is far below α; for three arcs of a circle (pairwise overlapping, empty triple) the power is 1 at $\delta=0.3$ and 5,000 bins, and at $\delta=0.6$ with 20,000 bins; on simulated place cells on a track (30 cells, 30% lap dropout, 0.5 Hz noise; ≈ 6,000 triples, 3 seeds) there is no false rejection at any `block`, while in a simulated 2-D arena about 100 triples per session are rejected at `block = 1`.
+
 ## 4. What the CA1 data say
 
 See [`results-interval-codes.md`](../results-interval-codes.md). In short: the measured place fields themselves are usually *not* an interval code at the 30% threshold (in 7 of 10 runs the field code fails the exact test, and 8 of 10 have a two-component field), so "is the code 1-D?" has answer "no" already for the truth, and the useful questions are how much of the track order the spike code determines and how far it is from 1-D compared with chance. With 15 or more place cells (Buddy "out", both Achilles runs) the order of cells along the recovered line matches their place-field order (|ρ| 0.51–0.89, shuffle p = 0.01) from spikes alone; with fewer cells it does not.
 
 ## 5. Next questions (W5 stays open)
 
-1. **A margin-free test.** In 1-D, pairwise-intersecting intervals have a common point (Helly number 2). So an accepted triple-disjointness relation $x_ix_jx_k$ whose three pairs significantly co-fire is a certificate against 1-D convexity that does not need the margin of Theorem 5, and the existing relation scan already produces such triples. Work out its level and power under M1 and under dependent bins.
+1. **Helly test, continued** (§3b gives the first version). Calibrate `block` for real CA1 bins (W1's episode counts), prove or refute the shared-dropout conjecture, and combine triples into a global test with better power than Bonferroni.
 2. **Consistency of the two-step estimator** (greedy order, nearest-word placement, interval fit) under dropout $\delta>\tfrac12$, with the likelihood scores.
 3. **Conjecture 10** (NP-hardness of $d_{\rm flip}$) and an approximation algorithm with a guarantee.
 4. **Circular and multi-field codes.** On the CA1 data some cells fire at both ends of the track; test whether circular codes or codes with "at most two intervals per neuron" fit better than interval codes, and what the PQ-/PC-tree analogue is for the latter.
