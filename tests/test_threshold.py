@@ -169,3 +169,45 @@ def test_spike_sweep_finds_disjoint_pairs():
         onset = ss.type1_onset({i, j})
         assert np.isfinite(onset) and onset <= 0.4
         assert ss.intervals(PseudoMonomial({i, j}, ()))
+
+
+def test_mass_margins():
+    from neurocodes.threshold import mass_canonical_margin, mass_violation_margin, type1_critical_mass
+
+    V = gaussians([0.3, 0.5, 0.7], [0.1, 0.1, 0.1])
+    w = np.ones(len(V)) / len(V)
+    th = np.linspace(0.05, 1, 60)
+    pm = PseudoMonomial({0, 1}, ())
+    # tiny mass recovers the exact margin; Type-1 identity; monotone in m
+    assert np.allclose(mass_violation_margin(V, w, pm, th, 1e-9), violation_margin(V, pm, th))
+    for m in (0.02, 0.1):
+        assert np.allclose(mass_violation_margin(V, w, pm, th, m), type1_critical_mass(V, w, {0, 1}, m) - th)
+    assert np.all(mass_violation_margin(V, w, pm, th, 0.1) <= mass_violation_margin(V, w, pm, th, 0.02))
+    # sign meaning: c^(m) > 0 means violations of f have mass < m and each divisor's have mass >= m
+    for m in (0.02, 0.1):
+        c = mass_canonical_margin(V, w, pm, th, m)
+        for t, ci in zip(th, c):
+            if ci > 1e-9:
+                assert w[(V[:, 0] >= t) & (V[:, 1] >= t)].sum() < m
+                assert w[V[:, 0] >= t].sum() >= m and w[V[:, 1] >= t].sum() >= m
+
+
+def test_bootstrap_band_shrinks_with_laps():
+    from neurocodes.threshold import bootstrap_band
+
+    rng = np.random.default_rng(0)
+    v, length, b = 0.4, 1.6, 0.05
+    tt = np.arange(0, length / v, b) + b / 2
+    edges = [np.linspace(0, length, 33)]
+    bands = []
+    for laps in (10, 40):
+        pos = np.concatenate([v * tt if k % 2 == 0 else length - v * tt for k in range(laps)])
+        seg = np.repeat(np.arange(laps), len(tt))
+        lam = 15 * np.exp(-0.5 * ((pos[:, None] - np.array([0.4, 0.8, 1.2])) / 0.1) ** 2) + 0.3
+        band = bootstrap_band(rng.poisson(lam * b), pos, b, edges, seg, n_boot=40)
+        assert band.values.shape[1] == 3 and band.weights.sum() == pytest.approx(1)
+        bands.append(band)
+    assert bands[1].eps < bands[0].eps
+    sweep = threshold_sweep(bands[1].values, 2)
+    cert = bands[1].certified(sweep)
+    assert PseudoMonomial({0, 2}, ()) in {pm for pm, _ in cert}  # far-apart fields are certified disjoint
