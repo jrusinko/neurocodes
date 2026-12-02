@@ -10,6 +10,8 @@ For each environment the script
 1. keeps running periods (speed above 5% of the arena's extent per second;
    on linear tracks, each running direction separately),
 2. selects place cells from spikes + position (as in the place-cell pipeline),
+   keeping only cells whose field has one connected component (``--all-cells``
+   keeps every place cell),
 3. builds the binary code from spikes alone, with no position,
 4. estimates the co-activity complex and reports the dimension lower bound from
    decided witnesses (empty simplices, chordless cycles, octahedra) for several
@@ -56,6 +58,7 @@ SESSIONS = [
     "sub-e16-3m2/sub-e16-3m2_ses-e16-3m2-211212",
 ]
 RATIOS = (0.1, 0.2, 0.3, 0.5)
+SINGLE_FIELD = True
 
 
 def running_intervals(t, pos, min_speed, min_duration=0.5, smooth=0.25):
@@ -84,7 +87,30 @@ def _runs(t, mask, min_duration):
     return out
 
 
-def analyse(spikes, t, pos, intervals, edges, n_shuffles, rng):
+def n_components(mask: np.ndarray) -> int:
+    """Number of connected components (4-neighbour in 2-D) of a boolean field mask."""
+    seen = np.zeros(mask.shape, bool)
+    count = 0
+    for start in zip(*np.nonzero(mask)):
+        if seen[start]:
+            continue
+        count += 1
+        stack = [start]
+        seen[start] = True
+        while stack:
+            cur = stack.pop()
+            for d in range(mask.ndim):
+                for step in (-1, 1):
+                    nb = list(cur)
+                    nb[d] += step
+                    nb = tuple(nb)
+                    if 0 <= nb[d] < mask.shape[d] and mask[nb] and not seen[nb]:
+                        seen[nb] = True
+                        stack.append(nb)
+    return count
+
+
+def analyse(spikes, t, pos, intervals, edges, n_shuffles, rng, single_field=None):
     p = DEFAULTS
     bins, counts, active = spike_code(spikes, intervals, p["bin_size"], p["smooth_sigma"], p["active_fraction"])
     x = sample_at(t, pos, bin_centers(bins))
@@ -93,6 +119,11 @@ def analyse(spikes, t, pos, intervals, edges, n_shuffles, rng):
     maps = rate_maps(counts, x, p["bin_size"], edges, smooth_bins=p["spatial_smooth_bins"])
     fields = place_fields(maps, threshold=p["field_threshold"], min_peak_rate=p["min_peak_rate"])
     cells = select_place_cells(maps, fields, min_info=p["min_info"], min_peak_rate=p["min_peak_rate"])
+    n_selected = len(cells)
+    if single_field is None:
+        single_field = SINGLE_FIELD
+    if single_field:  # convex receptive fields have one component; cells with several fields create cycles
+        cells = np.array([c for c in cells if n_components(fields[c]) == 1], dtype=int)
     A = active[has][:, cells]
     labels = [int(c) for c in cells]
     code = NeuralCode.from_binary_matrix(A, labels=labels)
@@ -101,6 +132,7 @@ def analyse(spikes, t, pos, intervals, edges, n_shuffles, rng):
     search, hold = split_code(A, gap=20, labels=labels, block=600)  # alternating 30 s blocks
     held = dimension_lower_bound(search, RATIOS, holdout=hold)
     row = dict(
+        n_place_cells=n_selected,
         n_cells=len(cells),
         n_bins=int(has.sum()),
         minutes=round(sum(b - a for a, b in intervals) / 60, 1),
@@ -151,21 +183,52 @@ def run_session(path, cache, n_shuffles, rng):
             ext = np.nanmax(pos, 0) - np.nanmin(pos, 0)
             iv, _, _ = running_intervals(t, pos, 0.05 * float(ext.max()))
             edges = [np.linspace(np.nanmin(pos[:, d]), np.nanmax(pos[:, d]) + 1e-9, 21) for d in range(2)]
-            rows.append(dict(session=Path(path).name, env=env, kind="open field", direction="",
-                             **analyse(spikes, t, pos, iv, edges, n_shuffles, rng)))
+            rows.append(
+                dict(
+                    session=Path(path).name,
+                    env=env,
+                    kind="open field",
+                    direction="",
+                    **analyse(spikes, t, pos, iv, edges, n_shuffles, rng),
+                )
+            )
         elif name.startswith("Linearized") and env.startswith("linear"):
             length = float(np.nanmax(pos))
             iv_all, tt, v = running_intervals(t, pos, 0.05 * length)
             for sign, label in ((1, "+"), (-1, "-")):
                 iv = _runs(tt, sign * v[:, 0] > 0.05 * length, 0.5)
                 edges = [np.linspace(0, length + 1e-9, 41)]
-                rows.append(dict(session=Path(path).name, env=env, kind="linear track", direction=label,
-                                 **analyse(spikes, t, pos, iv, edges, n_shuffles, rng)))
+                rows.append(
+                    dict(
+                        session=Path(path).name,
+                        env=env,
+                        kind="linear track",
+                        direction=label,
+                        **analyse(spikes, t, pos, iv, edges, n_shuffles, rng),
+                    )
+                )
     for r in rows:
-        print(r["session"], r["env"], r["direction"], "cells", r["n_cells"], "min", r["minutes"],
-              "bounds", [x["bound"] for x in r["reports"]], "consensus", r["bound_consensus"],
-              "holdout", [x["bound"] for x in r["holdout_reports"]], r["holdout_consensus"],
-              "null", r.get("null_consensus"), flush=True)
+        print(
+            r["session"],
+            r["env"],
+            r["direction"],
+            "cells",
+            r["n_cells"],
+            "of",
+            r["n_place_cells"],
+            "min",
+            r["minutes"],
+            "bounds",
+            [x["bound"] for x in r["reports"]],
+            "consensus",
+            r["bound_consensus"],
+            "holdout",
+            [x["bound"] for x in r["holdout_reports"]],
+            r["holdout_consensus"],
+            "null",
+            r.get("null_consensus"),
+            flush=True,
+        )
     return rows
 
 
@@ -173,9 +236,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default=None)
     ap.add_argument("--shuffles", type=int, default=2)
+    ap.add_argument("--all-cells", action="store_true", help="keep place cells with several fields")
     ap.add_argument("--out", default="results/embedding_dimension_000552.json")
     args = ap.parse_args()
     rng = np.random.default_rng(0)
+    global SINGLE_FIELD
+    SINGLE_FIELD = not args.all_cells
     rows = []
     for p in SESSIONS:
         rows += run_session(p, args.cache, args.shuffles, rng)

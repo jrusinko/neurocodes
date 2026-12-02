@@ -8,8 +8,8 @@ Status labels as in the other theory notes: *Known* (cited, not re-proved), *Pro
 2. With noise the raw code's complex is the full simplex (Proposition 5 of the theory notes), so the complex has to be estimated. We estimate it with a co-activity ratio $\hat\nu_\sigma$ that compares each set with its facets, and we prove the estimate is consistent under M1 for the population complex $\Delta_r$ (Theorem E1), and that $\Delta_r$ equals the true complex when false positives are rare and overlaps are not too small (Theorem E2). *Proved here.*
 3. The ratio $\hat\kappa_\sigma=O_\sigma/(T\prod\hat p_i)$ used by `significant_relations` is the wrong scale for sets of three or more neurons: with any false-positive rate it calls high-order non-faces faces (Remark E3). This also affects Type-1 relations of degree ≥ 3 in the statistical canonical form. *Proved here; checked numerically.*
 4. Thresholding can create witnesses that the fields do not have: two large fields with a moderate overlap lose their edge, and four intervals can then give a chordless cycle, i.e. a false bound of 2 on a line (Proposition E4). It needs a large threshold ($r=0.5$) and was rare in random searches; no false bound of 3 appeared for convex sets in the plane. *Proved here (explicit example); frequencies checked numerically.*
-5. The Leray number of the whole estimated complex is not a usable statistic: it is a maximum over exponentially many induced subcomplexes, and a single misjudged high-order set can create a sphere. In simulation it gave 3–4 for an open field and up to 4 for a linear track. Bounds from small, fully decided witnesses gave 2 and 1. *Checked numerically.* Witnesses found by searching should be confirmed on held-out bins.
-6. Data (DANDI 000552, CA1, 7 open-field sessions; see the results page): see §7.
+5. The Leray number of the whole estimated complex is not a usable statistic: it is a maximum over exponentially many induced subcomplexes, and a single misjudged high-order set can create a sphere. In simulation it ranged up to 4 for both an open field and a linear track, depending on the threshold. Bounds from small, fully decided witnesses gave 2 and 1. *Checked numerically.* Witnesses found by searching should be confirmed on held-out bins.
+6. Data (DANDI 000552, CA1): with held-out confirmation and single-field cells, the open field gives **2** in every session with at least 37 such cells (3 of 3), and linear tracks give **1** in every direction with enough cells, including the same cells that give 2 in the open field. Searched and reported on the same bins, the bound overshoots to 3. See §7 and `docs/results-embedding-dimension.md`.
 
 ## 1. Background: bounds from the complex (*Known*)
 
@@ -87,7 +87,7 @@ The denominator shrinks geometrically with $|\rho|$, so for any $\varepsilon_j>0
 
 The mechanism: two large fields ($U_1$, $U_3$) overlapping by less than $r\,p_1p_3$ lose their edge, while two small fields sitting in and next to the overlap keep the cycle closed. No amount of data removes it, since it is a property of $\Delta_r$. Two safeguards follow: report the bound over a grid of $r$ and use the value reached by at least half of the grid (`consensus` in the example script), and prefer moderate $r$.
 
-*Frequencies (Checked numerically, `search` in the checks' history; script in the PR description).* Random noise-free configurations, ratio $\nu$, $r\in\{0.1,0.2,0.3,0.5\}$:
+*Frequencies (Checked numerically, `docs/theory/dimension_search.py`, not run by CI).* Random noise-free configurations, ratio $\nu$, $r\in\{0.1,0.2,0.3,0.5\}$:
 - 1826 random sets of 4–7 intervals: $L(\Delta_r)\le1$ in every case except one at $r=0.5$.
 - 1496 random sets of 4–7 convex sets in the unit square (disks, half-planes, ellipses): $L(\Delta_r)\le2$ in every case and every $r$.
 
@@ -95,21 +95,28 @@ The mechanism: two large fields ($U_1$, $U_3$) overlapping by less than $r\,p_1p
 
 ## 5. Why not the Leray number of the whole estimated complex
 
-$L(\hat\Delta)$ is a maximum over all induced subcomplexes. Each set of size $k$ is a test, and sets of size ≥ 4 have small expected counts, so many are undetermined; whichever way they are treated, a single wrong verdict can create a sphere in some link. In simulation (30 cells, 30 min, `dimension_lower_bound(..., leray=True, max_size=None)`), $L(\hat\Delta)$ was 3–4 in the open field for every $r$, and 4 on the linear track at $r=0.1$ (with undetermined sets treated as faces) — while the spatial nerve of the same fields had $L=2$, and the witness bounds were 2 and 1. Theorem E1 still applies to $L(\hat\Delta)$, but the sample size it needs grows with the number of high-order sets. Witnesses use a handful of pairs and triples with large expected counts. *Checked numerically* (C6 for the witness bounds).
+$L(\hat\Delta)$ is a maximum over all induced subcomplexes. Each set of size $k$ is a test, and sets of size ≥ 4 have small expected counts, so many are undetermined; whichever way they are treated, a single wrong verdict can create a sphere in some link. In simulation (30 cells, 30 min, `dimension_lower_bound(..., leray=True, max_size=None)`), $L(\hat\Delta)$ ranged from 2 to 4 (the cap) in the open field and from 1 to 4 on the linear track, depending on $r$ and on whether undetermined sets were treated as faces or non-faces — while the spatial nerve of the same fields had $L=2$, and the witness bounds were 2 and 1. Theorem E1 still applies to $L(\hat\Delta)$, but the sample size it needs grows with the number of high-order sets. Witnesses use a handful of pairs and triples with large expected counts. *Checked numerically* (C6 for the witness bounds).
 
 ## 6. Selection and held-out confirmation
 
-Searching all pairs, triples and quadruples for witnesses at per-test level $\alpha$ selects false witnesses at a rate that grows with the number of candidates, and bins are dependent. `dimension_lower_bound(code, holdout=...)` searches on one part of the data and re-tests, on the other part, the `max_verify` strongest witnesses of each level, at level $\alpha/(\text{tests at that level})$. With independent bins, a false claim "bound ≥ b" then survives with probability at most $\alpha$ (union bound over the re-tested sets of that level; the search part only chooses which sets are tested). `split_code(B, block=...)` alternates blocks of bins between the parts, which keeps slow drift of place fields (common in a novel arena) out of the comparison; splitting the session into halves instead made confirmation fail in the first session tried. This is the same remedy W4 adopted for local obstructions.
+Searching all pairs, triples and quadruples for witnesses at per-test level $\alpha$ selects false witnesses at a rate that grows with the number of candidates, and bins are dependent. `dimension_lower_bound(code, holdout=...)` searches on one part of the data and re-tests, on the other part, the `max_verify` strongest witnesses of each level, at level $\alpha/(\text{tests at that level})$. With independent bins, a false claim "bound ≥ b" then survives with probability at most $\alpha$ (union bound over the re-tested sets of that level; the search part only chooses which sets are tested). `split_code(B, block=...)` alternates blocks of bins between the parts, which keeps slow drift of place fields (common in a novel arena) out of the comparison; splitting the session into first and second halves confirmed fewer witnesses in the first session tried. This is the same remedy W4 adopted for local obstructions.
 
 ## 7. Data
 
-See `docs/results-embedding-dimension.md` for the full table. In short: CA1 pyramidal place cells in the open field of DANDI 000552 (7 sessions, 3 mice, 42–80 place cells, 15–40 min of running) give dimension bounds of 2 from chordless cycles and empty triangles, confirmed on held-out blocks; searched on the same bins, the bound is often 3 (empty tetrahedra), which held-out confirmation does not support. Linear tracks in the same recordings give 1.
+Full tables: `docs/results-embedding-dimension.md`. DANDI 000552, CA1 pyramidal place cells, 7 open-field sessions (3 mice), 3 of them with a linear track in the same recording. Single-field cells only; held-out confirmation on alternating 30 s blocks.
+
+- **Open field:** bound 2 in the three sessions with 37, 86 and 109 single-field cells, from chordless cycles of 4–6 cells; 1 in the sessions with 13–32 cells (too few for a confirmed cycle).
+- **Linear track:** bound 1 in all four directions with 23–84 cells, including e15-13f1 220118, whose cells give 2 in the open field.
+- **Same bins:** 3 in two open-field sessions and 2–3 on the tracks. The held-out step removed every such witness except one empty tetrahedron at r = 0.1, so the threshold consensus stays at 2.
+- **All place cells (no single-field filter):** the e15-13f1 220118 track gives 2 held out. Multi-field cells are not convex fields, and they create the cycles.
+
+So the target of OP7, recovering dimension 2 for open-field place cells from spikes alone, is met when enough single-field cells are recorded, with the linear track as a negative control.
 
 ## 8. What is not proved
 
 - Finite-sample error control with dependent bins (needs W1's calibrated tests; the holdout confirmation assumes independence between and within blocks).
 - E5: whether $\Delta_r$ of planar convex sets can have $L=3$.
-- Place cells with several fields are not convex receptive fields; a cell with two fields can create a chordless cycle on a line. The data analysis does not remove such cells (a filter by number of field components would be the next step), so a bound of 2 on a track would be ambiguous; the observed bound of 1 on tracks means this did not happen there.
+- Place cells with several fields are not convex receptive fields; a cell with two fields can create a chordless cycle on a line, and without the single-field filter one track did give 2. The filter uses position; a spikes-only test for multi-field cells is open.
 - Upper bounds on dimension: none here. A bound of 2 with no confirmed witness of 3 is consistent with, not a proof of, a planar convex realization.
 
 ## References

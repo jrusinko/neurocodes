@@ -104,10 +104,15 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W8. Embedding dimension from noisy codes (OP7)
 
-*Status: not started.* Math and data analysis.
+*Status: first results in (PR #12, 2 Dec 2026); open with the next questions below.* Math and data analysis. Note: [theory/embedding-dimension.md](theory/embedding-dimension.md); results: [results-embedding-dimension.md](results-embedding-dimension.md).
 
-- [ ] Leray-dimension and Helly-type lower bounds from the code's simplicial complex; consistency under the noise model.
-- [ ] Open-field place cells (DANDI 000165, 000552 or 001958): recover dimension 2. Uses W4's denoised code when available.
+- [x] Estimator of the co-activity complex with a facet baseline ν̂ (`neurocodes.dimension`); consistency under M1 (Theorem E1) and conditions for recovering the true complex (Theorem E2). Witness-based bounds (empty simplices, chordless cycles, octahedra) with held-out confirmation.
+- [x] Thresholding can inflate the bound (Proposition E4: four intervals give a chordless cycle at r = 0.5); the whole-complex Leray number is too fragile to report.
+- [x] Open-field place cells, DANDI 000552: dimension 2 in all 3 sessions with ≥ 37 single-field cells; linear tracks 1 (same cells). Same-bin bounds overshoot to 3.
+- [ ] E5: can the thresholded complex of planar convex sets have Leray number 3? Construct or rule out.
+- [ ] Finite-sample error control with dependent bins: switch the per-set tests to W1's calibrated test when it lands.
+- [ ] A spikes-only test for multi-field cells (they create false cycles); then drop the position-based single-field filter.
+- [ ] Integration: tell W1 that Type-1 relations of degree ≥ 3 tested with κ̂ miss non-faces under false positives (Remark E3); the facet baseline is a drop-in alternative. Compare with W4's denoised-code complex.
 
 ## W9. Stability of homological invariants of polarized neural ideals (OP9)
 
