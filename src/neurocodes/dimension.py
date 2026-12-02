@@ -538,31 +538,50 @@ def verify_witness_calibrated(
 ) -> bool:
     """Held-out confirmation whose tests stay valid for autocorrelated, stationary activity.
 
-    ``B`` is the held-out (bins x neurons) 0/1 matrix.  Faces are tested with
-    the face test of :func:`classify_set` on bins thinned to every
-    ``spacing``-th one (valid for (spacing-1)-dependent activity, calibration
-    note Theorem 11).  Non-faces need ``O <= r Ê`` on all bins and a
-    circular-shift p-value (:func:`neurocodes.calibrated.shift_p`, the null
-    "the cells fire independently", exact under rotation invariance,
-    Theorem 12) of at most ``alpha``: W1's acceptance rule.
+    ``B`` is the held-out (bins x neurons) 0/1 matrix; ``alpha`` is the level of
+    each set's test.
+
+    * **Non-faces** need ``O <= r Ê`` on all bins, and either W1's thinned
+      exact conditional p-value (every ``spacing``-th bin, Fisher's exact test
+      for pairs; calibration note Theorems 11 and 15) or its circular-shift
+      p-value (Theorem 12) at most ``alpha/2``.  The null is "the cells fire
+      independently", as in W1's acceptance rule.
+    * **Faces** need a lower confidence bound on ``q_σ`` above ``r`` times an
+      upper confidence bound on ``e_σ = mean_i p_i q_{σ-i}`` (KL bounds valid for
+      ``(spacing-1)``-dependent bins, margin note Lemma B, via
+      :func:`neurocodes.convexity.binomial_lower`), the levels split by a union
+      bound.  This certifies ``ν_σ > r`` without thinning away the data.
     """
-    from .calibrated import shift_p
+    from .calibrated import shift_p, thinned_p
+    from .convexity import binomial_lower, binomial_upper
 
     B = np.asarray(B).astype(bool)
-    thin = NeuralCode.from_binary_matrix(B[::spacing])
+    T = len(B)
     full = NeuralCode.from_binary_matrix(B)
     for sg, want in witness_tests(w):
+        sg = frozenset(sg)
+        o = _count(full, sg)
         if want == "face":
-            if classify_set(thin, sg, max_ratio, alpha) != "face":
+            k = len(sg)
+            a = alpha / (1 + 2 * k)  # one lower bound and 2k upper bounds
+            q_lo = binomial_lower(o, T, a, block=spacing)
+            e_up = (
+                sum(
+                    binomial_upper(_count(full, frozenset([i])), T, a, block=spacing)
+                    * binomial_upper(_count(full, sg - {i}), T, a, block=spacing)
+                    for i in sg
+                )
+                / k
+            )
+            if not q_lo > max_ratio * e_up:
                 return False
         else:
-            o = _count(full, frozenset(sg))
-            T = full.total
             p = {i: _count(full, frozenset([i])) / T for i in sg}
-            e = sum(p[i] * _count(full, frozenset(sg) - {i}) for i in sg) / len(sg)
+            e = sum(p[i] * _count(full, sg - {i}) for i in sg) / len(sg)
             if not (e > 0 and o <= max_ratio * e):
                 return False
-            if shift_p(B, sorted(sg), [], rng=rng) > alpha:
+            pt = thinned_p(B, sorted(sg), [], spacing)[0]
+            if pt > alpha / 2 and shift_p(B, sorted(sg), [], rng=rng) > alpha / 2:
                 return False
     return True
 

@@ -110,7 +110,7 @@ Full tables: `docs/results-embedding-dimension.md`. DANDI 000552, CA1 pyramidal 
 - **Same bins:** 3 in two open-field sessions and 2–3 on the tracks. The held-out step removed every such witness except one empty tetrahedron at r = 0.1, so the threshold consensus stays at 2.
 - **All place cells (no single-field filter):** the e15-13f1 220118 track gives 2 held out. Multi-field cells are not convex fields, and they create the cycles.
 
-- **Calibrated confirmation** (`dimension_lower_bound(..., holdout=<matrix>)`: faces on thinned bins, non-faces by circular shifts, family-wise 5% per level): 1 in every session. The witnesses are there (a non-face pair with 0 co-active bins against 20 expected), but 12–24 min of held-out activity in 1–2 s episodes is not enough to certify them at a valid level after correction.
+- **Calibrated confirmation** (`dimension_lower_bound(..., holdout=<matrix>)`: non-faces by W1's thinned exact test or circular shifts, faces by block KL confidence bounds, family-wise 5% per level): 1 in every session. The witnesses are there (a non-face pair with 0 co-active bins against 20 expected), but 12–24 min of held-out activity in 1–2 s episodes is not enough to certify them at a valid level after correction.
 
 So OP7's target is met in the Poisson-calibrated sense, with the linear track as a negative control, and not yet in the calibrated sense. Closing that gap needs more effective sample size: confirmation on the whole session with calibrated tests (no split), pooling across sessions, or episode-level face tests.
 
