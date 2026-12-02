@@ -9,7 +9,7 @@ Status labels as in the other theory notes: *Known* (cited, not re-proved), *Pro
 3. The ratio $\hat\kappa_\sigma=O_\sigma/(T\prod\hat p_i)$ used by `significant_relations` is the wrong scale for sets of three or more neurons: with any false-positive rate it calls high-order non-faces faces (Remark E3). This also affects Type-1 relations of degree ≥ 3 in the statistical canonical form. *Proved here; checked numerically.*
 4. Thresholding can create witnesses that the fields do not have: two large fields with a moderate overlap lose their edge, and four intervals can then give a chordless cycle, i.e. a false bound of 2 on a line (Proposition E4). It needs a large threshold ($r=0.5$) and was rare in random searches; no false bound of 3 appeared for convex sets in the plane. *Proved here (explicit example); frequencies checked numerically.*
 5. The Leray number of the whole estimated complex is not a usable statistic: it is a maximum over exponentially many induced subcomplexes, and a single misjudged high-order set can create a sphere. In simulation it ranged up to 4 for both an open field and a linear track, depending on the threshold. Bounds from small, fully decided witnesses gave 2 and 1. *Checked numerically.* Witnesses found by searching should be confirmed on held-out bins.
-6. Data (DANDI 000552, CA1): with held-out confirmation and single-field cells, the open field gives **2** in every session with at least 37 such cells (3 of 3), and linear tracks give **1** in every direction with enough cells, including the same cells that give 2 in the open field. Searched and reported on the same bins, the bound overshoots to 3. See §7 and `docs/results-embedding-dimension.md`.
+6. Data (DANDI 000552, CA1): with held-out confirmation and single-field cells, the open field gives **2** in every session with at least 37 such cells (3 of 3), and linear tracks give **1** in every direction with enough cells, including the same cells that give 2 in the open field. Searched and reported on the same bins, the bound overshoots to 3. These held-out tests are Poisson tests that treat bins as independent; with W1's calibrated tests (thinning and circular shifts) no session confirms more than 1, for lack of effective sample size. See §7 and `docs/results-embedding-dimension.md`.
 
 ## 1. Background: bounds from the complex (*Known*)
 
@@ -79,7 +79,7 @@ Reading the conditions: (i) asks false positives per bin to be below $r p_i/|\si
 $$\kappa_{\rho\cup j}\ \ge\ \frac{\varepsilon_j\prod_{i\in\rho}(1-\delta_i)\,\mu(U_\rho\setminus U_j)}{p_j\prod_{i\in\rho}p_i}.$$
 The denominator shrinks geometrically with $|\rho|$, so for any $\varepsilon_j>0$ and any fixed $r$ the non-face $\rho\cup j$ has $\kappa>r$ once $\rho$ is large or its cells are sparse: the test with $\kappa$ cannot certify such non-faces, and the complex fills up (in the first simulation, with the $\kappa$ baseline, faces reached 14 neurons). The ratio $\nu$ has the bound of E2(a), which does not degrade with $|\sigma|$. *Check C5:* three nearly coincident disks and a distant fourth, $\varepsilon=0.003$: $\kappa_\sigma=7.5$, $\nu_\sigma=0.20<r=0.3$ (E2(a) bound 0.20).
 
-*Consequence for the statistical canonical form:* `significant_relations` tests Type-1 relations $x_\sigma$ of degree ≥ 3 with $\kappa$. By the same bound such a relation is not accepted for any `max_ratio` below $\kappa_{\rho\cup j}$, so with false positives, degree-3 Type-1 relations next to strong pairwise overlaps are missed. This is for W1 (calibrated relation tests): the facet baseline $\hat E_\sigma$ is a drop-in alternative for Type-1 relations.
+*Consequence for the statistical canonical form:* `significant_relations` tests Type-1 relations $x_\sigma$ of degree ≥ 3 with $\kappa$. By the same bound such a relation is not accepted for any `max_ratio` below $\kappa_{\rho\cup j}$, so with false positives, degree-3 Type-1 relations next to strong pairwise overlaps are missed. W1 has since adopted a leave-one-out version of the facet baseline for relations of degree ≥ 3 (`neurocodes.calibrated`, `baseline="facets"`; calibration note, Theorem 14), which is a valid level-$\alpha$ test of "some factor is independent of the rest". The averaged baseline used here is the natural statistic for consistency (Theorem E1); the leave-one-out version is the one with finite-sample error control.
 
 ## 4. Thresholding can inflate the bound
 
@@ -110,11 +110,13 @@ Full tables: `docs/results-embedding-dimension.md`. DANDI 000552, CA1 pyramidal 
 - **Same bins:** 3 in two open-field sessions and 2–3 on the tracks. The held-out step removed every such witness except one empty tetrahedron at r = 0.1, so the threshold consensus stays at 2.
 - **All place cells (no single-field filter):** the e15-13f1 220118 track gives 2 held out. Multi-field cells are not convex fields, and they create the cycles.
 
-So the target of OP7, recovering dimension 2 for open-field place cells from spikes alone, is met when enough single-field cells are recorded, with the linear track as a negative control.
+- **Calibrated confirmation** (`dimension_lower_bound(..., holdout=<matrix>)`: non-faces by W1's thinned exact test or circular shifts, faces by block KL confidence bounds, family-wise 5% per level): 1 in every session. The witnesses are there (a non-face pair with 0 co-active bins against 20 expected), but 12–24 min of held-out activity in 1–2 s episodes is not enough to certify them at a valid level after correction.
+
+So OP7's target is met in the Poisson-calibrated sense, with the linear track as a negative control, and not yet in the calibrated sense. Closing that gap needs more effective sample size: confirmation on the whole session with calibrated tests (no split), pooling across sessions, or episode-level face tests.
 
 ## 8. What is not proved
 
-- Finite-sample error control with dependent bins (needs W1's calibrated tests; the holdout confirmation assumes independence between and within blocks).
+- Finite-sample error control with dependent bins: the calibrated confirmation (W1's thinned and shift tests) is valid but, on these data, too weak to confirm 2; the search step still uses Poisson tests.
 - E5: whether $\Delta_r$ of planar convex sets can have $L=3$.
 - Place cells with several fields are not convex receptive fields; a cell with two fields can create a chordless cycle on a line, and without the single-field filter one track did give 2. The filter uses position; a spikes-only test for multi-field cells is open.
 - Upper bounds on dimension: none here. A bound of 2 with no confirmed witness of 3 is consistent with, not a proof of, a planar convex realization.
