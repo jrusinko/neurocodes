@@ -37,7 +37,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W1. Calibrated relation tests (OP1, OP10, T9)
 
-*Status: PR #10 merged (calibrated tests, T10–T14); exact conditional p-values (T15–P16) in review; math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–16).
+*Status: PR #10 merged (calibrated tests, T10–T14); exact conditional p-values (T15–P16) in review (PR #21); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–16).
 
 - [x] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values (`neurocodes.calibrated.relation_tests`; `relation_test=` option in `analyze_place_cells`).
 - [x] Validity proved: thinning is exactly level α for stationary m-dependent activity (T11); circular shifts are exact for rotation-invariant laws (T12). Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
