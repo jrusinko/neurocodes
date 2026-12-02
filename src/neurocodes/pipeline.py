@@ -21,9 +21,10 @@ import numpy as np
 
 from .algebra import approximate_canonical_form
 from .binarize import bin_centers, binarize_rates, count_spikes, interval_bins, sample_at, smoothed_rates
+from .calibrated import relation_tests
 from .code import NeuralCode
 from .compare import RelationComparison, circular_shift, compare_relations, empirical_p
-from .noise import ScoredRelation, significant_relations
+from .noise import significant_relations
 from .place import RateMaps, field_code, place_fields, rate_maps, spatial_information
 
 DEFAULTS = dict(
@@ -37,7 +38,20 @@ DEFAULTS = dict(
     min_peak_rate=1.0,  # Hz, place-cell selection
     min_info=0.5,  # bits/spike, place-cell selection
     spatial_smooth_bins=1.0,
+    # "poisson" is the original bin-level test (valid only for independent bins);
+    # "thinned", "episodes" or "shift" use neurocodes.calibrated.relation_tests.
+    relation_test="poisson",
 )
+
+
+def infer_relations(active: np.ndarray, segments: np.ndarray, p: dict) -> list:
+    """Relations from a (bins x cells) activity matrix with the test chosen in ``p``."""
+    if p["relation_test"] == "poisson":
+        code = NeuralCode.from_binary_matrix(active)
+        return significant_relations(code, p["max_degree"], p["max_ratio"], p["alpha"])
+    return relation_tests(
+        active, p["max_degree"], p["max_ratio"], p["alpha"], method=p["relation_test"], segments=segments
+    )
 
 
 @dataclass
@@ -48,7 +62,7 @@ class PlaceAnalysis:
     truth_code: NeuralCode  # code of the measured place fields
     cf_truth: set  # its canonical form (Type 1 and 2 relations)
     code: NeuralCode  # binary code inferred from spikes alone
-    relations: list[ScoredRelation]  # noise-tolerant relations inferred from spikes
+    relations: list  # ScoredRelation or CalibratedRelation; noise-tolerant relations inferred from spikes
     comparison: RelationComparison
     params: dict = field(default_factory=dict)
     null: dict = field(default_factory=dict)
@@ -120,6 +134,7 @@ def analyze_place_cells(
     labels = list(labels) if labels is not None else list(range(len(spike_times)))
 
     bins, counts, active = spike_code(spike_times, intervals, p["bin_size"], p["smooth_sigma"], p["active_fraction"])
+    _, seg = interval_bins(intervals, p["bin_size"], return_index=True)
     pos = sample_at(pos_times, positions, bin_centers(bins))
     pos2 = pos[:, None] if pos.ndim == 1 else pos
     has_pos = ~np.isnan(pos2).any(axis=1)
@@ -138,7 +153,7 @@ def analyze_place_cells(
     # avoids the full canonical form, which can be huge for many neurons.
     cf_truth = {q for q in approximate_canonical_form(truth, 0.0, p["max_degree"]) if q.relation_type != 3}
     code = NeuralCode.from_binary_matrix(active[has_pos][:, cells], labels=sub_labels)
-    rel = significant_relations(code, p["max_degree"], p["max_ratio"], p["alpha"])
+    rel = infer_relations(active[has_pos][:, cells], seg[has_pos], p)
     cmp = compare_relations([r.pm for r in rel], truth, cf_truth, p["max_degree"], observed=code, alpha=p["alpha"])
     p.update(cells=cells.tolist(), n_intervals=len(intervals))
     return PlaceAnalysis(
@@ -186,7 +201,7 @@ def shuffle_test(
         idx = np.clip(np.searchsorted(offsets, st, side="right") - 1, 0, len(offsets) - 1)
         return st - offsets[idx] + starts[idx]
 
-    bins = interval_bins(intervals, p["bin_size"])
+    bins, seg = interval_bins(intervals, p["bin_size"], return_index=True)
     pos = sample_at(pos_times, positions, bin_centers(bins))
     pos2 = pos[:, None] if pos.ndim == 1 else pos
     has_pos = ~np.isnan(pos2).any(axis=1)
@@ -198,8 +213,7 @@ def shuffle_test(
     for _ in range(n_shuffles):
         shifted = [from_concat(s) for s in circular_shift(concat, 0.0, total, rng)]
         _, _, active = spike_code(shifted, intervals, p["bin_size"], p["smooth_sigma"], p["active_fraction"])
-        code = NeuralCode.from_binary_matrix(active[has_pos])
-        rel = significant_relations(code, p["max_degree"], p["max_ratio"], p["alpha"])
+        rel = infer_relations(active[has_pos], seg[has_pos], p)
         c = compare_relations([r.pm for r in rel], result.truth_code, result.cf_truth, p["max_degree"])
         rec.append(c.recall)
         prec.append(c.precision)

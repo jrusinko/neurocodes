@@ -1,0 +1,216 @@
+"""Numerical checks for docs/theory/calibration.md (Theorems 10-12 and the method comparison).
+
+Run: python docs/theory/calibration_checks.py          (about a minute; used in CI)
+     python docs/theory/calibration_checks.py --full   (the numbers quoted in the note; ~10 minutes)
+Each check prints PASS/FAIL (or [info] for tables) with the numbers compared.
+"""
+
+import math
+import sys
+
+import numpy as np
+
+from neurocodes.calibrated import (
+    _poisson_p,
+    _segments_mask,
+    autocorrelation_times,
+    episode_counts,
+    relation_tests,
+    shift_p,
+    thinned_p,
+)
+
+FULL = "--full" in sys.argv
+rng = np.random.default_rng(7)
+ok = True
+
+
+def report(good, text):
+    global ok
+    ok &= bool(good)
+    print(f"[{'PASS' if good else 'FAIL'}] {text}")
+
+
+def lchoose(n, k):
+    return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+
+
+def hyper_pmf(T, K, n):
+    """pmf of |S cap B| for a uniform n-subset S of [T] and a fixed K-subset B."""
+    out = np.zeros(min(K, n) + 1)
+    for k in range(max(0, n + K - T), min(K, n) + 1):
+        out[k] = math.exp(lchoose(K, k) + lchoose(T - K, n - k) - lchoose(T, n))
+    return out
+
+
+def poisson_cdf(k, lam):
+    return sum(math.exp(i * math.log(lam) - lam - math.lgamma(i + 1)) for i in range(k + 1))
+
+
+# --- Check 1 (Theorem 10): conditional law of O vs Poisson(E-hat) on k <= E-hat - 1 ----------
+# Given the margins, O = |S_1 cap ... cap S_d| for independent uniform subsets of sizes n_i.
+def intersection_law(T, sizes):
+    dist = np.zeros(T + 1)
+    dist[sizes[0]] = 1.0
+    for n in sizes[1:]:
+        new = np.zeros(T + 1)
+        for M, w in enumerate(dist):
+            if w > 0:
+                h = hyper_pmf(T, M, n)
+                new[: len(h)] += w * h
+        dist = new
+    return dist
+
+
+worst, cases, nonreal, rooted = 0.0, 0, 0, 0
+Tmax2, Tmax3 = (60, 30) if FULL else (36, 16)
+for d, Tmax in ((2, Tmax2), (3, Tmax3)):
+    for T in range(2, Tmax + 1):
+        for sizes in (
+            [(a, b) for a in range(1, T) for b in range(a, T)]
+            if d == 2
+            else [(a, b, c) for a in range(1, T) for b in range(a, T) for c in range(b, T)]
+        ):
+            dist = intersection_law(T, sizes)
+            lam = T * math.prod(s / T for s in sizes)
+            mean = float(np.dot(np.arange(T + 1), dist))
+            assert abs(mean - lam) < 1e-9 * max(1, lam)  # E[O | margins] = E-hat exactly
+            cdf = np.cumsum(dist)
+            for k in range(0, int(math.floor(lam - 1)) + 1):
+                cases += 1
+                worst = max(worst, cdf[k] / poisson_cdf(k, lam))
+            if d == 3 and T <= 14:
+                c = np.trim_zeros(dist, "f")
+                c = np.trim_zeros(c, "b")
+                if len(c) > 1:
+                    rooted += 1
+                    roots = np.roots(c[::-1])
+                    if np.max(np.abs(roots.imag)) > 1e-6 * max(1.0, np.max(np.abs(roots))):
+                        nonreal += 1
+report(worst <= 1 + 1e-9, f"check1 P(O<=k | margins) <= P(Poisson(E)<=k) for all k<=E-1: max ratio {worst:.4f} over {cases} cases")
+report(nonreal == 0, f"check1 conditional pgf of a triple intersection is real-rooted ({rooted} laws, {nonreal} with complex roots)")
+
+
+# --- Models -----------------------------------------------------------------------------------
+def markov(T, n, p_on, dwell):
+    """n independent two-state chains with stationary P(on)=p_on and mean on-dwell `dwell` bins."""
+    a_off = 1 / dwell
+    a_on = a_off * p_on / (1 - p_on)
+    st = rng.random(n) < p_on
+    out = np.empty((T, n), dtype=bool)
+    u = rng.random((T, n))
+    for t in range(T):
+        out[t] = st
+        st = np.where(st, u[t] >= a_off, u[t] < a_on)
+    return out
+
+
+FIELDS = [(0.10, 0.30), (0.50, 0.70), (0.15, 0.25), (0.60, 0.95)]
+
+
+def track(laps, fields=FIELDS, delta=0.1, eps=0.01, fp_dwell=3):
+    """Laps of 60-100 bins; a cell fires on its field except on skipped passes (prob delta), plus flicker."""
+    rows, seg = [], []
+    for lap in range(laps):
+        nb = int(rng.integers(60, 100))
+        x = np.arange(nb) / nb
+        act = np.zeros((nb, len(fields)), dtype=bool)
+        for i, (a, b) in enumerate(fields):
+            if rng.random() > delta:
+                act[:, i] = (x >= a) & (x < b)
+        rows.append(act)
+        seg += [lap] * nb
+    A = np.vstack(rows)
+    A |= markov(len(A), len(fields), eps, fp_dwell)
+    return A, np.array(seg)
+
+
+def pvalues(A, seg, sigma, tau, spacing):
+    cont = _segments_mask(len(A), seg)
+    cols = [A[:, i] for i in sigma] + [~A[:, j] for j in tau]
+    O = int(np.logical_and.reduce(cols).sum())  # noqa: E741
+    E = len(A) * float(np.prod([c.mean() for c in cols]))
+    k, Eep = episode_counts(A, sigma, tau, cont)
+    return O, E, Eep, dict(
+        poisson=_poisson_p(O, E),
+        episodes=_poisson_p(k, Eep),
+        thinned=thinned_p(A, sigma, tau, spacing)[0],
+        shift=shift_p(A, sigma, tau),
+    )
+
+
+METHODS = ("poisson", "episodes", "thinned", "shift")
+
+# --- Check 2: size under the null (independent cells), p-values at 0.01 and 0.05 -------------
+reps = 1500 if FULL else 250
+print(f"[info] check2 size: share of p-values <= 0.01 / <= 0.05 for independent cells ({2 * reps} relations per row)")
+size = {}
+for name, make in [
+    ("Markov, on-dwell 1", lambda: (markov(4000, 3, 0.15, 1), None)),
+    ("Markov, on-dwell 5", lambda: (markov(4000, 3, 0.15, 5), None)),
+    ("Markov, on-dwell 20", lambda: (markov(4000, 3, 0.15, 20), None)),
+    ("lap-locked + Markov", None),
+]:
+    P = {m: [] for m in METHODS}
+    for _ in range(reps):
+        if make is None:
+            A0, seg = track(40, fields=[(0.1, 0.3)], eps=0.0)
+            A = np.column_stack([A0[:, 0], markov(len(A0), 1, 0.18, 16)[:, 0]])
+        else:
+            A, seg = make()
+        tc = autocorrelation_times(A)
+        for sigma, tau in [((0, 1), ()), ((0,), (1,))]:
+            s = int(max(tc[list(sigma) + list(tau)]))
+            for m, p in pvalues(A, seg, sigma, tau, s)[3].items():
+                P[m].append(p)
+    size[name] = {m: (np.mean(np.array(v) <= 0.01), np.mean(np.array(v) <= 0.05)) for m, v in P.items()}
+    print(f"[info]   {name:22s} " + "  ".join(f"{m} {a:.3f}/{b:.3f}" for m, (a, b) in size[name].items()))
+# Binomial slack: 4 standard errors at the nominal level.
+slack = lambda a: a + 4 * math.sqrt(a * (1 - a) / (2 * reps))  # noqa: E731
+valid = all(size[s][m][i] <= slack(a) for s in size for m in ("episodes", "thinned", "shift") for i, a in enumerate((0.01, 0.05)))
+report(valid, "check2 episodes, thinned and shift p-values are calibrated (share <= nominal + 4 s.e.) in every null model")
+report(size["Markov, on-dwell 20"]["poisson"][0] > 0.05, "check2 the bin-level Poisson p-value is not (share at 0.01 is "
+       f"{size['Markov, on-dwell 20']['poisson'][0]:.3f} with 20-bin episodes)")
+
+# --- Check 3: regression target for check 2 of checks.py (alpha = 1e-3, max_ratio = 0.3) -----
+share = {}
+for m in ("poisson", "thinned", "episodes", "shift"):
+    acc = 0
+    for _ in range(10 if not FULL else 20):
+        act = markov(4000, 10, 0.05, 20)
+        acc += sum(1 for r in relation_tests(act, 2, 0.3, 1e-3, method=m) if r.pm.relation_type == 1)
+    share[m] = acc / (45 * (10 if not FULL else 20))
+print("[info] check3 independent neurons, 20-bin episodes, share of pairs called disjoint: "
+      + ", ".join(f"{m} {v:.4f}" for m, v in share.items()))
+report(all(share[m] <= 0.005 for m in ("thinned", "episodes", "shift")) and share["poisson"] > 0.05,
+       "check3 calibrated tests call (almost) no pair disjoint where the Poisson test calls many")
+
+# --- Check 4: power on a simulated track (true relations, autocorrelated activity) ----------
+rels = {"U0∩U1=∅": ((0, 1), ()), "U0∩U3=∅": ((0, 3), ()), "U2⊆U0": ((2,), (0,))}
+R = 200 if FULL else 40
+print(f"[info] check4 power at alpha=1e-3, max_ratio=0.3 ({R} sessions per row)")
+power = {}
+for laps in (10, 20, 40, 80):
+    acc = {k: dict.fromkeys(METHODS, 0) for k in rels}
+    info = {k: [] for k in rels}
+    for _ in range(R):
+        A, seg = track(laps)
+        tc = autocorrelation_times(A)
+        for name, (sigma, tau) in rels.items():
+            s = int(max(tc[list(sigma) + list(tau)]))
+            O, E, Eep, ps = pvalues(A, seg, sigma, tau, s)  # noqa: E741
+            info[name].append((len(A), E, O / E, Eep, s))
+            if O <= 0.3 * E:
+                for m in METHODS:
+                    acc[name][m] += ps[m] <= 1e-3
+    for name in rels:
+        T, E, kap, Eep, s = np.mean(info[name], axis=0)
+        power[(laps, name)] = {m: v / R for m, v in acc[name].items()}
+        print(f"[info]   laps {laps:3d} {name:9s} T={T:5.0f} E={E:6.1f} kappa={kap:.2f} episodes expected={Eep:5.1f} "
+              f"spacing={s:4.1f} | " + " ".join(f"{m} {v / R:.2f}" for m, v in acc[name].items()))
+report(power[(80, "U0∩U1=∅")]["thinned"] >= 0.5 and power[(80, "U0∩U1=∅")]["episodes"] >= 0.5,
+       "check4 thinned and episode tests detect a true disjointness with 80 laps")
+report(all(power[(laps, n)]["shift"] <= power[(laps, n)]["thinned"] + 0.1 for laps in (10, 20, 40, 80) for n in rels),
+       "check4 the circular-shift test is the least powerful on lap data (near-identity rotations keep fields apart)")
+print("ALL PASS" if ok else "SOME CHECK FAILED")
+sys.exit(0 if ok else 1)

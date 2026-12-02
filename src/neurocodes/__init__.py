@@ -9,16 +9,19 @@ from .algebra import (
     rf_relations,
     variety,
 )
+from .calibrated import CalibratedRelation, relation_tests
 from .code import NeuralCode
 from .noise import significant_relations
 
 __all__ = [
+    "CalibratedRelation",
     "NeuralCode",
     "PseudoMonomial",
     "RFRelation",
     "approximate_canonical_form",
     "canonical_form",
     "in_neural_ideal",
+    "relation_tests",
     "rf_relations",
     "significant_relations",
     "variety",
