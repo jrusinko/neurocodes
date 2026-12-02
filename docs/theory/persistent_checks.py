@@ -212,4 +212,61 @@ for occ in [5.0, 20.0, 80.0]:
         f"bound eps_T = {bound:.3f}; held in {cover:.3f} of 200 runs (need >= {1 - beta})",
     )
 
+# --- Check 8: Proposition 7 (mass-weighted margins: stability in tuning curves and in mu) ----
+from neurocodes.threshold import bootstrap_band, mass_violation_margin, type1_critical_mass  # noqa: E402
+
+worst_eps = worst_mu = worst_t1 = 0.0
+for rep in range(20):
+    V = gaussians(x, rng.uniform(0.1, 0.9, n), rng.uniform(0.04, 0.2, n))
+    W = normalize_rates(np.clip(V + rng.uniform(-0.04, 0.04, V.shape), 0, None))
+    eps = float(np.abs(W - V).max())
+    mu = rng.dirichlet(np.ones(len(x)) * 5)
+    mu2 = np.clip(mu + rng.normal(0, 2e-4, len(x)), 0, None)
+    mu2 /= mu2.sum()
+    rho = 0.5 * float(np.abs(mu - mu2).sum())  # total variation distance
+    grid = np.linspace(0.05, 1, 120)
+    for pm in cands[:40]:
+        for m in (0.01, 0.05, 0.1):
+            g = mass_violation_margin(V, mu, pm, grid, m)
+            gW = mass_violation_margin(W, mu, pm, grid, m)
+            fin = np.isfinite(g) & np.isfinite(gW)
+            worst_eps = max(worst_eps, float(np.max(np.abs(g - gW)[fin], initial=0)) / eps)
+            g2 = mass_violation_margin(V, mu2, pm, grid, m)
+            lo = mass_violation_margin(V, mu, pm, grid, m + rho)
+            hi = mass_violation_margin(V, mu, pm, grid, max(m - rho, 1e-12))
+            worst_mu = max(worst_mu, float(np.max(np.maximum(lo - g2, g2 - hi))))
+            if not pm.tau and len(pm.sigma) >= 2:
+                t1 = type1_critical_mass(V, mu, pm.sigma, m)
+                worst_t1 = max(worst_t1, float(np.max(np.abs(g - (t1 - grid)))))
+report(
+    "check8 Proposition 7",
+    worst_eps <= 1 + 1e-9 and worst_mu <= 1e-12 and worst_t1 <= 1e-12,
+    f"max |g - g'|/eps = {worst_eps:.3f} (bound 1); mu-bracket excess {worst_mu:.2e}; "
+    f"Type-1 identity error {worst_t1:.1e}",
+)
+
+# --- Check 9: lap bootstrap band (coverage, checked numerically only) -------------------
+b9, edges9 = 0.05, [np.linspace(0, length, 33)]
+tt = np.arange(0, length / v, b9) + b9 / 2
+from neurocodes.place import rate_maps  # noqa: E402
+
+rows = []
+cover_ok = True
+for laps in (20, 40):
+    pos9 = np.concatenate([v * tt if k % 2 == 0 else length - v * tt for k in range(laps)])
+    seg9 = np.repeat(np.arange(laps), len(tt))
+    mu9 = (peak * np.exp(-0.5 * ((pos9[:, None] - c) / w) ** 2) + 0.3) * b9  # expected counts
+    pop = rate_maps(mu9, pos9, b9, edges9, 1.0)
+    P = pop.rates.reshape(len(c), -1).T[pop.visited.ravel()]
+    P = P / P.max(axis=0)
+    hits, epss = 0, []
+    reps = 30
+    for r in range(reps):
+        band = bootstrap_band(rng.poisson(mu9), pos9, b9, edges9, seg9, n_boot=60, level=0.9, seed=r)
+        hits += np.abs(band.values - P).max() <= band.eps
+        epss.append(band.eps)
+    cover_ok &= hits / reps >= 0.75
+    rows.append(f"{laps} laps: coverage {hits / reps:.2f} (nominal 0.90), mean band {np.mean(epss):.3f}")
+report("check9 bootstrap band", cover_ok, "; ".join(rows))
+
 print("ALL PASS" if ok_all else "SOME CHECKS FAILED")

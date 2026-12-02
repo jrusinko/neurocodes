@@ -56,15 +56,16 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: first round done (PR #6, 1 Dec 2026); math stays open with C1–C3 below.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: round 1 merged (PR #6, 1 Dec 2026); round 2 (C2) in review (2 Dec 2026); math stays open with C1 and C3.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
 - [x] OP5 first round: persistent canonical form defined via the canonical margin c_f(θ); stability theorem (sup-norm ε moves every margin by ≤ ε); time scale = spatial widening of fields (spike code at 30% with 0.2 s smoothing ≈ rate-map code at about 9%); from spikes the plug-in max is inconsistent and the test-based sweep estimates a mass-weighted θ*_σ(m); with position, rate maps estimate everything with margin above ε_T.
 - [ ] C1: Type-2 relations from spikes under a boundary layer (with W2's dropout test).
-- [ ] C2: mass-weighted margin for all relations; bootstrap confidence bands for c_f from rate maps (sharper than the union bound).
+- [x] C2: mass-weighted margin for all relations (`mass_canonical_margin`, Proposition 7: stable in the tuning curves and in the occupancy); lap-bootstrap band for rate maps (`bootstrap_band`, 90% coverage in simulation, width 0.14 at 40 laps) with certified relations.
+- [ ] B1: prove consistency of the lap bootstrap for the sup-norm error of normalised rate maps.
 - [ ] C3: two-parameter (threshold × time scale) persistence summary that is stable and estimable.
-- **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or compare sweeps; report each relation's margin. W7: use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
+- **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or compare sweeps; report each relation's margin and whether it clears the lap-bootstrap band. W7 (trials play the role of laps): use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
