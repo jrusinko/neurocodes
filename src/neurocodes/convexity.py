@@ -58,13 +58,12 @@ import numpy as np
 
 from .algebra import PseudoMonomial
 from .code import NeuralCode
-from .noise import ScoredRelation
 
 # ---------------------------------------------------------------- denoised code
 
 
 def _as_pm(rel) -> PseudoMonomial:
-    return rel.pm if isinstance(rel, ScoredRelation) else rel
+    return rel if isinstance(rel, PseudoMonomial) else rel.pm
 
 
 def denoised_code(
@@ -372,12 +371,13 @@ def _per_cell(x, n) -> np.ndarray:
 class RemovingRelation:
     """A relation of the SCF that vanishes nowhere on the obstruction word (so removed it)."""
 
-    relation: ScoredRelation
-    fragile: bool  # kappa-hat within a factor 2 of max_ratio
+    relation: object  # ScoredRelation or neurocodes.calibrated.CalibratedRelation
+    fragile: bool  # kappa-hat within a factor 2 of max_ratio (or the calibrated test's own flag)
 
     @property
     def kappa_hat(self) -> float:
-        return self.relation.ratio
+        r = self.relation
+        return r.observed / r.expected if r.expected else float("nan")
 
 
 @dataclass
@@ -398,6 +398,7 @@ class MarginCertificate:
     gamma_lower: float
     removed_by: list[RemovingRelation] = field(default_factory=list)
     n_bounds: int = 0  # confidence statements, each at level alpha / n_bounds
+    resolution: float | None = None  # m0: atoms smaller than this are assumed absent (Section 5)
 
     @property
     def ratio(self) -> float:
@@ -405,10 +406,17 @@ class MarginCertificate:
 
     @property
     def verdict(self) -> str:
-        """``"refuted"``, ``"certified"`` (real unless the true code has an atom <= m_bar) or ``"inconclusive"``."""
+        """``"refuted"``, ``"certified"`` or ``"inconclusive"``.
+
+        Certified means: real unless the true code has an atom <= ``m_bar``.
+        With a ``resolution`` m0 the test is ``m_bar < m0`` (Theorem D with the
+        stated assumption that no atom is smaller than m0); without one it is
+        the heuristic ``m_bar < gamma_lower``.
+        """
         if self.word_lower > 0:
             return "refuted"
-        if self.gamma_lower > 0 and self.m_bar < self.gamma_lower:
+        bar = self.gamma_lower if self.resolution is None else self.resolution
+        if self.gamma_lower > 0 and self.m_bar < bar:
             return "certified"
         return "inconclusive"
 
@@ -458,8 +466,9 @@ def certify_obstruction(
     false_positive=0.0,
     dropout=0.0,
     alpha: float = 0.05,
-    block: int = 1,
+    block=1,
     max_ratio: float | None = None,
+    resolution: float | None = None,
 ) -> MarginCertificate:
     r"""Margin certificate for one local obstruction of a denoised code.
 
@@ -475,8 +484,15 @@ def certify_obstruction(
     alpha: the bounds hold simultaneously with probability >= 1 - alpha
         (Bonferroni over this obstruction's bounds).
     block: episode length in bins; bounds are valid for ``(block-1)``-dependent bins.
+        Either one integer, or a length-``n`` array of per-cell lengths (e.g.
+        :func:`neurocodes.calibrated.autocorrelation_times` computed on the
+        selection half); each bound then uses the largest length among the
+        cells its pattern involves (margin note, Section 4.4).
     max_ratio: the ``max_ratio`` used for the SCF; a removing relation is
-        flagged fragile when its kappa-hat exceeds ``max_ratio / 2``.
+        flagged fragile when its kappa-hat exceeds ``max_ratio / 2``, or when
+        it is a calibrated relation that flags itself fragile.
+    resolution: the m0 of Section 5; the verdict is then ``certified`` iff
+        ``m_bar < m0`` (and the link is shown real).
 
     See docs/theory/margin-certificates.md, Theorem D, for what the bounds mean.
     """
@@ -501,6 +517,16 @@ def certify_obstruction(
     T = int(cnt.sum())
     star_l = sorted(star)
     outside = [k for k in range(n) if k not in star]
+    per_cell = np.ndim(block) > 0
+    if per_cell:
+        bl = np.asarray(block, dtype=int)
+        if bl.shape != (n,) or np.any(bl < 1):
+            raise ValueError("block must be a positive integer or one positive integer per cell")
+
+    def blk(cells) -> int:
+        return int(max(bl[list(cells)])) if per_cell and len(cells) else (1 if per_cell else int(block))
+
+    b_star = blk(star_l)
 
     def restricted_equals(w):
         m = np.ones(len(words), dtype=bool)
@@ -524,7 +550,7 @@ def certify_obstruction(
     wc = restricted_equals(word)
     off_part = sorted(star - word)
     keep = on_factor(word) * (float(np.prod(1 - eps[off_part])) if off_part else 1.0)
-    w_up = min(1.0, binomial_upper(wc, T, a, block) / keep)
+    w_up = min(1.0, binomial_upper(wc, T, a, b_star) / keep)
 
     def eta(w):
         cand = [eps[i] for i in w] + [dlt[j] for j in star - w]
@@ -536,11 +562,11 @@ def certify_obstruction(
         if v not in nb_upper:
             off = sorted(star - v)
             k = on_factor(v) * (float(np.prod(1 - eps[off])) if off else 1.0)
-            nb_upper[v] = min(1.0, binomial_upper(restricted_equals(v), T, a, block) / k)
+            nb_upper[v] = min(1.0, binomial_upper(restricted_equals(v), T, a, b_star) / k)
         return nb_upper[v]
 
     def lower_region(w, c):
-        lo = binomial_lower(c, T, a, block)
+        lo = binomial_lower(c, T, a, b_star)
         e = eta(w)
         crude = (lo - e) / (1 - e)  # Proposition C(d)
         # Proposition C(e): contamination from one-flip neighbours (each at most its
@@ -568,12 +594,16 @@ def certify_obstruction(
     for tau in nonfaces:
         s = word | tau
         c = int(cnt[all_on(s)].sum())
-        ob.append((s, c, min(1.0, binomial_upper(c, T, a, block) / on_factor(s))))
+        ob.append((s, c, min(1.0, binomial_upper(c, T, a, blk(sorted(s))) / on_factor(s))))
     out_c, out_up = 0, 0.0
     if outside:
         m = all_on(word) & W[:, outside].any(axis=1)
         out_c = int(cnt[m].sum())
-        out_up = min(1.0, binomial_upper(out_c, T, a, block) / (on_factor(word) * float(np.min(1 - dlt[outside]))))
+        out_up = min(
+            1.0,
+            binomial_upper(out_c, T, a, blk(sorted(word) + outside))
+            / (on_factor(word) * float(np.min(1 - dlt[outside]))),
+        )
     m_bar = max([w_up, out_up] + [b for _, _, b in ob])
 
     span = []
@@ -584,10 +614,11 @@ def certify_obstruction(
 
     removed = []
     for r in relations:
-        if not isinstance(r, ScoredRelation):
+        if isinstance(r, PseudoMonomial) or not hasattr(r, "expected"):
             continue
         if r.pm(word):
-            fragile = max_ratio is not None and r.ratio > max_ratio / 2
+            kh = r.observed / r.expected if r.expected else float("nan")
+            fragile = bool(getattr(r, "fragile", False)) or (max_ratio is not None and kh > max_ratio / 2)
             removed.append(RemovingRelation(r, fragile))
     return MarginCertificate(
         word=word,
@@ -605,6 +636,7 @@ def certify_obstruction(
         gamma_lower=gamma,
         removed_by=removed,
         n_bounds=k_bounds,
+        resolution=resolution,
     )
 
 
@@ -613,6 +645,10 @@ class ConvexityReport:
     denoised: set[frozenset]
     obstructions: list[LocalObstruction]
     certificates: list[MarginCertificate]
+    relations: list = field(default_factory=list)
+    false_positive: np.ndarray | None = None  # rate bounds used (certify_convexity)
+    dropout: np.ndarray | None = None
+    block: np.ndarray | None = None  # per-cell episode lengths used (certify_convexity)
 
     def summary(self, labels=None) -> str:
         if not self.obstructions:
@@ -629,12 +665,13 @@ def convexity_report(
     false_positive=0.0,
     dropout=0.0,
     alpha: float = 0.05,
-    block: int = 1,
+    block=1,
     max_ratio: float | None = None,
     observed_only: bool = False,
     max_words: int = 200_000,
     holdout: NeuralCode | None = None,
     familywise: bool = True,
+    resolution: float | None = None,
 ) -> ConvexityReport:
     """Denoise with ``relations``, find local obstructions, and certify each one.
 
@@ -659,9 +696,10 @@ def convexity_report(
     data = raw if holdout is None else holdout
     a = alpha / len(obs) if (familywise and obs) else alpha
     certs = [
-        certify_obstruction(data, den, o.word, relations, false_positive, dropout, a, block, max_ratio) for o in obs
+        certify_obstruction(data, den, o.word, relations, false_positive, dropout, a, block, max_ratio, resolution)
+        for o in obs
     ]
-    return ConvexityReport(den, obs, certs)
+    return ConvexityReport(den, obs, certs, list(relations))
 
 
 def split_bins(B: np.ndarray, fraction: float = 0.5, gap: int = 0, labels=None) -> tuple[NeuralCode, NeuralCode]:
@@ -822,3 +860,164 @@ def required_bins(q, keep, m0: float, alpha: float, beta: float, k: int, block: 
         else:
             lo = mid
     return hi
+
+
+# ------------------------------------------------ cross-fitted reference bins
+
+
+def cross_fitted_reference(
+    active,
+    positions,
+    edges,
+    train,
+    fraction: float = 0.5,
+    outside_fraction: float = 0.1,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Reference (in-field) and outside bins for :func:`noise_rate_bounds`, from fields fitted on other bins.
+
+    Each cell's *activity map* (share of bins at each position in which it is
+    on, as in :func:`neurocodes.pipeline.activity_reference`) is computed on
+    the ``train`` bins only.  Its field is where the map reaches ``fraction``
+    of its peak, and its clearly-outside region is where the map is below
+    ``outside_fraction`` of its peak.  The returned masks mark the *other*
+    bins (``~train``) by position.
+
+    Because the fields do not depend on the activity of the marked bins, the
+    rate bounds are valid even though the fields are estimates: a marked bin
+    that is really outside the field can only raise the dropout estimate
+    (it is on with probability eps <= 1 - delta), and similarly for the
+    outside bins (margin note, Proposition F').  Marking bins with fields
+    fitted on the same activity is not valid (check M9).
+    """
+    from .pipeline import field_reference
+
+    A = np.asarray(active, dtype=bool)
+    pos = np.asarray(positions, dtype=float)
+    train = np.asarray(train, dtype=bool)
+    if train.shape != (len(A),):
+        raise ValueError("train must be a boolean mask over bins")
+    pos2 = pos[:, None] if pos.ndim == 1 else pos
+    ok = train & ~np.isnan(pos2).any(axis=1)
+    shape = tuple(len(e) - 1 for e in edges)
+    occ, _ = np.histogramdd(pos2[ok], bins=edges)
+    maps = []
+    for j in range(A.shape[1]):
+        on, _ = np.histogramdd(pos2[ok], bins=edges, weights=A[ok, j].astype(float))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            maps.append(np.where(occ > 0, on / np.maximum(occ, 1), np.nan))
+    maps = np.array(maps).reshape(A.shape[1], *shape)
+    flat = maps.reshape(len(maps), -1)
+    peak = np.nanmax(np.where(np.isnan(flat), -np.inf, flat), axis=1)
+    peak = np.where(np.isfinite(peak), peak, 0.0).reshape(-1, *([1] * len(shape)))
+    visited = ~np.isnan(maps)
+    inside = visited & (np.nan_to_num(maps) >= fraction * peak) & (peak > 0)
+    out = visited & (np.nan_to_num(maps) < outside_fraction * peak) & (peak > 0)
+    ref = field_reference(inside, edges, pos) & ~train[:, None]
+    away = field_reference(out, edges, pos) & ~train[:, None]
+    return ref, away
+
+
+# ------------------------------------------------------------ end to end
+
+
+def certify_convexity(
+    active,
+    positions=None,
+    edges=None,
+    fraction: float = 0.5,
+    gap: int | None = None,
+    max_degree: int = 3,
+    max_ratio: float = 0.3,
+    alpha_relations: float = 1e-3,
+    method: str = "thinned",
+    alpha: float = 0.05,
+    rate_alpha: float = 0.05,
+    rate_block: int = 1,
+    false_positive=None,
+    dropout=None,
+    segments=None,
+    observed_only: bool = True,
+    max_words: int = 200_000,
+    resolution: float | str | None = "auto",
+    bin_size: float = 0.05,
+    smoothing: float = 0.2,
+) -> ConvexityReport:
+    """Split, find calibrated relations, denoise, and certify every local obstruction.
+
+    1. The first ``fraction`` of the bins (time order) is the *selection* part,
+       the rest after ``gap`` bins the *holdout* (Section 4.1).  ``gap``
+       defaults to the largest autocorrelation time on the selection part.
+    2. Relations come from :func:`neurocodes.calibrated.relation_tests` on the
+       selection part with ``method`` (default ``"thinned"``, W1).
+    3. Per-cell episode lengths (:func:`neurocodes.calibrated.autocorrelation_times`
+       on the selection part) set ``block`` for each bound on the holdout
+       (Section 4.4).
+    4. Noise-rate bounds: ``false_positive`` / ``dropout`` if given (assumed
+       upper bounds); otherwise, when ``positions`` and ``edges`` are given,
+       :func:`noise_rate_bounds` on holdout bins marked by
+       :func:`cross_fitted_reference` with fields fitted on the selection part
+       (Proposition F'); otherwise zero (the noise-free reading).
+       ``rate_block`` is 1 by default: under M1 the noise is independent
+       across bins *given the stimulus*, so the trajectory's autocorrelation
+       does not matter for these bounds.  With dropout shared within laps
+       (W2, Theorem D3) set it to the number of bins per field pass.
+    5. :func:`convexity_report` with ``holdout`` and family-wise ``alpha``.
+       ``resolution="auto"`` (with 1-D ``positions``) sets m0 by
+       :func:`resolution_mass` at :func:`resolution_length` (``bin_size``,
+       ``smoothing`` in seconds), and verdicts compare ``m_bar`` with it.
+
+    The certificates then hold together with probability at least
+    ``1 - alpha - rate_alpha`` (or ``1 - alpha`` with assumed rates), under
+    the hypotheses of the margin note.  ``observed_only`` keeps the denoised
+    code to observed words, which is needed beyond a few neurons.
+    """
+    from .calibrated import autocorrelation_times, relation_tests
+
+    A = np.asarray(active, dtype=bool)
+    T, n = A.shape
+    cut = int(round(fraction * T))
+    sel_A = A[:cut]
+    tau = autocorrelation_times(sel_A)
+    if gap is None:
+        gap = int(tau.max())
+    if not 0 < cut < T - gap:
+        raise ValueError("both parts must be nonempty")
+    hold_A = A[cut + gap :]
+    seg = None if segments is None else np.asarray(segments)[:cut]
+    rel = relation_tests(
+        sel_A, max_degree=max_degree, max_ratio=max_ratio, alpha=alpha_relations, method=method, segments=seg
+    )
+    sel, hold = NeuralCode.from_binary_matrix(sel_A), NeuralCode.from_binary_matrix(hold_A)
+    sel.n = hold.n = n
+    if false_positive is not None or dropout is not None:
+        eps = np.zeros(n) if false_positive is None else _per_cell(false_positive, n)
+        dlt = np.zeros(n) if dropout is None else _per_cell(dropout, n)
+    elif positions is not None and edges is not None:
+        train = np.zeros(T, dtype=bool)
+        train[:cut] = True
+        ref, away = cross_fitted_reference(A, positions, edges, train)
+        keep = slice(cut + gap, T)
+        eps, dlt = noise_rate_bounds(hold_A, ref[keep], away[keep], alpha=rate_alpha, block=rate_block)
+    else:
+        eps, dlt = np.zeros(n), np.zeros(n)
+    m0 = None
+    if resolution == "auto":
+        if positions is not None and np.ndim(positions) == 1:
+            m0 = resolution_mass(positions, resolution_length(positions, bin_size, smoothing))
+    elif resolution is not None:
+        m0 = float(resolution)
+    rep = convexity_report(
+        sel,
+        rel,
+        eps,
+        dlt,
+        alpha,
+        tau,
+        max_ratio,
+        observed_only=observed_only,
+        max_words=max_words,
+        holdout=hold,
+        resolution=m0,
+    )
+    rep.false_positive, rep.dropout, rep.block = eps, dlt, tau
+    return rep

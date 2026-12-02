@@ -9,8 +9,10 @@ from neurocodes.convexity import (
     binomial_lower,
     binomial_upper,
     certification_failure_bound,
+    certify_convexity,
     certify_obstruction,
     convexity_report,
+    cross_fitted_reference,
     denoised_code,
     facet_intersections,
     facets,
@@ -270,3 +272,59 @@ def test_familywise_alpha_split():
     assert J >= 2
     assert all(c.alpha == pytest.approx(0.05 / J) for c in fam.certificates)
     assert all(c.alpha == 0.05 for c in each.certificates)
+
+
+def test_per_cell_block_and_resolution_verdict():
+    code = _split_code(100_000, np.random.default_rng(12))
+    den = {F(), F({1}), F({0, 1}), F({0, 2}), F({2})}
+    one = certify_obstruction(code, den, F({0}), block=1)
+    per = certify_obstruction(code, den, F({0}), block=np.array([1, 10, 1]))
+    assert per.m_bar > one.m_bar  # the star's longest episode (10) sets the block
+    with pytest.raises(ValueError):
+        certify_obstruction(code, den, F({0}), block=np.array([1, 0, 1]))
+    assert certify_obstruction(code, den, F({0}), resolution=1e-6).verdict == "inconclusive"
+    assert certify_obstruction(code, den, F({0}), resolution=0.01).verdict == "certified"
+
+
+def test_calibrated_relations_are_reported():
+    from neurocodes.calibrated import relation_tests
+
+    rng = np.random.default_rng(13)
+    xs = rng.uniform(-1, 4, 60_000)
+    ind = np.column_stack(
+        [((0 < xs) & (xs < 1)) | ((2 < xs) & (xs < 3)), (-0.5 < xs) & (xs < 1), (2 < xs) & (xs < 3.5)]
+    )
+    rel = relation_tests(ind, max_degree=3, method="thinned", spacing=1)
+    code = NeuralCode.from_binary_matrix(ind)
+    rep = convexity_report(code, rel, max_ratio=0.3)
+    cert = rep.certificates[0]
+    assert cert.word == F({0})
+    assert [r.relation.pm for r in cert.removed_by] == [PseudoMonomial({0}, {1, 2})]
+    assert cert.removed_by[0].kappa_hat == 0
+
+
+def test_cross_fitted_reference_masks_only_other_bins():
+    pos = np.tile(np.linspace(0, 1, 100), 4)
+    act = np.zeros((400, 1), dtype=bool)
+    act[:, 0] = (pos > 0.4) & (pos < 0.6)
+    train = np.arange(400) < 200
+    ref, away = cross_fitted_reference(act, pos, [np.linspace(0, 1, 21)], train)
+    assert not ref[train].any() and not away[train].any()
+    inside = (pos > 0.42) & (pos < 0.58) & ~train
+    assert ref[inside, 0].all()
+    assert not (ref[:, 0] & away[:, 0]).any()
+    with pytest.raises(ValueError):
+        cross_fitted_reference(act, pos, [np.linspace(0, 1, 21)], train[:10])
+
+
+def test_certify_convexity_end_to_end():
+    step = 0.25 * 0.05
+    pos = np.concatenate([np.arange(0, 2, step) if k % 2 == 0 else np.arange(2, 0, -step) for k in range(300)])
+    fields = [[(0.4, 0.6), (1.4, 1.6)], [(0.3, 0.65)], [(1.35, 1.7)]]
+    act = np.column_stack([np.any([(a < pos) & (pos < b) for a, b in f], axis=0) for f in fields])
+    rep = certify_convexity(act, pos, [np.linspace(0, 2, 81)])
+    assert rep.block is not None and rep.dropout is not None
+    cert = [c for c in rep.certificates if c.word == F({0})][0]
+    assert cert.verdict == "certified" and cert.resolution == pytest.approx(0.047, abs=0.01)
+    with pytest.raises(ValueError):
+        certify_convexity(act[:50], fraction=0.5, gap=100)

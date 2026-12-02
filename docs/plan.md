@@ -77,7 +77,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: rounds 1–2 merged (PRs #5, #11); round 3 (estimated noise rates, resolution and power, many obstructions) in PR #18. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
+*Status: rounds 1–3 merged (PRs #5, #11, #18); round 4 (W1's calibrated tests and per-cell episode lengths, cross-fitted reference bins, end-to-end `certify_convexity`) in the W4 round-4 PR. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
@@ -87,9 +87,10 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Estimated noise rates from inside/outside-field bins (Proposition F, `noise_rate_bounds`; uses W2's reference-bin idea).
 - [x] Resolution m₀ (`resolution_mass`, `resolution_length`) and power / sample size with a noise floor (Proposition G, `required_bins`).
 - [x] Family-wise control across obstructions (Proposition H, default in `convexity_report`).
-- [ ] Rate bounds from activity-selected reference bins (W2's default) with a valid correction.
-- [ ] Use W1's calibrated counts instead of `block` inside the confidence bounds.
-- [ ] Independent (human) review of the margin note's proofs. **Outputs to:** W6 (run on DANDI 000044 with a holdout split and report each session's noise floor), W8 (denoised code for open-field data).
+- [x] Rate bounds with activity-picked reference bins: valid by cross-fitting (Proposition F′, `cross_fitted_reference`); same-data marking biases dropout down by about 25% in check M9.
+- [x] W1's calibration: relations from `relation_tests(method="thinned")`, per-cell episode lengths from `autocorrelation_times` on the selection half (Proposition I); `certify_convexity` runs the whole chain.
+- [ ] Spurious co-firing words in the observed-only denoised code (margin note, Section 9.5).
+- [ ] Independent (human) review of the margin note's proofs. **Outputs to:** W6 (run `certify_convexity` on DANDI 000044 and report each session's noise floor), W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 
