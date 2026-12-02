@@ -106,12 +106,15 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W7. Taste (DANDI 002009) and Boolean-matrix structure (OP8)
 
-*Status: not started.* Data analysis and math. See [next-sense-taste.md](next-sense-taste.md).
+*Status: first results in (provisional); math ongoing.* Data analysis and math. See [next-sense-taste.md](next-sense-taste.md), [results-taste.md](results-taste.md), [theory/taste-boolean-structure.md](theory/taste-boolean-structure.md).
 
-- [ ] Loader for trial-aligned calcium activity and tastant labels.
-- [ ] Taste fields (responsive tastes per neuron) from trial-averaged responses with a permutation test; the truth code.
-- [ ] Neurons × tastes Boolean matrix by epoch (early 0–0.5 s, late 0.5–2 s) and by LC stimulation; OP8: consecutive-ones order (palatability axis) and Boolean rank, with statistical versions.
-- [ ] Single-trial codes and relation recovery against the truth code. **Inputs:** W1's calibrated test (use it once merged; until then report results as provisional), W2's dropout-aware containment test (trials make dropout directly estimable), W3's threshold sweep.
+- [x] Loader for trial-aligned calcium activity and tastant labels (`neurocodes.data.taste`); all 26 palatability sessions analysed.
+- [x] Taste fields from trial-averaged responses (exact sign-flip test, BH-FDR); the truth code and its relations read off M (P1).
+- [x] Neurons × tastes matrices by epoch (nominal and calcium-shifted) and by LC stimulation; OP8: interval orders with exact and best-order nulls (P3–P4, P6), Boolean rank, rank profile and statistical rank (P5, P7). Finding: a strong order NaCl–sucrose–citric–quinine (not the palatability order); rank-2 split {sucrose} vs the rest in the late epoch.
+- [x] Single-trial codes and relation recovery (provisional, plain Poisson test).
+- [x] W2's dropout-aware containment test (merged) on taste, with cross-fitted reference fields (`containment_recovery`): Type-2 recovery ~50× the plain test at the same precision (84%).
+- [ ] Switch to W1's calibrated test (PR #10) when merged; W3 threshold sweep for the activity threshold.
+- [ ] OP8 next: entry error rates for log-odds weights and τ; a dependence-preserving null for pooled tests; mixture and concentration sessions (interval fields on a known 1-D axis).
 
 ## W8. Embedding dimension from noisy codes (OP7)
 
