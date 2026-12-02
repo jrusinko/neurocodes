@@ -33,10 +33,17 @@ import numpy as np
 from neurocodes import NeuralCode
 from neurocodes.algebra import pairwise_type1
 from neurocodes.binarize import bin_centers, interval_bins, sample_at
+from neurocodes.calibrated import autocorrelation_times
 from neurocodes.compare import circular_shift, empirical_p
 from neurocodes.data.dandi import list_assets
 from neurocodes.data.nwb import load_session
-from neurocodes.interval import analyze_code_intervals, helly_test, is_interval_code, order_agreement
+from neurocodes.interval import (
+    analyze_code_intervals,
+    helly_test,
+    helly_test_thinned,
+    is_interval_code,
+    order_agreement,
+)
 from neurocodes.pipeline import analyze_place_cells, spike_code
 
 DANDISET = "000044"
@@ -86,7 +93,7 @@ def stats(code: NeuralCode, truth: NeuralCode, field_pos: np.ndarray) -> dict:
 HELLY = dict(false_positive=0.01, dropout=0.5, alpha=0.05)
 
 
-def helly_stats(code: NeuralCode, truth: NeuralCode) -> dict:
+def helly_stats(code: NeuralCode, truth: NeuralCode, active: np.ndarray) -> dict:
     """Helly-type 1-D test (Theorem H): rejected triples, and whether the measured fields agree."""
 
     def non1d(t):
@@ -102,6 +109,10 @@ def helly_stats(code: NeuralCode, truth: NeuralCode) -> dict:
             out["helly_candidates"] = len(h)
             out["helly_fields_non1d_base"] = float(np.mean([non1d(t) for t in h])) if h else float("nan")
             out["helly_examples"] = [t.describe(code.labels) for t in sorted(rej, key=lambda t: -t.margin)[:5]]
+    # W1's thinning: each triple on every s-th bin, s = largest autocorrelation time of its cells
+    th = helly_test_thinned(active, **HELLY)
+    out["helly_rejected_thinned"] = sum(t.rejects for t in th)
+    out["autocorr_time_median"] = float(np.median(autocorrelation_times(active)))
     return out
 
 
@@ -156,6 +167,10 @@ def run(asset_path, url, n_shuffles):
         bins = interval_bins(laps, r.params["bin_size"])
         pos = sample_at(t, x, bin_centers(bins))
         pos_ok = ~np.isnan(pos)
+        _, _, act = spike_code(
+            spikes, laps, r.params["bin_size"], r.params["smooth_sigma"], r.params["active_fraction"]
+        )
+        active_cells = act[pos_ok][:, cells]
         null = [
             stats(c, r.truth_code, field_pos)
             for c in shuffled_codes([spikes[i] for i in cells], laps, pos_ok, r.params, n_shuffles)
@@ -170,7 +185,7 @@ def run(asset_path, url, n_shuffles):
             raw_code_is_interval=is_interval_code(r.code),
             scf_type1_recall=r.comparison.as_dict().get("type1_recall", float("nan")),
             **obs,
-            **helly_stats(r.code, r.truth_code),
+            **helly_stats(r.code, r.truth_code, active_cells),
         )
         for k in (
             "order_rho",
@@ -199,7 +214,8 @@ def run(asset_path, url, n_shuffles):
             f"type-1 P/R {r_['type1_precision']:.2f}/{r_['type1_recall']:.2f} "
             f"(null {r_['null_type1_precision']:.2f}/{r_['null_type1_recall']:.2f}; "
             f"SCF R {r_['scf_type1_recall']:.2f}) | Helly rejections b1/b5/b20 "
-            f"{r_['helly_rejected_b1']}/{r_['helly_rejected_b5']}/{r_['helly_rejected_b20']} of "
+            f"{r_['helly_rejected_b1']}/{r_['helly_rejected_b5']}/{r_['helly_rejected_b20']}, thinned "
+            f"{r_['helly_rejected_thinned']} of "
             f"{r_['helly_candidates']} (fields non-1-D: {r_['helly_rejected_fields_non1d_b1']:.2f}, "
             f"base {r_['helly_fields_non1d_base']:.2f}) [{time.time() - t0:.0f}s]",
             flush=True,

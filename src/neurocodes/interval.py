@@ -894,3 +894,40 @@ def helly_test(
                     )
                 )
     return out
+
+
+def helly_test_thinned(
+    active: np.ndarray,
+    false_positive=0.0,
+    dropout=0.0,
+    alpha: float = 0.05,
+    spacing: int | None = None,
+    rho0: float = 0.1,
+    offset: int = 0,
+) -> list[HellyTriple]:
+    """:func:`helly_test` on time-ordered activity, thinned to (nearly) independent bins.
+
+    Following W1 (``neurocodes.calibrated``, Theorem 11 of
+    ``docs/theory/calibration.md``), each triple is tested on every
+    ``s``-th bin, where ``s`` is ``spacing`` or, by default, the largest
+    autocorrelation time (lag where autocorrelation falls to ``rho0``) of
+    its three cells.  For stationary (s-1)-dependent activity the kept bins
+    are independent and the level-``alpha`` guarantee of :func:`helly_test`
+    applies.  (A data-chosen spacing is not covered by that theorem; W1
+    checks it numerically.)  Counts in the result refer to the kept bins.
+    """
+    from .calibrated import autocorrelation_times
+
+    A = np.asarray(active, dtype=bool)
+    n = A.shape[1]
+    tau = np.full(n, spacing) if spacing is not None else autocorrelation_times(A, rho0=rho0)
+    out = []
+    for s in sorted(set(int(x) for x in tau)):
+        kept = helly_test(
+            NeuralCode.from_binary_matrix(A[offset :: max(1, s)]),
+            false_positive=false_positive,
+            dropout=dropout,
+            alpha=alpha,
+        )
+        out += [t for t in kept if int(max(tau[list(t.cells)])) == s]
+    return sorted(out, key=lambda t: t.cells)
