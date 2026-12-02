@@ -142,3 +142,18 @@ def test_baseline_validation():
     code = NeuralCode.from_binary_matrix(np.eye(3, dtype=bool))
     with pytest.raises(ValueError):
         estimate_complex(code, baseline="nope")
+
+
+def test_calibrated_holdout_confirms_cycle_and_rejects_independent_cells():
+    ind = _ring_of_intervals()
+    rng = np.random.default_rng(4)
+    x = rng.integers(0, ind.shape[0], 40000)
+    s = ind[x] * 0.9 + (1 - ind[x]) * 0.01
+    B = rng.random(s.shape) < s
+    search, hold = split_code(B, 0.5, gap=10, holdout_matrix=True)
+    assert isinstance(hold, np.ndarray)
+    assert dimension_lower_bound(search, (0.3,), holdout=hold, holdout_alpha=0.05)[0].bound == 2
+    # independent cells: nothing to confirm
+    C = rng.random((20000, 5)) < 0.2
+    search, hold = split_code(C, 0.5, holdout_matrix=True)
+    assert dimension_lower_bound(search, (0.3,), holdout=hold, holdout_alpha=0.05)[0].bound == 0

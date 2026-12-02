@@ -533,6 +533,40 @@ def verify_witness(w: Witness, holdout: NeuralCode, max_ratio: float, alpha: flo
     return all(classify_set(holdout, s, max_ratio, alpha, baseline) == want for s, want in witness_tests(w))
 
 
+def verify_witness_calibrated(
+    w: Witness, B: np.ndarray, max_ratio: float, alpha: float, spacing: int, rng=None
+) -> bool:
+    """Held-out confirmation whose tests stay valid for autocorrelated, stationary activity.
+
+    ``B`` is the held-out (bins x neurons) 0/1 matrix.  Faces are tested with
+    the face test of :func:`classify_set` on bins thinned to every
+    ``spacing``-th one (valid for (spacing-1)-dependent activity, calibration
+    note Theorem 11).  Non-faces need ``O <= r Ê`` on all bins and a
+    circular-shift p-value (:func:`neurocodes.calibrated.shift_p`, the null
+    "the cells fire independently", exact under rotation invariance,
+    Theorem 12) of at most ``alpha``: W1's acceptance rule.
+    """
+    from .calibrated import shift_p
+
+    B = np.asarray(B).astype(bool)
+    thin = NeuralCode.from_binary_matrix(B[::spacing])
+    full = NeuralCode.from_binary_matrix(B)
+    for sg, want in witness_tests(w):
+        if want == "face":
+            if classify_set(thin, sg, max_ratio, alpha) != "face":
+                return False
+        else:
+            o = _count(full, frozenset(sg))
+            T = full.total
+            p = {i: _count(full, frozenset([i])) / T for i in sg}
+            e = sum(p[i] * _count(full, frozenset(sg) - {i}) for i in sg) / len(sg)
+            if not (e > 0 and o <= max_ratio * e):
+                return False
+            if shift_p(B, sorted(sg), [], rng=rng) > alpha:
+                return False
+    return True
+
+
 @dataclass
 class DimensionReport:
     max_ratio: float
@@ -561,8 +595,10 @@ def dimension_lower_bound(
     leray: bool = False,
     cap: int | None = 4,
     max_link_of: int | None = 3,
-    holdout: NeuralCode | None = None,
+    holdout: NeuralCode | np.ndarray | None = None,
     max_verify: int = 20,
+    holdout_alpha: float | None = None,
+    holdout_spacing: int | None = None,
 ) -> list[DimensionReport]:
     """Lower bounds on the embedding dimension of convex receptive fields, for several thresholds ``r``.
 
@@ -587,18 +623,33 @@ def dimension_lower_bound(
     at level ``alpha / (number of tests at that level)``, and only confirmed
     witnesses count.  This removes the selection bias of searching many
     candidate witnesses on the same data; with independent bins, a false
-    witness at a given level survives with probability at most ``alpha``.
+    witness at a given level survives with probability at most ``alpha``
+    (``holdout_alpha`` if given).
+
+    ``holdout`` may instead be the held-out (bins x neurons) 0/1 matrix (in the
+    column order of ``code``).  Witnesses are then confirmed with tests that
+    stay valid for autocorrelated activity (:func:`verify_witness_calibrated`):
+    thinned face tests with spacing ``holdout_spacing`` (default: the median
+    autocorrelation time of the cells) and circular-shift tests for non-faces.
     """
     out = []
     for r in max_ratios:
         est = estimate_complex(code, r, alpha, max_size, True, min_rate, baseline)
         wit = est.witnesses(max_cycle=max_cycle)
+        if holdout is not None and not isinstance(holdout, NeuralCode):
+            from .calibrated import autocorrelation_times
+
+            spacing = holdout_spacing or max(1, int(np.median(autocorrelation_times(np.asarray(holdout, float)))))
         if holdout is not None:
             confirmed = []
             for b in sorted({w.bound for w in wit}, reverse=True):
                 level = sorted((w for w in wit if w.bound == b), key=lambda w: -_evidence(est, w, r))[:max_verify]
                 n_tests = max(1, sum(len(witness_tests(w)) for w in level))  # Bonferroni within the level
-                confirmed += [w for w in level if verify_witness(w, holdout, r, alpha / n_tests, baseline)]
+                a_level = (alpha if holdout_alpha is None else holdout_alpha) / n_tests
+                if isinstance(holdout, NeuralCode):
+                    confirmed += [w for w in level if verify_witness(w, holdout, r, a_level, baseline)]
+                else:
+                    confirmed += [w for w in level if verify_witness_calibrated(w, holdout, r, a_level, spacing, rng=0)]
             wit = confirmed
         helly = max((w.bound for w in wit if w.kind == "empty simplex"), default=0)
         # a certified non-face pair is two disjoint fields: Δ[{i,j}] is two points, so L >= 1
@@ -628,8 +679,14 @@ def dimension_lower_bound(
 
 
 def split_code(
-    B: np.ndarray, fraction: float = 0.5, gap: int = 0, labels=None, block: int | None = None
-) -> tuple[NeuralCode, NeuralCode]:
+    B: np.ndarray,
+    fraction: float = 0.5,
+    gap: int = 0,
+    labels=None,
+    block: int | None = None,
+    spacing: int = 1,
+    holdout_matrix: bool = False,
+) -> tuple[NeuralCode, NeuralCode | np.ndarray]:
     """Split a (bins x neurons) 0/1 matrix in time into a search part and a holdout part.
 
     Without ``block``: the first ``fraction`` of the bins is for finding
@@ -638,17 +695,30 @@ def split_code(
     ``block`` bins alternate between the parts (the first ``gap`` bins of each
     block are dropped), which keeps slow drift of the fields out of the
     comparison.
+
+    ``spacing``: keep only every ``spacing``-th bin of the holdout part.  With
+    spacing beyond the cells' autocorrelation time
+    (:func:`neurocodes.calibrated.autocorrelation_times`), the holdout's Poisson
+    tests are valid for (spacing-1)-dependent activity (calibration note,
+    Theorems 10–11), at the cost of fewer bins.
+
+    ``holdout_matrix``: return the holdout part as a 0/1 matrix (for the
+    calibrated confirmation of :func:`dimension_lower_bound`) instead of a code.
     """
     B = np.asarray(B).astype(bool)
+    idx = np.arange(len(B))
     if block is None:
         cut = int(round(fraction * len(B)))
         if not 0 < cut < len(B) - gap:
             raise ValueError("both parts must be nonempty")
-        return NeuralCode.from_binary_matrix(B[:cut], labels), NeuralCode.from_binary_matrix(B[cut + gap :], labels)
-    idx = np.arange(len(B))
-    k, pos = idx // block, idx % block
-    keep = pos >= gap
-    a, b = keep & (k % 2 == 0), keep & (k % 2 == 1)
+        a = idx < cut
+        b = idx >= cut + gap
+        b &= (idx - (cut + gap)) % spacing == 0
+    else:
+        k, pos = idx // block, idx % block
+        keep = pos >= gap
+        a, b = keep & (k % 2 == 0), keep & (k % 2 == 1) & ((pos - gap) % spacing == 0)
     if not a.any() or not b.any():
         raise ValueError("both parts must be nonempty")
-    return NeuralCode.from_binary_matrix(B[a], labels), NeuralCode.from_binary_matrix(B[b], labels)
+    hold = B[b] if holdout_matrix else NeuralCode.from_binary_matrix(B[b], labels)
+    return NeuralCode.from_binary_matrix(B[a], labels), hold
