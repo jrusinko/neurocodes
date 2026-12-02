@@ -269,4 +269,40 @@ for laps in (20, 40):
     rows.append(f"{laps} laps: coverage {hits / reps:.2f} (nominal 0.90), mean band {np.mean(epss):.3f}")
 report("check9 bootstrap band", cover_ok, "; ".join(rows))
 
+# --- Check 10: Proposition 8 (containment across thresholds, dropout-corrected) -----------
+# Population quantities by integration: s_k(x; theta) = (1 - delta_k) * logistic(slope (lam_k(x) - theta)).
+Xc = np.linspace(0, 1, 6000)
+d_i, d_j, r10, slope10 = 0.3, 0.35, 0.3, 80.0
+viol = {"accept": 0, "reject": 0, "plain": 0}
+n_acc = n_rej = 0
+for c0 in (0.56, 0.64):  # U_0 inside U_1 at most thresholds / only at low thresholds
+    Vc = gaussians(Xc, [c0, 0.5], [0.05, 0.11])
+    for u in (0.04, 0.07, 0.1):
+        eta = 1 / (1 + math.exp(slope10 * u))
+        for th in np.linspace(0.08, 0.92, 85):
+            sig = 1 / (1 + np.exp(-slope10 * (Vc - th)))
+            si, sj = (1 - d_i) * sig[:, 0], (1 - d_j) * sig[:, 1]
+            R = Vc[:, 1] >= th + u  # reference region of cell j
+            if not R.any():
+                continue
+            dhat = np.mean(1 - sj[R])
+            pi_, pj = si.mean(), sj.mean()
+            den = pi_ * (1 - dhat - pj)
+            kt = np.mean(si * (1 - sj - dhat)) / den
+            plain = np.mean(si * (1 - sj)) / pi_ / (1 - pj)
+            g = np.max(np.minimum(Vc[:, 0] - th, th - Vc[:, 1]))
+            if g < -u:
+                n_acc += 1
+                viol["accept"] += not (kt <= eta * (1 + pi_) / den + 1e-12)
+            M = np.mean((Vc[:, 0] >= th + u) & (Vc[:, 1] <= th - u))
+            if M * (1 - d_i) * (1 - eta) * (1 - 2 * eta - d_j) > pi_ * (eta + r10 * (1 - dhat - pj)):
+                n_rej += 1
+                viol["reject"] += not (kt > r10)
+            viol["plain"] += not (plain >= d_j / (1 - pj) - 1e-12)
+report(
+    "check10 Proposition 8",
+    sum(viol.values()) == 0 and n_acc > 0 and n_rej > 0,
+    f"acceptance bound tested at {n_acc} (u, theta) pairs, rejection bound at {n_rej}; violations {viol}",
+)
+
 print("ALL PASS" if ok_all else "SOME CHECKS FAILED")
