@@ -137,6 +137,8 @@ $$q_{ijk}\ \ge\ (1-\delta_r)\big(q_{pq}-\varepsilon_p\,p_q-\varepsilon_q\,p_p\bi
 
 **What is gained over Theorem 5.** The condition is local (three cells, their pair co-firing against their false-positive rates) instead of global (every word against the rarest atom), and dropout of any size below 1 is allowed, including dropout that varies along the track. The price: one must supply upper bounds $\varepsilon,\delta$, and a $\delta$ that is too small makes the test anti-conservative. With W2's estimates (CA1 dropout 0.6–0.8) the factor $1-\delta$ is small, so more data per triple are needed.
 
+**Dependent bins.** `helly_test_thinned` applies W1's thinning: each triple is tested on every $s$-th bin, with $s$ the largest autocorrelation time of its cells. For stationary $(s-1)$-dependent activity the kept bins are i.i.d. (calibration note, Theorem 11), so Corollary H1 applies with `block = 1` on the kept bins. A data-chosen $s$ is not covered by that theorem (W1's open question 3). Power: with zero triple co-firing, rejection needs roughly $(1-\delta)\,k\gtrsim\ln(4/\alpha)$ plus a confidence margin, where $k$ is the number of kept bins with the pair co-firing; at $\delta=0.5$ and $\alpha=0.05$ that is about 15–20 independent pair co-firings.
+
 *Not covered:* dropout shared across cells on a lap (a lap-level gain) breaks conditional independence. When lap gains are positively correlated, firing of $p$ and $q$ makes $r$'s lap more likely to be "up", which should only raise $q_{ijk}$ (*Conjecture*: the test stays valid; compare W2's result D3a).
 
 *Checked numerically* (checks 6–8): with three identical intervals (the equality case of (H), the hardest null) and $\delta=0.5$, the rejection rate is far below α; for three arcs of a circle (pairwise overlapping, empty triple) the power is 1 at $\delta=0.3$ and 5,000 bins, and at $\delta=0.6$ with 20,000 bins; on simulated place cells on a track (30 cells, 30% lap dropout, 0.5 Hz noise; ≈ 6,000 triples, 3 seeds) there is no false rejection at any `block`, while in a simulated 2-D arena about 100 triples per session are rejected at `block = 1`.
@@ -147,7 +149,7 @@ See [`results-interval-codes.md`](../results-interval-codes.md). In short: the m
 
 ## 5. Next questions (W5 stays open)
 
-1. **Helly test, continued** (§3b gives the first version). Calibrate `block` for real CA1 bins (W1's episode counts), prove or refute the shared-dropout conjecture, and combine triples into a global test with better power than Bonferroni.
+1. **Helly test, continued** (§3b). The thinned version is calibrated (W1) but has no power on single CA1 sessions; pool laps across sessions (W6), combine the s residue classes without losing exactness (W1 open question 4), prove or refute the shared-dropout conjecture, and combine triples into a global test with better power than Bonferroni.
 2. **Consistency of the two-step estimator** (greedy order, nearest-word placement, interval fit) under dropout $\delta>\tfrac12$, with the likelihood scores.
 3. **Conjecture 10** (NP-hardness of $d_{\rm flip}$) and an approximation algorithm with a guarantee.
 4. **Circular and multi-field codes.** On the CA1 data some cells fire at both ends of the track; test whether circular codes or codes with "at most two intervals per neuron" fit better than interval codes, and what the PQ-/PC-tree analogue is for the latter.
