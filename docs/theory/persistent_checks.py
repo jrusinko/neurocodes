@@ -1,0 +1,215 @@
+"""Numerical checks for docs/theory/persistent-canonical-form.md.
+
+Run: python docs/theory/persistent_checks.py   (a few seconds)
+Each check prints PASS/FAIL with the numbers compared, and the script ends with ALL PASS.
+"""
+
+import math
+from itertools import combinations
+
+import numpy as np
+
+from neurocodes.algebra import PseudoMonomial, in_neural_ideal
+from neurocodes.binarize import smoothed_rates
+from neurocodes.code import NeuralCode
+from neurocodes.threshold import (
+    bottleneck_distance,
+    canonical_margin,
+    contains,
+    normalize_rates,
+    threshold_sweep,
+    type1_persistence,
+)
+
+rng = np.random.default_rng(0)
+ok_all = True
+
+
+def report(name, good, msg):
+    global ok_all
+    ok_all &= bool(good)
+    print(f"[{'PASS' if good else 'FAIL'}] {name}: {msg}")
+
+
+def gaussians(x, c, w):
+    V = np.exp(-0.5 * ((x[:, None] - np.asarray(c)) / np.asarray(w)) ** 2)
+    return V / V.max(axis=0)
+
+
+def subset(a, b, tol=1e-9):
+    return all(any(c - tol <= lo and hi <= d + tol for c, d in b) for lo, hi in a)
+
+
+# --- Check 1: Lemma 2 (sign of c_f decides canonical-form membership) ------------------
+n = 5
+x = np.linspace(0, 1, 300)
+mismatch = tested = 0
+cands = [
+    PseudoMonomial(s, t)
+    for d in range(1, 4)
+    for k in range(1, d + 1)
+    for s in combinations(range(n), k)
+    for t in combinations([j for j in range(n) if j not in s], d - k)
+]
+for rep in range(5):
+    V = gaussians(x, rng.uniform(0.1, 0.9, n), rng.uniform(0.04, 0.2, n))
+    thetas = rng.uniform(0.05, 1, 25)
+    margins = {pm: canonical_margin(V, pm, thetas) for pm in cands}
+    for k, th in enumerate(thetas):
+        code = NeuralCode.from_binary_matrix(V >= th)
+        J = {q for q in cands if in_neural_ideal(q, code)}
+        cf = {q for q in J if not any(d != q and d.divides(q) for d in J)}
+        for pm in cands:
+            c = margins[pm][k]
+            if abs(c) < 1e-12:
+                continue
+            tested += 1
+            mismatch += (c > 0) != (pm in cf)
+report("check1 Lemma 2", mismatch == 0, f"{tested} (relation, threshold) pairs, {mismatch} sign mismatches")
+
+# --- Check 2: Theorem 1 (stability of margins and the bracket) --------------------------
+worst_ratio, bracket_fail = 0.0, 0
+for rep in range(20):
+    V = gaussians(x, rng.uniform(0.1, 0.9, n), rng.uniform(0.04, 0.2, n))
+    W = normalize_rates(np.clip(V + rng.uniform(-0.04, 0.04, V.shape), 0, None))
+    eps = float(np.abs(W - V).max())
+    sw, sw2 = threshold_sweep(V, 3, 0.05), threshold_sweep(W, 3, 0.05)
+    grid = np.linspace(0.05, 1, 400)
+    for pm in {b.pm for b in sw.bars} | {b.pm for b in sw2.bars}:
+        d = np.max(np.abs(canonical_margin(V, pm, grid) - canonical_margin(W, pm, grid)))
+        worst_ratio = max(worst_ratio, d / eps)
+        new = sw2.relation(pm).canonical if sw2.relation(pm) else []
+        bracket_fail += not (subset(sw.robust(pm, eps), new) and subset(new, sw.robust(pm, -eps)))
+report(
+    "check2 Theorem 1",
+    worst_ratio <= 1 + 1e-9 and bracket_fail == 0,
+    f"max |c_f - c'_f| / eps = {worst_ratio:.3f} (bound 1); bracket failures {bracket_fail}",
+)
+
+# --- Check 3: Type-1 persistence stability (Known theorem, applied) ---------------------
+worst = 0.0
+for rep in range(20):
+    V = gaussians(x, rng.uniform(0.1, 0.9, 7), rng.uniform(0.04, 0.15, 7))
+    W = normalize_rates(np.clip(V + rng.uniform(-0.06, 0.06, V.shape), 0, None))
+    eps = float(np.abs(W - V).max())
+    d = bottleneck_distance(type1_persistence(V, 1, 0.05), type1_persistence(W, 1, 0.05))
+    worst = max(worst, d / eps)
+report("check3 Type-1 persistence", worst <= 1 + 1e-9, f"max bottleneck / eps = {worst:.3f} (bound 1)")
+
+# --- Check 4: Theorem 3 (time scale): smoothed rates along a trajectory ----------------
+# Back-and-forth runs at speed v on [0, 1.6]; Gaussian tuning; noise-free expected counts in
+# fine bins (5 ms), then the pipeline's Gaussian smoothing with width s (seconds), per lap.
+v, length, peak = 0.4, 1.6, 15.0
+c = np.array([0.3, 0.55, 0.8, 1.1, 1.3])
+w = np.array([0.08, 0.1, 0.07, 0.12, 0.09])
+Xgrid = np.linspace(0, length, 2001)
+V_X = gaussians(Xgrid, c, w)
+L = peak * math.exp(-0.5) / w  # Lipschitz constants of the rates (Hz per m)
+b, fine = 0.005, 1e-4
+k = int(round(b / fine))
+t_lap = np.arange(0, length / v, fine)
+pos, seg = [], []
+for lap in range(4):
+    xx = v * t_lap if lap % 2 == 0 else length - v * t_lap
+    nb = len(xx) // k
+    pos.append(xx[: nb * k].reshape(nb, k))
+    seg.append(np.full(nb, lap))
+pos, seg = np.vstack(pos), np.concatenate(seg)
+counts = (peak * np.exp(-0.5 * ((pos[..., None] - c) / w) ** 2)).sum(axis=1) * fine  # expected counts
+centre = pos.mean(axis=1)
+eta = v * b / 2  # bin centres are this dense on the track
+sw = threshold_sweep(V_X, 2, 0.05)
+th = np.linspace(0.06, 0.99, 200)
+rows, ok4 = [], True
+for s in [0.01, 0.02, 0.05, 0.1, 0.2, 0.3]:
+    raw = smoothed_rates(counts, b, s, seg)
+    Vh = normalize_rates(raw)
+    worst = max(np.max(np.abs(canonical_margin(Vh, bar.pm, th) - canonical_margin(V_X, bar.pm, th))) for bar in sw.bars)
+    # (c) first-order bound, with the edge-corrected kernel's first moment at most 2 (s sqrt(2/pi) + b/2)
+    delta = L * v * 2 * (s * math.sqrt(2 / math.pi) + b / 2)
+    crude = np.max((2 * delta + L * eta) / (peak - delta - L * eta)) + np.max(L / peak) * eta
+    crude = crude if np.all(peak - delta - L * eta > 0) else float("inf")
+    ok4 &= worst <= crude
+    # (a)+(d) interior bins: smoothing in time = widening each Gaussian field to sqrt(w^2 + (v s)^2)
+    tsec = np.concatenate([np.arange((seg == g).sum()) for g in np.unique(seg)]) * b
+    far = (tsec > 3 * s + b) & (tsec < length / v - 3 * s - b)
+    w2 = np.sqrt(w**2 + (v * s) ** 2)  # convolution of two Gaussians (unnormalised rates)
+    wide = peak * (w / w2) * np.exp(-0.5 * ((centre[far, None] - c) / w2) ** 2)
+    err = float(np.max(np.abs(raw[far] - wide)) / peak)
+    ok4 &= err < 0.01
+    rows.append(f"s={s}: max|c_h - c| = {worst:.3f} (first-order bound {crude:.2f}); interior widening identity error / peak {err:.4f}")
+report("check4 Theorem 3", ok4, "\n      " + "\n      ".join(rows))
+
+# --- Check 5: Proposition 4 (plug-in max from spikes is inconsistent) -------------------
+# Two cells with far-apart fields (theta* ~ 0); Poisson spikes; plug-in max over time bins.
+c2, w2 = np.array([0.4, 1.2]), np.array([0.08, 0.08])
+theta_true = float(gaussians(Xgrid, c2, w2).min(axis=1).max())
+b, sig = 0.05, 0.2
+plug = {}
+for laps in [10, 40, 160]:
+    vals = []
+    for rep in range(5):
+        pos, seg = [], []
+        tt = np.arange(0, length / v, b)
+        for lap in range(laps):
+            pos.append(v * tt if lap % 2 == 0 else length - v * tt)
+            seg.append(np.full(len(tt), lap))
+        pos, seg = np.concatenate(pos), np.concatenate(seg)
+        lam = peak * np.exp(-0.5 * ((pos[:, None] - c2) / w2) ** 2) + 0.5  # 0.5 Hz background
+        counts = rng.poisson(lam * b)
+        r = normalize_rates(smoothed_rates(counts, b, sig, seg))
+        vals.append(r.min(axis=1).max())
+    plug[laps] = float(np.mean(vals))
+good5 = plug[160] > plug[10] and plug[160] > theta_true + 0.1
+report(
+    "check5 Proposition 4",
+    good5,
+    f"true theta* = {theta_true:.3f}; plug-in max at 10/40/160 laps = "
+    + ", ".join(f"{plug[k]:.3f}" for k in (10, 40, 160)),
+)
+
+# --- Check 6: Proposition 5 (Type-1 bracket under a boundary-layer noise model) ---------
+# s_i(x; theta) = logistic(k (lam_i(x) - theta)); population kappa by integration.
+Xd = np.linspace(0, 1, 4000)
+c3, w3 = np.array([0.4, 0.6]), np.array([0.08, 0.1])
+Vd = gaussians(Xd, c3, w3)
+mn = Vd.min(axis=1)
+tstar = float(mn.max())
+r_ratio, slope, fails = 0.3, 60.0, 0
+for u in [0.05, 0.08, 0.12]:
+    eta = 1 / (1 + math.exp(slope * u))  # s <= eta when lam <= theta - u, s >= 1 - eta when lam >= theta + u
+    for th in np.linspace(0.05, 0.95, 91):
+        s = 1 / (1 + np.exp(-slope * (Vd - th)))
+        q = np.mean(s[:, 0] * s[:, 1])
+        p = s.mean(axis=0)
+        kap = q / np.prod(p)
+        if th >= tstar + u and eta < r_ratio * np.prod(p):
+            fails += not (kap < r_ratio)
+        lhs = np.mean(mn >= th + u) * (1 - eta) ** 2
+        rhs = r_ratio * np.prod([np.mean(Vd[:, i] > th - u) + eta for i in range(2)])
+        if lhs > rhs:
+            fails += not (kap > r_ratio)
+report("check6 Proposition 5", fails == 0, f"theta* = {tstar:.3f}; bracket violations: {fails}")
+
+# --- Check 7: Proposition 6 (rate-map sup-norm bound) -----------------------------------
+G, ncell, beta = 32, 5, 0.05
+centers = np.linspace(0, 1.6, G + 1)[:-1] + 0.025
+lam_bar = peak * gaussians(centers, c, w)  # occupancy-averaged rates per bin (Hz)
+cover = 0
+for occ in [5.0, 20.0, 80.0]:
+    ell = math.log(2 * ncell * G / beta)
+    delta = 2 * ell / (3 * occ) + math.sqrt(2 * ell * peak / occ)
+    bound = 2 * delta / (peak - delta) if delta < peak else float("inf")
+    hits = 0
+    for rep in range(200):
+        N = rng.poisson(lam_bar * occ)
+        est = normalize_rates(N / occ)
+        hits += np.max(np.abs(est - lam_bar / lam_bar.max(axis=0))) <= bound
+    cover = hits / 200
+    report(
+        f"check7 Proposition 6 (occupancy {occ:.0f} s/bin)",
+        cover >= 1 - beta,
+        f"bound eps_T = {bound:.3f}; held in {cover:.3f} of 200 runs (need >= {1 - beta})",
+    )
+
+print("ALL PASS" if ok_all else "SOME CHECKS FAILED")

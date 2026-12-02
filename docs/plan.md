@@ -1,37 +1,116 @@
-# Project to-do
+# Project plan
 
-*Updated 1 December 2026 after the theory review ([research update](research-update-2026-12.md)). Items are in order. The theorem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md).*
+*Updated 1 December 2026. The project now runs as parallel **workstreams**. Each pairs software with the mathematics behind it, and math results feed straight into the software and the taste analysis. Theorem and problem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md) (T1–T9) and the open problems in the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project) (OP1–OP10).*
+
+## How the workstreams fit together
+
+```
+W1 Calibrated tests ──────────┬──> W6 CA1 predictions (final numbers)
+  (OP1, OP10, T9)             ├──> W7 Taste: single-trial relations
+W2 Dropout-aware containment ─┤
+  (OP2, OP3, T3)              │
+W3 Threshold sweep / persistence (OP5, T8) ──> W6, W7
+W4 Certified obstructions (OP4, T4, P6–P7) ──> W5, W8
+W5 Noisy interval codes on the track (OP6) ──> W6
+W8 Embedding dimension, open field (OP7)
+W9 Stability of homological invariants (OP9)   [pure math, lower priority]
+W7 Taste: loader, taste fields, Boolean-matrix analysis (OP8) starts now;
+   its single-trial relation tests switch to W1's calibrated test when W1 lands.
+```
+
+All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipeline and re-runs its numbers as W1–W3 land.
+
+## Rules for every workstream
+
+- **Deliverables.** Code lands as a PR into `main` with tests. Math lands as a note in `docs/theory/` with the same status labels as the theory notes (*Proved here*, *Known*, *Checked numerically*, *Conjecture*), plus checks added to `docs/theory/checks.py` or its own script run by CI.
+- **Integration.** When a math result changes what the software should do, the same workstream makes that change (or opens an issue for the owning workstream if the code belongs elsewhere). Results that matter for taste are listed under W7's "inputs".
+- **Plan edits.** Each workstream edits only its own section below: its status line and checkboxes. New open problems go into the research update's open-problem list.
+- **Ongoing.** Math workstreams do not close when a first result lands. They stay open with the next question listed, until the problem is settled or parked by Joe.
 
 ## Done
 
 - [x] Pure-Python package: codes with counts, neural ideal, canonical form, RF relations (PR #1).
 - [x] Noise handling: lap-restricted bins, 30%-of-peak activity, statistical canonical form (PR #1).
 - [x] Place-cell validation on DANDI 000044 and simulations, with circular-shift null (PR #1).
-- [x] Theory: consistency, noise thresholds by relation type, thresholding, dependent bins, convexity under denoising (Theorems 1–9).
-- [x] Literature review 2022–2026 and open-problem list.
+- [x] Theory T1–T9, literature review 2022–2026, open-problem list (PRs #2–#3).
+- [x] Docstring fixes for `scan_relations` and `detectable`; theory checks run in CI (PR #3).
 
-## Next: fix and extend the statistics (before taste)
+## W1. Calibrated relation tests (OP1, OP10, T9)
 
-1. **Calibrate relation p-values for autocorrelated bins** (Theorem 9). Options, simplest first: count violation *episodes* instead of bins; thin bins to a spacing beyond the autocorrelation time; per-relation circular-shift p-values. Re-run check 2 of `docs/theory/checks.py` as the regression test (target: false-acceptance share ≈ α at 20-bin episodes).
-2. **Report per relation:** κ̂ = O/Ê, the effective number of independent episodes, and whether κ̂ is within a factor of 2 of `max_ratio` (fragile).
-3. **Dropout-aware Type-2 test** (Theorem 3c, open problem 2): estimate each cell's dropout δ̂_j from passes through its field (laps) or trials, then test P(j off | i on) against δ̂_j.
-4. **Threshold sweep** (Theorem 8): critical threshold θ*_σ for each Type-1 relation from the rate maps and from the data; threshold interval for each Type-2 relation; persistence summary of the Type-1 filtration.
-5. **Denoised code and convexity check with a margin** (Theorem 4, Propositions 6–7): compute V(SCF), local obstructions via mandatory codewords, and for each obstruction the κ̂ of the relation that removed the mandatory word.
-6. ~~Small code fixes~~ done in the theory PR: `scan_relations` docstring corrected (Lemma 1), `detectable` notes the independence assumption, `docs/theory/checks.py` runs in CI.
+*Status: not started.* Software and math. **Priority: highest; W6 and W7 depend on it.**
 
-## Then: test the theory's predictions on place cells
+- [ ] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values.
+- [ ] Prove validity (level α) for stationary, autocorrelated activity for at least one of them; compare power.
+- [ ] Report per relation: κ̂ = O/Ê, effective number of independent episodes, fragility flag (κ̂ within a factor of 2 of `max_ratio`).
+- [ ] Regression target: check 2 of `docs/theory/checks.py` gives a false-acceptance share near α at 20-bin episodes.
+- [ ] OP10: Poisson vs binomial lower tail with a plug-in mean (prove or refute conservativeness for independent bins).
 
-7. Pool laps across sessions on the same track. Prediction (Theorem 3): Type-1 recall rises with data, Type-2 recall does not unless dropout is below r(1 − p_j).
-8. Estimate ε and δ per cell from the measured fields and compare the predicted κ with the observed κ̂ for each true relation.
-9. 1-D convexity on the track: test the inferred codes for the consecutive-ones (interval) property (open problem 6).
-10. Open field (DANDI 000165, 000552 or 001958): estimate embedding dimension (open problem 7).
+## W2. Dropout-aware containment test (OP2, OP3, T3)
 
-## Then: taste (DANDI 002009)
+*Status: not started.* Math and software.
 
-11. Loader for trial-aligned calcium activity and tastant labels; "taste fields" from trial-averaged responses ([plan](next-sense-taste.md)).
-12. Single-trial codes per epoch (early 0–0.5 s, late 0.5–2 s) and LC-stimulation vs control, using the calibrated tests from items 1–3. Trials make dropout directly estimable.
-13. Boolean-matrix view of the neurons × tastes code: consecutive-ones order (palatability axis) and Boolean rank by epoch (open problem 8).
+- [ ] Estimator of each cell's dropout δ̂_j from passes through its field (laps) or from trials.
+- [ ] Test of P(j off | i on) against δ̂_j; prove consistency and find the sample size needed (minimax if possible).
+- [ ] OP3: extend T3 to dropout shared across cells (a lap-level gain); settle the conjecture that shared dropout helps containment.
+- [ ] Simulation check and CA1 check: Type-2 recall with the new test vs the current one.
 
-## Mathematics (student projects and papers)
+## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-See the open-problem list in the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project). Good student projects: persistent canonical form (5), noisy interval codes (6), taste as Boolean matrix structure (8).
+*Status: first round done (PR #6, 1 Dec 2026); math stays open with C1–C3 below.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+
+- [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
+- [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
+- [x] OP5 first round: persistent canonical form defined via the canonical margin c_f(θ); stability theorem (sup-norm ε moves every margin by ≤ ε); time scale = spatial widening of fields (spike code at 30% with 0.2 s smoothing ≈ rate-map code at about 9%); from spikes the plug-in max is inconsistent and the test-based sweep estimates a mass-weighted θ*_σ(m); with position, rate maps estimate everything with margin above ε_T.
+- [ ] C1: Type-2 relations from spikes under a boundary layer (with W2's dropout test).
+- [ ] C2: mass-weighted margin for all relations; bootstrap confidence bands for c_f from rate maps (sharper than the union bound).
+- [ ] C3: two-parameter (threshold × time scale) persistence summary that is stable and estimable.
+- **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or compare sweeps; report each relation's margin. W7: use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
+
+## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
+
+*Status: first results landed (PR for `neurocodes.convexity` and [`theory/margin-certificates.md`](theory/margin-certificates.md)); open with the next questions below.* Software and math.
+
+- [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
+- [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
+- [x] OP4: a confidence lower bound for the margin γ is impossible (Proposition A); replaced by a certificate "real unless the true code has an atom ≤ m̄" with noise-aware bounds (Theorem D) and a refutation test that catches Proposition 7 (Proposition E).
+- [ ] Sharper refutation under dropout by inverting the noise channel with W2's δ̂ (margin note, Section 8.1).
+- [ ] Resolution scale m₀ for place cells and the matching sample size; multiplicity across obstructions.
+- [ ] Switch `block` to W1's calibrated counts when W1 lands. **Inputs:** W1, W2. **Outputs to:** W6 (run on DANDI 000044), W8 (denoised code for open-field data).
+
+## W5. Noisy interval codes on the track (OP6)
+
+*Status: not started.* Math and software.
+
+- [ ] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes.
+- [ ] OP6: a tractable statistical version (fewest word changes to an interval code, or a likelihood version), with complexity and consistency results.
+- [ ] Apply to DANDI 000044 inferred codes; compare with the measured place fields.
+
+## W6. Test the theory's predictions on CA1 (T3, T9)
+
+*Status: not started.* Data analysis. Starts with the current pipeline; final numbers after W1–W3.
+
+- [ ] Pool laps across sessions on the same track. Prediction: Type-1 recall rises with data, Type-2 recall does not (unless dropout < r(1 − p_j)).
+- [ ] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation.
+- [ ] Re-run with W1's calibrated tests, W2's containment test and W3's sweep as they land.
+
+## W7. Taste (DANDI 002009) and Boolean-matrix structure (OP8)
+
+*Status: not started.* Data analysis and math. See [next-sense-taste.md](next-sense-taste.md).
+
+- [ ] Loader for trial-aligned calcium activity and tastant labels.
+- [ ] Taste fields (responsive tastes per neuron) from trial-averaged responses with a permutation test; the truth code.
+- [ ] Neurons × tastes Boolean matrix by epoch (early 0–0.5 s, late 0.5–2 s) and by LC stimulation; OP8: consecutive-ones order (palatability axis) and Boolean rank, with statistical versions.
+- [ ] Single-trial codes and relation recovery against the truth code. **Inputs:** W1's calibrated test (use it once merged; until then report results as provisional), W2's dropout-aware containment test (trials make dropout directly estimable), W3's threshold sweep.
+
+## W8. Embedding dimension from noisy codes (OP7)
+
+*Status: not started.* Math and data analysis.
+
+- [ ] Leray-dimension and Helly-type lower bounds from the code's simplicial complex; consistency under the noise model.
+- [ ] Open-field place cells (DANDI 000165, 000552 or 001958): recover dimension 2. Uses W4's denoised code when available.
+
+## W9. Stability of homological invariants of polarized neural ideals (OP9)
+
+*Status: not started.* Pure math, lower priority.
+
+- [ ] Are regularity and projective dimension of the polarized neural ideal (Kara–Lew 2026) stable under adding rare words and removing small atoms? Bounds or counterexamples; small-n computations.

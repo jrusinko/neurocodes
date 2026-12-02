@@ -1,0 +1,614 @@
+r"""Denoised codes, local obstructions to convexity, and margin certificates.
+
+Three steps, matching docs/theory/margin-certificates.md:
+
+1. **Denoised code.**  The statistical canonical form ``SCF`` (from
+   :func:`neurocodes.noise.significant_relations`) defines the code
+   :math:`V(\mathrm{SCF}) = \{w : f(w) = 0 \ \forall f \in \mathrm{SCF}\}`
+   (:func:`denoised_code`).  The raw code is useless for convexity questions
+   because noise eventually produces every word (theory notes, Proposition 5).
+
+2. **Local obstructions** (Curto, Gross, Jeffries, Morrison, Omar, Rosen, Shiu,
+   Youngs, *What makes a neural code convex?*, SIAGA 2017, Theorem 1.3).  A
+   code containing the empty word has no local obstructions iff it contains
+   every face of its simplicial complex whose link is not contractible (the
+   *mandatory* codewords).  Convex codes have none.  Only intersections of
+   facets can be mandatory (otherwise the link is a cone).  Contractibility is
+   decided as far as cheaply possible: a cone or a complex that collapses to a
+   point is contractible; nonzero reduced homology over GF(2) proves
+   non-contractibility; anything else is reported as ``"undetermined"``.
+
+3. **Margin certificate.**  Denoising deletes words, and deleting words can
+   only create obstructions (Proposition 6); a convex code can be denoised
+   into one with an obstruction (Proposition 7).  So each obstruction comes
+   with the relations that removed the word, their ``kappa-hat``, and
+   confidence bounds (:func:`certify_obstruction`):
+
+   * ``m_bar``: if the true code had the word, or had any face that would
+     change the word's link, the region involved would have probability at
+     most ``m_bar``.  The obstruction is real unless the true code has an atom
+     of probability at most ``m_bar``.  No data can remove this proviso
+     (Proposition A of the margin note: the margin has no nontrivial
+     confidence lower bound).
+   * ``gamma_lower``: a lower confidence bound on the regions of the words
+     that span the word's link, so the link itself is real.
+   * ``word_lower``: a lower confidence bound on the region where exactly the
+     word is active among its star's neurons.  If positive, the data show the
+     word (or a larger star) is real and the obstruction is an artifact of
+     denoising: verdict ``"refuted"``.
+
+The noise enters only through *upper bounds* on each cell's false-positive
+rate (``false_positive``) and dropout rate (``dropout``), which the user
+supplies (defaults 0: the noise-free reading).  Bounds assume independent
+bins; with activity in episodes of about ``L`` bins, pass ``block=L``
+(valid for ``(L-1)``-dependent bins, theory notes Theorem 9).
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, field
+from itertools import combinations
+
+import numpy as np
+
+from .algebra import PseudoMonomial
+from .code import NeuralCode
+from .noise import ScoredRelation
+
+# ---------------------------------------------------------------- denoised code
+
+
+def _as_pm(rel) -> PseudoMonomial:
+    return rel.pm if isinstance(rel, ScoredRelation) else rel
+
+
+def denoised_code(
+    relations: Iterable,
+    n: int,
+    observed: NeuralCode | Iterable | None = None,
+    max_words: int = 200_000,
+) -> set[frozenset]:
+    r"""The code :math:`V(\mathrm{SCF})` cut out by a set of relations.
+
+    Parameters
+    ----------
+    relations: pseudo-monomials or :class:`~neurocodes.noise.ScoredRelation`.
+    n: number of neurons.
+    observed: if given, return only the words of :math:`V` that also occur in
+        this code (or iterable of words), plus the empty word.  Without it the
+        whole variety is enumerated, which is what the theory calls the
+        denoised code; it can be huge when few relations were certified.
+    max_words: raise ``ValueError`` rather than enumerate more words than this.
+    """
+    pms = [_as_pm(r) for r in relations]
+    if observed is not None:
+        words = observed.codewords if isinstance(observed, NeuralCode) else {frozenset(w) for w in observed}
+        out = {w for w in words if not any(p(w) for p in pms)}
+        if not any(p(frozenset()) for p in pms):
+            out.add(frozenset())
+        return out
+    type1 = [p.sigma for p in pms if not p.tau]
+    by_vertex: dict[int, list[frozenset]] = {}
+    for s in type1:
+        if s:
+            by_vertex.setdefault(max(s), []).append(s)
+    others = [p for p in pms if p.tau or not p.sigma]
+    # depth-first enumeration of the complex {w : no Type-1 sigma inside w},
+    # adding vertices in increasing order; a Type-1 relation is checked when its
+    # largest vertex is added.
+    out: set[frozenset] = set()
+    count = 0
+    stack: list[tuple[frozenset, int]] = [(frozenset(), 0)]
+    if any(not s for s in type1):  # the relation "1": empty variety
+        return set()
+    while stack:
+        w, start = stack.pop()
+        count += 1
+        if count > max_words:
+            raise ValueError(f"denoised code has more than {max_words} words; restrict the neurons or pass observed=")
+        if not any(p(w) for p in others):
+            out.add(w)
+        for k in range(start, n):
+            nw = w | {k}
+            if any(s <= nw for s in by_vertex.get(k, ())):
+                continue
+            stack.append((nw, k + 1))
+    return out
+
+
+# ------------------------------------------------------------ simplicial tools
+
+
+def facets(words: Iterable[frozenset]) -> list[frozenset]:
+    """Maximal words (the facets of the simplicial complex the words generate)."""
+    ws = sorted({frozenset(w) for w in words}, key=len, reverse=True)
+    out: list[frozenset] = []
+    for w in ws:
+        if not any(w <= f for f in out):
+            out.append(w)
+    return out
+
+
+def facet_intersections(fac: Sequence[frozenset]) -> set[frozenset]:
+    """All nonempty intersections of one or more facets."""
+    found = {f for f in fac if f}
+    frontier = set(found)
+    while frontier:
+        new = set()
+        for a in frontier:
+            for f in fac:
+                c = a & f
+                if c and c not in found:
+                    new.add(c)
+        found |= new
+        frontier = new
+    return found
+
+
+def link_facets(fac: Sequence[frozenset], sigma: frozenset) -> list[frozenset]:
+    """Facets of the link of ``sigma`` in the complex with facets ``fac``."""
+    return facets(f - sigma for f in fac if sigma <= f)
+
+
+def _all_faces(fac: Sequence[frozenset], max_faces: int) -> set[frozenset]:
+    faces: set[frozenset] = set()
+    for f in fac:
+        if len(f) > 22:
+            raise ValueError("link facet too large to enumerate")
+        for k in range(len(f) + 1):
+            for c in combinations(sorted(f), k):
+                faces.add(frozenset(c))
+                if len(faces) > max_faces:
+                    raise ValueError("link too large to enumerate")
+    return faces
+
+
+def _gf2_rank(rows: list[int]) -> int:
+    rank = 0
+    pivots: dict[int, int] = {}
+    for r in rows:
+        while r:
+            top = r.bit_length() - 1
+            if top in pivots:
+                r ^= pivots[top]
+            else:
+                pivots[top] = r
+                rank += 1
+                break
+    return rank
+
+
+def reduced_betti_gf2(fac: Sequence[frozenset], max_faces: int = 50_000) -> tuple[int, ...]:
+    r"""Reduced Betti numbers over GF(2), :math:`\tilde\beta_{-1}, \tilde\beta_0, \dots`.
+
+    ``fac`` are the facets.  The void complex (no faces) is not represented;
+    ``[frozenset()]`` is the complex :math:`\{\emptyset\}`, whose only reduced
+    Betti number is :math:`\tilde\beta_{-1} = 1`.
+    """
+    faces = _all_faces(fac, max_faces)
+    by_dim: dict[int, list[frozenset]] = {}
+    for f in faces:
+        by_dim.setdefault(len(f) - 1, []).append(f)
+    top = max(by_dim)
+    index = {d: {f: i for i, f in enumerate(sorted(by_dim[d], key=sorted))} for d in by_dim}
+    ranks = {}
+    for d in range(0, top + 1):  # boundary from dim d to dim d-1
+        rows = []
+        lower = index.get(d - 1, {})
+        for f in by_dim.get(d, []):
+            r = 0
+            for v in f:
+                r |= 1 << lower[f - {v}]
+            rows.append(r)
+        ranks[d] = _gf2_rank(rows)
+    betti = []
+    for d in range(-1, top + 1):
+        betti.append(len(by_dim.get(d, [])) - ranks.get(d, 0) - ranks.get(d + 1, 0))
+    return tuple(betti)
+
+
+def _is_cone(fac: Sequence[frozenset]) -> bool:
+    if not fac:
+        return False
+    common = frozenset.intersection(*fac)
+    return bool(common)
+
+
+def _collapses_to_point(fac: Sequence[frozenset], max_faces: int = 50_000) -> bool:
+    """Greedy elementary collapses; True means the complex is collapsible (so contractible).
+
+    False does not prove non-contractibility (greedy collapsing can get stuck).
+    """
+    faces = _all_faces(fac, max_faces)
+    faces.discard(frozenset())
+    if not faces:
+        return False
+    cofaces: dict[frozenset, set] = {f: set() for f in faces}
+    for f in faces:
+        for v in f:
+            g = f - {v}
+            if g:
+                cofaces[g].add(f)
+    changed = True
+    while changed and len(faces) > 1:
+        changed = False
+        for g in list(faces):
+            if g not in faces or len(cofaces[g]) != 1:
+                continue
+            (f,) = cofaces[g]
+            # g is a free face of f: remove both
+            for h in (g, f):
+                faces.discard(h)
+                for v in h:
+                    k = h - {v}
+                    if k in cofaces:
+                        cofaces[k].discard(h)
+            changed = True
+    return len(faces) == 1
+
+
+def link_status(link: Sequence[frozenset]) -> tuple[str, tuple[int, ...] | None]:
+    """Classify a link given by its facets.
+
+    Returns ``("contractible", None)`` for a cone or collapsible complex,
+    ``("non-contractible", betti)`` when some reduced GF(2) Betti number is
+    nonzero, and ``("undetermined", betti)`` otherwise (acyclic over GF(2)
+    but not shown collapsible; rare for small complexes).
+    """
+    if _is_cone(link):
+        return "contractible", None
+    betti = reduced_betti_gf2(link)
+    if any(betti):
+        return "non-contractible", betti
+    if _collapses_to_point(link):
+        return "contractible", betti
+    return "undetermined", betti
+
+
+@dataclass
+class LocalObstruction:
+    """A face of the code's complex, missing from the code, whose link is not contractible."""
+
+    word: frozenset
+    link: list[frozenset]  # facets of the link
+    status: str  # "non-contractible" (a proved local obstruction) or "undetermined"
+    betti: tuple[int, ...] | None
+
+    def describe(self, labels=None) -> str:
+        lab = labels or {}
+
+        def name(w):
+            return "{" + ",".join(str(lab[i]) if lab else str(i) for i in sorted(w)) + "}"
+
+        return f"{name(self.word)} missing; link facets " + " ".join(name(f) for f in self.link)
+
+
+def local_obstructions(words: Iterable, include_undetermined: bool = True) -> list[LocalObstruction]:
+    r"""Mandatory codewords missing from a code (Curto et al. 2017, Theorem 1.3).
+
+    The code is taken to contain the empty word (their convention), so the
+    empty face is never an obstruction.  A nonempty answer with status
+    ``"non-contractible"`` proves the code is not convex (in any dimension);
+    an empty answer does not prove convexity.
+    """
+    code = {frozenset(w) for w in words} | {frozenset()}
+    fac = facets(code)
+    out = []
+    for sigma in sorted(facet_intersections(fac), key=lambda s: (len(s), sorted(s))):
+        if sigma in code:
+            continue
+        lk = link_facets(fac, sigma)
+        status, betti = link_status(lk)
+        if status == "contractible" or (status == "undetermined" and not include_undetermined):
+            continue
+        out.append(LocalObstruction(sigma, sorted(lk, key=lambda f: (len(f), sorted(f))), status, betti))
+    return out
+
+
+# ----------------------------------------------------------- confidence bounds
+
+
+def _kl(p: float, q: float) -> float:
+    eps = 1e-300
+    out = 0.0
+    if p > 0:
+        out += p * math.log(p / max(q, eps))
+    if p < 1:
+        out += (1 - p) * math.log((1 - p) / max(1 - q, eps))
+    return out
+
+
+def binomial_upper(count: float, T: int, alpha: float, block: int = 1) -> float:
+    r"""Upper confidence bound for a probability from ``count`` successes in ``T`` bins.
+
+    Chernoff (KL) bound: the largest ``q`` with
+    :math:`\lfloor T/b\rfloor\,\mathrm{kl}(\hat p, q)\le\ln(b/\alpha)`, ``b = block``.
+    Valid at level ``alpha`` for independent bins (``b = 1``) and for
+    ``(b-1)``-dependent bins (split into ``b`` interleaved independent
+    subsequences; margin note, Lemma B).
+    """
+    if T <= 0:
+        return 1.0
+    ph = count / T
+    teff = T // block
+    if teff <= 0:
+        return 1.0
+    target = math.log(block / alpha) / teff
+    lo, hi = ph, 1.0
+    if _kl(ph, 1.0 - 1e-15) <= target:
+        return 1.0
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if _kl(ph, mid) > target:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+def binomial_lower(count: float, T: int, alpha: float, block: int = 1) -> float:
+    """Lower confidence bound, the mirror image of :func:`binomial_upper`."""
+    if T <= 0:
+        return 0.0
+    return 1.0 - binomial_upper(T - count, T, alpha, block)
+
+
+# --------------------------------------------------------------- certificates
+
+
+def _per_cell(x, n) -> np.ndarray:
+    a = np.broadcast_to(np.asarray(x, dtype=float), (n,)).copy()
+    if np.any(a < 0) or np.any(a >= 1):
+        raise ValueError("noise-rate bounds must lie in [0, 1)")
+    return a
+
+
+@dataclass
+class RemovingRelation:
+    """A relation of the SCF that vanishes nowhere on the obstruction word (so removed it)."""
+
+    relation: ScoredRelation
+    fragile: bool  # kappa-hat within a factor 2 of max_ratio
+
+    @property
+    def kappa_hat(self) -> float:
+        return self.relation.ratio
+
+
+@dataclass
+class MarginCertificate:
+    word: frozenset
+    star: frozenset  # the word and its link's vertices
+    T: int
+    alpha: float
+    word_count: int  # bins in which, among the star's neurons, exactly `word` is active
+    word_upper: float  # upper bound on that region's probability (noise-corrected)
+    word_lower: float  # lower bound on it (noise-corrected); > 0 refutes
+    outside_count: int  # bins with the word active and some neuron outside the star active
+    outside_upper: float
+    # (sigma ∪ tau, count, upper) for each minimal non-face tau of the link
+    nonface_bounds: list[tuple[frozenset, int, float]]
+    span_bounds: list[tuple[frozenset, int, float]]  # (star facet, count, lower)
+    m_bar: float
+    gamma_lower: float
+    removed_by: list[RemovingRelation] = field(default_factory=list)
+
+    @property
+    def ratio(self) -> float:
+        return self.gamma_lower / self.m_bar if self.m_bar > 0 else math.inf
+
+    @property
+    def verdict(self) -> str:
+        """``"refuted"``, ``"certified"`` (real unless the true code has an atom <= m_bar) or ``"inconclusive"``."""
+        if self.word_lower > 0:
+            return "refuted"
+        if self.gamma_lower > 0 and self.m_bar < self.gamma_lower:
+            return "certified"
+        return "inconclusive"
+
+    def summary(self, labels=None) -> str:
+        lab = labels or {}
+
+        def name(w):
+            return "{" + ",".join(str(lab[i]) if lab else str(i) for i in sorted(w)) + "}"
+
+        proviso = " (real unless the true code has an atom <= m_bar)" if self.verdict == "certified" else ""
+        rel = "; ".join(
+            f"{r.relation.describe(labels)} (kappa^={r.kappa_hat:.3f}{', fragile' if r.fragile else ''})"
+            for r in self.removed_by
+        )
+        return (
+            f"{name(self.word)}: {self.verdict}{proviso}. m_bar={self.m_bar:.2e}, gamma_lower={self.gamma_lower:.2e}, "
+            f"word seen {self.word_count}/{self.T} (lower bound {self.word_lower:.2e}). Removed by: {rel or 'none'}"
+        )
+
+
+def _minimal_nonfaces(link: Sequence[frozenset], max_vertices: int = 20) -> list[frozenset]:
+    """All minimal non-faces of a complex (given by facets) on its own vertex set."""
+    verts = sorted(set().union(*link)) if link else []
+    if len(verts) > max_vertices:
+        raise ValueError(f"link has {len(verts)} vertices; minimal non-faces are enumerated only up to {max_vertices}")
+    faces = set()
+    for f in link:
+        for k in range(len(f) + 1):
+            for c in combinations(sorted(f), k):
+                faces.add(frozenset(c))
+    out = []
+    for k in range(2, len(verts) + 1):
+        for c in combinations(verts, k):
+            s = frozenset(c)
+            if s in faces:
+                continue
+            if all(s - {v} in faces for v in s):
+                out.append(s)
+    return out
+
+
+def certify_obstruction(
+    raw: NeuralCode,
+    denoised: Iterable,
+    word: frozenset,
+    relations: Sequence = (),
+    false_positive=0.0,
+    dropout=0.0,
+    alpha: float = 0.05,
+    block: int = 1,
+    max_ratio: float | None = None,
+) -> MarginCertificate:
+    r"""Margin certificate for one local obstruction of a denoised code.
+
+    Parameters
+    ----------
+    raw: the observed code with counts (bins).
+    denoised: the denoised code (e.g. :func:`denoised_code`).
+    word: the obstruction (a face of the denoised code's complex missing from it).
+    relations: the SCF; those with ``f(word) = 1`` are reported as having
+        removed the word, with their kappa-hat.
+    false_positive, dropout: upper bounds on each cell's rates (scalars or
+        length-``n`` arrays).  Zero means the noise-free reading.
+    alpha: the bounds hold simultaneously with probability >= 1 - alpha
+        (Bonferroni over this obstruction's bounds).
+    block: episode length in bins; bounds are valid for ``(block-1)``-dependent bins.
+    max_ratio: the ``max_ratio`` used for the SCF; a removing relation is
+        flagged fragile when its kappa-hat exceeds ``max_ratio / 2``.
+
+    See docs/theory/margin-certificates.md, Theorem D, for what the bounds mean.
+    """
+    n = raw.n
+    eps = _per_cell(false_positive, n)
+    dlt = _per_cell(dropout, n)
+    word = frozenset(word)
+    code = {frozenset(w) for w in denoised} | {frozenset()}
+    fac = facets(code)
+    star_facets = [f for f in fac if word <= f]
+    if not star_facets:
+        raise ValueError("word is not a face of the denoised code's complex")
+    star = frozenset().union(*star_facets)
+    lk = link_facets(fac, word)
+    nonfaces = _minimal_nonfaces(lk)
+
+    words = list(raw.counts)
+    W = np.zeros((len(words), n), dtype=bool)
+    for r, w in enumerate(words):
+        W[r, list(w)] = True
+    cnt = np.array([raw.counts[w] for w in words], dtype=float)
+    T = int(cnt.sum())
+    star_l = sorted(star)
+    outside = [k for k in range(n) if k not in star]
+
+    def restricted_equals(w):
+        m = np.ones(len(words), dtype=bool)
+        for i in star_l:
+            m &= W[:, i] if i in w else ~W[:, i]
+        return int(cnt[m].sum())
+
+    def all_on(s):
+        return W[:, sorted(s)].all(axis=1) if s else np.ones(len(words), dtype=bool)
+
+    k_bounds = 2 + len(nonfaces) + len(star_facets) + (1 if outside else 0)
+    a = alpha / k_bounds
+
+    def on_factor(s):
+        return float(np.prod(1 - dlt[sorted(s)])) if s else 1.0
+
+    # word region: exactly `word` among the star (upper and lower bounds)
+    wc = restricted_equals(word)
+    off_part = sorted(star - word)
+    keep = on_factor(word) * (float(np.prod(1 - eps[off_part])) if off_part else 1.0)
+    w_up = min(1.0, binomial_upper(wc, T, a, block) / keep)
+
+    def eta(w):
+        cand = [eps[i] for i in w] + [dlt[j] for j in star - w]
+        return max(cand) if cand else 0.0
+
+    def lower_region(w, c):
+        e = eta(w)
+        return max(0.0, (binomial_lower(c, T, a, block) - e) / (1 - e))
+
+    w_lo = lower_region(word, wc)
+
+    # faces that would change the link
+    ob = []
+    for tau in nonfaces:
+        s = word | tau
+        c = int(cnt[all_on(s)].sum())
+        ob.append((s, c, min(1.0, binomial_upper(c, T, a, block) / on_factor(s))))
+    out_c, out_up = 0, 0.0
+    if outside:
+        m = all_on(word) & W[:, outside].any(axis=1)
+        out_c = int(cnt[m].sum())
+        out_up = min(1.0, binomial_upper(out_c, T, a, block) / (on_factor(word) * float(np.min(1 - dlt[outside]))))
+    m_bar = max([w_up, out_up] + [b for _, _, b in ob])
+
+    span = []
+    for f in star_facets:
+        c = restricted_equals(f)
+        span.append((f, c, lower_region(f, c)))
+    gamma = min(b for _, _, b in span)
+
+    removed = []
+    for r in relations:
+        if not isinstance(r, ScoredRelation):
+            continue
+        if r.pm(word):
+            fragile = max_ratio is not None and r.ratio > max_ratio / 2
+            removed.append(RemovingRelation(r, fragile))
+    return MarginCertificate(
+        word=word,
+        star=star,
+        T=T,
+        alpha=alpha,
+        word_count=wc,
+        word_upper=w_up,
+        word_lower=w_lo,
+        outside_count=out_c,
+        outside_upper=out_up,
+        nonface_bounds=ob,
+        span_bounds=span,
+        m_bar=m_bar,
+        gamma_lower=gamma,
+        removed_by=removed,
+    )
+
+
+@dataclass
+class ConvexityReport:
+    denoised: set[frozenset]
+    obstructions: list[LocalObstruction]
+    certificates: list[MarginCertificate]
+
+    def summary(self, labels=None) -> str:
+        if not self.obstructions:
+            return f"denoised code ({len(self.denoised)} words): no local obstructions found"
+        lines = [f"denoised code ({len(self.denoised)} words): {len(self.obstructions)} local obstruction(s)"]
+        for o, c in zip(self.obstructions, self.certificates):
+            lines.append(f"  [{o.status}] {c.summary(labels)}")
+        return "\n".join(lines)
+
+
+def convexity_report(
+    raw: NeuralCode,
+    relations: Sequence,
+    false_positive=0.0,
+    dropout=0.0,
+    alpha: float = 0.05,
+    block: int = 1,
+    max_ratio: float | None = None,
+    observed_only: bool = False,
+    max_words: int = 200_000,
+) -> ConvexityReport:
+    """Denoise with ``relations``, find local obstructions, and certify each one.
+
+    ``relations`` is usually the output of
+    :func:`neurocodes.noise.significant_relations` on ``raw``.  With
+    ``observed_only`` the denoised code keeps only words seen in ``raw``
+    (needed when few relations were certified and the variety is huge).
+    """
+    den = denoised_code(relations, raw.n, observed=raw if observed_only else None, max_words=max_words)
+    obs = local_obstructions(den)
+    certs = [
+        certify_obstruction(raw, den, o.word, relations, false_positive, dropout, alpha, block, max_ratio) for o in obs
+    ]
+    return ConvexityReport(den, obs, certs)
