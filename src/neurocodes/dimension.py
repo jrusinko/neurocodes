@@ -741,3 +741,178 @@ def split_code(
         raise ValueError("both parts must be nonempty")
     hold = B[b] if holdout_matrix else NeuralCode.from_binary_matrix(B[b], labels)
     return NeuralCode.from_binary_matrix(B[a], labels), hold
+
+
+# ------------------------------------------------------------- pooled evidence
+def _face_p(o: int, T: int, ps: list[tuple[int, int]], r: float, spacing: int) -> float:
+    """Smallest level at which the block KL bounds certify ``ν > r`` (bisection on a log scale).
+
+    ``ps`` lists, for each i in σ, (count of i, count of σ - i).
+    """
+    from .convexity import binomial_lower, binomial_upper
+
+    k = len(ps)
+
+    def ok(a):
+        b = a / (1 + 2 * k)
+        e_up = sum(binomial_upper(ci, T, b, spacing) * binomial_upper(cr, T, b, spacing) for ci, cr in ps) / k
+        return binomial_lower(o, T, b, spacing) > r * e_up
+
+    if not ok(1.0 - 1e-12):
+        return 1.0
+    lo, hi = -300.0, 0.0  # log10 levels: ok(10**hi) true
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if ok(10**mid):
+            hi = mid
+        else:
+            lo = mid
+    return float(10**hi)
+
+
+def _block_sums(x: np.ndarray, L: int) -> np.ndarray:
+    """Circular sums ``x[j] + ... + x[j+L-1]`` for every start j."""
+    c = np.concatenate([[0.0], np.cumsum(np.concatenate([x, x[: L - 1]]).astype(float))])
+    return c[L : L + len(x)] - c[: len(x)]
+
+
+def _face_p_bootstrap(B: np.ndarray, sg: frozenset, r: float, block_len: int, n_boot: int = 9999, rng=0) -> float:
+    """Circular block bootstrap p-value for ``ν_σ <= r`` (null) against ``ν_σ > r``.
+
+    Resamples blocks of ``block_len`` bins (longer than the cells'
+    autocorrelation time), recomputes the facet-baseline ratio, and returns
+    ``(1 + #{ν* <= r}) / (n_boot + 1)``. Asymptotically valid for stationary
+    mixing activity (Künsch 1989); not a finite-sample guarantee, unlike the
+    KL bounds of :func:`_face_p`, which have far less power.
+    """
+    rng = np.random.default_rng(rng)
+    T = len(B)
+    L = max(1, min(block_len, T))
+    s = sorted(sg)
+    allv = B[:, s].all(1)
+    rows = [(B[:, i], B[:, [j for j in s if j != i]].all(1)) for i in s]
+    sums = [_block_sums(allv, L)] + [v for a, b in rows for v in (_block_sums(a, L), _block_sums(b, L))]
+    nb = -(-T // L)
+    starts = rng.integers(0, T, size=(n_boot, nb))
+    tt = nb * L
+    o = sums[0][starts].sum(1)
+    e = np.zeros(n_boot)
+    for k in range(len(s)):
+        e += (sums[1 + 2 * k][starts].sum(1) / tt) * sums[2 + 2 * k][starts].sum(1)
+    e /= len(s)
+    nu = np.where(e > 0, o / np.maximum(e, 1e-300), 0.0)
+    return float((1 + np.sum(nu <= r)) / (n_boot + 1))
+
+
+def witness_p_value(
+    w: Witness, B: np.ndarray, max_ratio: float, spacing: int, rng=0, face_test: str = "bootstrap"
+) -> float:
+    """A p-value for "the witness is false" under stationary, autocorrelated activity.
+
+    The witness holds only if every one of its sets has the required verdict,
+    so the p-value is the largest of the sets' p-values (an intersection–union
+    test): non-faces use ``2 * min(thinned exact, shift)`` after the ratio gate
+    ``O <= r Ê`` (else 1). Faces use a circular block bootstrap of ``ν`` with
+    blocks of ``4 * spacing`` bins (``face_test="bootstrap"``, asymptotic), or
+    the level at which block KL bounds show ``ν > r`` (``face_test="kl"``,
+    finite-sample, as in :func:`verify_witness_calibrated`).
+    """
+    if face_test not in ("bootstrap", "kl"):
+        raise ValueError("face_test must be 'bootstrap' or 'kl'")
+    from .calibrated import shift_p, thinned_p
+
+    B = np.asarray(B).astype(bool)
+    T = len(B)
+    full = NeuralCode.from_binary_matrix(B)
+    worst = 0.0
+    for sg, want in witness_tests(w):
+        sg = frozenset(sg)
+        o = _count(full, sg)
+        if want == "face":
+            if face_test == "kl":
+                ps = [(_count(full, frozenset([i])), _count(full, sg - {i})) for i in sg]
+                pv = _face_p(o, T, ps, max_ratio, spacing)
+            else:
+                pv = _face_p_bootstrap(B, sg, max_ratio, 4 * spacing, rng=rng)
+        else:
+            p = {i: _count(full, frozenset([i])) / T for i in sg}
+            e = sum(p[i] * _count(full, sg - {i}) for i in sg) / len(sg)
+            if not (e > 0 and o <= max_ratio * e):
+                return 1.0
+            pt = thinned_p(B, sorted(sg), [], spacing)[0]
+            ps = shift_p(B, sorted(sg), [], rng=rng)
+            pv = min(1.0, 2 * min(pt, ps))
+        worst = max(worst, pv)
+        if worst >= 1.0:
+            break
+    return worst
+
+
+@dataclass
+class SessionEvidence:
+    p_value: float  # for "no witness of this bound is real", Bonferroni over all tested witnesses
+    n_tested: int
+    best: Witness | None
+    best_p: float  # the best witness's own p-value (before the correction)
+
+
+def session_evidence(
+    A: np.ndarray,
+    bound: int = 2,
+    max_ratio: float = 0.3,
+    alpha_search: float = 1e-3,
+    max_verify: int = 10,
+    block: int = 600,
+    gap: int = 20,
+    spacing: int | None = None,
+    labels=None,
+    face_test: str = "bootstrap",
+) -> SessionEvidence:
+    """Evidence from one recording that some witness of ``bound`` is real, using all its bins.
+
+    Cross-fitting: the bins are split into alternating blocks; witnesses are
+    searched on one half and tested on the other, then the roles are swapped.
+    The ``max_verify`` strongest witnesses of ``bound`` from each search are
+    tested with :func:`witness_p_value`, and the session p-value is the
+    smallest of them times the number tested (Bonferroni), so it is valid
+    whatever the dependence between the tests.
+    """
+    from .calibrated import autocorrelation_times
+
+    A = np.asarray(A).astype(bool)
+    if spacing is None:
+        spacing = max(1, int(np.median(autocorrelation_times(A.astype(float))))) if A.shape[1] else 1
+    idx = np.arange(len(A))
+    k, pos = idx // block, idx % block
+    keep = pos >= gap
+    halves = [keep & (k % 2 == 0), keep & (k % 2 == 1)]
+    tested: list[tuple[float, Witness]] = []
+    for s_half, h_half in ((0, 1), (1, 0)):
+        search = NeuralCode.from_binary_matrix(A[halves[s_half]], labels)
+        if search.total == 0 or not halves[h_half].any():
+            continue
+        est = estimate_complex(search, max_ratio, alpha_search, max_size=4)
+        wit = [w for w in est.witnesses() if w.bound == bound]
+        wit = sorted(wit, key=lambda w: -_evidence(est, w, max_ratio))[:max_verify]
+        for w in wit:
+            tested.append((witness_p_value(w, A[halves[h_half]], max_ratio, spacing, face_test=face_test), w))
+    if not tested:
+        return SessionEvidence(1.0, 0, None, 1.0)
+    best_p, best = min(tested, key=lambda t: t[0])
+    return SessionEvidence(min(1.0, best_p * len(tested)), len(tested), best, best_p)
+
+
+def fisher_combine(p_values) -> float:
+    """Fisher's method for independent p-values: P(chi2_{2k} >= -2 sum log p)."""
+    p = np.clip(np.asarray(list(p_values), dtype=float), 1e-300, 1.0)
+    if len(p) == 0:
+        return 1.0
+    x = -2.0 * np.log(p).sum()
+    k = len(p)
+    # chi-square survival with even df 2k: exp(-x/2) * sum_{j<k} (x/2)^j / j!
+    h = x / 2.0
+    term, total = 1.0, 1.0
+    for j in range(1, k):
+        term *= h / j
+        total += term
+    return float(min(1.0, math.exp(-h) * total))

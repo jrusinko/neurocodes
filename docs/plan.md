@@ -135,7 +135,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Thresholding can inflate the bound (Proposition E4: four intervals give a chordless cycle at r = 0.5); the whole-complex Leray number is too fragile to report.
 - [x] Open-field place cells, DANDI 000552: dimension 2 in all 3 sessions with ≥ 37 single-field cells with Poisson held-out tests; linear tracks 1 (same cells). Same-bin bounds overshoot to 3.
 - [x] Calibrated held-out confirmation (W1's thinned and shift tests, PR #27): valid, but confirms only 1 on these data.
-- [ ] Gain power for the calibrated confirmation: whole-session confirmation with correction over candidates, pooling across sessions, or episode-level face tests.
+- [x] Whole-session cross-fitted confirmation with pooling across recordings (`session_evidence`, `fisher_combine`): e15-13f1 220119 confirms 2 alone (p = 0.012, corrected over 20 witnesses); pooled over 5 open-field recordings p = 0.06 (min-p × n) or 0.31 (Fisher); tracks p = 1. Faces use a block bootstrap (asymptotic); with finite-sample KL face bounds nothing is confirmed.
+- [ ] A finite-sample face test tighter than KL bounds (certifying ν > r is now the bottleneck, not the non-faces); more open-field recordings to pool.
 - [ ] E5: can the thresholded complex of planar convex sets have Leray number 3? Construct or rule out.
 - [ ] Calibrated search step (W1's leave-one-out p-value in place of the averaged ratio).
 - [ ] A spikes-only test for multi-field cells (they create false cycles); then drop the position-based single-field filter.
