@@ -547,3 +547,164 @@ def lap_subsample_containment(
             )
         )
     return out
+
+
+# ------------------------------------------ threshold-free comparison (W3)
+def _auc(score: np.ndarray, label: np.ndarray) -> float:
+    """Probability that a random positive scores above a random negative (ties count 1/2)."""
+    score, label = np.asarray(score, float), np.asarray(label, bool)
+    pos, neg = score[label], score[~label]
+    if not len(pos) or not len(neg):
+        return float("nan")
+    gt = (pos[:, None] > neg[None, :]).mean()
+    eq = (pos[:, None] == neg[None, :]).mean()
+    return float(gt + 0.5 * eq)
+
+
+def _onset(acc: np.ndarray, thetas: np.ndarray) -> float:
+    """Lowest grid threshold of the last run of acceptances (NaN if never accepted)."""
+    if not acc.any():
+        return float("nan")
+    k = np.flatnonzero(acc)[-1]
+    while k - 1 >= 0 and acc[k - 1]:
+        k -= 1
+    return float(thetas[k])
+
+
+def threshold_free_comparison(
+    result: PlaceAnalysis,
+    spike_times: Sequence[np.ndarray],
+    pos_times: np.ndarray,
+    positions: np.ndarray,
+    intervals: Sequence[tuple[float, float]],
+    thetas: Sequence[float] = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6),
+    map_thetas: Sequence[float] | None = None,
+    n_boot: int = 100,
+    seed: int = 0,
+    robust: bool = False,
+) -> dict:
+    """Compare pairwise relations from spikes with the measured fields *across thresholds*.
+
+    Ground truth (rate maps, W3): for each pair, the Type-1 critical threshold
+    ``theta*_ij = max_x min(lam_i, lam_j)`` (disjoint for every map threshold
+    above it, Theorem 8(b)), and for each ordered pair the set of map
+    thresholds at which ``U_i ⊆ U_j`` holds, with a lap-bootstrap band ``eps``
+    (:func:`neurocodes.threshold.bootstrap_band`).
+
+    Spikes: at each spike threshold in ``thetas`` the pipeline's relation test
+    (``result.params["relation_test"]``, degree 2) gives the disjoint pairs, and
+    W2's dropout-aware test (:func:`neurocodes.threshold.containment_sweep`)
+    gives the containments.
+
+    Threshold-free summaries: how well the map quantities rank the spike
+    verdicts (AUC), and, for each spike threshold, the map threshold whose
+    relations agree best with it (the correspondence between the two scales).
+    """
+    from .binarize import binarize_rates, count_spikes, smoothed_rates
+    from .pipeline import spatial_zone
+    from .threshold import (
+        bootstrap_band,
+        containment_sweep,
+        fail_set,
+        field_reference_at,
+        rate_map_values,
+        total_length,
+        violation_margin,
+    )
+
+    p = result.params
+    cells = p["cells"]
+    n = len(cells)
+    thetas = np.asarray(thetas, dtype=float)
+    map_thetas = np.round(np.arange(0.05, 1.0, 0.025), 4) if map_thetas is None else np.asarray(map_thetas, float)
+    spikes = [spike_times[c] for c in cells]
+    bins, seg = interval_bins(intervals, p["bin_size"], return_index=True)
+    counts = count_spikes(spikes, bins)
+    rates = smoothed_rates(counts, p["bin_size"], p["smooth_sigma"], seg)
+    pos = sample_at(pos_times, positions, bin_centers(bins))
+    pos2 = pos[:, None] if pos.ndim == 1 else pos
+    ok = ~np.isnan(pos2).any(axis=1)
+
+    # ---- map side
+    V = rate_map_values(result.maps)
+    band = bootstrap_band(counts[ok], pos[ok], p["bin_size"], result.maps.edges, seg[ok], n_boot=n_boot, seed=seed)
+    pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    theta_star = np.array([float(np.minimum(V[:, i], V[:, j]).max()) for i, j in pairs])
+    ordered = [(i, j) for i in range(n) for j in range(n) if i != j]
+    contain_len, contain_robust = [], []
+    for i, j in ordered:
+        pm = PseudoMonomial((i,), (j,))
+        holds = total_length(fail_set(V, pm, 0.05, 1.0))  # length where it FAILS
+        contain_len.append(0.95 - holds)
+        contain_robust.append(bool((violation_margin(V, pm, map_thetas) < -band.eps).any()))
+    contain_len = np.array(contain_len)
+    contain_robust = np.array(contain_robust)
+
+    # ---- spike side: Type 1 with the pipeline's test, degree 2
+    p2 = {**p, "max_degree": 2}
+    acc1 = np.zeros((len(pairs), len(thetas)), dtype=bool)
+    idx = {pr: k for k, pr in enumerate(pairs)}
+    for k, th in enumerate(thetas):
+        active = binarize_rates(rates, th)[ok]
+        for r in infer_relations(active, seg[ok], p2):
+            if r.pm.relation_type == 1 and r.pm.degree == 2:
+                acc1[idx[tuple(sorted(r.pm.sigma))], k] = True
+    onset = np.array([_onset(a, thetas) for a in acc1])
+
+    # ---- spike side: containment with W2's test at each spike threshold
+    cs = containment_sweep(
+        rates,
+        thetas,
+        field_reference_at(result.maps, pos),
+        seg,
+        keep=ok,
+        max_ratio=p["max_ratio"],
+        alpha=p["alpha"],
+        **(dict(robust=True, zones=spatial_zone(pos, result.maps.edges)[ok]) if robust else {}),
+    )
+    acc2 = np.array([cs.accepted[i, j] for i, j in ordered])  # (ordered pairs, thetas)
+
+    # ---- scale correspondence: best map threshold for each spike threshold (Jaccard)
+    def best_match(spike_sets, map_sets):
+        out = []
+        for s in spike_sets.T:
+            jac = [(s & m).sum() / max((s | m).sum(), 1) for m in map_sets.T]
+            k = int(np.argmax(jac))
+            out.append((float(map_thetas[k]), float(jac[k])))
+        return out
+
+    map_disjoint = theta_star[:, None] < map_thetas[None, :]
+    map_contain = np.array([violation_margin(V, PseudoMonomial((i,), (j,)), map_thetas) < 0 for i, j in ordered])
+    any1, any2 = acc1.any(axis=1), acc2.any(axis=1)
+    finite = np.isfinite(onset)
+    return dict(
+        n_cells=n,
+        eps=band.eps,
+        thetas=thetas.tolist(),
+        type1=dict(
+            n_pairs=len(pairs),
+            n_accepted_any=int(any1.sum()),
+            accepted_per_theta=acc1.sum(axis=0).tolist(),
+            auc_theta_star=_auc(-theta_star, any1),
+            spearman_onset=_spearman(theta_star[finite], onset[finite]) if finite.sum() >= 3 else float("nan"),
+            precision_any=float((theta_star[any1] < 1.0 - 1e-9).mean()) if any1.any() else float("nan"),
+            best_map_theta=best_match(acc1, map_disjoint),
+        ),
+        type2=dict(
+            n_pairs=len(ordered),
+            n_true_robust=int(contain_robust.sum()),
+            n_accepted_any=int(any2.sum()),
+            accepted_per_theta=acc2.sum(axis=0).tolist(),
+            auc_persistence=_auc(contain_len, any2),
+            recall_robust=float(any2[contain_robust].mean()) if contain_robust.any() else float("nan"),
+            precision_any=float((contain_len[any2] > 0).mean()) if any2.any() else float("nan"),
+            best_map_theta=best_match(acc2, map_contain),
+        ),
+        pairs=dict(
+            theta_star=theta_star.tolist(),
+            onset=onset.tolist(),
+            accepted_any=any1.tolist(),
+            contain_persistence=contain_len.tolist(),
+            contain_accepted_any=any2.tolist(),
+        ),
+    )
