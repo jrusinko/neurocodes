@@ -1,6 +1,6 @@
 # Manuscript: the project's findings as an article and a textbook
 
-*Started 3 December 2026, at commit `53d2ab4` of `main` (PRs #1–#35), updated for PRs #36–#38 merged the same afternoon. This folder organises what the workstreams W1–W9 have found. It does not add new results. Every statement points back to the theory note, results page or pull request it came from, and those files stay the source of truth.*
+*Started 3 December 2026, at commit `53d2ab4` of `main` (PRs #1–#35), updated for PRs #36–#39 and #41–#43 merged the same day. This folder organises what the workstreams W1–W9 have found. It does not add new results. Every statement points back to the theory note, results page or pull request it came from, and those files stay the source of truth.*
 
 ## What is here
 
@@ -21,7 +21,7 @@
 6. [Convexity obstructions and their certificates](textbook/06-convexity-certificates.md) (W4), including the negative result on CA1.
 7. [Dimension: interval codes and Leray witnesses](textbook/07-dimension.md) (W5, W8).
 8. [Case study: hippocampal place cells](textbook/08-place-cells.md) (W6 and the place-cell pipeline).
-9. [Case study: taste](textbook/09-taste.md) (W7).
+9. [Case study: taste](textbook/09-taste.md) (W7, and W10 on taste as a space).
 10. [Algebraic invariants under noise](textbook/10-algebraic-invariants.md) (W9).
 11. [Open problems](textbook/11-open-problems.md).
 

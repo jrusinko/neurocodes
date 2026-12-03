@@ -55,11 +55,11 @@ Pooled over 4 rats × 4 routes, 636 cells. Calibrated Type-1 recall rises tenfol
 
 ## 8.6 Without a fixed threshold
 
-Using the rate maps' critical thresholds (Chapter 5): AUC 0.86 for calibrated disjointness, 0.84 for containment; 79% of W2's containments hold at some map threshold (base rate 26%); containment precision rises from 0.47 to 0.79 once the fixed threshold is dropped. The lap-bootstrap band is 0.5–1.0, so nothing is certified by margin **[numerical, data]**.
+Using the rate maps' critical thresholds (Chapter 5): AUC 0.86 for calibrated disjointness, 0.84 for containment; 79% of W2's containments hold at some map threshold (base rate 26%); containment precision rises from 0.47 to 0.79 once the fixed threshold is dropped. The lap-bootstrap band is 0.5–1.0, so nothing is certified by margin **[numerical, data]**. Bringing the maps to the spike time scale (Chapter 5) changed the AUCs by less than 0.01 with the within-pass SD as the crossing time **[numerical, data]**; this is under revision (open PR #45: with a robust spread the correction is large and worsens agreement).
 
 ## 8.7 Convexity and dimension
 
-See Chapter 6 (all 87 local obstructions inconclusive; per-bin dropout too high) and Chapter 7 (track order recovered from spikes in 3 runs; dimension 1 on tracks and 2 in the open field under Poisson held-out tests).
+See Chapter 6 (all 87 local obstructions inconclusive; per-bin dropout too high) and Chapter 7 (track order recovered from spikes in 3 runs; the track redrawn from spikes alone to a median 8–9 cm in Achilles, §7.4a; dimension 1 on tracks and 2 in the open field under Poisson held-out tests).
 
 ## 8.8 What the case study says
 

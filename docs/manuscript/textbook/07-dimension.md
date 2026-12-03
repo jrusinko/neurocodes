@@ -38,6 +38,22 @@ In simulation it rejects none of about 1,700–2,100 triples per session on a tr
 
 *Reading.* Recovering the stimulus order from the code is a stronger and more useful readout than a yes/no convexity verdict on noisy data, and it works with about 15 or more place cells.
 
+### 7.4a Drawing the map
+
+The same question can be asked with pictures (`neurocodes.topology`, [results-track-topology.md](../../results-track-topology.md)). Score each pair of cells by its *lift*, observed co-firing over the co-firing expected under independence, computed only on laps on which both cells fired. If dropout is independent of the other cells and of position, the lift is unchanged by it, and skipped laps (shared or not) are removed by the restriction; dropout shared within a lap is not corrected (module docstring; unit tests **[numerical, simulation]**). The co-firing nerve over cells, and the *population manifold* of 50 ms population vectors, then use neither position nor the order of the bins.
+
+![The CA1 map of the track from spikes alone](../../figures/topology/Achilles-10252013_in.png)
+
+**[numerical, data]** throughout:
+- In Achilles (46 and 55 cells) the population vectors lie on a curve, and arc length along it reconstructs position to a median 9 and 8 cm ($|\rho|$ 0.92, 0.95), also on single laps. Chance is about 40 cm on the 1.6 m track.
+- Co-firing beyond a shift null is almost always real overlap (93–100% of certified pairs), but only 8–43% of overlapping pairs are certified at the 99% null, so the nerve is still in pieces at that threshold.
+- Cells with two fields pull the track's ends together in the nerve layout (Achilles "out": $|\rho|$ 0.44), as with the PQ-tree order in Gatsby; the manifold is not fooled ($|\rho|$ 0.95).
+- About 40 or more cells seem needed for the manifold picture: with 5–17 cells it collapses into clusters (31–41 cm error) except in two runs.
+- The H1 barcode is not yet a reliable readout: the longest bar in Achilles (0.68–0.73) exceeds the 95th percentile of a structure-destroying shuffle (0.57–0.58). A null that keeps the line is needed.
+- **Line or loop?** Both running directions together form a folded line that closes into a loop only through a thin bridge at the near end (Achilles: 42 nearest-neighbour links there, against 978 between neighbouring 20 cm stretches).
+
+![Both directions on the unfolded track](../../figures/topology/Achilles-10252013_both.png)
+
 ## Part B. Embedding dimension
 
 ### 7.5 Witnesses

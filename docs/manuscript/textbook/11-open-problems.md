@@ -14,8 +14,8 @@
 
 ## Thresholds and time
 
-8. ★ **Two-parameter persistence (W3, C3).** First answer in Chapter 5.7 (per-scale profiles, stable in the scale); open: making test-based spike onsets scale-free.
-9. **Scale-free spike onsets (W3).** A test-based estimate of onset thresholds that does not depend on the smoothing scale.
+8. ★ **Two-parameter persistence (W3, C3).** First answer in Chapter 5.7 (per-scale profiles, stable in the scale).
+9. **Scale-free thresholds beyond the Gaussian model (W3, C3′).** Test-based onsets cannot be scale-free (Proposition 5.13); the Gaussian pass model can (5.14). Open: a check of that model on data, a non-parametric version, and cells with two fields.
 
 ## Convexity and dimension
 
@@ -33,4 +33,8 @@
 
 ## Senses
 
-18. ★ **Taste as a space (W7, OP8).** Mixture and concentration sessions; a dependence-preserving null for the order and rank tests; and the broader question of Chapter 9.6, whether taste fields tile an overarching taste map as place fields tile an environment.
+18. ★ **Taste as a space (W7, W10; OP8, OP13).** Run the planned W10 analyses on the mixture and concentration sessions; a dependence-preserving null for the order and rank tests.
+19. **Identifiability of a sensory map (W10).** From the code, noise-correlation signs and the delivered landmarks, which features of the map are determined? Conjecture in the note: the local dimension at each landmark and the betweenness relations, not distances.
+20. **Witness test for map dimension (W10).** A held-out test for a negative $k$-clique of noise correlations with 24 trials per taste, with family-wise control.
+21. **Jitter versus dropout (W10, W2).** In the map model a miss can be the perceived point leaving the field, shared between neighbours. Does W2's corrected ratio stay unbiased?
+22. **Hollow or solid (W10).** Which statistic of the single-trial complex distinguishes a sphere-like map from a ball-like one at the available trial counts?
