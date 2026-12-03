@@ -33,7 +33,7 @@ This is the one live status file. It holds the current position of each workstre
 
 ## Next actions across workstreams (in order)
 
-1. Merge the manuscript's textbook-expansion PR (the manuscript thread owns it); every later chapter follows the standing rule in `docs/manuscript/README.md`.
+1. Merge #44 (manuscript figure). The manuscript thread owns it.
 2. Pick the first claims for independent proof review (W4 margin note first, as the plan asks), using the `nc-theorem-verify` skill and the `nc-prover-auditor` agent. Log each verdict in `research/EVIDENCE.md`.
 3. New experiment runs go through `scripts/run.py` so that every number on a results page has a run record (`research/REPRODUCIBILITY.md`).
 4. Decide whether the package default `relation_test="poisson"` should change (decision for Joe and W1; see `research/DECISIONS.md` Q-1).

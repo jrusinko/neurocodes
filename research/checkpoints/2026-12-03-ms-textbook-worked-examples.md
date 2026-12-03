@@ -17,7 +17,7 @@
 
 ## State of files
 
-- Changed: `docs/manuscript/README.md`, `docs/manuscript/textbook/*.md`, `docs/manuscript/textbook/worked_examples.py` (new), `research/STATE.md` (MS row, next action 1).
+- Changed: `docs/manuscript/README.md`, `docs/manuscript/textbook/*.md`, `docs/manuscript/textbook/worked_examples.py` (new), `research/STATE.md` (MS row only; the "Next actions" item 1 about #44 is stale but outside this workstream's row).
 - Uncommitted or on disk only: none.
 - Long runs still going: none.
 
