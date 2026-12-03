@@ -1,6 +1,6 @@
 # Claim register
 
-*Every claim made in [`article.md`](article.md) and the [textbook chapters](textbook/), with its status and source. State at commit `53d2ab4` (3 December 2026), updated for PRs #36–#38 and #43 (figure). Labels are defined in the [README](README.md#status-labels). "Source" names the file and the result number, table or section the claim (and any number in it) was copied from. Edit this file first when a result changes.*
+*Every claim made in [`article.md`](article.md) and the [textbook chapters](textbook/), with its status and source. State at commit `53d2ab4` (3 December 2026), updated for PRs #36–#39 and #41–#43. Labels are defined in the [README](README.md#status-labels). "Source" names the file and the result number, table or section the claim (and any number in it) was copied from. Edit this file first when a result changes.*
 
 Paths are relative to `docs/`.
 
@@ -72,6 +72,8 @@ Paths are relative to `docs/`.
 | W3.7 | Containment threshold intervals from spikes whatever the dropout (P8), also for shared dropout (P8′) | proved | same, P8, P8′ (PR #30) |
 | W3.8 | (θ, s) Type-1 complexes are a bifiltration for Gaussian fields, not in general; per-scale profiles are the summary | proved | same, P10 (PR #38) |
 | W3.9 | Stability in the scale: change ≤ $2Lv\sqrt{2/\pi}\sqrt{s'^2-s^2}/M$; observed ≤ 0.13 of the bound | proved; numerical, simulation | same, T11 |
+| W3.11 | Binarise-and-test onset converges to the onset of $\kappa_s(\theta)$, which depends on $s$; calibration cannot remove it | proved (limit); numerical, simulation (s-dependence) | `theory/persistent-canonical-form.md` P14 (PR #41) |
+| W3.12 | Gaussian pass model: closed-form θ* and containment thresholds estimable from spike times within passes; bias ≤ 0.02, sd ≤ 0.04 at 40 laps; skewed fields bias ≈ 0.07 | proved; numbers numerical, simulation | same, P13 (PR #41) |
 | W3.10 | Gaussian fields: scale change = per-cell shift $\log(1+s^2/\tau_i^2)$ in $u=\log(-\log\theta)$; $\tau_i$ estimable from spikes (3% error at 20 laps); profile error 0.28 → 0.05 | proved; numbers numerical, simulation | same, P12 |
 
 ## W4 Convexity certificates
@@ -119,6 +121,21 @@ Paths are relative to `docs/`.
 | W9.5 | $\lvert\Delta\mathrm{reg}\rvert\le n-1$, $\lvert\Delta\mathrm{pdim}\rvert\le n-2$ for one-word changes | conjectured | same, C5 |
 | W9.6 | Denoised code = true code w.p. → 1 implies same for the Betti table | proved | same, S6 |
 
+## W10 Perceptual space
+
+Proofs not yet read by a separate session or a person (note header).
+
+| ID | Claim | Status | Source |
+|---|---|---|---|
+| W10.1 | Any taste matrix on $m$ stimuli has a convex realisation in $\mathbb R^2$; in $\mathbb R^1$ iff interval order | proved | `theory/perceptual-space.md` S1 (PR #42) |
+| W10.2 | Convex fields: no holes along a mixture segment | proved | same, S2 |
+| W10.3 | Jitter model: noise covariance $(\pi/2-\theta)/2\pi$ | proved | same, S3a |
+| W10.4 | Gaussian jitter: sign of covariance = sign of $n_i^\top\Sigma n_j$ | cited (Plackett's identity) | same, S3b |
+| W10.5 | $k$ pairwise negative vectors need $d\ge k-1$ | cited (short proof in note) | same, S4 |
+| W10.6 | Shared gain hides but cannot create negative correlations | proved | same, S5 |
+| W10.7 | Betweenness test: level ≤ α under labelled lines with shared gain; useful power pooled over ≈ 10 sessions | numerical, simulation | same, S6 |
+| W10.8 | Hollow-sphere map: no hemispherically convex field contains all four tastes | proved | same, S7 |
+
 ## Data: place cells
 
 | ID | Claim | Status | Source |
@@ -132,6 +149,7 @@ Paths are relative to `docs/`.
 | D7 | W2 recall 0.14 (25% laps) → 0.45 (100%), precision 0.47; robust 0.27 / 0.58; plain 0.03–0.07. Prose gives 0.13 for the first value | numerical, data | same, 2 December table and item 3 |
 | D8 | 001958 (636 cells, 16 runs): calibrated strict Type-1 0.012 → 0.119, rising in all 16 runs; plain Type-2 0.099–0.108; W2 0.29 → 0.36 at ≈ 0.4 | numerical, data | same, 3 December update |
 | D9 | Threshold-free: AUC 0.86 (calibrated disjointness), 0.84 (containment); 79% of W2 containments hold at some map threshold vs 26%; band 0.5–1.0 | numerical, data | same, 2 December (late) |
+| D9′ | Scale correction on CA1: τ quartiles 0.57 / 0.87 / 1.27 s (165 cells), exponents 0.89 / 0.95 / 0.98; AUC 0.858 → 0.852, Spearman 0.534 → 0.572 (calibrated) | numerical, data | `results-ca1-predictions.md`, 3 December (evening) (PR #39) |
 | D10 | Certificates on 000044: 87 obstructions all inconclusive; δ quartiles 0.41 / 0.71 / 0.93; pass-level 0.17 / 0.43 / 0.69 | numerical, data | same, 3 December update |
 | D10′ | Re-run with pruning (8 whole runs, 102 stars): pruning keeps only the empty word (424 words pruned in Achilles "in"); "no obstruction" is vacuous; δ quartiles 0.43 / 0.75 / 0.93 | numerical, data | same, 3 December (later) update (PR #36) |
 | D11 | Fields' code not interval in 7 of 10 runs; track order recovered, |ρ| 0.51–0.89 vs null 0.13–0.25, p = 0.01 in 3 runs; Helly rejects 62 / 60 in Achilles at block 1, none after thinning | numerical, data | `results-interval-codes.md` |

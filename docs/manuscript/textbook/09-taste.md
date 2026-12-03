@@ -1,6 +1,6 @@
 # Chapter 9. Case study: taste (W7)
 
-*Sources: [results-taste.md](../../results-taste.md), [theory/taste-boolean-structure.md](../../theory/taste-boolean-structure.md), [next-sense-taste.md](../../next-sense-taste.md). PRs #12, #25, #33. The pooled p-values of §9.3–9.4 assume neurons are independent and are provisional. Labels as in the [manuscript README](../README.md#status-labels).*
+*Sources: [results-taste.md](../../results-taste.md), [theory/taste-boolean-structure.md](../../theory/taste-boolean-structure.md), [next-sense-taste.md](../../next-sense-taste.md). PRs #12, #25, #33 (W7) and #42 (W10). The pooled p-values of §9.3–9.4 assume neurons are independent and are provisional. Labels as in the [manuscript README](../README.md#status-labels).*
 
 ## 9.1 Taste as a code
 
@@ -52,14 +52,29 @@ Out of 107,985 true containments **[numerical, data]**. For the Poisson and W1 r
 
 Its lower precision is not chance: it tests "are these neurons dependent?", not "is this a containment?", so overlapping but non-nested pairs pass. A test of the composite null $\tilde\kappa\ge r$ would fix this; it is open.
 
-## 9.6 What dimension does taste live in?
+## 9.6 What dimension does taste live in? (W10)
 
-For place cells the stimulus space is known and the code's dimension can be checked against it (Chapter 7). For taste, the four tastants are four points of an unknown space, so every taste field is a subset of four points and "convexity" of a field cannot be tested from these sessions alone. What the analyses so far *do* say:
+*Source: [theory/perceptual-space.md](../../theory/perceptual-space.md) (PR #42). Its proofs have not been read by a separate session or a person, and no data analysis has been run yet.*
 
-- the intersection pattern of taste fields is far closer to a one-dimensional chain than chance, with the chain NaCl – sucrose – citric acid – quinine;
-- the dominant two-generator description late in the response is sucrose against the rest.
+For place cells the stimulus space is known and the code's dimension can be checked against it (Chapter 7). For taste the space is hidden. "Dimension of a sense" can mean three things:
 
-Whether there is an overarching taste map in which these four regions sit, the way place fields tile an environment, and whether overlapping firing marks regions *between* the basic tastes rather than two tastes at once, needs stimuli between the tastants: mixtures and concentration series. The project is reworking its analysis plan around this question in a separate thread; this chapter will take up its results.
+1. **Channel count**: the number of independent channels, which is what W7's Boolean rank measures (§9.4).
+2. **Map dimension**: the dimension of a perceptual map that taste fields tile, as place fields tile a track. Overlapping firing then means "between" rather than "two tastes at once", and the map has a topology, an order and a metric.
+3. **Population-state dimension**: the dimension of the cloud of population vectors, which mixes the map with time, behaviour and noise.
+
+The code sees topology and order; angles need trial-to-trial variability.
+
+**Proposition 9.6 [proved] (S1).** Any taste-field matrix on $m$ stimuli is realised by convex fields in $\mathbb R^2$ (stimuli in convex position), and in $\mathbb R^1$ exactly when it has an interval order. So four tastes alone cannot certify a map of dimension 3 or more. The finding of §9.3 says the four landmarks sit on a line more often than chance would allow, not that the map is a line.
+
+**Proposition 9.7 [proved] (S2).** If fields are convex and a mixture of $a$ and $b$ lies on the segment between them, a neuron responding to both $a$ and $b$ responds to the mixture: no holes along a mixture or concentration series.
+
+**Noise correlations measure angles.** Under a jitter model with rotation-invariant noise, the noise covariance of two neurons on one taste is $(\pi/2-\theta)/2\pi$, where $\theta$ is the angle between their field-boundary normals **[proved]** (S3a); for Gaussian jitter with any covariance, its sign is the sign of $n_i^{\top}\Sigma n_j$ **[cited]** (S3b, Plackett's identity). At most $d+1$ vectors in $\mathbb R^d$ have pairwise negative inner products, so $k$ neurons with pairwise negative noise correlations force map dimension at least $k-1$ **[cited]** (S4). A shared gain can hide negative correlations but cannot create them **[proved]** (S5), so negative correlations are not explained by arousal.
+
+**A betweenness test [numerical, simulation] (S6).** If sucrose lies between NaCl and citric acid (§9.3), then on sucrose trials neurons with fields {NaCl, sucrose} and {sucrose, citric acid} leave sucrose in opposite directions, so their noise correlation should be negative. The pre-specified test has level at most $\alpha$ under labelled lines with shared gain, and useful power when pooled over about 10 sessions; the power depends on the simulation's noise settings.
+
+**Proposition 9.8 [proved] (S7).** On a round sphere (the surface of Henning's tetrahedron) with the four tastes spread around it, no field inside an open hemisphere contains all four tastes. The 302 neurons responding to all four tastes (§9.2) therefore weigh against a hollow-sphere map with hemispherically convex fields.
+
+**What the data can test.** DANDI 002009 also has 20 mixture sessions (sucrose:NaCl 90:10 to 10:90) and 16 sucrose-concentration sessions (500 to 50 mM), 24 trials per stimulus. Neuron identities are per session, so comparisons across session types are at the population level only. The planned analyses (W10 in the plan) are not yet run.
 
 ## Open
 

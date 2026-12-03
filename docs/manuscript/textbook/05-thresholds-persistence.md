@@ -1,6 +1,6 @@
 # Chapter 5. Thresholds, time scales and persistence (W3)
 
-*Source: [theory/persistent-canonical-form.md](../../theory/persistent-canonical-form.md). PRs #6, #13, #20, #24, #30, #38. Labels as in the [manuscript README](../README.md#status-labels).*
+*Source: [theory/persistent-canonical-form.md](../../theory/persistent-canonical-form.md). PRs #6, #13, #20, #24, #30, #38, #41. Labels as in the [manuscript README](../README.md#status-labels).*
 
 ## 5.1 Two arbitrary choices
 
@@ -54,11 +54,16 @@ In simulation: 90% coverage at nominal 90%, width 0.20 at 20 laps and 0.14 at 40
 
 **Proposition 5.12 [proved] (Proposition 12).** For Gaussian fields, in the coordinate $u=\log(-\log\theta)$ a change of scale is a per-cell shift by $\log(1+s^2/\tau_i^2)$, where $\tau_i$ is the spread of the cell's spike times within a pass. $\tau_i$ is estimable from spikes alone (3% error at 20 laps **[numerical, simulation]**), so each cell's spike-scale map can be put on the rate-map scale. In simulation the profile error at $s=0.2$ s fell from 0.28 to 0.05 **[numerical, simulation]**.
 
+**Proposition 5.13 [proved; the dependence on $s$ numerical, simulation] (Proposition 14, round 7).** The binarise-and-test onset converges, with unlimited laps, to the onset of a noise-blurred ratio $\kappa_s(\theta)$, which depends on $s$. Calibrating the test cannot remove this. Test-based onsets should not be read as $\theta^*$.
+
+**Proposition 5.14 [proved, checked numerically] (Proposition 13, round 7).** Under a Gaussian pass model (each pass crosses each field once), $\theta^*_{ij}=\exp(-\Delta^2/2(w_i+w_j)^2)$, $\theta^*_\sigma$ is the minimum over pairs, and containment holds below $\exp(-\Delta^2/2(w_j-w_i)^2)$. All of these are estimable from spike times within passes (centroid differences and spreads): no smoothing, no binarisation, and robust to changes of speed between laps (`gaussian_pass_model`). At 40 laps: bias ≤ 0.02, sd ≤ 0.04; skewed fields bias it by about 0.07 **[numerical, simulation]**.
+
 ## 5.8 On data
 
 - **CA1, threshold-free comparison** (8 direction-runs, 2,888 unordered and 5,776 ordered pairs). The critical threshold $\theta^*_{ij}$ ranks spike-certified disjointness with AUC 0.86 (calibrated test); the persistence of a containment over thresholds ranks W2's acceptances with AUC 0.84; 79% of W2's containments hold at some map threshold, against a base rate of 26% **[numerical, data]**. The lap-bootstrap band is 0.5–1.0, so nothing is certified by margin **[numerical, data]**: CA1 cells with two fields of similar height have tied peaks.
+- **CA1, maps at the spike time scale** (PR #39). Field crossings take $\tau$ = 0.57 / 0.87 / 1.27 s (quartiles, 165 cells), so the exponents $1/\kappa_i$ are 0.89 / 0.95 / 0.98 and the correction is small: AUC of $\theta^*$ 0.858 → 0.852, Spearman of $\theta^*$ against spike onset 0.534 → 0.572 (calibrated disjointness) **[numerical, data]**. Time smoothing does not explain the gap between spike and map thresholds.
 - **Taste, persistence as a filter.** Relations accepted at more than half of the activity thresholds are the most precise for every test (W2: 1,282 containments at 91%) **[numerical, data]**.
 
 ## Open
 
-Scale-free test-based spike onsets (making Proposition 5.12 apply to the test-based sweep). C3's first answer is §5.7; an application of the scale correction to CA1 is in review (PR #39).
+C3′: a check of the Gaussian pass model on data, a non-parametric scale-free version, and cells with two fields.

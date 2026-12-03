@@ -1,6 +1,6 @@
 # Manuscript: the project's findings as an article and a textbook
 
-*Started 3 December 2026, at commit `53d2ab4` of `main` (PRs #1–#35), updated for PRs #36–#38 merged the same afternoon. This folder organises what the workstreams W1–W9 have found. It does not add new results. Every statement points back to the theory note, results page or pull request it came from, and those files stay the source of truth.*
+*Started 3 December 2026, at commit `53d2ab4` of `main` (PRs #1–#35), updated for PRs #36–#39 and #41–#43 merged the same day. This folder organises what the workstreams W1–W9 have found. It does not add new results. Every statement points back to the theory note, results page or pull request it came from, and those files stay the source of truth.*
 
 ## What is here
 
@@ -21,7 +21,7 @@
 6. [Convexity obstructions and their certificates](textbook/06-convexity-certificates.md) (W4), including the negative result on CA1.
 7. [Dimension: interval codes and Leray witnesses](textbook/07-dimension.md) (W5, W8).
 8. [Case study: hippocampal place cells](textbook/08-place-cells.md) (W6 and the place-cell pipeline).
-9. [Case study: taste](textbook/09-taste.md) (W7).
+9. [Case study: taste](textbook/09-taste.md) (W7, and W10 on taste as a space).
 10. [Algebraic invariants under noise](textbook/10-algebraic-invariants.md) (W9).
 11. [Open problems](textbook/11-open-problems.md).
 
@@ -45,7 +45,6 @@ A claim marked [proved] that also has a numerical check keeps the [proved] label
 - **Numbers.** Every number in the article and chapters is copied from a table or sentence of a results page or theory note, named in [`claims.md`](claims.md). None was recomputed for this write-up. Where two places in the sources disagree, both are given (see below).
 - **Novelty.** No sentence here claims a result is new. The literature search behind the project (alphaXiv and OpenAlex, 1 December 2026, in [`../research-update-2026-12.md`](../research-update-2026-12.md)) was bounded; the theory notes say the same.
 - **Authorship and tools.** The text was drafted by Claude (Anthropic), working in AI sessions of this project, from the repository's notes and results, which were themselves written by AI sessions under Joe Rusinko's direction. That disclosure stays in the article until the text is rewritten or checked by its human authors.
-- **Not yet incorporated** (merged after the last update): PR #39 (W6 scale correction), PR #41 (W3 round 7, scale-free spike-only thresholds), PR #42 (W10, taste as a perceptual space).
 - **Merged work only.** Open pull requests (at the last update, #39, W6's scale correction) are mentioned only as "in review".
 
 ## Source discrepancies found while writing
