@@ -279,3 +279,68 @@ def test_containment_sweep_with_shared_dropout():
     assert cs.params["conditional"]  # groups given: dropout estimated on i's up laps (Proposition 8')
     assert cs.accepted[0, 1].all()
     assert not cs.accepted[0, 2].any() and not cs.accepted[2, 0].any()
+
+
+# ------------------------------------------------ threshold x time scale (C3)
+def test_scale_profile_gaussian_loglog_shift_and_bifiltration():
+    from neurocodes.threshold import scale_profile
+
+    x = np.linspace(-0.5, 1.5, 2001)
+    c = np.array([0.3, 0.42, 0.55, 0.7])
+    scales = [0.0, 0.1, 0.2]
+
+    def vals(w):
+        return [np.exp(-0.5 * ((x[:, None] - c) / np.sqrt(w**2 + (0.4 * s) ** 2)) ** 2) for s in scales]
+
+    eq = scale_profile(vals(np.full(4, 0.08)), scales)
+    assert eq.is_bifiltration()
+    assert eq.profile_distance(0, 2) > 0.1  # raw thresholds move a lot
+    assert eq.profile_distance(0, 2, "loglog", align=True) < 1e-9  # a pure shift in log-log coordinates
+    w = np.array([0.05, 0.08, 0.1, 0.06])
+    un = scale_profile(vals(w), scales)
+    rho = 1 + (0.4 * 0.2 / w) ** 2
+    assert un.profile_distance(0, 2, "loglog", align=True) <= 0.5 * np.log(rho.max() / rho.min()) + 1e-9
+    assert len(un.vineyard_steps()) == 2
+
+
+def test_scale_profile_not_bifiltration_with_narrow_bump():
+    from neurocodes.threshold import scale_profile
+
+    x = np.linspace(-1, 2, 3001)
+    F = np.stack(
+        [
+            np.exp(-0.5 * (x / 0.08) ** 2) + 0.8 * np.exp(-0.5 * ((x - 0.6) / 0.01) ** 2),
+            np.exp(-0.5 * ((x - 0.6) / 0.05) ** 2),
+        ],
+        1,
+    )
+    vals = []
+    for sd in (0.0, 0.04):
+        k = np.exp(-0.5 * (np.arange(-200, 201) * 0.001 / sd) ** 2) if sd else np.array([1.0])
+        S = np.stack([np.convolve(F[:, j], k / k.sum(), mode="same") for j in range(2)], 1)
+        vals.append(S / S.max(0))
+    P = scale_profile(vals, [0.0, 0.1], max_size=2)
+    assert not P.is_bifiltration()
+    assert P.profile((0, 1))[1] < P.profile((0, 1))[0] - 0.3
+
+
+def test_pass_time_scales_and_correction():
+    from neurocodes.threshold import pass_time_scales, rescale_values, scale_exponents
+
+    rng = np.random.default_rng(3)
+    v, T, w, c = 0.4, 2.5, np.array([0.06, 0.1]), np.array([0.4, 0.6])
+    st = []
+    for i in range(2):
+        ts = []
+        for L in range(40):
+            t = rng.uniform(0, T, rng.poisson(20 * T))
+            ts.append(3 * L + np.sort(t[rng.uniform(size=len(t)) < np.exp(-0.5 * ((v * t - c[i]) / w[i]) ** 2)]))
+        st.append(np.concatenate(ts))
+    tau = pass_time_scales(st, [(3 * L, 3 * L + T) for L in range(40)])
+    assert np.allclose(tau, w / v, rtol=0.1)
+    # exact on noise-free Gaussian curves: rescaling scale-s curves recovers the s=0 curves
+    x = np.linspace(0, 1, 501)[:, None]
+    s = 0.2
+    Vs = np.exp(-0.5 * (x - c) ** 2 / (w**2 + (v * s) ** 2))
+    V0 = np.exp(-0.5 * (x - c) ** 2 / w**2)
+    assert np.allclose(rescale_values(Vs, scale_exponents(w / v, s)), V0, atol=1e-12)
