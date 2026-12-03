@@ -2,6 +2,39 @@
 
 *December 2026. To reproduce: `python examples/ca1_theory_predictions.py` (calibrated "thinned" test, about an hour; add `--cache DIR` to keep a local copy of the tables, `--relation-test poisson` for the original test, about 6 minutes). The first pass below the update used the original per-bin Poisson test; its κ comparisons do not depend on the test, but its recall numbers do.*
 
+## Update, 2 December (late): comparison across thresholds (W3)
+
+The comparisons above fix the place-field threshold at 30% of the rate-map peak. Here the measured fields enter through W3's exact threshold sweep instead, so no map threshold is chosen. For each pair of cells the rate maps give the **critical threshold** θ*_ij, above which the two fields are disjoint (Theorem 8(b)), and for each ordered pair the **length of the threshold range** on which U_i ⊆ U_j holds. Spikes are tested at spike thresholds 0.1, 0.2, …, 0.6. Disjointness uses the pipeline's relation test at degree 2; containment uses W2's dropout-aware test (`containment_sweep`, standard and robust modes). The comparison asks how well the map quantities *rank* the spike verdicts. `examples/ca1_threshold_free.py` reproduces it in about 10 minutes.
+
+Pooled over the 8 direction-runs on the 1.6 m track (2,888 unordered and 5,776 ordered pairs):
+
+| | accepted at some spike threshold | AUC of the map quantity | other |
+|---|---|---|---|
+| Disjointness, calibrated test | 209 pairs | **0.86** (θ*_ij) | Spearman 0.55 between θ*_ij and the spike onset threshold |
+| Disjointness, Poisson test | 1,162 pairs | 0.84 | Spearman 0.42 |
+| Containment, W2 test | 745 ordered pairs | **0.84** (map persistence) | **79%** of them hold at some map threshold (base rate 26%) |
+| Containment, W2 robust mode | 450 ordered pairs | 0.85 | 82% hold at some map threshold |
+
+- **The threshold-free picture is consistent.** Pairs with low critical thresholds are the ones certified disjoint from spikes. Pairs whose containment persists over a long threshold range are the ones W2 accepts. The order also carries over: the threshold at which a pair first becomes disjoint in spikes rises with θ*_ij.
+- **Containment precision rises from 0.47 to 0.79 once the fixed threshold is dropped.** Most of W2's "false" containments at 30% hold for the fields at a slightly different threshold. That is the threshold dependence of Type-2 relations that Theorem 8(c) predicts, not an error of the test.
+- **The calibrated disjointness test finds most pairs at spike thresholds 0.2–0.3** (67, 120, 117, 84, 32 and 6 pairs at 0.1 … 0.6). At high thresholds cells are active too rarely to give enough violation episodes.
+- **The lap-bootstrap band is too wide on CA1 to certify anything.** The band ε of the normalised maps is 0.5–1.0 in every run, so no relation has a margin above it. The current band assumes one peak per cell. For CA1 cells with two fields of similar height, a resampled lap set can swap which peak is the maximum. W3's relative band (PR #24) is valid in that case, but about 2.5× wider. Certified threshold intervals on these sessions will therefore need more laps, or a band computed per field rather than per cell.
+- **Matching the spike and map threshold scales.** I matched each spike threshold to the map threshold whose relations agree best (Jaccard). For containment the matches rise with the spike threshold (0.14, 0.26, 0.34, 0.39, 0.51 for spike thresholds 0.1–0.5). For calibrated disjointness they stay low (0.07–0.14). This matching is crude and per-run noisy, so I don't read a conversion factor from it.
+
+## Update, 2 December (evening): W1's exact conditional p-values (PR #21)
+
+The thinned test now uses exact conditional (Fisher-type) p-values by default. Re-running the calibrated numbers (pooled over the 1.6 m sessions; the figure below is from this run and now also shows W2's robust mode):
+
+| laps used | Type-1 recall (strict) | Type-2 recall (strict) |
+|---|---|---|
+| 25% | 0.01 (0.00) | 0.02 (0.00) |
+| 50% | 0.02 (0.02) | 0.02 (0.00) |
+| 75% | 0.05 (0.03) | 0.02 (0.01) |
+| 100% | 0.06 (**0.04**) | 0.02 (0.01) |
+
+- The pipeline now accepts 227 relations (115 before), with precision 0.88 (0.89 before). Strict Type-1 recall rises from 0.03 to 0.04 and still grows with laps.
+- The plain test's Type-2 recall stays near zero (strict 0.005). That is expected: a sharper p-value cannot help when κ itself is above r, which is the dropout barrier (strict recall 0.28 below the barrier, 0.05 above). Containment needs W2's test, whose numbers do not depend on W1 and are unchanged (0.13 → 0.45, precision 0.47; robust 0.04 → 0.27, precision 0.58).
+
 ## Update, 2 December: re-run with W1 (calibrated test) and W2 (dropout-aware containment)
 
 ![Recall vs. laps, calibrated test and dropout-aware containment](figures/ca1_recall_vs_laps_calibrated.png)

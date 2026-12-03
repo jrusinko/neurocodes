@@ -39,6 +39,7 @@ import numpy as np
 
 from neurocodes import NeuralCode
 from neurocodes.binarize import bin_centers, sample_at
+from neurocodes.calibrated import autocorrelation_times
 from neurocodes.compare import circular_shift
 from neurocodes.data.dandi import asset_url
 from neurocodes.data.nwb import load_session
@@ -131,6 +132,11 @@ def analyse(spikes, t, pos, intervals, edges, n_shuffles, rng, single_field=None
     # find witnesses on half of the bins, confirm them on the other half
     search, hold = split_code(A, gap=20, labels=labels, block=600)  # alternating 30 s blocks
     held = dimension_lower_bound(search, RATIOS, holdout=hold)
+    # the same, with W1's calibrated tests: faces on bins thinned beyond the cells'
+    # autocorrelation time, non-faces by circular shifts; family-wise 5% per level
+    spacing = max(1, int(np.median(autocorrelation_times(A)))) if A.shape[1] else 1
+    search, hold_m = split_code(A, gap=20, labels=labels, block=600, holdout_matrix=True)
+    held_t = dimension_lower_bound(search, RATIOS, holdout=hold_m, holdout_alpha=0.05, holdout_spacing=spacing)
     row = dict(
         n_place_cells=n_selected,
         n_cells=len(cells),
@@ -141,6 +147,9 @@ def analyse(spikes, t, pos, intervals, edges, n_shuffles, rng, single_field=None
         bound_consensus=consensus([r.bound for r in reports]),
         holdout_reports=[r.as_dict() for r in held],
         holdout_consensus=consensus([r.bound for r in held]),
+        spacing=spacing,
+        calibrated_reports=[r.as_dict() for r in held_t],
+        calibrated_consensus=consensus([r.bound for r in held_t]),
     )
     if n_shuffles:
         t0, t1 = intervals[0][0], intervals[-1][1]
@@ -225,6 +234,9 @@ def run_session(path, cache, n_shuffles, rng):
             "holdout",
             [x["bound"] for x in r["holdout_reports"]],
             r["holdout_consensus"],
+            f"calibrated (spacing {r['spacing']})",
+            [x["bound"] for x in r["calibrated_reports"]],
+            r["calibrated_consensus"],
             "null",
             r.get("null_consensus"),
             flush=True,

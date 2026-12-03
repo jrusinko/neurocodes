@@ -80,7 +80,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: rounds 1–2 merged (PRs #5, #11); round 3 (estimated noise rates, resolution and power, many obstructions) in PR #18. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
+*Status: rounds 1–3 merged (PRs #5, #11, #18); round 4 (W1's calibrated tests and per-cell episode lengths, cross-fitted reference bins, end-to-end `certify_convexity`) in PR #28. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
@@ -90,9 +90,10 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Estimated noise rates from inside/outside-field bins (Proposition F, `noise_rate_bounds`; uses W2's reference-bin idea).
 - [x] Resolution m₀ (`resolution_mass`, `resolution_length`) and power / sample size with a noise floor (Proposition G, `required_bins`).
 - [x] Family-wise control across obstructions (Proposition H, default in `convexity_report`).
-- [ ] Rate bounds from activity-selected reference bins (W2's default) with a valid correction.
-- [ ] Use W1's calibrated counts instead of `block` inside the confidence bounds.
-- [ ] Independent (human) review of the margin note's proofs. **Outputs to:** W6 (run on DANDI 000044 with a holdout split and report each session's noise floor), W8 (denoised code for open-field data).
+- [x] Rate bounds with activity-picked reference bins: valid by cross-fitting (Proposition F′, `cross_fitted_reference`); same-data marking biases dropout down by about 25% in check M9.
+- [x] W1's calibration: relations from `relation_tests(method="thinned")`, per-cell episode lengths from `autocorrelation_times` on the selection half (Proposition I); `certify_convexity` runs the whole chain.
+- [ ] Spurious co-firing words in the observed-only denoised code (margin note, Section 9.5).
+- [ ] Independent (human) review of the margin note's proofs. **Outputs to:** W6 (run `certify_convexity` on DANDI 000044 and report each session's noise floor), W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 
@@ -112,8 +113,10 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation (`neurocodes.predictions`). The Type-2 barrier separates recoverable containments (strict recall 0.36) from the rest (0.05). The bit-flip model overstates Type-1 noise, because false positives sit at field edges. Independence given position matches the pooled ratios.
 - [x] Strict recall (implied by *true* inferred relations only) added. About half of the lenient recall came through spurious divisors.
 - [x] Re-run with W1's calibrated test and W2's containment test. Calibrated Type-1 recall falls to 0.04 (strict 0.03; 115 relations, precision 0.89) and still rises with laps; these sessions are short of violation episodes. With W2's test, pairwise containment recall rises with laps (0.13 → 0.45, precision 0.47), so the dropout barrier is removed, as Theorem D1 predicts. Robust mode: 0.05 → 0.27, precision 0.58.
+- [x] Re-run with W1's exact conditional p-values (PR #21): 227 relations, precision 0.88, strict Type-1 recall 0.04 (still rising with laps); plain Type-2 unchanged (barrier), W2 numbers unchanged.
 - [ ] Re-run the plug-in extrapolation with the calibrated test's effective sample size (episodes, not bins).
-- [ ] Redo the comparison across thresholds with W3's sweep (`neurocodes.threshold`) instead of a fixed field threshold; at 10% vs 30% the ground truth changes a lot.
+- [x] Comparison across thresholds with W3's sweep (`threshold_free_comparison`, `examples/ca1_threshold_free.py`): map θ* ranks spike disjointness (AUC 0.86), map containment persistence ranks W2 acceptances (AUC 0.84), and 79% of W2 containments hold at some map threshold (base rate 26%). The lap-bootstrap band is 0.5–1.0 on CA1, so nothing is certified yet.
+- [ ] Certified intervals with W3's relative band (PR #24) once merged; likely needs more laps or a per-field band.
 - [ ] Theory follow-up: a version of Theorem 3(a) with ε_i measured on U_j (boundary layer), and an interval for the small "shared variability helps containment" effect (OP3).
 
 ## W7. Taste (DANDI 002009) and Boolean-matrix structure (OP8)
@@ -135,11 +138,14 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 - [x] Estimator of the co-activity complex with a facet baseline ν̂ (`neurocodes.dimension`); consistency under M1 (Theorem E1) and conditions for recovering the true complex (Theorem E2). Witness-based bounds (empty simplices, chordless cycles, octahedra) with held-out confirmation.
 - [x] Thresholding can inflate the bound (Proposition E4: four intervals give a chordless cycle at r = 0.5); the whole-complex Leray number is too fragile to report.
-- [x] Open-field place cells, DANDI 000552: dimension 2 in all 3 sessions with ≥ 37 single-field cells; linear tracks 1 (same cells). Same-bin bounds overshoot to 3.
+- [x] Open-field place cells, DANDI 000552: dimension 2 in all 3 sessions with ≥ 37 single-field cells with Poisson held-out tests; linear tracks 1 (same cells). Same-bin bounds overshoot to 3.
+- [x] Calibrated held-out confirmation (W1's thinned and shift tests, PR #27): valid, but confirms only 1 on these data.
+- [ ] Gain power for the calibrated confirmation: whole-session confirmation with correction over candidates, pooling across sessions, or episode-level face tests.
 - [ ] E5: can the thresholded complex of planar convex sets have Leray number 3? Construct or rule out.
-- [ ] Finite-sample error control with dependent bins: switch the per-set tests to W1's calibrated test when it lands.
+- [ ] Calibrated search step (W1's leave-one-out p-value in place of the averaged ratio).
 - [ ] A spikes-only test for multi-field cells (they create false cycles); then drop the position-based single-field filter.
-- [ ] Integration: tell W1 that Type-1 relations of degree ≥ 3 tested with κ̂ miss non-faces under false positives (Remark E3); the facet baseline is a drop-in alternative. Compare with W4's denoised-code complex.
+- [x] W1 uses a leave-one-out facet baseline for degree ≥ 3 (its Theorem 14), consistent with Remark E3.
+- [ ] Compare the estimated complex with W4's denoised-code complex; use W4's certificates for witnesses that are local obstructions.
 
 ## W9. Stability of homological invariants of polarized neural ideals (OP9)
 
