@@ -470,9 +470,13 @@ def options_section(rec, cfg, prov) -> list[str]:
     skip = {"params", "sim"} if cfg.dataset != "simulated" else {"params"}
     rows = [[k, show(v)] for k, v in cfg.to_dict().items() if k not in skip]
     L += table(["Option", "Value"], rows) + [""]
-    L += ["Pipeline parameters (`neurocodes.pipeline.DEFAULTS`; changed ones marked):", ""]
+    L += [
+        "Pipeline parameters (`neurocodes.pipeline.DEFAULTS`; changed ones marked; the relation test is the option `relation_tests` above):",
+        "",
+    ]
     L += table(
-        ["Parameter", "Value", ""], [[k, f"`{v}`", "changed" if v != DEFAULTS[k] else ""] for k, v in p.items()]
+        ["Parameter", "Value", ""],
+        [[k, f"`{v}`", "changed" if v != DEFAULTS[k] else ""] for k, v in p.items() if k != "relation_test"],
     ) + [""]
     L += ["Data:", ""]
     L += table(["Item", "Value"], [[k, f"`{v}`"] for k, v in prov["data"].items() if v is not None]) + [""]

@@ -25,6 +25,7 @@ DANDI / NWB --> spikes + stimulus --> binary code --> canonical form / RF relati
 | `neurocodes.data` | DANDI search and asset URLs (API-free, via the public S3 manifests), NWB loading with streaming |
 | `neurocodes.topology` | the shape of the space a code maps: dropout-robust co-firing nerve, barcodes with a shuffle null, nerve layout, population manifold, stimulus reconstructed from spikes ([results](docs/results-track-topology.md)) |
 | `neurocodes.viz` | place-field cover (the 1-D Venn diagram), pairwise relation map, null distribution, 2-D field outlines, the eight-panel track-map figure (`plot_track_topology`) |
+| `neurocodes.report`, `neurocodes.cli` | the `neurocodes` command: one run on a recording writes a report folder (plain-language summary, technical details, uncertainty, figures, options and software versions) ([user guide](docs/tool/user-guide.md)) |
 | `neurocodes.simulate` | simulated place cells on a track or in a box, with known fields and adjustable noise |
 
 ## Install and run
@@ -34,6 +35,14 @@ pip install -e ".[data,viz,dev]"
 pytest -q
 python examples/place_cells_dandi_000044.py         # streams a few MB from DANDI; writes results/
 python examples/place_cells_dandi_000044.py --all   # all sessions
+```
+
+One command takes a recording (a DANDI session, an NWB file, or a simulation) to a report folder:
+
+```bash
+neurocodes report dandi:000044 --out report/       # map shape, dimension bound, relations, uncertainty, figures
+neurocodes report simulated --quick --out demo/    # no download, about a minute
+neurocodes report --help                           # every option; see docs/tool/user-guide.md
 ```
 
 ```python
