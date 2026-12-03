@@ -1,6 +1,6 @@
 # Project plan
 
-*Updated 1 December 2026. The project now runs as parallel **workstreams**. Each pairs software with the mathematics behind it, and math results feed straight into the software and the taste analysis. Theorem and problem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md) (T1–T9) and the open problems in the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project) (OP1–OP10).*
+*Updated 1 December 2026; W10 added 3 December 2026. The project now runs as parallel **workstreams**. Each pairs software with the mathematics behind it, and math results feed straight into the software and the taste analysis. Theorem and problem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md) (T1–T9) and the open problems in the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project) (OP1–OP10).*
 
 ## How the workstreams fit together
 
@@ -14,6 +14,8 @@ W4 Certified obstructions (OP4, T4, P6–P7) ──> W5, W8
 W5 Noisy interval codes on the track (OP6) ──> W6
 W8 Embedding dimension, open field (OP7)
 W9 Stability of homological invariants (OP9)   [pure math, lower priority]
+W10 Perceptual map of a sense (OP13) <── W7 (taste fields, order), W5 (order recovery), W8 (complex)
+    ──> W7 (re-reads its single-trial "false" relations); generalises to smell
 W7 Taste: loader, taste fields, Boolean-matrix analysis (OP8) starts now;
    its single-trial relation tests switch to W1's calibrated test when W1 lands.
 ```
@@ -160,3 +162,21 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Pipeline rule: compute homological invariants only on the denoised code after the T4 margin check (no code change needed today).
 - [ ] Prove or refute the conjecture |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 for one-word changes.
 - [ ] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes.
+
+## W10. The perceptual map of a sense: taste as a space, not only channels (OP13)
+
+*Status: theory note and checks in (3 Dec 2026), no data analysis yet.* Math and data analysis. Note: [theory/perceptual-space.md](theory/perceptual-space.md). Adds to W7; W7's channel analysis (interval order, Boolean rank) stays. Idea (Joe): as place cells tile one mental map of the track, taste cells may tile one continuous "taste map", so overlapping firing can mean a region *between* tastes, not two independent tastes at once. The dimension of a sense is then the dimension of that map, not the number of independent channels.
+
+- [x] Three meanings of "dimension of a sense" (channel count, map dimension, population-state dimension) and the map / labelled-line models.
+- [x] S1: four landmarks show map dimension 1 or 2 only (1 iff W7's interval order); higher dimension needs mixtures or trial-to-trial variability.
+- [x] S2: convex fields have no "holes" along a mixture or concentration series; up-set versus bounded-interval fields for concentration.
+- [x] S3–S5: under a jitter model, noise-correlation signs are signs of inner products of field-boundary normals (angles of the map); k pairwise negative neurons force dimension ≥ k − 1; a shared gain cannot create negatives; labelled lines never give negatives.
+- [x] S6: simulated level and power of the pre-specified betweenness test (pooled power 0.92 over 10 sessions in the simulation's noise model). S7: a hollow-sphere map cannot have quality fields covering all four tastes.
+- [ ] **A. Known axes (mixture, 20 sessions; sucrose concentration, 16 sessions).** Interval test along the known order (W7 P4b, exact) and the best-order null; holes; order recovered from the code alone (W5) versus the true order; up-set versus bounded intervals for concentration. Needs a loader check of the mixture and concentration files (labels load; one file of each checked).
+- [ ] **B. Betweenness by noise correlations (26 palatability sessions).** Groups fixed by responses to the other tastes; on sucrose trials {NaCl, sucrose} versus {sucrose, citric} cells (predicted negative), likewise around citric acid; controls: taste-specificity (drift), LC stimulation versus control trials, light-only mice.
+- [ ] **C. Re-read W7.** Are W7's false single-trial Type-1 calls enriched for pairs whose fields leave a shared taste in opposite directions of the order NaCl–sucrose–citric–quinine?
+- [ ] **D. Dimension witnesses.** Negative k-cliques with held-out confirmation (needs open problem 2 of the note); balanced sign graph test for a 1-D map at each taste.
+- [ ] **E. Map without labels.** W8's co-activity complex on single-trial words and within-trial time bins; clique-topology Betti curves; compare with simulated labelled-line sessions. Hollow (sphere-like) versus solid (ball-like) map.
+- [ ] **F. Pictures.** A drawing of the inferred taste map for each session type (landmarks, mixture path, sign graph of noise correlations), to sit next to the place-cell track pictures.
+- [ ] **G. Other senses.** Same recipe on smell (DANDI 000785, 000167).
+- [ ] Math next: identifiability of the map from codes plus noise signs; finite-sample negative-clique test; calcium smoothing; whether W2's dropout correction stays unbiased when misses are shared jitter (note, Section 9).
