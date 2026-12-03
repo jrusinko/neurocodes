@@ -1,6 +1,6 @@
 # Claim register
 
-*Every claim made in [`article.md`](article.md) and the [textbook chapters](textbook/), with its status and source. State at commit `53d2ab4` (3 December 2026), updated for PRs #36–#39 and #41–#43. Labels are defined in the [README](README.md#status-labels). "Source" names the file and the result number, table or section the claim (and any number in it) was copied from. Edit this file first when a result changes.*
+*Every claim made in [`article.md`](article.md) and the [textbook chapters](textbook/), with its status and source. State at commit `53d2ab4` (3 December 2026), updated for PRs #36–#39, #41–#43 and #45. Labels are defined in the [README](README.md#status-labels). "Source" names the file and the result number, table or section the claim (and any number in it) was copied from. Edit this file first when a result changes.*
 
 Paths are relative to `docs/`.
 
@@ -149,7 +149,8 @@ Proofs not yet read by a separate session or a person (note header).
 | D7 | W2 recall 0.14 (25% laps) → 0.45 (100%), precision 0.47; robust 0.27 / 0.58; plain 0.03–0.07. Prose gives 0.13 for the first value | numerical, data | same, 2 December table and item 3 |
 | D8 | 001958 (636 cells, 16 runs): calibrated strict Type-1 0.012 → 0.119, rising in all 16 runs; plain Type-2 0.099–0.108; W2 0.29 → 0.36 at ≈ 0.4 | numerical, data | same, 3 December update |
 | D9 | Threshold-free: AUC 0.86 (calibrated disjointness), 0.84 (containment); 79% of W2 containments hold at some map threshold vs 26%; band 0.5–1.0 | numerical, data | same, 2 December (late) |
-| D9′ | **Under revision (open PR #45).** Scale correction on CA1 with within-pass SD: τ quartiles 0.57 / 0.87 / 1.27 s (165 cells), exponents 0.89 / 0.95 / 0.98; AUC 0.858 → 0.852, Spearman 0.534 → 0.572 (calibrated) | numerical, data | `results-ca1-predictions.md`, 3 December (evening) (PR #39) |
+| D9′ | Scale correction on CA1: within-pass SD overstates τ ≈ 3×; robust τ (IQR/1.349) quartiles 0.19 / 0.27 / 0.40 s, exponents 0.42 / 0.64 / 0.80; correction worsens agreement (Spearman 0.53 → 0.31, containment AUC 0.84 → 0.77). Supersedes the PR #39 reading (SD τ 0.57 / 0.87 / 1.27 s, AUC change < 0.01) | numerical, data | `results-ca1-predictions.md`, 3 December (night) (PR #45) and (evening) (PR #39) |
+| D9″ | Pass model, robust τ: map θ* recovered from spike timing, mean difference −0.01 / +0.02, median abs. error 0.14 / 0.12, Spearman 0.77 / 0.59 (000044 1,221 pairs / 001958 4,707 pairs) | numerical, data | same, 3 December (night) table |
 | D10 | Certificates on 000044: 87 obstructions all inconclusive; δ quartiles 0.41 / 0.71 / 0.93; pass-level 0.17 / 0.43 / 0.69 | numerical, data | same, 3 December update |
 | D10′ | Re-run with pruning (8 whole runs, 102 stars): pruning keeps only the empty word (424 words pruned in Achilles "in"); "no obstruction" is vacuous; δ quartiles 0.43 / 0.75 / 0.93 | numerical, data | same, 3 December (later) update (PR #36) |
 | D11 | Fields' code not interval in 7 of 10 runs; track order recovered, \|ρ\| 0.51–0.89 vs null 0.13–0.25, p = 0.01 in 3 runs; Helly rejects 62 / 60 in Achilles at block 1, none after thinning | numerical, data | `results-interval-codes.md` |
