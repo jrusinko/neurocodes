@@ -2,11 +2,26 @@
 
 *December 2026. To reproduce: `python examples/ca1_theory_predictions.py` (calibrated "thinned" test, about an hour; add `--cache DIR` to keep a local copy of the tables, `--relation-test poisson` for the original test, about 6 minutes). The first pass below the update used the original per-bin Poisson test; its κ comparisons do not depend on the test, but its recall numbers do.*
 
+## Update, 3 December (night): field thresholds from spike timing alone (W3, PR #41), and a correction to the evening update
+
+W3's Gaussian pass model fits each cell's field from spike times within laps. It needs no position, no smoothing and no binarisation. It uses differences of mean spike times between cells in the same lap, and the spread τᵢ of each cell's spike times within a lap. For two Gaussian fields the critical threshold is then θ*ᵢⱼ = exp(−(tᵢ − tⱼ)² / 2(τᵢ + τⱼ)²). `examples/ca1_pass_model.py` compares it with θ*ᵢⱼ of the rate maps, for pairs of single-field cells (one connected 30% field) that fire in at least 10 laps.
+
+| | pairs | Spearman | mean (model − map) | median abs. difference | τ quartiles (s) |
+|---|---|---|---|---|---|
+| 000044, τ = within-lap SD (`pass_time_scales`) | 1,221 | 0.76 | +0.34 | 0.34 | 0.55 / 0.85 / 1.37 |
+| 000044, τ = IQR / 1.349 (robust) | 1,221 | 0.77 | **−0.01** | **0.14** | 0.19 / 0.27 / 0.40 |
+| 001958, τ = SD | 4,707 | 0.56 | +0.52 | 0.56 | 0.95 / 1.36 / 2.15 |
+| 001958, τ = robust | 4,707 | 0.59 | **+0.02** | **0.12** | 0.15 / 0.22 / 0.45 |
+
+- **With a robust τ, spike timing alone recovers the maps' critical thresholds without bias**, to a median error of 0.12–0.14. The ranking (Spearman 0.6–0.8) is about as good as with the SD.
+- **The within-lap standard deviation overstates τ about threefold on CA1.** Spikes outside the field, such as false positives and firing at the track ends, form heavy tails within a lap. They inflate the SD but hardly move the quartiles. W3's simulations had no such tails.
+- **Correction to the evening update below.** It used the SD τ (median 0.87 s) and concluded that the time-scale correction is small. With the robust τ (median 0.27 s against s = 0.2 s), the exponents 1/κ are 0.42 / 0.64 / 0.80, so the correction is large. Applied, it makes the agreement *worse*. The Spearman between θ* and the calibrated spike onset drops from 0.53 to 0.31. The containment AUC drops from 0.84 to 0.77, and the share of ordered pairs whose maps contain each other at some threshold rises from 0.26 to 0.58. A likely reason, not checked: raising a normalised map to a power below 1 lifts its low-rate background (0.05^0.42 ≈ 0.28), so every corrected field grows. The Gaussian scale model fits the field cores (as the table shows) but not their tails. So the evening update's conclusion still stands, but for a different reason. Time smoothing does matter at this scale, but the Gaussian correction does not close the gap between spike thresholds and map thresholds on CA1.
+
 ## Update, 3 December (evening): maps at the spike time scale (W3, PR #38)
 
 W3's Proposition 12 says how to bring a rate map to the time scale of the spike code. For each cell, take the spread τᵢ of its spike times within a pass, which is the time it takes to cross the field. Then raise the normalised map to the power 1/κᵢ, where κᵢ = 1 + (s/τᵢ)² and s = 0.2 s. `threshold_free_comparison(..., scale_correction=True)` does this before the comparison (`examples/ca1_threshold_free.py --scale-correction`).
 
-**On CA1 the correction is small and changes little.** Field crossings take τ = 0.57 / 0.87 / 1.27 s (quartiles, 165 cells), much longer than the 0.2 s smoothing, so the exponents 1/κ are 0.89 / 0.95 / 0.98. Pooled over the 8 runs:
+**On CA1 the correction is small and changes little** (but see the correction above: these τ are inflated about threefold). Field crossings take τ = 0.57 / 0.87 / 1.27 s (quartiles, 165 cells), much longer than the 0.2 s smoothing, so the exponents 1/κ are 0.89 / 0.95 / 0.98. Pooled over the 8 runs:
 
 | | without | with correction |
 |---|---|---|
