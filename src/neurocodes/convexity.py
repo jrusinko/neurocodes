@@ -302,7 +302,10 @@ def local_obstructions(words: Iterable, include_undetermined: bool = True) -> li
         if sigma in code:
             continue
         lk = link_facets(fac, sigma)
-        status, betti = link_status(lk)
+        try:
+            status, betti = link_status(lk)
+        except ValueError:  # too many faces for the homology computation
+            status, betti = "undetermined", None
         if status == "contractible" or (status == "undetermined" and not include_undetermined):
             continue
         out.append(LocalObstruction(sigma, sorted(lk, key=lambda f: (len(f), sorted(f))), status, betti))
@@ -399,6 +402,17 @@ class MarginCertificate:
     removed_by: list[RemovingRelation] = field(default_factory=list)
     n_bounds: int = 0  # confidence statements, each at level alpha / n_bounds
     resolution: float | None = None  # m0: atoms smaller than this are assumed absent (Section 5)
+    noise_floor: float = math.nan  # plug-in estimate of m_bar as T -> infinity (Proposition G(b))
+
+    @property
+    def certifiable(self) -> bool:
+        """False when the estimated noise floor is at or above the resolution m0.
+
+        Then more bins of the same kind would not make the verdict "certified"
+        (Proposition G(b), with the point estimates in place of the true
+        pattern probabilities and the rate bounds in place of the rates).
+        """
+        return self.resolution is None or not (self.noise_floor >= self.resolution)
 
     @property
     def ratio(self) -> float:
@@ -431,31 +445,32 @@ class MarginCertificate:
             f"{r.relation.describe(labels)} (kappa^={r.kappa_hat:.3f}{', fragile' if r.fragile else ''})"
             for r in self.removed_by
         )
+        floor = "" if self.certifiable else f" Noise floor {self.noise_floor:.2e} >= m0: more data cannot certify."
         return (
             f"{name(self.word)}: {self.verdict}{proviso}. m_bar={self.m_bar:.2e}, gamma_lower={self.gamma_lower:.2e}, "
-            f"word seen {self.word_count}/{self.T} (lower bound {self.word_lower:.2e}). Removed by: {rel or 'none'}"
+            f"word seen {self.word_count}/{self.T} (lower bound {self.word_lower:.2e}). Removed by: {rel or 'none'}."
+            + floor
         )
 
 
-def _minimal_nonfaces(link: Sequence[frozenset], max_vertices: int = 20) -> list[frozenset]:
-    """All minimal non-faces of a complex (given by facets) on its own vertex set."""
+def _minimal_nonfaces(link: Sequence[frozenset], max_faces: int = 200_000) -> list[frozenset]:
+    """All minimal non-faces of a complex (given by facets) on its own vertex set.
+
+    A minimal non-face ``s`` has ``s - {v}`` a face for every ``v`` in ``s``, so
+    it is a face plus one vertex; enumerating those candidates costs
+    (number of faces) x (number of vertices), whatever the number of vertices.
+    """
     verts = sorted(set().union(*link)) if link else []
-    if len(verts) > max_vertices:
-        raise ValueError(f"link has {len(verts)} vertices; minimal non-faces are enumerated only up to {max_vertices}")
-    faces = set()
-    for f in link:
-        for k in range(len(f) + 1):
-            for c in combinations(sorted(f), k):
-                faces.add(frozenset(c))
-    out = []
-    for k in range(2, len(verts) + 1):
-        for c in combinations(verts, k):
-            s = frozenset(c)
-            if s in faces:
+    faces = _all_faces(link, max_faces) if link else {frozenset()}
+    out = set()
+    for f in faces:
+        for v in verts:
+            if v in f:
                 continue
-            if all(s - {v} in faces for v in s):
-                out.append(s)
-    return out
+            s = f | {v}
+            if len(s) >= 2 and s not in faces and all(s - {u} in faces for u in s):
+                out.add(s)
+    return sorted(out, key=lambda x: (len(x), sorted(x)))
 
 
 def certify_obstruction(
@@ -605,6 +620,11 @@ def certify_obstruction(
             / (on_factor(word) * float(np.min(1 - dlt[outside]))),
         )
     m_bar = max([w_up, out_up] + [b for _, _, b in ob])
+    # Proposition G(b): the same patterns at their point estimates, divided by the same noise factors
+    floor = [wc / T / keep if T else math.nan] + [c / T / on_factor(s) if T else math.nan for s, c, _ in ob]
+    if outside and T:
+        floor.append(out_c / T / (on_factor(word) * float(np.min(1 - dlt[outside]))))
+    noise_floor = min(1.0, max(floor)) if T else math.nan
 
     span = []
     for f in star_facets:
@@ -637,6 +657,7 @@ def certify_obstruction(
         removed_by=removed,
         n_bounds=k_bounds,
         resolution=resolution,
+        noise_floor=noise_floor,
     )
 
 

@@ -375,3 +375,28 @@ def test_report_records_pruned_words():
     assert rep.pruned and not (rep.pruned & rep.denoised)
     assert "pruned" in rep.summary()
     assert rep.denoised <= truth
+
+
+def test_minimal_nonfaces_large_link():
+    from neurocodes.convexity import _minimal_nonfaces
+
+    # 30 isolated vertices: every pair is a minimal non-face (no 20-vertex limit any more)
+    link = [F({i}) for i in range(30)]
+    assert len(_minimal_nonfaces(link)) == 30 * 29 // 2
+    # boundary of a triangle: the only minimal non-face is the triangle
+    assert _minimal_nonfaces([F({0, 1}), F({1, 2}), F({0, 2})]) == [F({0, 1, 2})]
+
+
+def test_noise_floor_flags_uncertifiable_obstructions():
+    # the two-interval code with a word region that is pure dropout contamination
+    rng = np.random.default_rng(5)
+    x = rng.uniform(0, 3.5, 40000)
+    ind = np.column_stack([((0 < x) & (x < 1)) | ((2 < x) & (x < 3)), (-0.5 < x) & (x < 1), (2 < x) & (x < 3.5)])
+    for dlt, certifiable in ((0.02, True), (0.6, False)):
+        act = np.where(ind, rng.random(ind.shape) >= dlt, False)
+        raw = NeuralCode.from_binary_matrix(act)
+        den = {F({0, 1}), F({0, 2}), F({1}), F({2})}
+        c = certify_obstruction(raw, den, F({0}), dropout=dlt, resolution=0.05)
+        assert c.certifiable is certifiable, c.noise_floor
+        assert 0 <= c.noise_floor <= c.m_bar
+    assert "more data cannot certify" in c.summary()
