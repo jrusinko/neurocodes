@@ -231,3 +231,30 @@ def test_containment_recovery_split():
         r = containment_recovery(s, (0.5, 2.5), split=split, min_units=3, n_boot=100)
         assert r["n_true"] == 3  # U0 ⊆ U1, U0 ⊆ U2, U1 ⊆ U2
         assert r["recovered"] == r["accepted"]  # nothing spurious on clean data
+
+
+def test_exact_corrected_containments_level_and_power():
+    from neurocodes.taste import exact_corrected_containments
+
+    rng = np.random.default_rng(7)
+    # independent neurons: false acceptance at most alpha (here alpha = 0.05 for a visible rate)
+    T, n = 60, 12
+    acc = 0
+    pairs = 0
+    for _ in range(40):
+        A = rng.random((T, n)) < rng.uniform(0.2, 0.6, n)
+        R = rng.random((T, n)) < 0.5
+        res = exact_corrected_containments(A, R, alpha=0.05, max_ratio=1.0)
+        acc += res.accepted.sum()
+        pairs += n * (n - 1)
+    assert acc / pairs <= 0.05
+    # true containment U_0 ⊆ U_1 with heavy dropout of neuron 1 (delta = 0.5)
+    stim = rng.random(200) < 0.5  # trials in field of both
+    inner = stim & (rng.random(200) < 0.6)
+    A = np.zeros((200, 2), dtype=bool)
+    A[:, 0] = inner
+    A[:, 1] = stim & (rng.random(200) < 0.5)
+    R = np.column_stack([stim, stim])
+    res = exact_corrected_containments(A, R, alpha=1e-3, max_ratio=0.3)
+    assert res.accepted[0, 1]
+    assert res.kappa_raw[0, 1] > 0.3  # the uncorrected ratio would reject it

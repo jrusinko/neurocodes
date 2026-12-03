@@ -179,4 +179,34 @@ check(
     f"share with exact rank > 2: {np.mean(np.array(exact_ranks) > 2):.2f}",
 )
 
+# --- Check 7: Proposition 8, exact test + dropout-corrected ratio --------------------------
+from neurocodes.taste import exact_corrected_containments  # noqa: E402
+
+T, n = 48, 10
+acc, tot = 0, 0
+for _ in range(200):
+    A = rng.random((T, n)) < rng.uniform(0.15, 0.6, n)
+    R = rng.random((T, n)) < 0.5
+    res = exact_corrected_containments(A, R, alpha=0.01, max_ratio=1.0, min_on=1, min_ref=1)
+    acc += int(res.accepted.sum())
+    tot += n * (n - 1)
+check(
+    "Prop 8a: false acceptance of independent pairs <= alpha (alpha = 0.01, max_ratio = 1)",
+    acc / tot <= 0.01,
+    f"rate {acc / tot:.4f}",
+)
+wins, plain_wins = 0, 0
+for _ in range(100):
+    T = 200
+    field = rng.random(T) < 0.5
+    A = np.column_stack([field & (rng.random(T) < 0.7), field & (rng.random(T) < 0.5)])  # delta_1 = 0.5
+    res = exact_corrected_containments(A, np.column_stack([field, field]), alpha=1e-3, max_ratio=0.3)
+    wins += bool(res.accepted[0, 1])
+    plain_wins += bool(res.kappa_raw[0, 1] <= 0.3)
+check(
+    "Prop 8b: containment with dropout 0.5 > r(1 - p_j) accepted; plain ratio rejects it",
+    wins >= 95 and plain_wins == 0,
+    f"combined {wins}/100, plain ratio <= r in {plain_wins}/100",
+)
+
 print("ALL PASS" if all(results) else "SOME FAILED")

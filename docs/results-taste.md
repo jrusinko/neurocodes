@@ -86,8 +86,24 @@ Type-1 (disjoint fields): 149 of 27,835 recovered by W1 at α = 10⁻³ (5 by th
 - **W2's correction lifts Type-2 recovery about 50-fold over the Poisson test at the same precision,** even with the cross-fitted reference. Recall is still low (2.4%). Most true containments involve neurons active on few trials, and the test needs at least 8 field trials for the containing neuron.
 - Type-1 recovery stays low (0.5%). Broadly tuned neurons are rarely disjoint, and the narrowly tuned ones are active on few trials, so the expected violations are below the detection floor ln(1/α) ≈ 6.9 (`detectable`).
 
+## 6. Thresholds and the combined test (W3, W1 + W2)
+
+The single-trial codes above use one activity threshold (the 95th percentile of each neuron's pre-delivery fluctuations). Following W3, `response_threshold_sweep` instead makes a neuron active on a trial when its response is at least θ times its own peak response, for θ = 0.1, …, 0.6, and runs three tests at each θ: W1's calibrated test, W2's dropout-aware test (through W3's `containment_sweep`, cross-fitted reference), and a new **combined test** that uses W1's exact p-value as evidence and W2's dropout-corrected ratio as the containment criterion (`exact_corrected_containments`; theory note, Proposition 8). A relation is *persistent* when it is accepted at more than half of the thresholds. Calcium-late epoch, control trials, all 26 sessions (107,985 true containments, 27,835 true disjoint pairs):
+
+| Test | Best θ: containments recovered (precision) | Persistent: containments (precision) | Disjoint pairs, best θ |
+|---|---|---|---|
+| W1 calibrated | 1,725 at θ = 0.2 (87%) | 265 (93%) | 253 |
+| W2 dropout-aware | 3,195 at θ = 0.3 (79%) | 1,282 (91%) | — |
+| W1 + W2 combined | 3,803 at θ = 0.2 (73%) | 806 (79%) | — |
+
+Precision counts every accepted relation (for W1 including disjoint pairs). Stimulation trials give the same pattern (W2 persistent: 1,029 at 90%; combined: 3,466 at θ = 0.2, 72%).
+
+- **The combined test recovers the most containments but is the least precise.** It is valid against independence (Proposition 8a; checked at the 1% level), so its false acceptances are not chance. They are dependent pairs whose fields overlap without one containing the other: once δ_j is subtracted, a large overlap can look like containment. The exact test answers "are these neurons dependent?", not "is this a containment?". A test of the composite null κ̃ ≥ r, rather than of independence, would fix this. That is an open problem for W1/W2.
+- **Persistence across thresholds is a strong filter.** For every test, the relations accepted at most thresholds are more precise (W1 93%, W2 91%) than those at any single threshold. W2's persistent set is the best trade-off: 1,282 containments at 91%.
+- **The threshold matters.** W1 peaks at θ = 0.2 and W2 at θ = 0.3–0.4; all tests lose precision as θ rises above 0.4, where only the strongest trials count and dropout grows. Disjoint pairs (Type 1) are found only at low θ (W1: 253 at θ = 0.2, about 1 at θ ≥ 0.5).
+
 ## Next
 
-1. Use W3's threshold sweep (merged) for the activity threshold instead of a fixed 95th percentile.
+1. A containment test of the composite null κ̃ ≥ r (dropout-corrected), to remove the overlapping-but-not-nested false acceptances of the combined test (open problem for W1/W2).
 2. Mixture and sucrose-concentration sessions: interval fields along a known 1-D stimulus (OP6/OP8).
 3. A trial-permutation null that keeps the dependence between neurons for the pooled order and rank tests (theory note, open problem 2).

@@ -13,6 +13,7 @@
 | P5 | Boolean-rank generators may be taken to be intersections of rows; Boolean rank ≤ row rank, with strict inequality possible | Known (first part, standard); second part checked exhaustively for 4 columns | `boolean_rank` |
 | P6 | Order recovery under entry noise: the best order is unchanged when fewer than half the "gap" entries are flipped; consistency rate | Proved here | Statistical interval order |
 | P7 | Statistical Boolean rank k̂(τ) equals the true rank when flips ≤ τ < Δ − flips | Proved here | Statistical rank; why exact rank is useless on data |
+| P8 | Exact test + dropout-corrected ratio for containments: level α under independence whatever the reference; consistent whenever δ_j < 1 − p_j (the plain test needs δ_j < r(1 − p_j)) | Proved here; checked numerically | `exact_corrected_containments` (W1 + W2) |
 | R | Boolean rank 4 is generic on 4 columns (94% of row families); a few flips push a rank-2 matrix to rank 3–4 | Checked numerically | Report the rank *profile*, not the exact rank |
 
 The open part of OP8 is listed at the end.
@@ -90,11 +91,25 @@ Let $\Delta_k(M)$ be the least number of flips to reach Boolean rank $\le k$ (al
 
 So rank is recoverable when the structure that needs the $r$-th generator is supported by more than $2F$ entries. In the taste data, $\tau$ should be the number of misclassified entries of $\hat M$. False discoveries are bounded by the FDR ($\approx q\cdot$#ones), but misses are not controlled, which is why the results only report $\hat k$ at a few tolerances (see the open problems).
 
+## P8. Combining W1's exact test with W2's dropout correction (Proved here)
+
+Single-trial codes have one row per trial. Take rows $1,\dots,T$ independent and identically distributed, and fix neurons $i\neq j$. Let $V=\#\{t: i\text{ on},\ j\text{ off}\}$, $n_i=\#\{i\text{ on}\}$, $K_j=\#\{j\text{ off}\}$, and $p=P(\mathrm{Hyp}(T,K_j,n_i)\le V)$ (Fisher's exact lower tail; the two-factor case of the calibration note's Theorem 15). Let $\hat\delta_j$ be the share of $j$'s reference trials on which $j$ is off, and
+$$\tilde\kappa=\frac{V/T-\hat p_i\hat\delta_j}{\hat p_i(1-\hat p_j-\hat\delta_j)}$$
+the dropout-corrected ratio (dropout note, Theorem D1). The test accepts $U_i\subseteq U_j$ when $p\le\alpha$ and $\tilde\kappa\le r$.
+
+**Proposition 8.** (a) If $i$ and $j$ are independent, $P(\text{accept})\le\alpha$, whatever the reference trials and however $\hat\delta_j$ was obtained.
+(b) Under the bit-flip model of the dropout note, if $U_i\subseteq U_j$, $j$'s dropout is $\delta_j<1-p_j$, $\hat\delta_j\to\delta_j$ and $p_i>0$, then $P(\text{accept})\to1$ as $T\to\infty$, for every $r>0$ and $\alpha>0$.
+
+*Proof.* (a) Under independence and i.i.d. rows, conditionally on the two margins the set of trials where $i$ is on is a uniform $n_i$-subset, independent of the set where $j$ is off, so $V$ is hypergeometric and $p$ is a valid p-value: $P(p\le\alpha\mid n_i,K_j)\le\alpha$. Acceptance is contained in $\{p\le\alpha\}$. (b) $\tilde\kappa\to0<r$ by Theorem D1 and the law of large numbers. The raw ratio converges to $\delta_j/(1-p_j)<1$, so $V$ falls short of its hypergeometric mean by a constant fraction of $T$, and Fisher's tail $p\to0$ exponentially (Hoeffding's bound holds for the hypergeometric). ∎
+
+So the evidence comes from W1 (an exact, valid test of independence) and the containment criterion from W2 (an effect size that ignores $j$'s dropout). The plain test accepts only when the *raw* ratio is below $r$, so it is blocked for $\delta_j>r(1-p_j)$ (Corollary 3.1 of the main notes); the combined test is not. The cross-fitted reference used for taste does not affect (a); it matters only for (b), through $\hat\delta_j$. Check 7 verifies the level and the power beyond the plain test's barrier by simulation.
+
 ## How this enters the software
 
 - `truth_relations(M)` (P1) gives the truth code's relations for the single-trial recovery check.
 - `rank_orders(M, weights)` (P3) ranks all 12 orders by flip cost and violations; `violation_null_pvalue` (P4b) tests the palatability order exactly; `best_order_null` (P4c) handles the best order.
 - `boolean_rank` (P5a) and `rank_profile` / `best_factorization` (P7) give the exact rank, the profile and the generators.
+- `exact_corrected_containments` (P8) combines W1's exact p-value with W2's corrected ratio; `response_threshold_sweep` runs W1, W2 and the combination across activity thresholds (W3).
 - `field_noise` estimates each neuron's single-trial dropout δ and false-positive rate ε against its taste field. These are the quantities of Theorem 3 of the main notes, measured directly because trials are labelled (input for W2).
 
 ## Open (OP8 continues)

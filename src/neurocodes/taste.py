@@ -323,16 +323,7 @@ def containment_recovery(
     B = binarize_trials(session, window, baseline)[:, resp]
     ti = session.taste_index
     if split:
-        # cross-fitting: the reference for each half comes from fields measured on the other half
-        first = np.zeros(session.n_trials, dtype=bool)
-        for t in session.tastes:
-            idx = np.flatnonzero(cond & (session.tastant == t))
-            first[idx[: len(idx) // 2]] = True
-        second = cond & ~first
-        reference = np.zeros_like(B)
-        for use, fit in ((first, second), (second, first)):
-            F = _fields_on(session, window, baseline, fit, ref_p)[resp]
-            reference[use] = F[:, ti[use]].T
+        reference = crossfit_reference(session, window, baseline, stim, resp, ref_p)
     else:
         reference = M[:, ti].T
     B, reference = B[cond], reference[cond]
@@ -364,3 +355,195 @@ def _fields_on(session, window, baseline, trials, p_max):
             P[:, k] = sign_flip_pvalues(d[sel])
             E[:, k] = d[sel].mean(axis=0)
     return (P <= p_max) & (E > 0)
+
+
+def crossfit_reference(session, window, baseline, stim, neurons, ref_p: float = 0.05) -> np.ndarray:
+    """Cross-fitted reference (trials x neurons): is the trial's taste in the neuron's field?
+
+    The trials of each taste (in condition ``stim``) are split into halves;
+    a trial's reference comes from fields measured on the *other* half
+    (uncorrected one-sided sign-flip p <= ``ref_p``), so a trial's own
+    activity never decides whether it counts as a field trial.  Rows outside
+    the condition are False.
+    """
+    cond = session.trials(stim=stim)
+    first = np.zeros(session.n_trials, dtype=bool)
+    for t in session.tastes:
+        idx = np.flatnonzero(cond & (session.tastant == t))
+        first[idx[: len(idx) // 2]] = True
+    second = cond & ~first
+    ti = session.taste_index
+    reference = np.zeros((session.n_trials, len(neurons)), dtype=bool)
+    for use, fit in ((first, second), (second, first)):
+        F = _fields_on(session, window, baseline, fit, ref_p)[neurons]
+        reference[use] = F[:, ti[use]].T
+    return reference
+
+
+# ------------------------------------------- exact test + dropout correction
+@dataclass
+class ExactContainments:
+    """All pairwise containments ``U_i ⊆ U_j`` tested with an exact p-value and a dropout-corrected ratio."""
+
+    p_value: np.ndarray  # (n, n) Fisher exact lower tail of the violations given the margins
+    kappa: np.ndarray  # (n, n) dropout-corrected ratio κ̃ (0: containment, 1: independence)
+    kappa_raw: np.ndarray  # (n, n) plain ratio O / E
+    delta: np.ndarray  # (n,) dropout of each neuron from its reference trials
+    accepted: np.ndarray  # (n, n) p <= alpha and κ̃ <= max_ratio (and enough data)
+    params: dict
+
+    def relations(self) -> list[PseudoMonomial]:
+        return [PseudoMonomial((int(i),), (int(j),)) for i, j in zip(*np.nonzero(self.accepted))]
+
+
+def exact_corrected_containments(
+    active,
+    reference,
+    alpha: float = 1e-3,
+    max_ratio: float = 0.3,
+    min_on: int = 4,
+    min_ref: int = 4,
+) -> ExactContainments:
+    r"""W1's exact test combined with W2's dropout correction, for every pair (i, j).
+
+    Rows of ``active`` (observations x neurons) are independent observations,
+    here trials.  For ``U_i ⊆ U_j`` the violations are ``V = #{i on, j off}``.
+
+    * **Evidence (W1).**  Given the margins ``n_i = #{i on}`` and
+      ``K_j = #{j off}``, independence makes ``V`` hypergeometric, so
+      ``p = P(Hyp(T, K_j, n_i) <= V)`` is Fisher's exact lower tail, the
+      two-factor case of the exact conditional test (calibration note,
+      Theorem 15).
+    * **Effect size (W2).**  With ``δ_j`` the share of j's reference
+      observations in which j is off, the dropout-corrected ratio is
+      ``κ̃ = (V/T - p_i δ_j) / (p_i (1 - p_j - δ_j))`` (dropout note,
+      Theorem D1): 0 for a true containment whatever j's dropout, 1 under
+      independence.
+
+    A pair is accepted when ``p <= alpha``, ``κ̃ <= max_ratio``,
+    ``n_i >= min_on``, j has at least ``min_ref`` reference observations and
+    ``1 - p_j - δ_j > 0``.  Because acceptance requires the exact p-value, a
+    pair of independent neurons is accepted with probability at most
+    ``alpha`` whatever the reference and δ (theory note, Proposition 8).
+    """
+    from .calibrated import _hyper_pmf, _log_factorials
+
+    A = np.asarray(active, dtype=bool)
+    R = np.asarray(reference, dtype=bool)
+    T, n = A.shape
+    on = A.sum(axis=0)
+    off = T - on
+    V = A.T.astype(int) @ (~A).astype(int)  # V[i, j] = #{i on, j off}
+    lf = _log_factorials(T)
+    # cdf table: P(Hyp(T, K, n) <= k) for every K, n, k
+    cdf = np.ones((T + 1, T + 1, T + 1))
+    for K in range(T + 1):
+        for m in range(T + 1):
+            ks, pm = _hyper_pmf(T, K, m, lf)
+            c = np.zeros(T + 1)
+            c[ks] = pm
+            cdf[K, m] = np.minimum(1.0, np.cumsum(c))
+    P = cdf[off[None, :], on[:, None], V]
+    n_ref = R.sum(axis=0)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        delta = np.where(n_ref > 0, (R & ~A).sum(axis=0) / np.maximum(n_ref, 1), np.nan)
+        pi, pj = on / T, on / T
+        den = pi[:, None] * (1 - pj[None, :] - delta[None, :])
+        kappa = (V / T - pi[:, None] * delta[None, :]) / den
+        kappa_raw = (V / T) / (pi[:, None] * (1 - pj[None, :]))
+    eye = np.eye(n, dtype=bool)
+    ok = ~eye & (on[:, None] >= min_on) & (n_ref[None, :] >= min_ref) & (den > 0) & np.isfinite(kappa)
+    accepted = ok & (P <= alpha) & (kappa <= max_ratio)
+    P = np.where(eye, np.nan, P)
+    return ExactContainments(
+        P,
+        kappa,
+        kappa_raw,
+        delta,
+        accepted,
+        dict(alpha=alpha, max_ratio=max_ratio, min_on=min_on, min_ref=min_ref, T=T),
+    )
+
+
+# ------------------------------------------------------------ threshold sweep
+def response_threshold_sweep(
+    session,
+    window,
+    thetas=(0.1, 0.2, 0.3, 0.4, 0.5, 0.6),
+    baseline=BASELINE,
+    stim: bool | None = False,
+    alpha: float = 1e-3,
+    max_ratio: float = 0.3,
+    q: float = 0.05,
+    n_boot: int = 200,
+) -> dict:
+    """Single-trial relation recovery across activity thresholds (W3), with three tests.
+
+    A neuron is active on a trial when its response is at least ``theta``
+    times its own peak response (99th percentile over the condition's trials),
+    the trial-level analogue of W3's peak-fraction threshold.  At each
+    ``theta`` this runs W1's calibrated test (``relation_tests``, thinned,
+    spacing 1, degree <= 2), W2's dropout-aware test through W3's
+    :func:`neurocodes.threshold.containment_sweep`, and the combined exact +
+    dropout-corrected test, the last two with cross-fitted reference fields.
+    Returns, per test, the accepted relation sets at each threshold and
+    recall / precision against the truth code, plus the same for relations
+    accepted at a majority of thresholds ("persistent").
+    """
+    from .calibrated import relation_tests
+    from .threshold import containment_sweep
+
+    full = taste_fields(session, window, baseline, stim=stim, q=q)
+    resp = full.responsive
+    if len(resp) < 2:
+        return {}
+    M = full.matrix[resp]
+    truth = truth_relations(M)
+    t2 = {p for p in truth if p.relation_type == 2}
+    t1 = {p for p in truth if p.relation_type == 1 and p.degree == 2}
+    cond = session.trials(stim=stim)
+    rates = np.maximum(trial_responses(session, window, baseline)[cond][:, resp], 0.0)
+    ref = crossfit_reference(session, window, baseline, stim, resp)[cond]
+    thetas = np.asarray(thetas, dtype=float)
+    sweep = containment_sweep(
+        rates, thetas, ref, groups=np.arange(len(rates)), max_ratio=max_ratio, alpha=alpha, n_boot=n_boot
+    )
+    from .binarize import binarize_rates
+
+    sets = {"W1": [], "W2": [], "W1+W2": []}
+    for k, th in enumerate(thetas):
+        A = binarize_rates(rates, th)
+        cal = relation_tests(
+            A, max_degree=2, alpha=alpha, max_ratio=max_ratio, method="thinned", spacing=1, segments=np.arange(len(A))
+        )
+        sets["W1"].append({r.pm for r in cal})
+        sets["W2"].append({PseudoMonomial((int(i),), (int(j),)) for i, j in zip(*np.nonzero(sweep.accepted[..., k]))})
+        sets["W1+W2"].append(set(exact_corrected_containments(A, ref, alpha, max_ratio).relations()))
+    out = dict(thetas=thetas.tolist(), n_type1=len(t1), n_type2=len(t2), tests={})
+    half = len(thetas) / 2
+    for name, ss in sets.items():
+        rows = []
+        for acc in ss:
+            rows.append(_score(acc, t1, t2, M))
+        counts: dict = {}
+        for acc in ss:
+            for pm in acc:
+                counts[pm] = counts.get(pm, 0) + 1
+        persistent = {pm for pm, c in counts.items() if c > half}
+        out["tests"][name] = dict(per_threshold=rows, persistent=_score(persistent, t1, t2, M))
+    return out
+
+
+def _score(acc, t1, t2, M) -> dict:
+    from .algebra import in_neural_ideal
+
+    truth = truth_code(M)
+    a2 = {p for p in acc if p.relation_type == 2}
+    a1 = {p for p in acc if p.relation_type == 1}
+    correct = sum(in_neural_ideal(p, truth) for p in acc)
+    return dict(
+        accepted=len(acc),
+        correct=int(correct),
+        type2_recovered=len(a2 & t2),
+        type1_recovered=len(a1 & t1),
+    )

@@ -126,7 +126,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Single-trial codes and relation recovery (provisional, plain Poisson test).
 - [x] W2's dropout-aware containment test (merged) on taste, with cross-fitted reference fields (`containment_recovery`): Type-2 recovery ~50× the plain test at the same precision (84%).
 - [x] Single-trial tests switched to W1's calibrated test (thinned, spacing 1: one row per trial). With exact conditional p-values (#21): Type-2 recovery ~30× the Poisson test (1,483 vs 52) at 88% precision; comparable to W2's cross-fitted test.
-- [ ] W3 threshold sweep / `containment_sweep` for the activity threshold.
+- [x] W3 threshold sweep on trial responses (`response_threshold_sweep`, via `containment_sweep`) and the combined W1 + W2 test (`exact_corrected_containments`, P8). Persistent relations are the most precise (W2: 1,282 containments at 91%). Next: a test of the composite null κ̃ ≥ r.
 - [ ] OP8 next: entry error rates for log-odds weights and τ; a dependence-preserving null for pooled tests; mixture and concentration sessions (interval fields on a known 1-D axis).
 
 ## W8. Embedding dimension from noisy codes (OP7)
