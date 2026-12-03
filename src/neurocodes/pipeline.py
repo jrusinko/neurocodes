@@ -335,7 +335,7 @@ def dropout_containment(
     dropout-aware tests with the measured fields' pairwise containments.
     """
     from .algebra import implied_by
-    from .dropout import containment_test, dropout_profile
+    from .dropout import containment_test, dropout_profile, profile_asymmetry
 
     p = result.params
     cells = p["cells"]
@@ -356,6 +356,7 @@ def dropout_containment(
     act, ref, grp, zones = active[has_pos][:, cells], ref[has_pos], seg[has_pos], zones[has_pos]
     table = containment_test(act, ref, groups=grp, zones=zones, robust=robust, **params)
     prof = dropout_profile(act, ref, grp, zones)
+    asym, skew = profile_asymmetry(prof["eta_zone"])
     truth = truth_containments(result.fields, result.maps.visited)
     plain = np.zeros_like(truth)
     rel = [r.pm for r in result.relations]
@@ -384,5 +385,8 @@ def dropout_containment(
         median_eta=float(np.nanmedian(prof["eta"])),
         median_eta_min=float(np.nanmedian(prof["eta_min"])),
         median_eta_max=float(np.nanmedian(prof["eta_max"])),
+        median_asymmetry=float(np.nanmedian(asym)),
+        share_symmetric=float(np.mean(np.nan_to_num(asym, nan=np.inf) <= 0.05)),
+        median_skew=float(np.nanmedian(skew)),
     )
     return table, report
