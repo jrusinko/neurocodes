@@ -9,11 +9,11 @@ W3's Gaussian pass model fits each cell's field from spike times within laps. It
 | | pairs | Spearman | mean (model − map) | median abs. difference | τ quartiles (s) |
 |---|---|---|---|---|---|
 | 000044, τ = within-lap SD (`pass_time_scales`) | 1,221 | 0.76 | +0.34 | 0.34 | 0.55 / 0.85 / 1.37 |
-| 000044, τ = IQR / 1.349 (robust) | 1,221 | 0.77 | **−0.01** | **0.14** | 0.19 / 0.27 / 0.40 |
+| 000044, robust τ and centres (`robust=True`, W3 PR #47) | 1,221 | 0.78 | **−0.03** | **0.14** | 0.18 / 0.25 / 0.40 |
 | 001958, τ = SD | 4,707 | 0.56 | +0.52 | 0.56 | 0.95 / 1.36 / 2.15 |
-| 001958, τ = robust | 4,707 | 0.59 | **+0.02** | **0.12** | 0.15 / 0.22 / 0.45 |
+| 001958, robust τ and centres | 4,707 | 0.63 | **+0.00** | **0.11** | 0.13 / 0.19 / 0.38 |
 
-- **With a robust τ, spike timing alone recovers the maps' critical thresholds without bias**, to a median error of 0.12–0.14. The ranking (Spearman 0.6–0.8) is about as good as with the SD.
+- **With a robust τ, spike timing alone recovers the maps' critical thresholds without bias**, to a median error of 0.11–0.14, and it ranks pairs at least as well as with the SD (Spearman 0.63–0.78). (`robust=True` from W3's PR #47 starts from within-lap pairwise differences and iterates a trimmed SD; my first version, IQR/1.349 of deviations from each lap's median, gave −0.01 / +0.02 and 0.14 / 0.12.)
 - **The within-lap standard deviation overstates τ about threefold on CA1.** Spikes outside the field, such as false positives and firing at the track ends, form heavy tails within a lap. They inflate the SD but hardly move the quartiles. W3's simulations had no such tails.
 - **Correction to the evening update below.** It used the SD τ (median 0.87 s) and concluded that the time-scale correction is small. With the robust τ (median 0.27 s against s = 0.2 s), the exponents 1/κ are 0.42 / 0.64 / 0.80, so the correction is large. Applied, it makes the agreement *worse*. The Spearman between θ* and the calibrated spike onset drops from 0.53 to 0.31. The containment AUC drops from 0.84 to 0.77, and the share of ordered pairs whose maps contain each other at some threshold rises from 0.26 to 0.58. A likely reason, not checked: raising a normalised map to a power below 1 lifts its low-rate background (0.05^0.42 ≈ 0.28), so every corrected field grows. The Gaussian scale model fits the field cores (as the table shows) but not their tails. So the evening update's conclusion still stands, but for a different reason. Time smoothing does matter at this scale, but the Gaussian correction does not close the gap between spike thresholds and map thresholds on CA1.
 

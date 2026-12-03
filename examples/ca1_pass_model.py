@@ -31,7 +31,7 @@ from neurocodes.data.dandi import list_assets
 from neurocodes.data.nwb import load_session
 from neurocodes.pipeline import analyze_place_cells
 from neurocodes.predictions import _spearman
-from neurocodes.threshold import GaussianPassModel, gaussian_pass_model, rate_map_values
+from neurocodes.threshold import gaussian_pass_model, rate_map_values
 
 
 def n_components(field: np.ndarray) -> int:
@@ -58,28 +58,6 @@ def n_components(field: np.ndarray) -> int:
     return count
 
 
-def robust_pass_time_scales(spike_times, intervals) -> np.ndarray:
-    """Like :func:`neurocodes.threshold.pass_time_scales`, but from the interquartile range.
-
-    Deviations of spike times from each pass's median are pooled over passes,
-    and tau_i = IQR / 1.349 (the standard deviation for a Gaussian).  Spikes
-    outside the field (false positives, firing at the track ends) inflate the
-    standard deviation but hardly move the quartiles.
-    """
-    out = np.full(len(spike_times), np.nan)
-    for i, st in enumerate(spike_times):
-        st = np.asarray(st, dtype=float)
-        devs = []
-        for lo, hi in intervals:
-            t = st[(st >= lo) & (st < hi)]
-            if len(t) >= 3:
-                devs.append(t - np.median(t))
-        if devs:
-            q1, q3 = np.percentile(np.concatenate(devs), [25, 75])
-            out[i] = (q3 - q1) / 1.349
-    return out
-
-
 def compare(name, spikes, t, xy, laps, edges, min_passes: int = 10) -> dict | None:
     r = analyze_place_cells(spikes, t, xy, laps, edges)
     cells = r.params["cells"]
@@ -92,8 +70,9 @@ def compare(name, spikes, t, xy, laps, edges, min_passes: int = 10) -> dict | No
     pairs = [(a, b) for i, a in enumerate(keep) for b in keep[i + 1 :]]
     th_map = np.array([float(np.minimum(V[:, single[a]], V[:, single[b]]).max()) for a, b in pairs])
     th_model = np.array([G.type1_critical((a, b)) for a, b in pairs])
-    rtau = robust_pass_time_scales([spikes[cells[k]] for k in single], laps)
-    Gr = GaussianPassModel(G.centers, rtau, G.n_passes)
+    # robust tau and centres (W3, PR #47): stray spikes outside the field inflate the plain SD
+    Gr = gaussian_pass_model([spikes[cells[k]] for k in single], laps, robust=True)
+    rtau = Gr.tau
     th_robust = np.array([Gr.type1_critical((a, b)) for a, b in pairs])
     return dict(
         run=name,
