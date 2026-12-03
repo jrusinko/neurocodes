@@ -22,18 +22,24 @@ This is the one live status file. It holds the current position of each workstre
 | W10 | Theory note S1–S7 and checks (PR #42); no data analysis yet | none | A: interval test on mixture and sucrose-concentration sessions (loader check first) | none yet |
 | VIZ | CA1 track-map topology, 15 runs (PR #43) | none | DANDI 001958 W-track junction; taste map for W7/W10 | none yet |
 | MS | Article, 11 chapters, claim register (PR #40) | #44 (Figure 1, PRs #39, #41, #42) | Merge #44; then fold in later PRs | register |
-| ARCH | Instructions, skills, agents, scripts, this file | this PR | Measure token use against the baseline in `research/TOKENS.md` | none |
+| ARCH | Instructions, skills, agents, scripts, this file (PR #46); model assignments for the fresh start (`research/ASSIGNMENTS.md`) | assignments PR | Measure token use against the baseline in `research/TOKENS.md` | none |
 
 ## Blockers and waiting items
 
 - W3 threshold sweep: paused awaiting Joe (per the coordinator, 3 December).
 - W4: no human has reviewed the margin note's proofs; until then all W4 "proved" claims are tier *informal proof* (see `research/EVIDENCE.md`).
-- Every "proved" claim in the register is AI-written and self-checked only (52 rows). None has an independent review logged yet.
+- Every "proved" claim in the register is AI-written and self-checked only (59 rows at the evening of 3 December). None has an independent review logged yet.
 - `docs/plan.md` status lines lag the merges (manuscript README, discrepancy 3). This file is the current summary; each workstream updates its own plan section when it next touches it.
 
 ## Next actions across workstreams (in order)
 
-1. Merge #44 (manuscript figure). The manuscript thread owns it.
+1. Start the fresh threads from `research/ASSIGNMENTS.md`, one bounded task per thread on the model the table names.
 2. Pick the first claims for independent proof review (W4 margin note first, as the plan asks), using the `nc-theorem-verify` skill and the `nc-prover-auditor` agent. Log each verdict in `research/EVIDENCE.md`.
 3. New experiment runs go through `scripts/run.py` so that every number on a results page has a run record (`research/REPRODUCIBILITY.md`).
 4. Decide whether the package default `relation_test="poisson"` should change (decision for Joe and W1; see `research/DECISIONS.md` Q-1).
+
+## Decisions pending from Joe (3 December 2026)
+
+1. **Unused plugins.** Disable the 13 plugins marked "Disable" in `research/TOOLS.md` (up to about 13,000 start-up tokens per request; account setting, only Joe can change it).
+2. **Package default test.** Switch `pipeline.DEFAULTS["relation_test"]` from `"poisson"` to `"thinned"`? Four example calls would then report different numbers (`research/DECISIONS.md` Q-1). Owner once decided: W1.
+3. **First independent proof reviews.** Which notes go first? Suggested: the W4 margin note (`research/ASSIGNMENTS.md`, review queue).
