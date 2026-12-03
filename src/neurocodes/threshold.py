@@ -1055,3 +1055,86 @@ def spike_scale_profile(sweeps: dict, simplices: Iterable) -> dict[tuple, np.nda
     """
     keys = list(sweeps)
     return {tuple(sorted(s)): np.array([sweeps[k].type1_onset(s) for k in keys]) for s in simplices}
+
+
+# ------------------------------------------ scale-free estimates from spikes
+@dataclass
+class GaussianPassModel:
+    """Gaussian fields fitted from spike times within passes (no position, no smoothing).
+
+    ``centers[i]`` is the time (seconds, relative; mean 0) at which a pass
+    reaches cell ``i``'s field centre and ``tau[i]`` the field's crossing time
+    (standard deviation of spike times within a pass).  In time units the
+    normalised tuning curve along a pass is ``exp(-(t - centers[i])^2 / 2 tau[i]^2)``,
+    so the whole threshold sweep at the rate-map scale (``s = 0``) follows in
+    closed form (Proposition 13 of the notes), with no time scale involved.
+    """
+
+    centers: np.ndarray
+    tau: np.ndarray
+    n_passes: np.ndarray  # passes in which each cell fired at least once
+
+    def type1_critical(self, sigma) -> float:
+        """``theta*_sigma = min over pairs of exp(-(t_i - t_j)^2 / 2 (tau_i + tau_j)^2)`` (1 for a single cell)."""
+        s = sorted(sigma)
+        out = 1.0
+        for i, j in combinations(s, 2):
+            d = self.centers[j] - self.centers[i]
+            out = min(out, float(np.exp(-(d**2) / (2 * (self.tau[i] + self.tau[j]) ** 2))))
+        return out
+
+    def containment_threshold(self, i: int, j: int) -> float:
+        """Largest threshold at which ``U_i`` is inside ``U_j`` (it is for all lower ones); 0 if never.
+
+        ``exp(-(t_i - t_j)^2 / 2 (tau_j - tau_i)^2)`` when ``tau_j > tau_i``.
+        """
+        if self.tau[j] <= self.tau[i]:
+            return 0.0
+        d = self.centers[j] - self.centers[i]
+        return float(np.exp(-(d**2) / (2 * (self.tau[j] - self.tau[i]) ** 2)))
+
+    def values(self, n_points: int = 2001, pad: float = 4.0) -> np.ndarray:
+        """Model curves on a uniform time grid covering every field to ``pad`` widths (points x cells)."""
+        lo = float(np.min(self.centers - pad * self.tau))
+        hi = float(np.max(self.centers + pad * self.tau))
+        t = np.linspace(lo, hi, n_points)
+        return np.exp(-0.5 * ((t[:, None] - self.centers[None, :]) / self.tau[None, :]) ** 2)
+
+
+def gaussian_pass_model(
+    spike_times: Sequence[np.ndarray], intervals: Sequence[tuple[float, float]], n_iter: int = 100
+) -> GaussianPassModel:
+    """Fit :class:`GaussianPassModel` from spike times and passes (e.g. laps).
+
+    ``tau`` is :func:`pass_time_scales`.  The centres solve the weighted least
+    squares problem ``m_iL ~ t_i + o_L`` for the within-pass mean spike times
+    ``m_iL`` (weights ``n_iL / tau_i^2``), with a free offset ``o_L`` per pass,
+    so only differences of spike times inside the same pass are used.  Each
+    pass is assumed to cross each field once, at a speed that is constant
+    within the pass.
+    """
+    n = len(spike_times)
+    tau = pass_time_scales(spike_times, intervals)
+    P = len(intervals)
+    m = np.full((n, P), np.nan)
+    cnt = np.zeros((n, P))
+    for i, st in enumerate(spike_times):
+        st = np.asarray(st, dtype=float)
+        for L, (lo, hi) in enumerate(intervals):
+            t = st[(st >= lo) & (st < hi)]
+            if len(t):
+                m[i, L], cnt[i, L] = t.mean(), len(t)
+    tau_safe = np.where(np.isfinite(tau) & (tau > 0), tau, np.nanmedian(tau))
+    W = np.where(cnt > 0, cnt / tau_safe[:, None] ** 2, 0.0)
+    M = np.nan_to_num(m)
+    t = np.zeros(n)
+    o = np.zeros(P)
+    for _ in range(n_iter):
+        wl = W.sum(axis=0)
+        o = np.where(wl > 0, (W * (M - t[:, None])).sum(axis=0) / np.where(wl > 0, wl, 1), 0.0)
+        wi = W.sum(axis=1)
+        t = np.where(wi > 0, (W * (M - o[None, :])).sum(axis=1) / np.where(wi > 0, wi, 1), np.nan)
+        t = t - np.nanmean(t)
+        t = np.nan_to_num(t)
+    t[W.sum(axis=1) == 0] = np.nan
+    return GaussianPassModel(t, tau, (cnt > 0).sum(axis=1))

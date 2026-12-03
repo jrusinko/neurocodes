@@ -344,3 +344,30 @@ def test_pass_time_scales_and_correction():
     Vs = np.exp(-0.5 * (x - c) ** 2 / (w**2 + (v * s) ** 2))
     V0 = np.exp(-0.5 * (x - c) ** 2 / w**2)
     assert np.allclose(rescale_values(Vs, scale_exponents(w / v, s)), V0, atol=1e-12)
+
+
+def test_gaussian_pass_model_recovers_fields_and_thresholds():
+    from neurocodes.threshold import gaussian_pass_model, threshold_sweep
+
+    rng = np.random.default_rng(5)
+    c, w = np.array([0.3, 0.4, 0.43, 0.7]), np.array([0.05, 0.07, 0.12, 0.06])
+    st, iv, t0 = [[] for _ in c], [], 0.0
+    for _ in range(60):
+        v = rng.uniform(0.3, 0.5)
+        for i in range(len(c)):
+            t = rng.uniform(0, 1 / v, rng.poisson(20 / v))
+            st[i].append(t0 + np.sort(t[rng.uniform(size=len(t)) < np.exp(-0.5 * ((v * t - c[i]) / w[i]) ** 2)]))
+        iv.append((t0, t0 + 1 / v))
+        t0 += 1 / v + 1
+    G = gaussian_pass_model([np.concatenate(z) for z in st], iv)
+    x = np.linspace(0, 1, 4001)[:, None]
+    lam = np.exp(-0.5 * ((x - c) / w) ** 2)
+    for p in [(0, 1), (0, 2), (1, 2), (0, 1, 2)]:
+        assert abs(G.type1_critical(p) - lam[:, list(p)].min(1).max()) < 0.06
+    assert G.type1_critical((0, 3)) < 0.01
+    # cell 1 (7 cm) sits 3 cm from cell 2 (12 cm): contained below exp(-0.03^2 / 2 (0.05)^2) = 0.835
+    assert abs(G.containment_threshold(1, 2) - np.exp(-0.18)) < 0.12  # depends on tau_j - tau_i: noisier
+    assert G.containment_threshold(2, 1) == 0.0
+    # the model curves feed the exact sweep at the rate-map scale
+    sweep = threshold_sweep(G.values())
+    assert sweep.type1_critical()[frozenset((0, 1))] == pytest.approx(G.type1_critical((0, 1)), abs=0.01)
