@@ -14,6 +14,7 @@ from neurocodes.binarize import count_spikes, interval_bins, smoothed_rates
 from neurocodes.code import NeuralCode
 from neurocodes.threshold import (
     bottleneck_distance,
+    gaussian_pass_model,
     canonical_margin,
     contains,
     normalize_rates,
@@ -509,6 +510,110 @@ report(
     f"equal widths: aligned log-log change {eq_err:.1e}; unequal widths (change, bound) {gaps}; "
     f"tau from spike times: median relative error {tau_med:.3f} (20 laps); "
     f"lap-averaged maps vs s=0, (raw, corrected) at s=0.2, 0.3: {[tuple(round(a, 3) for a in p) for p in corr]}",
+)
+
+# ---------------------------------------------------------------- check 15
+# Proposition 13: the Gaussian pass model gives theta* (and containment
+# thresholds) from spike times alone, with no time scale.  Laps at a speed
+# drawn per lap from [0.3, 0.5] m/s; 15 Hz peak; widths 5-11 cm.
+pairs15 = [(0, 1), (1, 3), (0, 2), (2, 4), (3, 4)]
+xg = np.linspace(0, 1, 4001)
+
+
+def sim15(rg, laps, shape="gauss", c=c14, w=w14):
+    st, iv, t0 = [[] for _ in c], [], 0.0
+    for _ in range(laps):
+        vL = rg.uniform(0.3, 0.5)
+        TL = 1 / vL
+        for i in range(len(c)):
+            t = rg.uniform(0, TL, rg.poisson(15.0 * TL))
+            d = vL * t - c[i]
+            if shape == "skew":  # twice as wide behind the centre as ahead of it
+                lamb = np.exp(-0.5 * (d / np.where(d < 0, 1.5 * w[i], 0.75 * w[i])) ** 2)
+            else:
+                lamb = np.exp(-0.5 * (d / w[i]) ** 2)
+            st[i].append(t0 + np.sort(t[rg.uniform(size=len(t)) < lamb]))
+        iv.append((t0, t0 + TL))
+        t0 += TL + 1.0
+    return [np.concatenate(z) for z in st], iv
+
+
+lamg = np.exp(-0.5 * ((xg[:, None] - c14) / w14) ** 2)
+true15 = np.array([lamg[:, list(p)].min(1).max() for p in pairs15])
+err15 = {}
+for laps in (20, 40):
+    E = []
+    for r in range(30):
+        G = gaussian_pass_model(*sim15(np.random.default_rng(200 + r), laps))
+        E.append([G.type1_critical(p) for p in pairs15] - true15)
+    E = np.array(E)
+    err15[laps] = (float(np.abs(E.mean(0)).max()), float(E.std(0).max()))
+# containment of a narrow field (5 cm) in a nearly concentric wide one (10 cm, 3 cm away)
+cc, wc = np.array([0.5, 0.53]), np.array([0.05, 0.1])
+lc = np.exp(-0.5 * ((xg[:, None] - cc) / wc) ** 2)
+grid_cont = max([th for th in np.linspace(0.01, 0.99, 99) if np.all(lc[lc[:, 0] >= th, 1] >= th)] or [0.0])
+G = gaussian_pass_model(*sim15(np.random.default_rng(7), 40, c=cc, w=wc))
+model_cont = G.containment_threshold(0, 1)
+# a skewed field breaks the model
+dsk = np.where(xg[:, None] < c14, 1.5 * w14, 0.75 * w14)
+lsk = np.exp(-0.5 * ((xg[:, None] - c14) / dsk) ** 2)
+true_sk = np.array([lsk[:, list(p)].min(1).max() for p in pairs15])
+Gs = gaussian_pass_model(*sim15(np.random.default_rng(8), 200, "skew"))
+skew_err = float(np.abs(np.array([Gs.type1_critical(p) for p in pairs15]) - true_sk).max())
+report(
+    "check15 Proposition 13",
+    err15[40][0] < 0.03 and err15[40][1] < 0.05 and abs(model_cont - grid_cont) < 0.05 and grid_cont > 0.5 and skew_err > 0.05,
+    f"theta* from spike times, (max |bias|, max sd) over 5 pairs: 20 laps {tuple(round(a, 3) for a in err15[20])}, "
+    f"40 laps {tuple(round(a, 3) for a in err15[40])}; containment threshold (40 laps) {model_cont:.3f} vs "
+    f"{grid_cont:.2f} on a grid; skewed fields (200 laps): max error {skew_err:.3f}",
+)
+
+# ---------------------------------------------------------------- check 16
+# Proposition 14: the large-sample limit of the plug-in spike onset depends on
+# the time scale, even after the per-cell correction of Proposition 12.
+laps16 = 300
+st16, iv16 = spikes14(np.random.default_rng(9), laps16)
+tau16 = pass_time_scales(st16, iv16)
+bins16, seg16 = interval_bins(iv16, b14, return_index=True)
+counts16 = count_spikes(st16, bins16)
+th16 = np.round(np.arange(0.05, 0.96, 0.05), 2)
+
+
+def onset16(A_of_theta, p):
+    ok = []
+    for th in th16:
+        A = A_of_theta(th)
+        mi, mj = A[:, p[0]].mean(), A[:, p[1]].mean()
+        ok.append((A[:, p[0]] & A[:, p[1]]).mean() < 0.3 * mi * mj)
+    ok = np.array(ok)
+    if not ok[-1]:
+        return float("nan")
+    k = len(ok) - 1
+    while k > 0 and ok[k - 1]:
+        k -= 1
+    return float(th16[k])
+
+
+lam16 = np.exp(-0.5 * ((xg[:, None] - c14) / w14) ** 2)
+target16 = {p: onset16(lambda th: lam16 >= th, p) for p in pairs15}
+lim16 = {p: [] for p in pairs15}
+for s in (0.05, 0.1, 0.2, 0.3):
+    R = smoothed_rates(counts16, b14, s, seg16)
+    pk = np.percentile(R, 99, axis=0)
+    kap = scale_exponents(tau16, s)
+    for p in pairs15:
+        lim16[p].append(onset16(lambda th: R >= (pk * th ** (1 / kap))[None, :], p))
+moved = sum(
+    1
+    for p in pairs15
+    if np.isnan(target16[p]) != any(np.isnan(lim16[p])) or np.nanmax(lim16[p]) - np.nanmin(lim16[p]) >= 0.1
+    or (not np.isnan(target16[p]) and np.nanmax(np.abs(np.array(lim16[p]) - target16[p])) >= 0.1)
+)
+report(
+    "check16 Proposition 14",
+    moved >= 2,
+    f"{laps16} laps, corrected plug-in ratio onsets at s = 0.05, 0.1, 0.2, 0.3 vs noise-free target: "
+    + "; ".join(f"{p}: {lim16[p]} vs {target16[p]}" for p in pairs15),
 )
 
 print("ALL PASS" if ok_all else "SOME CHECKS FAILED")
