@@ -140,7 +140,7 @@ Findings:
 
 ## 5. CA1 (DANDI 000044)
 
-`examples/dropout_containment.py --dandi` runs the five linear-track sessions, both directions, with the same cell selection and parameters as the place-cell results. Results (from `results/dropout/dandi_000044.json`):
+`examples/dropout_containment.py --dandi` runs the five linear-track sessions, both directions, with the same cell selection and parameters as the place-cell results. Results below; `python examples/dropout_containment.py --dandi --out results/dropout` regenerates them in `results/dropout/dandi_000044.json` (the `results/` folder is not committed, and later runs of the script add the rows for the robust modes of Section 7):
 
 | session | dir | cells | laps | true containments | plain recall | corrected recall | certified recall | accepted | precision (exact) | precision (κ⁰ < r) | corr(κ̃, κ⁰) | corr(plain κ, κ⁰) | median δ̂ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
