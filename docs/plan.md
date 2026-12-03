@@ -68,7 +68,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: rounds 1–4 merged (PRs #6, #13, #20, #24); round 5 (shared dropout) in review (2 Dec 2026); math stays open with C3.* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: rounds 1–5 merged (PRs #6, #13, #20, #24, #30); round 6 (C3, threshold × time scale) in review (3 Dec 2026); math stays open with C3's remaining question (scale-free test-based onsets).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
@@ -76,8 +76,9 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] C1: Type-2 relations from spikes across thresholds (`containment_sweep` runs W2's dropout-corrected test at each threshold; Proposition 8: accepted where the rate maps' containment has margin u, whatever the dropout, rejected where violations have mass above m_θ; plain ratio stays ≥ δ_j/(1 − p_j)). Round 5 (Proposition 8′) extends this to dropout shared across cells, using the conditional dropout estimate.
 - [x] C2: mass-weighted margin for all relations (`mass_canonical_margin`, Proposition 7: stable in the tuning curves and in the occupancy); lap-bootstrap band for rate maps (`bootstrap_band`, 90% coverage in simulation, width 0.14 at 40 laps) with certified relations.
 - [x] B1: lap bootstrap proved asymptotically exact when each cell's rate map has a single peak bin (Theorem 9a); tied peaks break it (coverage 0.77 at nominal 0.90), so `bootstrap_band(method="relative")` gives a tie-robust conservative band (Theorem 9b). Use the relative band for cells with two fields of similar height.
-- [ ] C3: two-parameter (threshold × time scale) persistence summary that is stable and estimable.
-- **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or compare sweeps; report each relation's margin and whether it clears the lap-bootstrap band. W7 (trials play the role of laps): use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
+- [x] C3 (round 6): the threshold × time-scale family is a bifiltration only for Gaussian-like fields (Proposition 10), so the summary is the per-scale Type-1 profiles and their vineyard (`scale_profile`), stable in the scale (Theorem 11). For Gaussian fields a change of scale is a per-cell shift in log(−log θ), with the crossing time τᵢ estimable from spike times alone (`pass_time_scales`, `scale_exponents`, `rescale_values`; Proposition 12).
+- [ ] C3, remaining: make the test-based spike onsets scale-free (the correction moves the target, but the mass weighting and boundary layer still depend on the scale; likely needs per-scale calibration from W1).
+- **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or put spike-scale maps on the rate-map scale with `rescale_values(values, scale_exponents(pass_time_scales(spikes, laps), s))`, or compare sweeps; report each relation's margin and whether it clears the lap-bootstrap band. W7 (trials play the role of laps): use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
