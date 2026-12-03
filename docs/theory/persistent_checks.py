@@ -10,13 +10,17 @@ from itertools import combinations
 import numpy as np
 
 from neurocodes.algebra import PseudoMonomial, in_neural_ideal
-from neurocodes.binarize import smoothed_rates
+from neurocodes.binarize import count_spikes, interval_bins, smoothed_rates
 from neurocodes.code import NeuralCode
 from neurocodes.threshold import (
     bottleneck_distance,
     canonical_margin,
     contains,
     normalize_rates,
+    pass_time_scales,
+    rescale_values,
+    scale_exponents,
+    scale_profile,
     threshold_sweep,
     type1_persistence,
 )
@@ -380,6 +384,131 @@ report(
     "check12 Proposition 8'",
     sum(viol12.values()) == 0 and n12a > 0 and n12r > 0,
     f"acceptance bound at {n12a} cases, rejection bound at {n12r}; violations {viol12}",
+)
+
+# ---------------------------------------------------------------- check 13
+# Proposition 10 and Theorem 11: threshold x time scale.  Time smoothing at
+# width s on a straight run is spatial smoothing at width v*s (Theorem 3(a)),
+# done here by numerical convolution on a fine grid.
+v13, dx13 = 0.4, 0.002
+x13 = np.arange(-1, 2, dx13)
+scales13 = np.array([0, 0.025, 0.05, 0.1, 0.15, 0.2, 0.3])
+
+
+def smooth13(F, sd):
+    if sd <= 0:
+        return F.copy()
+    r = int(np.ceil(5 * sd / dx13))
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) * dx13 / sd) ** 2)
+    k /= k.sum()
+    return np.stack([np.convolve(F[:, j], k, mode="same") for j in range(F.shape[1])], 1)
+
+
+# (a) Gaussian fields of unequal widths: every profile is nondecreasing in s
+gauss_mono = True
+for _ in range(5):
+    F = np.exp(-0.5 * ((x13[:, None] - rng.uniform(0.1, 0.9, 6)) / rng.uniform(0.03, 0.12, 6)) ** 2)
+    vals = [S / S.max(0) for S in (smooth13(F, v13 * s) for s in scales13)]
+    gauss_mono &= scale_profile([V[::5] for V in vals], scales13).is_bifiltration(tol=1e-6)
+# (b) a field with a narrow secondary bump: the pair's profile decreases
+F = np.stack(
+    [
+        np.exp(-0.5 * (x13 / 0.08) ** 2) + 0.8 * np.exp(-0.5 * ((x13 - 0.6) / 0.01) ** 2),
+        np.exp(-0.5 * ((x13 - 0.6) / 0.05) ** 2),
+    ],
+    1,
+)
+bump = scale_profile([S / S.max(0) for S in (smooth13(F, v13 * s) for s in scales13)], scales13, max_size=2)
+bp = bump.profile((0, 1))
+# (c) Theorem 11 on random multi-bump fields, consecutive scales
+n13, viol13, worst13 = 0, 0, 0.0
+for _ in range(6):
+    F = np.zeros((len(x13), 6))
+    for j in range(6):
+        for _ in range(rng.integers(1, 4)):
+            F[:, j] += rng.uniform(0.3, 1) * np.exp(
+                -0.5 * ((x13 - rng.uniform(0.1, 0.9)) / rng.uniform(0.01, 0.1)) ** 2
+            )
+    L = np.abs(np.diff(F, axis=0)).max(0) / dx13
+    S = [smooth13(F, v13 * s) for s in scales13]
+    Ms = [Si.max(0) for Si in S]
+    P = scale_profile([(Si / Mi)[::5] for Si, Mi in zip(S, Ms)], scales13)
+    for k in range(len(scales13) - 1):
+        root = math.sqrt(scales13[k + 1] ** 2 - scales13[k] ** 2)
+        eps = np.max(2 * L * v13 * math.sqrt(2 / math.pi) * root / Ms[k + 1])
+        dprof = max(abs(p[k + 1] - p[k]) for p in P.profiles.values())
+        db = bottleneck_distance(P.diagrams[k], P.diagrams[k + 1])
+        n13 += 1
+        viol13 += (dprof > eps + 1e-6) or (db > eps + 1e-6)
+        worst13 = max(worst13, dprof / eps)
+report(
+    "check13 Proposition 10, Theorem 11",
+    gauss_mono and not bump.is_bifiltration() and bp[0] - bp[-1] > 0.5 and viol13 == 0 and n13 > 0,
+    f"Gaussian profiles monotone in s: {gauss_mono}; bump pair profile {np.round(bp, 2).tolist()}; "
+    f"Theorem 11 bound held at {n13 - viol13}/{n13} scale steps (largest change / bound = {worst13:.2f})",
+)
+
+# ---------------------------------------------------------------- check 14
+# Proposition 12: log-log coordinates and the per-cell scale correction.
+x14 = np.linspace(-0.5, 1.5, 4001)
+c14 = np.array([0.3, 0.4, 0.5, 0.6, 0.7])
+w14 = np.array([0.05, 0.07, 0.09, 0.11, 0.06])
+s14 = [0.0, 0.05, 0.1, 0.2, 0.3]
+
+
+def gauss_at(w, s, v=0.4):
+    return np.exp(-0.5 * ((x14[:, None] - c14) / np.sqrt(w**2 + (v * s) ** 2)) ** 2)
+
+
+Peq = scale_profile([gauss_at(np.full(5, 0.08), s) for s in s14], s14)
+eq_err = max(Peq.profile_distance(0, k, "loglog", align=True) for k in range(len(s14)))
+Pun = scale_profile([gauss_at(w14, s) for s in s14], s14)
+ok_b, gaps = True, []
+for k, s in enumerate(s14):
+    rho = 1 + (0.4 * s / w14) ** 2
+    bound = 0.5 * math.log(rho.max() / rho.min())
+    d = Pun.profile_distance(0, k, "loglog", align=True)
+    ok_b &= d <= bound + 1e-9
+    gaps.append((round(d, 3), round(bound, 3)))
+# (c) tau from spike times alone, then the correction on lap-averaged maps
+v, T14, laps14, b14 = 0.4, 2.5, 40, 0.01
+
+
+def spikes14(rg, laps):
+    st = []
+    for i in range(5):
+        ts = []
+        for L in range(laps):
+            t = rg.uniform(0, T14, rg.poisson(15.0 * T14))
+            keep = rg.uniform(size=len(t)) < np.exp(-0.5 * ((v * t - c14[i]) / w14[i]) ** 2)
+            ts.append(1.5 * T14 * L + np.sort(t[keep]))
+        st.append(np.concatenate(ts))
+    return st, [(1.5 * T14 * L, 1.5 * T14 * L + T14) for L in range(laps)]
+
+
+tau_err = []
+for r in range(10):
+    st, iv = spikes14(np.random.default_rng(100 + r), 20)
+    tau_err.append(np.abs(pass_time_scales(st, iv) / (w14 / v) - 1))
+tau_med = float(np.median(tau_err))
+st, iv = spikes14(np.random.default_rng(7), laps14)
+tau = pass_time_scales(st, iv)
+bins, seg = interval_bins(iv, b14, return_index=True)
+counts = count_spikes(st, bins)
+nb = len(bins) // laps14
+lam0 = np.exp(-0.5 * (((v * (np.arange(nb) * b14 + b14 / 2))[:, None] - c14) / w14) ** 2)
+corr = []
+for s in (0.2, 0.3):
+    R = smoothed_rates(counts, b14, s, seg).reshape(laps14, nb, -1).mean(0)
+    V = R / R.max(0)
+    P = scale_profile([lam0, V, rescale_values(V, scale_exponents(tau, s))], [0, s, s], max_size=2)
+    corr.append((P.profile_distance(0, 1), P.profile_distance(0, 2)))
+report(
+    "check14 Proposition 12",
+    eq_err < 1e-9 and ok_b and tau_med < 0.1 and all(raw > 0.25 and cor < 0.1 for raw, cor in corr),
+    f"equal widths: aligned log-log change {eq_err:.1e}; unequal widths (change, bound) {gaps}; "
+    f"tau from spike times: median relative error {tau_med:.3f} (20 laps); "
+    f"lap-averaged maps vs s=0, (raw, corrected) at s=0.2, 0.3: {[tuple(round(a, 3) for a in p) for p in corr]}",
 )
 
 print("ALL PASS" if ok_all else "SOME CHECKS FAILED")

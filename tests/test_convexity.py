@@ -400,3 +400,13 @@ def test_noise_floor_flags_uncertifiable_obstructions():
         assert c.certifiable is certifiable, c.noise_floor
         assert 0 <= c.noise_floor <= c.m_bar
     assert "more data cannot certify" in c.summary()
+
+
+def test_summary_flags_vacuous_pruning():
+    rng = np.random.default_rng(6)
+    x = rng.uniform(0, 1, 300)
+    ind = np.column_stack([(0.1 < x) & (x < 0.5), (0.4 < x) & (x < 0.8)])
+    raw = NeuralCode.from_binary_matrix(ind & (rng.random(ind.shape) > 0.8))
+    rep = convexity_report(raw, [], 0.1, 0.8, prune=True)
+    assert rep.denoised == {F()} and rep.pruned
+    assert "no conclusion about convexity" in rep.summary()
