@@ -9,3 +9,8 @@ build/
 results/
 *.nwb
 .ipynb_checkpoints/
+
+# research architecture: data caches, literature copies, verify logs stay on disk
+cache*/
+.research-cache/
+*.pkl
