@@ -77,6 +77,11 @@ def main():
     ap.add_argument("--cache", default=None)
     ap.add_argument("--out", default="results/ca1_threshold_free")
     ap.add_argument("--boot", type=int, default=50)
+    ap.add_argument(
+        "--scale-correction",
+        action="store_true",
+        help="bring the rate maps to the spike time scale first (W3, Proposition 12)",
+    )
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -95,7 +100,9 @@ def main():
                 continue
             for test, robust in (("thinned", False), ("thinned", True), ("poisson", False)):
                 r.params["relation_test"] = test
-                o = threshold_free_comparison(r, spikes, t, x, laps, n_boot=a.boot, robust=robust)
+                o = threshold_free_comparison(
+                    r, spikes, t, x, laps, n_boot=a.boot, robust=robust, scale_correction=a.scale_correction
+                )
                 key = test + ("_robust" if robust else "")
                 res.setdefault(key, []).append(dict(run=f"{name} {d}", **o))
                 print(

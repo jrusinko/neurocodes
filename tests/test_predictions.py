@@ -133,3 +133,17 @@ def test_threshold_free_comparison_on_simulated_track():
     assert 0 <= o["eps"] <= 1
     # well-separated simulated fields: accepted disjoint pairs have low critical thresholds
     assert o["type1"]["n_accepted_any"] > 0 and o["type1"]["auc_theta_star"] > 0.5
+
+
+def test_threshold_free_comparison_scale_correction():
+    from neurocodes.predictions import threshold_free_comparison
+
+    s = simulate_linear_track(n_cells=6, n_laps=20, noise_rate=0.3, seed=4)
+    r = analyze_place_cells(s.spike_times, s.times, s.positions, s.laps, [np.linspace(0, 1.6, 33)], min_info=0.3)
+    a = threshold_free_comparison(r, s.spike_times, s.times, s.positions, s.laps, thetas=(0.3,), n_boot=5)
+    b = threshold_free_comparison(
+        r, s.spike_times, s.times, s.positions, s.laps, thetas=(0.3,), n_boot=5, scale_correction=True
+    )
+    assert np.isnan(a["tau"]).all() and np.isfinite(b["tau"]).any()
+    # raising normalised maps to powers 1/kappa <= 1 can only raise each pair's critical threshold
+    assert np.all(np.asarray(b["pairs"]["theta_star"]) >= np.asarray(a["pairs"]["theta_star"]) - 1e-12)
