@@ -23,7 +23,8 @@ DANDI / NWB --> spikes + stimulus --> binary code --> canonical form / RF relati
 | `neurocodes.compare` | relation recall/precision against ground truth, by relation type and among relations the data could detect; circular-shift null |
 | `neurocodes.pipeline` | `analyze_place_cells` and `shuffle_test`, the end-to-end analysis |
 | `neurocodes.data` | DANDI search and asset URLs (API-free, via the public S3 manifests), NWB loading with streaming |
-| `neurocodes.viz` | place-field cover (the 1-D Venn diagram), pairwise relation map, null distribution, 2-D field outlines |
+| `neurocodes.topology` | the shape of the space a code maps: dropout-robust co-firing nerve, barcodes with a shuffle null, nerve layout, population manifold, stimulus reconstructed from spikes ([results](docs/results-track-topology.md)) |
+| `neurocodes.viz` | place-field cover (the 1-D Venn diagram), pairwise relation map, null distribution, 2-D field outlines, the eight-panel track-map figure (`plot_track_topology`) |
 | `neurocodes.simulate` | simulated place cells on a track or in a box, with known fields and adjustable noise |
 
 ## Install and run

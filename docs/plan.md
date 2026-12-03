@@ -1,6 +1,6 @@
 # Project plan
 
-*Updated 1 December 2026. The project now runs as parallel **workstreams**. Each pairs software with the mathematics behind it, and math results feed straight into the software and the taste analysis. Theorem and problem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md) (T1–T9) and the open problems in the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project) (OP1–OP10).*
+*Updated 3 December 2026 (visualization added as a standing item). Previously updated 1 December 2026. The project now runs as parallel **workstreams**. Each pairs software with the mathematics behind it, and math results feed straight into the software and the taste analysis. Theorem and problem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md) (T1–T9) and the open problems in the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project) (OP1–OP10).*
 
 ## How the workstreams fit together
 
@@ -25,6 +25,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - **Deliverables.** Code lands as a PR into `main` with tests. Math lands as a note in `docs/theory/` with the same status labels as the theory notes (*Proved here*, *Known*, *Checked numerically*, *Conjecture*), plus checks added to `docs/theory/checks.py` or its own script run by CI.
 - **Integration.** When a math result changes what the software should do, the same workstream makes that change (or opens an issue for the owning workstream if the code belongs elsewhere). Results that matter for taste are listed under W7's "inputs".
 - **Plan edits.** Each workstream edits only its own section below: its status line and checkboxes. New open problems go into the research update's open-problem list.
+- **Visualization (standing item).** Every result ships with at least one figure made from the data, with the code that makes it (a function in `neurocodes.viz` and an `examples/` script), saved under `docs/figures/` and shown on the results page. A figure should show the *object* the result is about (fields, codes, complexes, barcodes, reconstructed stimulus spaces), not only summary numbers, and should show the ground truth or a null next to what the data give. Where data have dropout or noise, the figure says how it was handled. See the per-workstream list under "Visualization" below.
 - **Ongoing.** Math workstreams do not close when a first result lands. They stay open with the next question listed, until the problem is settled or parked by Joe.
 
 ## Done
@@ -34,6 +35,20 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Place-cell validation on DANDI 000044 and simulations, with circular-shift null (PR #1).
 - [x] Theory T1–T9, literature review 2022–2026, open-problem list (PRs #2–#3).
 - [x] Docstring fixes for `scan_relations` and `detectable`; theory checks run in CI (PR #3).
+
+## Visualization (all workstreams)
+
+*Status: started 3 December 2026 with the topology of the CA1 track map ([results](results-track-topology.md), `neurocodes.topology`, `viz.plot_track_topology`). Standing item: each workstream adds its figures here as it produces results.*
+
+- [x] **Place cells (W6): the picture of the track map.** For each CA1 run on DANDI 000044: measured fields with cover and dropout along the track; co-firing beyond chance as arcs; layout of the co-firing nerve; population manifold (Isomap); barcodes of the co-firing nerve (with shuffle threshold) and of the field nerve across thresholds (W3); position reconstructed from spikes alone vs the true track. Both directions pooled on the unfolded track (line or loop?).
+- [ ] Place cells: the same on DANDI 001958 (W-track, laps pooled across a day): does the map show the maze's junction (a tree, not a line)?
+- [ ] W1/W2: violation episodes and κ̃ along the track for a few relations (where on the track a relation is tested and fails).
+- [ ] W3: threshold sweep as a picture: Type-1 and Type-2 relations as bars over θ, next to the bootstrap band.
+- [ ] W4: certified obstructions drawn as links in the code complex, with the margin certificate.
+- [ ] W5: recovered PQ-tree order of cells vs field order, and Helly-rejected triples on the track.
+- [ ] W7 (taste): the "taste map": population manifold and co-firing nerve of single-trial taste responses, laid out the same way as the track map, with tastes as colours; barcodes vs shuffled trials. Compare with the four-point (disjoint) picture.
+- [ ] W8: open-field population manifold (2-D sheet expected) and the witnesses for dimension 2 drawn in the arena.
+- [ ] W9: Betti tables before/after a one-word change (small examples).
 
 ## W1. Calibrated relation tests (OP1, OP10, T9)
 

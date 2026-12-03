@@ -165,3 +165,301 @@ def plot_fields_2d(result, ax=None, title="Place fields in the arena"):
     ax.set_ylabel("y (m)")
     ax.set_title(title, loc="left", color=INK)
     return ax
+
+
+# --- topology of the track map (neurocodes.topology) -------------------------
+
+
+def _pos_cmap():
+    """Single-hue blue ramp for position along the track (light end kept visible on white)."""
+    from matplotlib.colors import LinearSegmentedColormap
+
+    return LinearSegmentedColormap.from_list("track", ["#b9d6f5", BLUE, "#0b3a75"])
+
+
+def plot_field_overlaps(tt, ax=None, ax_profile=None, title="Field overlaps along the track"):
+    """Each cell's place field as a bar (sorted by peak, shaded by peak position); below, cover and dropout.
+
+    Lower panel: how many fields cover each point (grey bars) and, for the cells
+    covering it, the share of in-field time bins in which a cell is silent
+    (dropout per bin, blue) and the share of passes through its field with no
+    activity at all (dropout per pass, orange).  Both dropout curves are on a 0-1
+    scale, so they share the axis with a rescaled cover count; the cover count
+    is labelled on the bars' own tick labels.
+    """
+    plt = _plt()
+    if ax is None:
+        fig, (ax, ax_profile) = plt.subplots(2, 1, figsize=(6, 6), height_ratios=[3, 1.4], sharex=True)
+    cmap = _pos_cmap()
+    e = tt.edges
+    order = np.argsort(tt.peaks, kind="stable")
+    lo, hi = e[0], e[-1]
+    for row, j in enumerate(order):
+        f = tt.fields[j]
+        col = cmap((tt.peaks[j] - lo) / (hi - lo))
+        for b in np.flatnonzero(f):
+            ax.add_patch(plt.Rectangle((e[b], row - 0.35), e[b + 1] - e[b], 0.7, color=col, lw=0))
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(len(order) - 0.5, -0.5)
+    ax.set_ylabel("cell (sorted by field peak)")
+    ax.set_yticks([])
+    ax.set_title(title, loc="left", color=INK)
+    if ax_profile is not None:
+        pr = tt.profile
+        w = (e[1] - e[0]) * 0.9
+        ax_profile.bar(pr.centers, pr.cover, width=w, color=OVERLAP, label="fields covering the point")
+        ax2 = ax_profile.twinx()  # same x; dropout share on its own 0-1 scale, labelled
+        ax2.plot(pr.centers, pr.bin_dropout, color=BLUE, lw=2, label="silent in-field time bins")
+        ax2.plot(pr.centers, pr.pass_dropout, color=ORANGE, lw=2, label="silent whole passes")
+        ax2.set_ylim(0, 1)
+        ax2.set_ylabel("dropout share", color=INK_2)
+        ax2.spines["right"].set_visible(True)
+        ax_profile.set_ylabel("fields", color=INK_2)
+        ax_profile.set_xlabel("position on track (m)")
+        h1, l1 = ax_profile.get_legend_handles_labels()
+        h2, l2 = ax2.get_legend_handles_labels()
+        ax_profile.legend(
+            h1 + h2, l1 + l2, frameon=False, fontsize=7, loc="upper center", ncol=3, bbox_to_anchor=(0.5, -0.45)
+        )
+    return ax
+
+
+def plot_nerve_arcs(tt, ax=None, title="Co-firing beyond chance, drawn over the track"):
+    """Arc diagram: cells at their field peaks; an arc for each pair whose co-firing beats the shuffle null.
+
+    Blue arcs join cells whose measured fields overlap (a true edge of the
+    field nerve); orange arcs join cells whose fields do not overlap.  Spikes
+    alone decide which arcs exist; position only places the cells and grades
+    the arcs.
+    """
+    plt = _plt()
+    from matplotlib.patches import Arc
+
+    from .topology import overlap_matrix
+
+    if ax is None:
+        _, ax = plt.subplots(figsize=(6, 2.6))
+    over = overlap_matrix(tt.fields)
+    L = tt.lift
+    n = len(L)
+    ymax = 0.1
+    for i in range(n):
+        for j in range(i + 1, n):
+            if L[i, j] <= tt.threshold:
+                continue
+            a, b = sorted((tt.peaks[i], tt.peaks[j]))
+            wdt = max(b - a, 1e-3)
+            col = BLUE if over[i, j] else ORANGE
+            ax.add_patch(Arc(((a + b) / 2, 0), wdt, wdt, theta1=0, theta2=180, color=col, lw=1.2, alpha=0.8))
+            ymax = max(ymax, wdt / 2)
+    ax.scatter(tt.peaks, np.zeros(n), s=24, color=INK, zorder=3, edgecolor="white", linewidth=1)
+    ax.set_xlim(tt.edges[0], tt.edges[-1])
+    ax.set_ylim(-0.03, ymax * 1.1)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.set_xlabel("field peak on track (m)")
+    handles = [
+        plt.Line2D([], [], color=BLUE, lw=2, label="fields overlap"),
+        plt.Line2D([], [], color=ORANGE, lw=2, label="fields disjoint"),
+    ]
+    ax.legend(handles=handles, frameon=False, fontsize=7, loc="upper right")
+    s = tt.stats
+    ax.set_title(
+        f"{title}\n{s['edges_beyond_chance']} edges, {s['edge_precision']:.0%} between overlapping fields",
+        loc="left",
+        color=INK,
+    )
+    return ax
+
+
+def plot_nerve_layout(tt, ax=None, title="The co-firing nerve, laid out from spikes alone"):
+    """Laplacian-eigenmap layout of the cells; edges beyond chance in grey; cells shaded by their true field peak."""
+    plt = _plt()
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4.6, 4.2))
+    Y = tt.layout.coords
+    L = tt.lift
+    n = len(L)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if L[i, j] > tt.threshold and not (np.isnan(Y[i]).any() or np.isnan(Y[j]).any()):
+                ax.plot(Y[[i, j], 0], Y[[i, j], 1], color=GRID, lw=1, zorder=1)
+    sc = ax.scatter(
+        Y[:, 0],
+        Y[:, 1],
+        c=tt.peaks,
+        cmap=_pos_cmap(),
+        vmin=tt.edges[0],
+        vmax=tt.edges[-1],
+        s=46,
+        edgecolor="white",
+        linewidth=1.5,
+        zorder=2,
+    )
+    cb = plt.colorbar(sc, ax=ax, fraction=0.046, pad=0.02)
+    cb.set_label("true field peak (m)", color=INK_2)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_xlabel("layout coordinate 1")
+    ax.set_ylabel("layout coordinate 2")
+    s = tt.stats
+    ax.set_title(
+        f"{title}\norder vs track: |ρ| = {s['layout_rho']:.2f} (shuffled {s['layout_rho_null_mean']:.2f})",
+        loc="left",
+        color=INK,
+    )
+    return ax
+
+
+def plot_barcodes(tt, ax_spike=None, ax_field=None, max_bars: int = 25):
+    """Barcodes of the co-firing nerve (spikes) and of the field nerve (rate maps), H0 and H1.
+
+    Spikes: the filtration adds pairs from strongest co-firing (log-lift) down to
+    independence (0); the dashed line is the shuffle threshold and the grey band
+    the 95th percentile of the longest H1 bar in shuffled data.  Fields: the
+    filtration lowers the field threshold θ from 1 (W3's Type-1 filtration).
+    Longest bars first; at most ``max_bars`` per dimension.
+    """
+    plt = _plt()
+    if ax_spike is None:
+        _, (ax_spike, ax_field) = plt.subplots(1, 2, figsize=(9, 3.6))
+
+    def draw(ax, bars, lo, xlabel, title):
+        row = 0
+        ticks, names = [], []
+        for dim, col in ((0, INK_2), (1, BLUE)):
+            bs = sorted([b for b in bars if b.dim == dim], key=lambda b: -(b.birth - (lo if b.essential else b.death)))
+            bs = bs[:max_bars]
+            start = row
+            for b in bs:
+                d = lo if b.essential else b.death
+                ax.plot([d, b.birth], [row, row], color=col, lw=2.5, solid_capstyle="round")
+                if b.essential:
+                    ax.plot([d], [row], marker="<", color=col, ms=5)
+                row += 1
+            if bs:
+                ticks.append((start + row - 1) / 2)
+                names.append(f"H{dim}\n({len([b for b in bars if b.dim == dim])})")
+            row += 1.5
+        ax.set_yticks(ticks)
+        ax.set_yticklabels(names)
+        ax.invert_yaxis()
+        ax.invert_xaxis()  # filtration runs left to right as the threshold falls
+        ax.set_xlabel(xlabel)
+        ax.set_title(title, loc="left", color=INK)
+        return ax
+
+    top = max([b.birth for b in tt.spike_bars if not (b.dim == 0 and b.essential)] + [1.0])
+    vis = [b if b.birth < top + 0.5 else type(b)(b.dim, top + 0.2, b.death, b.essential) for b in tt.spike_bars]
+    draw(ax_spike, vis, 0.0, "co-firing log-lift (falls →)", "Spikes: co-firing nerve")
+    ax_spike.axvline(tt.threshold, color=ORANGE, ls="--", lw=1.2, label="shuffle threshold (99%)")
+    nb = tt.stats["h1_longest_null_95"]
+    ax_spike.legend(frameon=False, fontsize=7, loc="lower left")
+    ax_spike.set_title(
+        f"Spikes: co-firing nerve\nlongest H1 bar {tt.stats['h1_longest']:.2f} (shuffled, 95%: {nb:.2f})",
+        loc="left",
+        color=INK,
+    )
+    if ax_field is not None:
+        title = "Rate maps: field nerve\n(measured from position)"
+        draw(ax_field, tt.field_bars, 0.05, "field threshold θ (falls →)", title)
+    return ax_spike, ax_field
+
+
+def plot_manifold(tt, ax=None, color_by=None, title="Population activity: the map as a point cloud"):
+    """Isomap of the time bins' population vectors (spikes only), each point shaded by the true position."""
+    plt = _plt()
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4.6, 4.2))
+    Y = tt.manifold.coords
+    c = tt.positions[tt.manifold_index] if color_by is None else color_by
+    sc = ax.scatter(Y[:, 0], Y[:, 1], c=c, cmap=_pos_cmap(), s=6, linewidth=0)
+    cb = plt.colorbar(sc, ax=ax, fraction=0.046, pad=0.02)
+    cb.set_label("true position (m)", color=INK_2)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.set_xlabel("Isomap 1")
+    ax.set_ylabel("Isomap 2")
+    ax.set_title(title, loc="left", color=INK)
+    return ax
+
+
+def plot_reconstruction(tt, ax=None, title="Reconstructed track vs true track", reference=None):
+    """Position read off the population manifold (arc length along it, put on the track's scale) against the truth."""
+    plt = _plt()
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4.4, 4.2))
+    true = tt.positions[tt.manifold_index] if reference is None else reference
+    rec = tt.manifold_track
+    ok = ~(np.isnan(true) | np.isnan(rec))
+    lo, hi = np.nanmin(true), np.nanmax(true)
+    ax.hist2d(true[ok], rec[ok], bins=32, range=[[lo, hi], [lo, hi]], cmap="Blues", cmin=1)
+    ax.plot([lo, hi], [lo, hi], color=ORANGE, lw=1.2, ls="--", label="perfect reconstruction")
+    ax.set_aspect("equal")
+    ax.set_xlabel("true position (m)")
+    ax.set_ylabel("reconstructed from spikes (m)")
+    err = np.nanmedian(np.abs(rec[ok] - true[ok]))
+    from .interval import rank_correlation
+
+    ax.set_title(
+        f"{title}\n|ρ| = {abs(rank_correlation(rec, true)):.2f}, median error {100 * err:.0f} cm", loc="left", color=INK
+    )
+    ax.legend(frameon=False, fontsize=7, loc="upper left")
+    return ax
+
+
+def plot_lap_traces(tt, ax=None, n_laps: int = 4, title="Reconstructed position on single laps"):
+    """True position (grey) and the position read off the population manifold (blue dots) on a few laps."""
+    plt = _plt()
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4.6, 3.2))
+    seg = tt.segments
+    idx = tt.manifold_index
+    laps = [lap for lap in np.unique(seg[idx])][:: max(1, len(np.unique(seg[idx])) // n_laps)][:n_laps]
+    t0 = 0.0
+    for lap in laps:
+        bins = np.flatnonzero(seg == lap)
+        tb = (bins - bins[0]) * 0.05 + t0  # 50 ms bins
+        ax.plot(tb, tt.positions[bins], color=INK_2, lw=1.5)
+        m = seg[idx] == lap
+        ax.scatter((idx[m] - bins[0]) * 0.05 + t0, tt.manifold_track[m], s=9, color=BLUE, zorder=3, linewidth=0)
+        t0 = tb[-1] + 1.0
+    ax.set_xlabel("time within the laps shown (s)")
+    ax.set_ylabel("position (m)")
+    handles = [
+        plt.Line2D([], [], color=INK_2, lw=1.5, label="true"),
+        plt.Line2D([], [], color=BLUE, marker="o", ls="", ms=4, label="from spikes"),
+    ]
+    ax.legend(handles=handles, frameon=False, fontsize=7, loc="upper right")
+    ax.set_title(title, loc="left", color=INK)
+    return ax
+
+
+def plot_track_topology(tt, suptitle=None):
+    """Eight-panel figure of the map a population builds of a 1-D track.
+
+    Top row: (a) measured fields with cover and dropout, (b) arc diagram of
+    co-firing beyond chance, (c) layout of the co-firing nerve, (d) population
+    manifold.  Bottom row: (e) barcode of the co-firing nerve, (f) barcode of
+    the field nerve, (g) reconstructed vs true position, (h) single laps.
+    """
+    plt = _plt()
+    fig = plt.figure(figsize=(20, 10))
+    gs = fig.add_gridspec(2, 4, hspace=0.45, wspace=0.32)
+    sub = gs[0, 0].subgridspec(2, 1, height_ratios=[2.2, 1], hspace=0.08)
+    ax_f = fig.add_subplot(sub[0])
+    ax_p = fig.add_subplot(sub[1], sharex=ax_f)
+    plot_field_overlaps(tt, ax_f, ax_p, title="(a) Measured fields; cover and dropout")
+    plt.setp(ax_f.get_xticklabels(), visible=False)
+    plot_nerve_arcs(tt, fig.add_subplot(gs[0, 1]), title="(b) Co-firing beyond chance")
+    plot_nerve_layout(tt, fig.add_subplot(gs[0, 2]), title="(c) Nerve layout")
+    plot_manifold(tt, fig.add_subplot(gs[0, 3]), title="(d) Population manifold")
+    ax_s, ax_r = fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
+    plot_barcodes(tt, ax_s, ax_r)
+    ax_s.set_title("(e) " + ax_s.get_title(loc="left"), loc="left")
+    ax_r.set_title("(f) " + ax_r.get_title(loc="left"), loc="left")
+    plot_reconstruction(tt, fig.add_subplot(gs[1, 2]), title="(g) Reconstructed vs true track")
+    plot_lap_traces(tt, fig.add_subplot(gs[1, 3]), title="(h) Single laps")
+    if suptitle:
+        fig.suptitle(suptitle, x=0.01, ha="left", color=INK, fontsize=13)
+    return fig
