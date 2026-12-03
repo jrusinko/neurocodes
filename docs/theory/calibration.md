@@ -134,7 +134,7 @@ $G$ is computed by the recursion of Step 2: $M_1=N_1$, and given $M_j$, $M_{j+1}
 
 ## 3. Calibration and power (checked numerically)
 
-Numbers below are from `python docs/theory/calibration_checks.py --full`.
+Numbers below are from `python docs/theory/calibration_checks.py --full` (script unchanged since 448f47d). The default run used by CI has fewer repetitions and a different random stream, so it prints different values for the same quantities: for example 0.182 / 0.242 for the bin-level Poisson test at on-dwell 20 bins (full run: 0.168 / 0.232), and 0.184 in check 3 (full run: 0.242). Both runs show the same qualitative result, and the CI assertions are written to hold for both.
 
 **Calibration** (check 2). Independent cells; share of p-values at most 0.01 and 0.05 (nominal 0.01/0.05), 3,000 relations (Type 1 and Type 2 pairs) per row. Markov models have stationary P(on) = 0.15 and 4,000 bins; "lap-locked" is a cell firing on 20% of each lap (laps of 60–100 bins, skipped on 10% of laps) paired with an independent Markov cell with 16-bin episodes.
 
