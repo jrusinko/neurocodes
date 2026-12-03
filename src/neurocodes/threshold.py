@@ -886,3 +886,172 @@ def containment_sweep(
         K[..., k], KR[..., k], A[..., k], C[..., k] = tab.kappa, tab.kappa_raw, tab.accepted, tab.certified
         params = tab.params
     return ContainmentSweep(thetas, K, KR, A, C, params)
+
+
+# ------------------------------------------- threshold x time scale (C3)
+def loglog(theta) -> np.ndarray:
+    """Log-log threshold coordinate ``u = log(-log theta)`` (``-inf`` at ``theta >= 1``).
+
+    For Gaussian fields, smoothing in time at width ``s`` raises each
+    normalised tuning curve to the power ``1 / rho_i(s)``,
+    ``rho_i(s) = 1 + (v s / w_i)^2`` (Theorem 3(b)), which in this coordinate
+    is the shift ``u -> u - log rho_i(s)`` (Proposition 12 of the notes).
+    """
+    t = np.clip(np.asarray(theta, dtype=float), 1e-300, 1.0)
+    with np.errstate(divide="ignore"):
+        return np.log(-np.log(t))
+
+
+@dataclass
+class ScaleProfile:
+    """Type-1 critical thresholds across time scales: the threshold x scale summary (C3).
+
+    ``profiles[sigma][k]`` is ``theta*_sigma`` (or its mass-weighted version)
+    at ``scales[k]``, clipped below at ``theta_min``.  For each scale the
+    complexes ``{sigma : theta*_sigma(s) >= theta}`` form a filtration in
+    ``theta``, so the profiles determine the whole two-parameter family.  It is
+    a bifiltration (monotone in ``s`` too) only for special fields such as
+    Gaussians (Proposition 10); in general the summary is the *vineyard*
+    ``diagrams[k]``, which is stable in ``s`` (Theorem 11).
+    """
+
+    scales: np.ndarray
+    profiles: dict[tuple, np.ndarray]
+    diagrams: list[list[PersistencePair]]
+    theta_min: float
+    m: float = 0.0
+
+    def profile(self, sigma) -> np.ndarray:
+        return self.profiles[tuple(sorted(sigma))]
+
+    def is_bifiltration(self, tol: float = 1e-9) -> bool:
+        """Whether every profile is nondecreasing in the scale (so the family is a bifiltration)."""
+        return all(bool(np.all(np.diff(p) >= -tol)) for p in self.profiles.values())
+
+    def vineyard_steps(self, dim: int | None = None) -> np.ndarray:
+        """Bottleneck distance between the Type-1 diagrams at consecutive scales."""
+        d = self.diagrams
+        return np.array([bottleneck_distance(d[k], d[k + 1], dim=dim) for k in range(len(d) - 1)])
+
+    def profile_distance(self, a: int, b: int, coords: str = "theta", align: bool = False) -> float:
+        """Sup over simplices of size >= 2 of the change of the critical threshold between scale indices ``a``, ``b``.
+
+        ``coords="loglog"`` measures it in ``u = log(-log theta)``, using only
+        simplices whose threshold is above ``theta_min`` at both scales.  With
+        ``align=True`` the best common shift is removed first (half the range
+        of the differences), which for Gaussian fields is at most half the
+        log-spread of the cells' widening factors (Proposition 12(b)) and zero
+        for equal widths.  The bottleneck distance of the diagrams in the same
+        coordinates is at most this number (stability theorem).
+        """
+        diffs = []
+        for s, p in self.profiles.items():
+            if len(s) < 2:
+                continue
+            x, y = p[a], p[b]
+            if coords == "loglog":
+                if min(x, y) <= self.theta_min or max(x, y) >= 1.0:
+                    continue
+                x, y = loglog(x), loglog(y)
+            diffs.append(float(y - x))
+        if not diffs:
+            return 0.0
+        d = np.array(diffs)
+        if align:
+            return float((d.max() - d.min()) / 2)
+        return float(np.abs(d).max())
+
+
+def scale_profile(
+    values_by_scale: Sequence[np.ndarray],
+    scales: Sequence[float],
+    max_size: int = 3,
+    max_dim: int = 1,
+    theta_min: float = 0.05,
+    weights: np.ndarray | None = None,
+    m: float = 0.0,
+) -> ScaleProfile:
+    """Type-1 profiles and vineyard from normalised rates at several time scales.
+
+    ``values_by_scale[k]`` is a (points, neurons) array of normalised rates at
+    ``scales[k]`` (e.g. rate maps built from rates smoothed in time at that
+    width, or noise-free model curves).  With ``m > 0`` the mass-weighted
+    critical thresholds ``theta*_sigma(m)`` (Proposition 7) are used, with
+    ``weights`` the occupancy of the points (uniform if omitted); these are what
+    spikes estimate (Proposition 5).  Do not pass single-pass spike rates here:
+    their plug-in maximum is inconsistent (Proposition 4); use
+    :func:`spike_scale_profile` for spikes alone.
+    """
+    scales = np.asarray(scales, dtype=float)
+    vals = [np.asarray(v, dtype=float) for v in values_by_scale]
+    n = vals[0].shape[1]
+    simplices = [s for k in range(1, max_size + 1) for s in combinations(range(n), k)]
+    prof = {s: np.empty(len(vals)) for s in simplices}
+    diagrams = []
+    for k, V in enumerate(vals):
+        w = np.full(V.shape[0], 1.0 / V.shape[0]) if weights is None else np.asarray(weights, dtype=float)
+        filt = {}
+        for s in simplices:
+            b = V[:, list(s)].min(axis=1)
+            t = float(_upper_quantile(b[:, None], w / w.sum(), m)[0]) if m > 0 else float(b.max())
+            prof[s][k] = max(t, theta_min)
+            if t >= theta_min and all(f in filt for f in combinations(s, len(s) - 1) if f):
+                filt[s] = t
+        diagrams.append(persistence_diagram(filt, theta_min=theta_min, max_dim=max_dim) if filt else [])
+    return ScaleProfile(scales, prof, diagrams, theta_min, m)
+
+
+def pass_time_scales(
+    spike_times: Sequence[np.ndarray], intervals: Sequence[tuple[float, float]], min_spikes: int = 2
+) -> np.ndarray:
+    """Each cell's field crossing time ``tau_i`` (seconds): pooled within-pass standard deviation of its spike times.
+
+    ``intervals`` are the passes (e.g. laps), each assumed to cross a cell's
+    field at most once.  Within a pass, spike times have density proportional
+    to ``lam_i(x(t))``, so for a Gaussian field of width ``w_i`` crossed at
+    speed ``v`` the variance is ``(w_i / v)^2``; the pooled estimate (each pass
+    centred on its own mean, ``n - 1`` denominators) is unbiased for it.  No
+    position and no peak rate are needed.  Passes with fewer than
+    ``min_spikes`` spikes are skipped; cells with none get ``nan``.
+    """
+    out = np.full(len(spike_times), np.nan)
+    for i, st in enumerate(spike_times):
+        st = np.asarray(st, dtype=float)
+        ss, dof = 0.0, 0
+        for lo, hi in intervals:
+            t = st[(st >= lo) & (st < hi)]
+            if len(t) >= max(min_spikes, 2):
+                ss += float(((t - t.mean()) ** 2).sum())
+                dof += len(t) - 1
+        if dof > 0:
+            out[i] = np.sqrt(ss / dof)
+    return out
+
+
+def scale_exponents(tau: np.ndarray, s: float, s_ref: float = 0.0) -> np.ndarray:
+    """Per-cell exponents ``kappa_i = rho_i(s) / rho_i(s_ref)``, ``rho_i(s) = 1 + (s / tau_i)^2``.
+
+    For Gaussian fields, the normalised rates at time scale ``s`` raised to the
+    power ``kappa_i`` equal those at ``s_ref`` (Theorem 3(b), Proposition
+    12(c)); ``s_ref = 0`` gives the rate-map scale.  ``tau`` comes from
+    :func:`pass_time_scales` (or ``w_i / v`` when widths and speed are known).
+    """
+    tau = np.asarray(tau, dtype=float)
+    return (1 + (s / tau) ** 2) / (1 + (s_ref / tau) ** 2)
+
+
+def rescale_values(values: np.ndarray, exponents: np.ndarray) -> np.ndarray:
+    """Normalised rates raised to per-cell powers (the scale correction of Proposition 12(c))."""
+    return np.clip(np.asarray(values, dtype=float), 0.0, 1.0) ** np.asarray(exponents, dtype=float)[None, :]
+
+
+def spike_scale_profile(sweeps: dict, simplices: Iterable) -> dict[tuple, np.ndarray]:
+    """Spike-based Type-1 onsets of ``simplices`` across the scales of :func:`multiscale_spike_sweep`.
+
+    Returns ``{sigma: onsets}`` with one entry per scale, in the order of
+    ``sweeps``.  At each scale the onset estimates the mass-weighted critical
+    threshold up to the boundary layer (Proposition 5); Theorem 11 bounds how
+    fast the target moves with the scale.
+    """
+    keys = list(sweeps)
+    return {tuple(sorted(s)): np.array([sweeps[k].type1_onset(s) for k in keys]) for s in simplices}

@@ -1,9 +1,8 @@
 """W4's convexity certificates on real CA1 data (DANDI 000044, 1.6 m track).
 
-``certify_convexity`` on all cells of a session fails: with 40-50 cells the
-denoised code has hundreds of local obstructions whose links have 20-40
-vertices, beyond what the certificates enumerate.  So the script certifies
-*local stars* instead: each cell whose measured field has two or more
+The script runs ``certify_convexity`` on all cells of each direction-run
+(whole sessions: hundreds of obstructions with large links), and on *local
+stars*: each cell whose measured field has two or more
 components (the only way a 1-D place code can be non-convex) together with
 the (up to 6) cells whose fields overlap most with its span; and, as a
 control, as many randomly chosen single-field cells with their neighbours.
@@ -81,6 +80,28 @@ def main() -> None:
                 continue
             data = track_data(r, spikes, t, x, laps)
             F = data.fields
+            row = dict(run=f"{name} {d}", kind="whole", n_cells=len(F))
+            try:
+                rep = certify_convexity(data.active, data.pos[:, 0], edges, segments=data.lap)
+                c = rep.certificates
+                out.append(
+                    dict(
+                        row,
+                        n_relations=len(rep.relations),
+                        n_obstructions=len(rep.obstructions),
+                        status=dict(collections.Counter(o.status for o in rep.obstructions)),
+                        verdicts=[x.verdict for x in c],
+                        noise_floor=[x.noise_floor for x in c],
+                        certifiable=[bool(x.certifiable) for x in c],
+                        m_bar=[x.m_bar for x in c],
+                        m0=c[0].resolution if c else None,
+                        n_pruned=len(rep.pruned),
+                        false_positive=rep.false_positive.tolist(),
+                        dropout=rep.dropout.tolist(),
+                    )
+                )
+            except ValueError as e:
+                out.append(dict(row, error=str(e)))
             two = [i for i in range(len(F)) if len(components(F[i])) >= 2]
             one = [i for i in range(len(F)) if len(components(F[i])) == 1]
             rng = np.random.default_rng(0)
@@ -101,6 +122,9 @@ def main() -> None:
                             n_relations=len(rep.relations),
                             n_obstructions=len(rep.obstructions),
                             verdicts=[x.verdict for x in c],
+                            noise_floor=[x.noise_floor for x in c],
+                            certifiable=[bool(x.certifiable) for x in c],
+                            n_pruned=len(rep.pruned),
                             m_bar=[x.m_bar for x in c],
                             gamma_lower=[x.gamma_lower for x in c],
                             m0=c[0].resolution if c else None,
@@ -115,14 +139,18 @@ def main() -> None:
     ok = [row for row in out if "verdicts" in row]
     dlt = np.concatenate([row["dropout"] for row in ok])
     eps = np.concatenate([row["false_positive"] for row in ok])
-    for kind in ("two-field", "one-field"):
+    for kind in ("whole", "two-field", "one-field"):
         rows = [row for row in ok if row["kind"] == kind]
         v = collections.Counter(x for row in rows for x in row["verdicts"])
         mb = [m for row in rows for m in row["m_bar"]]
+        nf = np.array([m for row in rows for m in row["noise_floor"]], dtype=float)
+        cert = sum(x for row in rows for x in row["certifiable"])
         print(
-            f"{kind}: {len(rows)} stars, {sum(1 for row in rows if row['n_obstructions'])} with obstructions, "
-            f"verdicts {dict(v)}, m_bar < 1 in {sum(m < 1 for m in mb)}, "
-            f"relations per star (median) {np.median([row['n_relations'] for row in rows]):.0f}"
+            f"{kind}: {len(rows)} codes, {sum(1 for row in rows if row['n_obstructions'])} with obstructions, "
+            f"verdicts {dict(v)}, m_bar < 1 in {sum(m < 1 for m in mb)}, certifiable {cert}, "
+            f"noise floor quartiles {np.round(np.nanpercentile(nf, [25, 50, 75]), 3) if len(nf) else None}, "
+            f"relations (median) {np.median([row['n_relations'] for row in rows]):.0f}, "
+            f"pruned (median) {np.median([row['n_pruned'] for row in rows]):.0f}"
         )
     print("dropout bound quartiles", np.round(np.percentile(dlt, [25, 50, 75]), 2))
     print("false-positive bound quartiles", np.round(np.percentile(eps, [25, 50, 75]), 3))
