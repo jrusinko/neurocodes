@@ -12,6 +12,9 @@ license = { text = "MIT" }
 authors = [{ name = "Joseph Rusinko" }]
 dependencies = ["numpy>=1.24"]
 
+[project.scripts]
+neurocodes = "neurocodes.cli:main"
+
 [project.optional-dependencies]
 data = ["pynwb>=2.5", "h5py>=3.8", "remfile>=0.1"]
 viz = ["matplotlib>=3.7"]
@@ -30,3 +33,8 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B905"]
+
+[tool.ruff.lint.per-file-ignores]
+# report text and help strings are long prose; the formatter does not wrap string literals
+"src/neurocodes/report/*.py" = ["E501"]
+"src/neurocodes/cli.py" = ["E501"]
