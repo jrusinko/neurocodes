@@ -1,6 +1,6 @@
 # Are CA1 spike codes interval codes?
 
-*Workstream W5 (open problem OP6), December 2026; Helly test added 2 December. Theory: [`theory/interval-codes.md`](theory/interval-codes.md). To reproduce: `python examples/interval_codes_dandi_000044.py --all --shuffles 100` (about 5 minutes; writes `results/dandi_000044_intervals.json`).*
+*Workstream W5 (open problem OP6), December 2026; Helly test added 2 December. Theory: [`theory/interval-codes.md`](theory/interval-codes.md). To reproduce: `python examples/interval_codes_dandi_000044.py --all --shuffles 100 --out docs/results/interval_codes_000044.json` (about 5 minutes). Numbers: [`results/interval_codes_000044.json`](results/interval_codes_000044.json).*
 
 ## The question
 
