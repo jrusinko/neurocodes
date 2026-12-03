@@ -107,7 +107,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 
-*Status: re-run with W1 and W2 done (PR #14 first pass; [results](results-ca1-predictions.md)). Next: threshold-free comparison with W3's sweep.* Data analysis.
+*Status: re-runs with W1 and W2 and the threshold-free comparison done (PRs #14, #22, #29; [results](results-ca1-predictions.md)); laps of the same cells pooled across a day on DANDI 001958, and W4's certificates tried on CA1 (PR for 3 December). Next: certificates at the level of field passes (with W4), W3's relative band.* Data analysis.
 
 - [x] Pool laps across sessions on the same track. Cells cannot be matched across sessions in DANDI 000044, so laps are subsampled within sessions and relations are pooled across the four 1.6 m sessions. Result: Type-1 recall rises with laps (0.31 → 0.46; ceiling 0.63) and Type-2 does not (0.17 flat; ceiling 0.22). Prediction confirmed.
 - [x] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation (`neurocodes.predictions`). The Type-2 barrier separates recoverable containments (strict recall 0.36) from the rest (0.05). The bit-flip model overstates Type-1 noise, because false positives sit at field edges. Independence given position matches the pooled ratios.
@@ -116,6 +116,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Re-run with W1's exact conditional p-values (PR #21): 227 relations, precision 0.88, strict Type-1 recall 0.04 (still rising with laps); plain Type-2 unchanged (barrier), W2 numbers unchanged.
 - [ ] Re-run the plug-in extrapolation with the calibrated test's effective sample size (episodes, not bins).
 - [x] Comparison across thresholds with W3's sweep (`threshold_free_comparison`, `examples/ca1_threshold_free.py`): map θ* ranks spike disjointness (AUC 0.86), map containment persistence ranks W2 acceptances (AUC 0.84), and 79% of W2 containments hold at some map threshold (base rate 26%). The lap-bootstrap band is 0.5–1.0 on CA1, so nothing is certified yet.
+- [x] Pool laps of the *same* cells across run epochs (DANDI 001958, open CC-BY; shared loader `neurocodes.data.trajectories` for W5 and W8). Over 4 rats × 4 routes (636 cells), calibrated strict Type-1 recall rises tenfold with traversals, 0.012 → 0.119 (26–47 → 102–189 laps), in all 16 runs; plain Type-2 flat at 0.10; W2 recall 0.29 → 0.36 (precision 0.4). Epochs differ in visual condition (caveat).
+- [x] W4's `certify_convexity` on 000044 (local stars around the 51 two-field cells, plus controls): all 87 obstructions inconclusive (m̄ = 1, γ_L = 0). Per-bin dropout bounds 0.4–0.9 make the Proposition C bounds vacuous; whole sessions exceed the link-size limits. Field-pass certificates might help for reliable cells only (pass dropout median 0.43).
 - [ ] Certified intervals with W3's relative band (PR #24) once merged; likely needs more laps or a per-field band.
 - [ ] Theory follow-up: a version of Theorem 3(a) with ε_i measured on U_j (boundary layer), and an interval for the small "shared variability helps containment" effect (OP3).
 
