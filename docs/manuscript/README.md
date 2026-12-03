@@ -8,7 +8,7 @@
 |---|---|---|
 | [`article.md`](article.md) | Journal-style article draft | One readable account of the project: setting, main theorems, data results, limits. Written so that it could become a submission after review and a LaTeX port. |
 | [`claims.md`](claims.md) | Claim register | Every claim the article and the chapters make, with its status label and source. Edit this first when a result changes. |
-| [`textbook/`](textbook/) | Textbook-style chapters | A slower, self-contained treatment, one chapter per topic, with definitions, statements and worked readings of the data. Proofs stay in `docs/theory/`; chapters state results and give the idea. |
+| [`textbook/`](textbook/) | Textbook-style chapters | A slower, self-contained treatment, one chapter per topic, with a definitions section, statements, worked examples and readings of the data. Proofs stay in `docs/theory/`; chapters state results and give the idea. Example numbers come from [`textbook/worked_examples.py`](textbook/worked_examples.py). |
 | [`figures.md`](figures.md) | Figure register | Existing figures, and the figures expected from the visualisation work (place-cell map topology), with where each one goes. |
 
 ### Textbook chapters
@@ -24,6 +24,17 @@
 9. [Case study: taste](textbook/09-taste.md) (W7, and W10 on taste as a space).
 10. [Algebraic invariants under noise](textbook/10-algebraic-invariants.md) (W9).
 11. [Open problems](textbook/11-open-problems.md).
+
+## Standing rule for textbook chapters
+
+Joe asked (3 December 2026) that the textbook teach the material, not only state it. **Every chapter in `textbook/`, including any added later, must have:**
+
+1. **A definitions section** (§*k*.0) that defines each object before it is used: what is counted, over what, with which convention.
+2. **At least one worked example per main result**, with concrete numbers, set off as a quoted block headed *Worked example k.X*. Examples use toy codes, toy tuning curves or short simulations chosen to make the result visible (the running example is the four-field toy track of Example 1.A).
+3. **Readings of the data**, not only summaries: what a reported number means and which result it confirms or contradicts.
+4. **Exercises** where they help a student check understanding.
+
+Worked-example numbers are printed and checked by [`textbook/worked_examples.py`](textbook/worked_examples.py) (`python docs/manuscript/textbook/worked_examples.py [chapter …]`), never computed by hand. Add a function for a new chapter, and rerun the script after any library change. Worked examples are illustrations: they carry no status label and have no row in [`claims.md`](claims.md), and a number from a results page or theory note is never replaced by an example number. The article stays concise and is not bound by this rule.
 
 ## Status labels
 
@@ -42,7 +53,7 @@ A claim marked [proved] that also has a numerical check keeps the [proved] label
 
 ## Conventions
 
-- **Numbers.** Every number in the article and chapters is copied from a table or sentence of a results page or theory note, named in [`claims.md`](claims.md). None was recomputed for this write-up. Where two places in the sources disagree, both are given (see below).
+- **Numbers.** Every number about the project's results in the article and chapters is copied from a table or sentence of a results page or theory note, named in [`claims.md`](claims.md). None was recomputed for this write-up. The only exception is the textbook's worked examples, whose toy numbers are printed by `textbook/worked_examples.py` and are marked as examples. Where two places in the sources disagree, both are given (see below).
 - **Novelty.** No sentence here claims a result is new. The literature search behind the project (alphaXiv and OpenAlex, 1 December 2026, in [`../research-update-2026-12.md`](../research-update-2026-12.md)) was bounded; the theory notes say the same.
 - **Authorship and tools.** The text was drafted by Claude (Anthropic), working in AI sessions of this project, from the repository's notes and results, which were themselves written by AI sessions under Joe Rusinko's direction. That disclosure stays in the article until the text is rewritten or checked by its human authors.
 - **Merged work only.** Open pull requests (at the last update, #39, W6's scale correction) are mentioned only as "in review".

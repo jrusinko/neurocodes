@@ -1,6 +1,18 @@
 # Chapter 6. Convexity obstructions and their certificates (W4)
 
-*Source: [theory/margin-certificates.md](../../theory/margin-certificates.md) (Propositions A–J, Theorem D, checks M1–M11). PRs #5, #11, #18, #28, #32, #37. The proofs in this note are flagged in the plan for an independent (human) review, which has not happened yet. Labels as in the [manuscript README](../README.md#status-labels).*
+*Source: [theory/margin-certificates.md](../../theory/margin-certificates.md) (Propositions A–J, Theorem D, checks M1–M11). PRs #5, #11, #18, #28, #32, #37. The proofs in this note are flagged in the plan for an independent (human) review, which has not happened yet. Labels as in the [manuscript README](../README.md#status-labels). Worked examples: [`worked_examples.py`](worked_examples.py) `6`; illustrations, not results.*
+
+## 6.0 Definitions
+
+- **Margin of a code** $\gamma$: the smallest probability of an atom that is visited, $\min_{w\in\mathcal C}\mu(A_w)$ (§1.0). A large margin means every true codeword is common.
+- **Confidence lower bound.** A statistic $L$ computed from data with $\Pr(L\le\gamma)\ge1-\alpha$ whatever the true code; *nontrivial* if it is positive with non-negligible probability.
+- **Chernoff (KL) bounds.** For a count $k$ out of $T$ independent trials, the upper bound is the largest $q$ with $T\cdot\mathrm{KL}(k/T\,\|\,q)\le\ln(1/\alpha)$, and the lower bound the smallest; KL is the Bernoulli relative entropy. With $b$ interleaved subsequences (block $b$), each subsequence is treated separately and the bounds widen.
+- **Star and local region of an obstruction.** For a candidate obstruction $\sigma$ (a face missing from the code with non-contractible link), its *star* is the set of codewords containing $\sigma$; its *local region* is the atom $A_\sigma$, which must be empty for the obstruction to be real.
+- **Selection and certification bins.** The data are split; the obstruction is chosen on one part and certified on the other.
+- **Resolution** $m_0$: the smallest atom probability the user wants to rule out. A certificate says "non-convex unless the true code has an atom of probability at most $\bar m_\sigma$".
+- **Keep factor.** The probability that a bin in a given atom is observed as that atom's word (no flips), about $\prod(1-\delta_i)\prod(1-\varepsilon_j)$; observed frequencies are divided by it to bound atom probabilities.
+- **Noise floor** $m_{\mathrm{floor}}$: the resolution below which no amount of data certifies, because contamination of the missing word's region by neighbouring atoms is as large as an atom of that size.
+- **Pruning.** Keeping an observed word only when its atom has a positive lower bound after subtracting what noise could have moved there.
 
 ## 6.1 The question
 
@@ -12,11 +24,15 @@ The denoised code $V(\mathrm{SCF})$ may have local obstructions to convexity. Ch
 
 *Idea.* Add to the code one extra atom of probability $\eta\ll1/T$. The two codes are statistically indistinguishable from $T$ bins, and the new code's margin is at most $\eta$. A valid lower bound has to allow for that.
 
+> **Worked example 6.A (an invisible atom).** With $T=10^4$ bins, an extra atom of probability $\eta=10^{-6}$ is seen at least once with probability $1-(1-10^{-6})^{10^4}=0.00995$. So the data look the same with or without it 99% of the time, and a lower bound valid for both codes must be at most $10^{-6}$ for the first code too; letting $\eta\to0$ forces it to 0.
+
 So OP4 as stated cannot be solved, and any certificate must carry a proviso.
 
 ## 6.3 Relative certificates
 
 **Lemma 6.2 [proved] (Lemma B).** Chernoff (KL) confidence bounds for a probability are valid for independent bins and, after splitting into $b$ interleaved subsequences, for $(b-1)$-dependent bins.
+
+> **Worked example 6.B (KL bounds).** A word seen 5 times in $T=1000$ bins has 95% Chernoff bounds $[0.00132,\ 0.01258]$ around the frequency 0.005 (`binomial_lower`, `binomial_upper`). If bins are dependent over 4 bins (block 4), the bounds widen to $[0.00006,\ 0.03135]$: the lower bound, which is what proves an atom is non-empty, drops by a factor of 20.
 
 **Proposition 6.3 [proved] (Proposition C).** Under bit-flip noise with known upper bounds on the noise rates, the probability of each region that matters for an obstruction is bounded above and below by observable frequencies. A sharper lower bound (C(e)) charges each neighbouring region only its own flip rate.
 
@@ -44,6 +60,10 @@ In a non-convex star the word's region is pure contamination: its probability is
 $$m_{\mathrm{floor}}\approx\frac{\delta\mu}{1-\delta}.$$
 This is a plug-in estimate (note §5, round 6), not a confidence statement. At $\delta=0.1$ it is about $0.11\mu$; at $\delta=0.7$ it is about $2.3\mu$, larger than the neighbouring atoms themselves.
 
+> **Worked example 6.C (the floor in numbers).** With neighbouring atoms of total mass $\mu=0.05$: at $\delta=0.1$, $m_{\mathrm{floor}}=0.1\times0.05/0.9=0.0056$; at $\delta=0.7$, $0.7\times0.05/0.3=0.117$, more than twice the neighbours' mass.
+>
+> **Worked example 6.D (the obstruction of Example 1.C under dropout).** Take the code $\{\emptyset,1,2,01,02\}$ with atoms $\{0,1\}$ and $\{0,2\}$ of probability 0.1 each, and let cells 1 and 2 drop out with $\delta=0.1$ (cell 0 noise-free, for simplicity). In the region $A_{\{0,1\}}$ the observed word is $\{0\}$ whenever cell 1 drops out, so the missing word $\{0\}$ appears with probability $0.1\times0.1+0.1\times0.1=0.02$ per bin, although its atom is empty. A true atom $A_{\{0\}}$ of probability $m$ would add about $m$; the data cannot tell the two apart unless $m$ is clearly above $0.02/(1-\delta)=0.022$. So this obstruction can be certified only at resolution $m_0$ above about 0.022, and at $\delta=0.7$ only above about 0.47, which is no certificate at all.
+
 ## 6.6 A negative result on CA1
 
 On DANDI 000044 (W6, PR #35):
@@ -56,6 +76,12 @@ On DANDI 000044 (W6, PR #35):
 A re-run with the round-6 software (pruning, noise floors, whole direction-runs; PR #36) finds no local obstruction left, but only because pruning keeps only the empty word, in all 8 whole runs (424 observed words pruned in Achilles "in") and in every star. With per-bin dropout bounds of 0.43 / 0.75 / 0.93 (quartiles) the data cannot show that any atom is non-empty, so "no obstruction" says nothing about convexity **[numerical, data]**. The convexity report now flags this case as vacuous (PR #37).
 
 *Reading.* This is a statement about the measurement, not about place fields: at 50 ms resolution, single-bin CA1 codes are too unreliable to certify convexity obstructions at any useful resolution. A coding with small $\delta$ and small $\varepsilon$ is needed first, probably via rate thresholds (Chapter 5).
+
+## Exercises
+
+1. In Example 6.D, let cell 0 also have dropout 0.1. Which observed words change, and does the floor change?
+2. Why must the obstruction be selected on bins independent of those used to certify it? Give a scenario with many candidate obstructions where using the same bins inflates the false-certification rate.
+3. Compute the noise floor of §6.5 for the CA1 per-bin dropout quartiles of §6.6 (0.41 / 0.71 / 0.93), in units of $\mu$.
 
 ## Open
 

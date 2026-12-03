@@ -21,7 +21,7 @@ This is the one live status file. It holds the current position of each workstre
 | W9 | reg/pdim of polarized ideals not noise-stable (PR #8) | none | Prove or refute the one-word bounds |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 | W9.* |
 | W10 | Theory note S1–S7 and checks (PR #42); no data analysis yet | none | A: interval test on mixture and sucrose-concentration sessions (loader check first) | none yet |
 | VIZ | CA1 track-map topology, 15 runs (PR #43) | none | DANDI 001958 W-track junction; taste map for W7/W10 | none yet |
-| MS | Article, 11 chapters, claim register (PR #40) | #44 (Figure 1, PRs #39, #41, #42) | Merge #44; then fold in later PRs | register |
+| MS | Article, 11 chapters, claim register, Figure 1, PRs #1–#45 folded in (PRs #40, #44, #51) | textbook expansion: definitions, worked examples, `worked_examples.py`, standing rule in the manuscript README | Merge it; then fold in W3 PR #47 (robust τ) and the W6 re-run that follows | register |
 | ARCH | Instructions, skills, agents, scripts, this file | this PR | Measure token use against the baseline in `research/TOKENS.md` | none |
 
 ## Blockers and waiting items
@@ -33,7 +33,7 @@ This is the one live status file. It holds the current position of each workstre
 
 ## Next actions across workstreams (in order)
 
-1. Merge #44 (manuscript figure). The manuscript thread owns it.
+1. Merge the manuscript's textbook-expansion PR (the manuscript thread owns it); every later chapter follows the standing rule in `docs/manuscript/README.md`.
 2. Pick the first claims for independent proof review (W4 margin note first, as the plan asks), using the `nc-theorem-verify` skill and the `nc-prover-auditor` agent. Log each verdict in `research/EVIDENCE.md`.
 3. New experiment runs go through `scripts/run.py` so that every number on a results page has a run record (`research/REPRODUCIBILITY.md`).
 4. Decide whether the package default `relation_test="poisson"` should change (decision for Joe and W1; see `research/DECISIONS.md` Q-1).
