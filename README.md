@@ -57,6 +57,10 @@ See [`docs/results-place-cells.md`](docs/results-place-cells.md) for real CA1 re
 
 The theory behind the noise handling (what the statistical canonical form estimates, which relations survive which kind of noise, thresholds, and calibration) is in [`docs/theory/statistical-canonical-form.md`](docs/theory/statistical-canonical-form.md), summarised with a literature review and open problems in [`docs/research-update-2026-12.md`](docs/research-update-2026-12.md). Containment relations under dropout (the dropout-aware Type-2 test in `neurocodes.dropout`) are treated in [`docs/theory/dropout-containment.md`](docs/theory/dropout-containment.md). The current to-do list is [`docs/plan.md`](docs/plan.md).
 
+## Working on the project
+
+Research threads and agents start from [`AGENTS.md`](AGENTS.md) (rules, where things are) and `python scripts/resume.py` (current state). The live dashboard is [`research/STATE.md`](research/STATE.md); evidence tiers and the review log are in [`research/EVIDENCE.md`](research/EVIDENCE.md).
+
 ## License
 
 MIT. Part of the algorithmic design follows the MIT-licensed *Neural Ideals in SageMath* (© 2016 Ethan Petersen); no code from it is copied.
