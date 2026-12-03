@@ -1,6 +1,6 @@
 # Claim register
 
-*Every claim made in [`article.md`](article.md) and the [textbook chapters](textbook/), with its status and source. State at commit `53d2ab4` (3 December 2026), updated for PRs #36–#38. Labels are defined in the [README](README.md#status-labels). "Source" names the file and the result number, table or section the claim (and any number in it) was copied from. Edit this file first when a result changes.*
+*Every claim made in [`article.md`](article.md) and the [textbook chapters](textbook/), with its status and source. State at commit `53d2ab4` (3 December 2026), updated for PRs #36–#38 and #43 (figure). Labels are defined in the [README](README.md#status-labels). "Source" names the file and the result number, table or section the claim (and any number in it) was copied from. Edit this file first when a result changes.*
 
 Paths are relative to `docs/`.
 
@@ -135,6 +135,7 @@ Paths are relative to `docs/`.
 | D10 | Certificates on 000044: 87 obstructions all inconclusive; δ quartiles 0.41 / 0.71 / 0.93; pass-level 0.17 / 0.43 / 0.69 | numerical, data | same, 3 December update |
 | D10′ | Re-run with pruning (8 whole runs, 102 stars): pruning keeps only the empty word (424 words pruned in Achilles "in"); "no obstruction" is vacuous; δ quartiles 0.43 / 0.75 / 0.93 | numerical, data | same, 3 December (later) update (PR #36) |
 | D11 | Fields' code not interval in 7 of 10 runs; track order recovered, |ρ| 0.51–0.89 vs null 0.13–0.25, p = 0.01 in 3 runs; Helly rejects 62 / 60 in Achilles at block 1, none after thinning | numerical, data | `results-interval-codes.md` |
+| D13 | Track map from spikes (lift on present laps): Achilles manifold median error 9 / 8 cm, |ρ| 0.92 / 0.95; 93–100% of certified co-firing pairs overlap, 8–43% of overlapping pairs certified; small sessions at chance (31–41 cm) except two; Achilles H1 bar 0.68–0.73 vs shuffle 95% 0.57–0.58; pooled directions 42 vs 978 links | numerical, data | `results-track-topology.md` (PR #43) |
 | D12 | 000552: dimension 2 in 3 of 3 open-field sessions with ≥ 37 single-field cells (Poisson held-out), 1 on tracks; calibrated: 220119 alone p = 0.012; pooled 0.062 / 0.31 | numerical, data | `results-embedding-dimension.md` |
 
 ## Data: taste

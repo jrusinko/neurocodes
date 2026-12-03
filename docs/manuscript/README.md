@@ -45,6 +45,7 @@ A claim marked [proved] that also has a numerical check keeps the [proved] label
 - **Numbers.** Every number in the article and chapters is copied from a table or sentence of a results page or theory note, named in [`claims.md`](claims.md). None was recomputed for this write-up. Where two places in the sources disagree, both are given (see below).
 - **Novelty.** No sentence here claims a result is new. The literature search behind the project (alphaXiv and OpenAlex, 1 December 2026, in [`../research-update-2026-12.md`](../research-update-2026-12.md)) was bounded; the theory notes say the same.
 - **Authorship and tools.** The text was drafted by Claude (Anthropic), working in AI sessions of this project, from the repository's notes and results, which were themselves written by AI sessions under Joe Rusinko's direction. That disclosure stays in the article until the text is rewritten or checked by its human authors.
+- **Not yet incorporated** (merged after the last update): PR #39 (W6 scale correction), PR #41 (W3 round 7, scale-free spike-only thresholds), PR #42 (W10, taste as a perceptual space).
 - **Merged work only.** Open pull requests (at the last update, #39, W6's scale correction) are mentioned only as "in review".
 
 ## Source discrepancies found while writing

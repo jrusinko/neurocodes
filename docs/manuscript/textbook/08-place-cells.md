@@ -59,7 +59,7 @@ Using the rate maps' critical thresholds (Chapter 5): AUC 0.86 for calibrated di
 
 ## 8.7 Convexity and dimension
 
-See Chapter 6 (all 87 local obstructions inconclusive; per-bin dropout too high) and Chapter 7 (track order recovered from spikes in 3 runs; dimension 1 on tracks and 2 in the open field under Poisson held-out tests).
+See Chapter 6 (all 87 local obstructions inconclusive; per-bin dropout too high) and Chapter 7 (track order recovered from spikes in 3 runs; the track redrawn from spikes alone to a median 8–9 cm in Achilles, §7.4a; dimension 1 on tracks and 2 in the open field under Poisson held-out tests).
 
 ## 8.8 What the case study says
 

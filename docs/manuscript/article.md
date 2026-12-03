@@ -1,6 +1,6 @@
 # What co-firing can certify: receptive-field structure from noisy neural codes, with tests on place cells and taste
 
-*Working draft, 3 December 2026 (repository commit `53d2ab4`, updated for PRs #36–#38). Every claim carries a status label: **[proved]**, **[cited]**, **[numerical, simulation]**, **[numerical, data]**, **[conjectured]**; see [README](README.md#status-labels). Sources for each claim are in [claims.md](claims.md). Drafted by Claude (Anthropic) in AI sessions of the project; proofs are self-checked by AI sessions and have not had an outside review.*
+*Working draft, 3 December 2026 (repository commit `53d2ab4`, updated for PRs #36–#38 and the track-topology figure of PR #43). Every claim carries a status label: **[proved]**, **[cited]**, **[numerical, simulation]**, **[numerical, data]**, **[conjectured]**; see [README](README.md#status-labels). Sources for each claim are in [claims.md](claims.md). Drafted by Claude (Anthropic) in AI sessions of the project; proofs are self-checked by AI sessions and have not had an outside review.*
 
 ---
 
@@ -173,6 +173,12 @@ Using the rate maps' critical thresholds instead of a fixed 30% field (8 directi
 
 At the 30% threshold the measured fields' code is not an interval code in 7 of 10 runs, because of two-component fields **[numerical, data]**. From spikes alone, without position or bin order, the consecutive-ones order of the code recovers the cells' order along the track where there are enough cells: $|\rho|$ 0.51–0.89 against a null of 0.13–0.25 ($p=0.01$, the floor) in Buddy "out" and both Achilles runs **[numerical, data]**. It fails in Gatsby, where cells firing at both track ends glue the ends together. The Helly test rejects 62 and 60 triples in the two Achilles runs when bins are treated as independent, enriched 2–3× for triples with non-1-D measured fields; with W1's thinning none survive, because the pairs co-fire in only 5–20 separate episodes **[numerical, data]**.
 
+**The map of the track, drawn from spikes.** A dropout-robust co-firing score (the lift, computed only on laps on which both cells fired) gives two pictures without position or bin order: the co-firing nerve and the population manifold (the cloud of 50 ms population vectors). In both Achilles runs (46 and 55 place cells) the population vectors lie on a curve, and reading position off as arc length along it reconstructs the track to a median error of 9 and 8 cm ($|\rho|$ 0.92 and 0.95; a random guess gives about 40 cm on the 1.6 m track); 93–100% of the pairs whose co-firing beats a shift null have overlapping measured fields, though only 8–43% of overlapping pairs are certified at that threshold **[numerical, data]**. With 5–17 cells the nerve layout still orders the cells in 6 of 8 runs, but the manifold collapses into clusters and the reconstruction is at chance (31–41 cm) except in two runs **[numerical, data]**. The barcode does not yet say "line" with confidence: in Achilles the longest H1 bar (0.68–0.73) is above its shuffle's 95th percentile (0.57–0.58), against a null that destroys all structure **[numerical, data]**. Pooling both running directions gives a folded line that closes into a loop only through a thin bridge at one end of the track (Achilles: 42 nearest-neighbour links across that end against 978 between neighbouring 20 cm stretches) **[numerical, data]**.
+
+![The CA1 map of the track from spikes alone, rat Achilles, inbound laps](../figures/topology/Achilles-10252013_in.png)
+
+*Figure 1. Rat Achilles, inbound laps (46 place cells, 49 laps; DANDI 000044). Panels (a) and (f) use the measured fields; everything else is computed from spikes alone, with position used only to shade and grade. (a) fields and dropout; (b) co-firing beyond chance as arcs; (c) layout of the co-firing nerve; (d) the population manifold (Isomap); (e) barcode of the co-firing nerve; (f) barcode of the fields' nerve; (g) position read off the manifold against true position; (h) four single laps. From `examples/track_topology_dandi_000044.py`; see `docs/results-track-topology.md`.*
+
 ### 5.5 Embedding dimension: open field against track (DANDI 000552)
 
 With single-field cells and witnesses confirmed on held-out bins by Poisson tests, the open field gives dimension 2 in every session with at least 37 such cells (3 of 3), and the linear tracks give 1 in every direction with enough cells, including the same cells that give 2 in the open field **[numerical, data]**. Searched and reported on the same bins, the bound overshoots to 3.
@@ -221,7 +227,7 @@ Code: the `neurocodes` package (pure Python with NumPy). Theory checks run in CI
 
 ## Figures
 
-Existing: place fields and pairwise relations (`docs/figures/buddy_out_fields.png`); recall against laps, Poisson and calibrated (`ca1_recall_vs_laps.png`, `ca1_recall_vs_laps_calibrated.png`); predicted against observed $\kappa$ (`ca1_kappa_predicted_vs_observed.png`). Planned: the topology of the place-cell map of the track recovered from spikes (from the visualisation work), see [figures.md](figures.md).
+Existing: place fields and pairwise relations (`docs/figures/buddy_out_fields.png`); recall against laps, Poisson and calibrated (`ca1_recall_vs_laps.png`, `ca1_recall_vs_laps_calibrated.png`); predicted against observed $\kappa$ (`ca1_kappa_predicted_vs_observed.png`). Figure 1 (§5.4): the topology of the place-cell map of the track recovered from spikes (`figures/topology/Achilles-10252013_in.png`; both directions pooled in `Achilles-10252013_both.png`). Planned figures are listed in [figures.md](figures.md).
 
 ## Disclosure
 
