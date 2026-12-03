@@ -18,7 +18,7 @@ direction of each linear-track session the script
 Usage::
 
     pip install -e ".[data]"
-    python examples/interval_codes_dandi_000044.py --all --shuffles 50
+    python examples/interval_codes_dandi_000044.py --all --shuffles 100
 """
 
 from __future__ import annotations
@@ -227,7 +227,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--shuffles", type=int, default=50)
-    ap.add_argument("--out", default="results/dandi_000044_intervals.json")
+    ap.add_argument("--out", default="docs/results/interval_codes_000044.json")
     a = ap.parse_args()
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)

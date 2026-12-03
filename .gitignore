@@ -6,6 +6,6 @@ __pycache__/
 .ruff_cache/
 dist/
 build/
-results/
+/results/
 *.nwb
 .ipynb_checkpoints/
