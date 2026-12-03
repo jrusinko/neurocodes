@@ -10,30 +10,36 @@ This is the one live status file. It holds the current position of each workstre
 
 | WS | Position (merged work only) | Open PR | Next bounded action | Claims |
 |---|---|---|---|---|
-| W1 | Calibrated tests merged: thinning (T11), shifts (T12), facet baseline (T14), exact conditional p-values as the default (T15, PR #21) | none | Validity of the episode test under mixing; exact conditional test for degree ≥ 3 | W1.1–W1.10 |
+| W1 | Checkpoint 2026-12-03, thread closed. Merged: T10 (OP10 settled, Poisson plug-in conservative for iid bins), T11 thinning, T12 shifts, P13 shift power limit, T14 facet baseline for degree ≥ 3, T15 exact conditional p-values (default for thinned, all degrees), P16 (mean of leave-one-out p-values invalid); PRs #10, #21, #49 | none | Open (calibration.md §4): episode-test validity under mixing (conjecture); shift junction bound for stationary non-cyclic data; data-chosen spacing; combining residue classes; composite null κ ≥ r'; leave-one-out power; re-check Hoeffding wording for p_i = 0; Q-1 package default `relation_test="poisson"` (Joe) | W1.1–W1.10 |
 | W2 | Dropout-corrected containment (D1–D4), heterogeneous dropout (H1–H5), `robust="auto"` (PR #34) | none | Edge correction past a_i ≤ a_j/2; paired-design p-value with W1 | W2.1–W2.8 |
-| W3 | Rounds 1–7 merged (PRs #6, #13, #20, #24, #30, #38, #41); spike-only θ* via the Gaussian pass model | none | C3′: spike-only check of the Gaussian model; non-parametric version | W3.1–W3.10 |
+| W3 | Rounds 1–7 and robust τ merged (PRs #6, #13, #20, #24, #30, #38, #41, #47); spike-only θ* via the Gaussian pass model, `robust=True` for real data (matches CA1 maps, W6 #52) | none | **Parked by Joe 3 Dec 2026 (fresh start).** C3′ when resumed: (1) spike-only check that the Gaussian model fits; (2) Gaussian-plus-background mixture fit (EM) to remove the trim trade-off; (3) cells with two fields per pass. See `docs/theory/persistent-canonical-form.md` §12 | W3.1–W3.10 |
 | W4 | Rounds 1–6 merged (to PR #37): certificates, pruning (Prop. J), noise floor | none | Independent (human) review of the margin note's proofs | W4.* |
 | W5 | Exact 1-D test, OP6 theory (P3, T5, T9), Helly test; CA1 order recovery (PRs #9, #17) | none | Two-step estimator under dropout > ½; "two intervals per cell" codes | W5.* |
-| W6 | CA1 re-runs with W1/W2/W3/W4 (PRs #14, #22, #29, #35, #36, #39); DANDI 001958 pooled laps | none | Certificates at field-pass level (with W4); W3's relative band | D1–D12 |
-| W7 | Taste loader, taste fields, interval order, Boolean rank, single-trial relations with W1+W2+W3 (PR #33) | none | Composite null κ̃ ≥ r; mixture and concentration sessions | T1–T7 |
+| W6 | CA1 re-runs with W1/W2/W3/W4 (PRs #14, #22, #29, #35, #36, #39, #45); DANDI 001958 pooled laps; W3 pass model θ* matches maps with robust τ (median error 0.11–0.14) | #52 (robust pass model from W3 #47) | W3's relative band on CA1; plug-in extrapolation in episodes. Certificates on hold until W4 has a code with small δ and ε | D1–D12 |
+| W7 | Taste loader, taste fields, interval order, Boolean rank, single-trial relations with W1+W2+W3 (PRs #12, #25, #33) | none | (1) Containment test of the composite null κ̃ ≥ r, to remove the combined W1+W2 test's overlapping-not-nested acceptances (results-taste §6); (2) mixture and sucrose-concentration sessions of DANDI 002009: interval fields on a known 1-D axis (OP6/OP8); (3) dependence-preserving (trial-permutation) null for the pooled interval-order and rank tests (taste note, open problem 2) | T1–T7 |
 | W8 | Co-activity complex, witnesses, whole-session pooling (PR #31) | none | Finite-sample face test tighter than KL bounds | W8.* |
 | W9 | reg/pdim of polarized ideals not noise-stable (PR #8) | none | Prove or refute the one-word bounds |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 | W9.* |
 | W10 | Theory note S1–S7 and checks (PR #42); no data analysis yet | none | A: interval test on mixture and sucrose-concentration sessions (loader check first) | none yet |
 | VIZ | CA1 track-map topology, 15 runs (PR #43) | none | DANDI 001958 W-track junction; taste map for W7/W10 | none yet |
 | MS | Article, 11 chapters, claim register, Figure 1, PRs #1–#45 folded in (PRs #40, #44, #51) | textbook expansion: definitions, worked examples, `worked_examples.py`, standing rule in the manuscript README | Merge it; then fold in W3 PR #47 (robust τ) and the W6 re-run that follows | register |
-| ARCH | Instructions, skills, agents, scripts, this file | this PR | Measure token use against the baseline in `research/TOKENS.md` | none |
+| ARCH | Instructions, skills, agents, scripts, this file (PR #46); model assignments for the fresh start (`research/ASSIGNMENTS.md`) | assignments PR | Measure token use against the baseline in `research/TOKENS.md` | none |
 
 ## Blockers and waiting items
 
 - W3 threshold sweep: paused awaiting Joe (per the coordinator, 3 December).
 - W4: no human has reviewed the margin note's proofs; until then all W4 "proved" claims are tier *informal proof* (see `research/EVIDENCE.md`).
-- Every "proved" claim in the register is AI-written and self-checked only (52 rows). None has an independent review logged yet.
+- Every "proved" claim in the register is AI-written and self-checked only (59 rows at the evening of 3 December). None has an independent review logged yet.
 - `docs/plan.md` status lines lag the merges (manuscript README, discrepancy 3). This file is the current summary; each workstream updates its own plan section when it next touches it.
 
 ## Next actions across workstreams (in order)
 
-1. Merge #44 (manuscript figure). The manuscript thread owns it.
+1. Start the fresh threads from `research/ASSIGNMENTS.md`, one bounded task per thread on the model the table names.
 2. Pick the first claims for independent proof review (W4 margin note first, as the plan asks), using the `nc-theorem-verify` skill and the `nc-prover-auditor` agent. Log each verdict in `research/EVIDENCE.md`.
 3. New experiment runs go through `scripts/run.py` so that every number on a results page has a run record (`research/REPRODUCIBILITY.md`).
 4. Decide whether the package default `relation_test="poisson"` should change (decision for Joe and W1; see `research/DECISIONS.md` Q-1).
+
+## Decisions pending from Joe (3 December 2026)
+
+1. **Unused plugins.** Disable the 13 plugins marked "Disable" in `research/TOOLS.md` (up to about 13,000 start-up tokens per request; account setting, only Joe can change it).
+2. **Package default test.** Switch `pipeline.DEFAULTS["relation_test"]` from `"poisson"` to `"thinned"`? Four example calls would then report different numbers (`research/DECISIONS.md` Q-1). Owner once decided: W1.
+3. **First independent proof reviews.** Which notes go first? Suggested: the W4 margin note (`research/ASSIGNMENTS.md`, review queue).

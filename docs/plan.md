@@ -67,7 +67,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
-*Status: first results in (PR #7); heterogeneous dropout (Section 7 of the note) added in PR #16. Ongoing: Conjecture H4, paired-design sample size.* Math and software.
+*Status: PRs #7, #16, #19, #26, #34, #48 merged; checkpoint `research/checkpoints/2026-12-03-w2-symmetry-auto.md` (3 Dec 2026). Next: edge correction past a_i ≤ a_j/2, paired-design p-value.* Math and software.
 
 - [x] Estimator of each cell's dropout δ̂_j from reference bins (field passes on laps, or trials); conditional on the other cell's laps when dropout is shared.
 - [x] Corrected ratio κ̃ (Theorem D1): equals the fields' noise-free ratio, removes the barrier δ_j < r(1 − p_j); true containment gives κ̃ = ε_i/p_i.
@@ -141,7 +141,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Pool laps of the *same* cells across run epochs (DANDI 001958, open CC-BY; shared loader `neurocodes.data.trajectories` for W5 and W8). Over 4 rats × 4 routes (636 cells), calibrated strict Type-1 recall rises tenfold with traversals, 0.012 → 0.119 (26–47 → 102–189 laps), in all 16 runs; plain Type-2 flat at 0.10; W2 recall 0.29 → 0.36 (precision 0.4). Epochs differ in visual condition (caveat).
 - [x] W4's `certify_convexity` on 000044 (local stars around the 51 two-field cells, plus controls): all 87 obstructions inconclusive (m̄ = 1, γ_L = 0). Per-bin dropout bounds 0.4–0.9 make the Proposition C bounds vacuous; whole sessions exceed the link-size limits. Field-pass certificates might help for reliable cells only (pass dropout median 0.43). Re-run with W4's round 6 (PR #32): with pruning on, the data support no word at all (only the empty word is kept), so no obstruction remains; a code with small δ and ε is needed first.
 - [x] Maps at the spike time scale (W3, PR #38: `threshold_free_comparison(scale_correction=True)`): CA1 field crossings take τ ≈ 0.9 s ≫ 0.2 s smoothing, so the correction is small (exponents 0.89–0.98) and changes the comparison by less than 0.01 AUC; the spike–map threshold gap is not from time smoothing. **Corrected:** that τ (within-lap SD) is inflated ~3× by out-of-field spikes; with a robust τ (IQR) the correction is large (1/κ 0.42–0.80) and makes agreement worse (Gaussian tails don't fit).
-- [x] W3's Gaussian pass model (PR #41, `examples/ca1_pass_model.py`): with a robust τ, θ* from spike timing alone matches map θ* for single-field pairs without bias (mean −0.01 / +0.02, median error 0.14 / 0.12 on 000044 / 001958); the SD-based τ biases it by +0.34 / +0.52.
+- [x] W3's Gaussian pass model (PR #41, `examples/ca1_pass_model.py`): with a robust τ, θ* from spike timing alone matches map θ* for single-field pairs without bias (`robust=True`, PR #47: mean −0.03 / +0.00, median error 0.14 / 0.11 on 000044 / 001958); the SD-based τ biases it by +0.34 / +0.52.
 - [ ] Certified intervals with W3's relative band (PR #24) once merged; likely needs more laps or a per-field band.
 - [ ] Theory follow-up: a version of Theorem 3(a) with ε_i measured on U_j (boundary layer), and an interval for the small "shared variability helps containment" effect (OP3).
 
