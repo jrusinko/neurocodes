@@ -11,7 +11,7 @@ This is the one live status file. It holds the current position of each workstre
 | WS | Position (merged work only) | Open PR | Next bounded action | Claims |
 |---|---|---|---|---|
 | W1 | Calibrated tests merged: thinning (T11), shifts (T12), facet baseline (T14), exact conditional p-values as the default (T15, PR #21) | none | Validity of the episode test under mixing; exact conditional test for degree ≥ 3 | W1.1–W1.10 |
-| W2 | Dropout-corrected containment (D1–D4), heterogeneous dropout (H1–H5), `robust="auto"` (PR #34) | none | Edge correction past a_i ≤ a_j/2; paired-design p-value with W1 | W2.1–W2.8 |
+| W2 | Dropout-corrected containment (D1–D4), heterogeneous dropout (H1–H5), `robust="auto"` (PR #34), citation fix (PR #48); checkpoint 2026-12-03-w2-symmetry-auto | none | Edge correction past a_i ≤ a_j/2; paired-design p-value with W1 | W2.1–W2.8 |
 | W3 | Rounds 1–7 merged (PRs #6, #13, #20, #24, #30, #38, #41); spike-only θ* via the Gaussian pass model | none | C3′: spike-only check of the Gaussian model; non-parametric version | W3.1–W3.10 |
 | W4 | Rounds 1–6 merged (to PR #37): certificates, pruning (Prop. J), noise floor | none | Independent (human) review of the margin note's proofs | W4.* |
 | W5 | Exact 1-D test, OP6 theory (P3, T5, T9), Helly test; CA1 order recovery (PRs #9, #17) | none | Two-step estimator under dropout > ½; "two intervals per cell" codes | W5.* |
