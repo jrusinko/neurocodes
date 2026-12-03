@@ -678,6 +678,11 @@ class ConvexityReport:
             head += f"; {len(self.pruned)} unsupported observed words pruned"
         head += ")"
         if not self.obstructions:
+            if self.pruned and self.denoised <= {frozenset()}:
+                return head + (
+                    ": pruning left only the empty word, so the data do not show any atom is non-empty"
+                    " under these noise-rate bounds; no conclusion about convexity"
+                )
             return head + ": no local obstructions found"
         lines = [f"{head}: {len(self.obstructions)} local obstruction(s)"]
         for o, c in zip(self.obstructions, self.certificates):
