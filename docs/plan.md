@@ -1,6 +1,6 @@
 # Project plan
 
-*Updated 3 December 2026 (visualization added as a standing item). Previously updated 1 December 2026. The project now runs as parallel **workstreams**. Each pairs software with the mathematics behind it, and math results feed straight into the software and the taste analysis. Theorem and problem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md) (T1–T9) and the open problems in the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project) (OP1–OP10).*
+*Updated 1 December 2026; W10 added 3 December 2026. The project now runs as parallel **workstreams**. Each pairs software with the mathematics behind it, and math results feed straight into the software and the taste analysis. Theorem and problem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md) (T1–T9) and the open problems in the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project) (OP1–OP10).*
 
 ## How the workstreams fit together
 
@@ -14,6 +14,8 @@ W4 Certified obstructions (OP4, T4, P6–P7) ──> W5, W8
 W5 Noisy interval codes on the track (OP6) ──> W6
 W8 Embedding dimension, open field (OP7)
 W9 Stability of homological invariants (OP9)   [pure math, lower priority]
+W10 Perceptual map of a sense (OP13) <── W7 (taste fields, order), W5 (order recovery), W8 (complex)
+    ──> W7 (re-reads its single-trial "false" relations); generalises to smell
 W7 Taste: loader, taste fields, Boolean-matrix analysis (OP8) starts now;
    its single-trial relation tests switch to W1's calibrated test when W1 lands.
 ```
@@ -83,7 +85,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: rounds 1–5 merged (PRs #6, #13, #20, #24, #30); round 6 (C3, threshold × time scale) in review (3 Dec 2026); math stays open with C3's remaining question (scale-free test-based onsets).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: rounds 1–6 merged (PRs #6, #13, #20, #24, #30, #38); round 7 (scale-free spike-only θ*) in review (3 Dec 2026); math stays open with C3′ (model check, non-parametric version, two-field cells).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
@@ -92,7 +94,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] C2: mass-weighted margin for all relations (`mass_canonical_margin`, Proposition 7: stable in the tuning curves and in the occupancy); lap-bootstrap band for rate maps (`bootstrap_band`, 90% coverage in simulation, width 0.14 at 40 laps) with certified relations.
 - [x] B1: lap bootstrap proved asymptotically exact when each cell's rate map has a single peak bin (Theorem 9a); tied peaks break it (coverage 0.77 at nominal 0.90), so `bootstrap_band(method="relative")` gives a tie-robust conservative band (Theorem 9b). Use the relative band for cells with two fields of similar height.
 - [x] C3 (round 6): the threshold × time-scale family is a bifiltration only for Gaussian-like fields (Proposition 10), so the summary is the per-scale Type-1 profiles and their vineyard (`scale_profile`), stable in the scale (Theorem 11). For Gaussian fields a change of scale is a per-cell shift in log(−log θ), with the crossing time τᵢ estimable from spike times alone (`pass_time_scales`, `scale_exponents`, `rescale_values`; Proposition 12).
-- [ ] C3, remaining: make the test-based spike onsets scale-free (the correction moves the target, but the mass weighting and boundary layer still depend on the scale; likely needs per-scale calibration from W1).
+- [x] C3, round 7: the test-based onsets cannot be made scale-free; their large-sample limit depends on s through spike noise, and calibration does not change the limit (Proposition 14). Instead, the Gaussian pass model estimates θ*_σ and containment thresholds from spike times alone, with no time scale (`gaussian_pass_model`; Proposition 13; bias ≤ 0.02, sd ≤ 0.04 at 40 laps).
+- [ ] C3′: a spike-only check of the Gaussian model; a non-parametric (deconvolution) version; cells with two fields per pass.
 - **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or put spike-scale maps on the rate-map scale with `rescale_values(values, scale_exponents(pass_time_scales(spikes, laps), s))`, or compare sweeps; report each relation's margin and whether it clears the lap-bootstrap band. W7 (trials play the role of laps): use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
@@ -136,6 +139,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Comparison across thresholds with W3's sweep (`threshold_free_comparison`, `examples/ca1_threshold_free.py`): map θ* ranks spike disjointness (AUC 0.86), map containment persistence ranks W2 acceptances (AUC 0.84), and 79% of W2 containments hold at some map threshold (base rate 26%). The lap-bootstrap band is 0.5–1.0 on CA1, so nothing is certified yet.
 - [x] Pool laps of the *same* cells across run epochs (DANDI 001958, open CC-BY; shared loader `neurocodes.data.trajectories` for W5 and W8). Over 4 rats × 4 routes (636 cells), calibrated strict Type-1 recall rises tenfold with traversals, 0.012 → 0.119 (26–47 → 102–189 laps), in all 16 runs; plain Type-2 flat at 0.10; W2 recall 0.29 → 0.36 (precision 0.4). Epochs differ in visual condition (caveat).
 - [x] W4's `certify_convexity` on 000044 (local stars around the 51 two-field cells, plus controls): all 87 obstructions inconclusive (m̄ = 1, γ_L = 0). Per-bin dropout bounds 0.4–0.9 make the Proposition C bounds vacuous; whole sessions exceed the link-size limits. Field-pass certificates might help for reliable cells only (pass dropout median 0.43). Re-run with W4's round 6 (PR #32): with pruning on, the data support no word at all (only the empty word is kept), so no obstruction remains; a code with small δ and ε is needed first.
+- [x] Maps at the spike time scale (W3, PR #38: `threshold_free_comparison(scale_correction=True)`): CA1 field crossings take τ ≈ 0.9 s ≫ 0.2 s smoothing, so the correction is small (exponents 0.89–0.98) and changes the comparison by less than 0.01 AUC; the spike–map threshold gap is not from time smoothing.
 - [ ] Certified intervals with W3's relative band (PR #24) once merged; likely needs more laps or a per-field band.
 - [ ] Theory follow-up: a version of Theorem 3(a) with ε_i measured on U_j (boundary layer), and an interval for the small "shared variability helps containment" effect (OP3).
 
@@ -176,3 +180,21 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Pipeline rule: compute homological invariants only on the denoised code after the T4 margin check (no code change needed today).
 - [ ] Prove or refute the conjecture |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 for one-word changes.
 - [ ] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes.
+
+## W10. The perceptual map of a sense: taste as a space, not only channels (OP13)
+
+*Status: theory note and checks in (3 Dec 2026), no data analysis yet.* Math and data analysis. Note: [theory/perceptual-space.md](theory/perceptual-space.md). Adds to W7; W7's channel analysis (interval order, Boolean rank) stays. Idea (Joe): as place cells tile one mental map of the track, taste cells may tile one continuous "taste map", so overlapping firing can mean a region *between* tastes, not two independent tastes at once. The dimension of a sense is then the dimension of that map, not the number of independent channels.
+
+- [x] Three meanings of "dimension of a sense" (channel count, map dimension, population-state dimension) and the map / labelled-line models.
+- [x] S1: four landmarks show map dimension 1 or 2 only (1 iff W7's interval order); higher dimension needs mixtures or trial-to-trial variability.
+- [x] S2: convex fields have no "holes" along a mixture or concentration series; up-set versus bounded-interval fields for concentration.
+- [x] S3–S5: under a jitter model, noise-correlation signs are signs of inner products of field-boundary normals (angles of the map); k pairwise negative neurons force dimension ≥ k − 1; a shared gain cannot create negatives; labelled lines never give negatives.
+- [x] S6: simulated level and power of the pre-specified betweenness test (pooled power 0.92 over 10 sessions in the simulation's noise model). S7: a hollow-sphere map cannot have quality fields covering all four tastes.
+- [ ] **A. Known axes (mixture, 20 sessions; sucrose concentration, 16 sessions).** Interval test along the known order (W7 P4b, exact) and the best-order null; holes; order recovered from the code alone (W5) versus the true order; up-set versus bounded intervals for concentration. Needs a loader check of the mixture and concentration files (labels load; one file of each checked).
+- [ ] **B. Betweenness by noise correlations (26 palatability sessions).** Groups fixed by responses to the other tastes; on sucrose trials {NaCl, sucrose} versus {sucrose, citric} cells (predicted negative), likewise around citric acid; controls: taste-specificity (drift), LC stimulation versus control trials, light-only mice.
+- [ ] **C. Re-read W7.** Are W7's false single-trial Type-1 calls enriched for pairs whose fields leave a shared taste in opposite directions of the order NaCl–sucrose–citric–quinine?
+- [ ] **D. Dimension witnesses.** Negative k-cliques with held-out confirmation (needs open problem 2 of the note); balanced sign graph test for a 1-D map at each taste.
+- [ ] **E. Map without labels.** W8's co-activity complex on single-trial words and within-trial time bins; clique-topology Betti curves; compare with simulated labelled-line sessions. Hollow (sphere-like) versus solid (ball-like) map.
+- [ ] **F. Pictures.** A drawing of the inferred taste map for each session type (landmarks, mixture path, sign graph of noise correlations), to sit next to the place-cell track pictures.
+- [ ] **G. Other senses.** Same recipe on smell (DANDI 000785, 000167).
+- [ ] Math next: identifiability of the map from codes plus noise signs; finite-sample negative-clique test; calcium smoothing; whether W2's dropout correction stays unbiased when misses are shared jitter (note, Section 9).

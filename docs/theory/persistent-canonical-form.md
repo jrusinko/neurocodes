@@ -22,6 +22,8 @@
 | P10 | Round 6 (C3): across threshold θ and time scale s, the Type-1 complexes form a bifiltration for Gaussian fields but **not in general** (a narrow secondary bump makes a pair's critical threshold fall with s) | Proved here, checked numerically | Multiparameter invariants are the wrong summary. Use the per-scale profiles θ*_σ(s), equivalently the vineyard of diagrams. |
 | T11 | **Stability in the scale**: the profiles, margins and diagrams move by at most 2·L·v·√(2/π)·√(s′² − s²)/M between scales s and s′ | Proved here (stability theorem Known), checked numerically | Sample scales uniformly in s². Observed changes were at most 0.13 of the bound. |
 | P12 | For Gaussian fields, in coordinates u = log(−log θ) a change of scale is a per-cell shift by log(1 + s²/τᵢ²). τᵢ, the spread of a cell's spike times within a pass, is **estimable from spikes alone** (3% error at 20 laps) | Proved here, checked numerically | Rescaling each cell's normalised rates by κᵢ = 1 + s²/τᵢ² puts spike-scale maps on the rate-map scale. In simulation, profile error at s = 0.2 s fell from 0.28 to 0.05. Making test-based onsets scale-free remains open. |
+| P13 | Round 7: under a **Gaussian pass model** (each pass crosses each field once), θ*_ij = exp(−Δ²/2(w_i+w_j)²), θ*_σ = min over pairs, and containment holds below exp(−Δ²/2(w_j−w_i)²). All of these are estimable from spike times alone (centroid differences and spreads within a pass): no smoothing, no binarisation, robust to changes of speed between laps | Proved here, checked numerically | Scale-free spike-only θ*: bias ≤ 0.02, sd ≤ 0.04 at 40 laps (`gaussian_pass_model`). Skewed fields bias it (0.07). |
+| P14 | The binarise-and-test onset converges to the onset of a noise-blurred ratio κ_s(θ), which depends on s. Calibrating the test cannot remove this | Proved here (limit); checked numerically (s-dependence) | Do not read test-based onsets as θ*. Report them as a non-parametric check alongside P13. |
 
 **Literature.** The threshold filtration is close in spirit to the clique-topology method of Giusti, Pastalkova, Curto and Itskov (PNAS 2015), which filters a correlation matrix by its entries; the canonical-form version here is, as far as the December 2026 search went (alphaXiv and OpenAlex; see the research update), not in the literature. No further search was done for this note, so this is not a novelty claim.
 
@@ -337,3 +339,58 @@ Still open:
   - `profile_distance(a, b, coords="theta"|"loglog", align=...)`.
 - `pass_time_scales(spike_times, intervals)` estimates $\tau_i$, and `scale_exponents(tau, s, s_ref)` with `rescale_values` applies the correction.
 - `spike_scale_profile(multiscale_spike_sweep(...), simplices)` gives the spike-side onsets across scales.
+
+## 12. Round 7 (3 December 2026): spike-only thresholds that do not depend on the time scale
+
+Round 6 left one question open: can the test-based spike sweep be made to give the same Type-1 onsets at every smoothing width $s$? The answer has two parts. The binarise-and-test approach cannot do this, even with unlimited data and the per-cell correction (Proposition 14). For Gaussian-like fields, a different estimator gets $\theta^*_\sigma$ from spike times directly, with no smoothing and no threshold, so there is no scale to depend on (Proposition 13).
+
+**Setting (Gaussian pass model).** The data are passes $L=1,\dots,P$ (laps or runs). Each pass crosses every field once, at a speed $v_L$ that is constant within the pass and may vary between passes. Cell $i$ has field $\lambda_i(x)=M_i\exp(-(x-c_i)^2/2w_i^2)$, which lies inside the pass. Spikes are inhomogeneous Poisson, independent across cells and passes given the path. In time units within pass $L$, cell $i$'s field is centred at $o_L+c_i/v_L$, with standard deviation $\tau_{i,L}=w_i/v_L$.
+
+**Proposition 13 (Proved here; checked numerically).**
+(a) *Closed form.* Write $\Delta_{ij}=c_j-c_i$. Then $\theta^*_{ij}=\exp\big(-\Delta_{ij}^2/2(w_i+w_j)^2\big)$ and $\theta^*_\sigma=\min_{i,j\in\sigma}\theta^*_{ij}$. If $w_j>w_i$, the field $U_i(\theta)$ lies inside $U_j(\theta)$ exactly for $\theta\le\exp\big(-\Delta_{ij}^2/2(w_j-w_i)^2\big)$. If $w_j\le w_i$, it never does.
+(b) *Speed invariance.* These quantities depend only on the ratios $\Delta_{ij}/w_k$. Inside a pass these equal $(\Delta_{ij}/v_L)/\tau_{k,L}$, so a change of speed between passes cancels.
+(c) *Estimation from spike times.*
+  - Within pass $L$, the spike times of cell $i$ are i.i.d. with mean $o_L+c_i/v_L$ and variance $\tau_{i,L}^2$, given their number. So the pooled within-pass variance (`pass_time_scales`) is unbiased for $\tau_i^2$ at constant speed.
+  - The within-pass mean $m_{iL}$ satisfies $E[m_{iL}-m_{jL}\mid n_{iL},n_{jL}\ge1]=(c_i-c_j)/v_L$. The pass offsets $o_L$ cancel.
+  - The weighted least-squares fit $m_{iL}\approx t_i+o_L$ (`gaussian_pass_model`) is therefore consistent for $c_i/v$ up to a common constant as $P\to\infty$. Plugging the estimates into (a) gives estimates of $\theta^*_\sigma$ and of the containment thresholds that converge at rate $P^{-1/2}$.
+  - No smoothing width and no binarisation enter, so these estimates are scale-free by construction.
+
+*Proof.* (a) In one dimension, $U_i(\theta)=[c_i-w_ia,\,c_i+w_ia]$ with $a=\sqrt{2\ln(1/\theta)}$.
+- Two such intervals meet iff $|\Delta_{ij}|\le(w_i+w_j)a$, that is, iff $\theta\le\exp(-\Delta_{ij}^2/2(w_i+w_j)^2)$.
+- A family of intervals has a common point iff every two of them meet (Helly's theorem in $\mathbb R$; Known). This gives the minimum over pairs.
+- $U_i\subseteq U_j$ iff $|\Delta_{ij}|+w_ia\le w_ja$, which needs $w_j>w_i$ and then means $a\ge|\Delta_{ij}|/(w_j-w_i)$.
+
+(b) Substitute the time units. (c) Given $n$ spikes, an inhomogeneous Poisson process on a pass has i.i.d. spike times with density proportional to the intensity, here a Gaussian in $t$. The pooled variance with $n-1$ denominators is unbiased. Differences of means within a pass remove $o_L$. With $v_L$ constant the model is a two-way layout with additive pass and cell effects, and weighted least squares is consistent for the cell effects up to a constant. When $v_L$ varies, the targets become weighted averages of $c_i/v_L$ and of $w_i^2/v_L^2$ over passes, with weights set by the spike counts. Their ratio differs from $c_i/w_i$ by a factor of the form $\bar E[1/v]/\bar E[1/v^2]^{1/2}\le1$ (Jensen), which is about 0.99 for speeds uniform on [0.3, 0.5] m/s. This is an approximation, and check 15 uses varying speeds. The plug-in maps of (a) are smooth away from $w_i=w_j$, so the rate follows by the delta method. $\square$
+
+The containment threshold depends on $w_j-w_i$, a difference of two estimates, so it is noisier than $\theta^*$. For a 5 cm field 3 cm from a 10 cm field, at 40 laps, the bias was $-0.013$ and the standard deviation $0.06$.
+
+**Proposition 14 (Proved here; the dependence on $s$ is checked numerically).** Take the binarise-and-test sweep at scale $s$: threshold $\theta$ times the 99th-percentile peak, optionally with the per-cell exponents of Proposition 12, and a test of the ratio against $r$. Let the passes be i.i.d. and $P\to\infty$. Then at every $\theta$ where $\kappa_s(\theta)\ne r$, the test accepts $x_ix_j$ with probability tending to $[\kappa_s(\theta)<r]$, where
+$$\kappa_s(\theta)=\frac{\bar\pi_{ij}}{\bar\pi_i\,\bar\pi_j},\qquad \pi_i(t)=\Pr\big(\hat R_{i,s}(t)\ge\theta\,q_{i,s}\big),$$
+with $\bar\pi$ the time average over a pass, $\pi_{ij}$ the joint probability, and $q_{i,s}$ the population 99th percentile of $\hat R_{i,s}$. The onset therefore converges to the onset of $\kappa_s$. This depends on $s$ through the spike noise in $\pi_i$, because the variance of $\hat R_{i,s}(t)$ is about $\lambda_{i,s}(t)/(2\sqrt\pi\,s)$. So it equals the noise-free onset only if every $\pi_i$ is an indicator function.
+
+*Proof.* The bins of different passes are i.i.d. blocks, so the empirical frequencies converge to $\bar\pi_i$, $\bar\pi_j$ and $\bar\pi_{ij}$ (law of large numbers). The empirical 99th percentile converges to $q_{i,s}$ wherever the distribution function is continuous and increasing there. The ratio observed/expected converges to $\kappa_s(\theta)$. A test that is consistent against fixed alternatives accepts with probability tending to 1 when $\kappa_s<r$ and to 0 when $\kappa_s>r$. $\square$
+
+**Check 16.** With 300 laps (essentially the limit) and the per-cell correction, the ratio onsets for the five pairs at $s$ = 0.05, 0.1, 0.2 and 0.3 s were compared with the noise-free onsets.
+
+| Pair | Noise-free onset | Onsets at s = 0.05, 0.1, 0.2, 0.3 s |
+|---|---|---|
+| (1, 3) | 0.50 | 0.60, 0.50, 0.50, 0.45 |
+| (0, 2) | 0.35 | 0.45, 0.30, 0.30, 0.35 |
+| (2, 4) | 0.40 | 0.95, 0.40, 0.40, 0.50 |
+| (0, 1) | 0.70 | never below $r$ at any scale |
+
+For (0, 1), spike noise makes the two cells co-active often enough that the ratio never drops below $r$.
+
+**Can W1's calibration fix this?** A calibrated test changes only how fast the limit is reached, not the limit itself, so it cannot fix this. In practice it also costs too much power: at 40 laps the thinned test of W1 at $\alpha=10^{-3}$ accepted no Type-1 pair at any of the four scales, because its spacing grows with $s$.
+
+**Check 15.**
+- *Accuracy.* Laps at a speed drawn per lap from [0.3, 0.5] m/s, peak 15 Hz, widths 5–11 cm, 30 sessions per setting. For the five pairs, the largest $|$bias$|$ of $\hat\theta^*$ was 0.024 at 20 laps and 0.019 at 40 laps. The largest standard deviations were 0.052 and 0.036. At the same 40 laps, the corrected test-based onsets (4 sessions) differed from $\theta^*$ by up to 0.4 and moved by up to 0.4 between scales.
+- *Containment.* The containment threshold was 0.850 against 0.83 on a grid.
+- *Model failure.* With skewed fields (twice as wide behind the centre as ahead), the error at 200 laps is 0.067. That is a bias of the model, not noise.
+
+**What this settles for C3.** For fields that are close to Gaussian along the path, the scale-free spike-only estimate of the Type-1 profile at the rate-map scale is `gaussian_pass_model(spikes, passes).type1_critical(sigma)`. `GaussianPassModel.values()` feeds the exact sweep (`threshold_sweep`, `scale_profile`) at $s=0$. The test-based sweep remains useful as a non-parametric check, but its onsets estimate $\kappa_s$'s onset, which depends on $s$ and on the noise. They should not be read as $\theta^*$.
+
+**Still open (C3′).**
+- A model check that tells, from spikes alone, when the Gaussian model is too far off. Candidates: the within-pass skewness, or agreement with the test-based onset at large $s$.
+- A non-parametric version: deconvolving $\pi_i$ in Proposition 14, using the known Poisson noise of $\hat R_{i,s}$.
+- Cells with two fields in one pass: they break the model, and they inflate $\tau$, as W6 observed on CA1.
