@@ -17,6 +17,7 @@ from neurocodes.convexity import (
     noise_rate_bounds,
     required_bins,
     split_bins,
+    supported_words,
 )
 
 rng = np.random.default_rng(0)
@@ -265,5 +266,42 @@ for name, fields, want in cases:
         f"m0={c[0].resolution if c else None:.3f}, dropout bounds {np.round(rep.dropout, 3).tolist()}; "
         + rep.summary().replace("\n", " | "),
     )
+
+# --- Check M11: spurious co-firing words (Proposition J). (a) Coverage on independent bins: positions
+# uniform on the track, the M10 non-convex fields, eps=0.005, dropout 0.1 known; in 200 runs of 20000 bins
+# every word kept by supported_words (alpha=0.05) is a true codeword in >= 95% of runs, and the true words
+# with atom >= 2% are kept. (b) End to end at 200 laps, eps=0.005: without pruning a false-positive word
+# hides the obstruction at {0}; with pruning (default) it is found at {0} with gamma_lower > 0. ---
+nc = cases[0][1]
+grid = np.linspace(0, TRACK, 20001)[:-1] + TRACK / 40000
+ind_g = np.column_stack([np.any([(a < grid) & (grid < b) for a, b in f], axis=0) for f in nc])
+atoms = Counter(F(np.flatnonzero(r).tolist()) for r in ind_g)
+truth = set(atoms)
+big = {w for w, c in atoms.items() if c / len(grid) >= 0.02}
+good_runs, kept_big = 0, 0
+for _ in range(200):
+    x = rng.uniform(0, TRACK, 20000)
+    ind = np.column_stack([np.any([(a < x) & (x < b) for a, b in f], axis=0) for f in nc])
+    kept = supported_words(code_from(flip(ind, 0.005, 0.1)), 0.005, 0.1, alpha=0.05)
+    good_runs += kept <= truth
+    kept_big += big <= kept
+pos, act = track(nc, 200, 0.005, 0.1)
+r0 = certify_convexity(act, pos, EDGES, prune=False)
+r1 = certify_convexity(act, pos, EDGES)
+c1 = [x for x in r1.certificates if x.word == SIGMA]
+report(
+    "M11 spurious co-firing words",
+    good_runs >= 190
+    and kept_big == 200
+    and not any(x.word == SIGMA and x.gamma_lower > 0 for x in r0.certificates)
+    and len(c1) == 1
+    and c1[0].gamma_lower > 0
+    and not (r1.denoised - truth),
+    f"kept words all true in {good_runs}/200 runs, all {len(big)} words with atom >= 2% kept in {kept_big}/200; "
+    "200 laps without pruning: "
+    + r0.summary().replace("\n", " | ")
+    + "; with pruning: "
+    + r1.summary().replace("\n", " | "),
+)
 
 print("ALL PASS" if ok else "SOME CHECK FAILED")
