@@ -19,6 +19,7 @@ from .convexity import (
     local_obstructions,
     noise_rate_bounds,
     split_bins,
+    supported_words,
 )
 from .noise import significant_relations
 from .threshold import spike_threshold_sweep, threshold_sweep, type1_persistence
@@ -41,6 +42,7 @@ __all__ = [
     "rf_relations",
     "significant_relations",
     "split_bins",
+    "supported_words",
     "spike_threshold_sweep",
     "threshold_sweep",
     "type1_persistence",

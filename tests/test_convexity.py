@@ -24,6 +24,7 @@ from neurocodes.convexity import (
     resolution_length,
     resolution_mass,
     split_bins,
+    supported_words,
 )
 
 F = frozenset
@@ -328,3 +329,74 @@ def test_certify_convexity_end_to_end():
     assert cert.verdict == "certified" and cert.resolution == pytest.approx(0.047, abs=0.01)
     with pytest.raises(ValueError):
         certify_convexity(act[:50], fraction=0.5, gap=100)
+
+
+def _interval_words(T, rng, eps=0.0, dlt=0.0):
+    # two overlapping intervals on [0, 1): true words {}, {0}, {0,1}, {1}
+    x = rng.uniform(0, 1, T)
+    ind = np.column_stack([(0.1 < x) & (x < 0.5), (0.4 < x) & (x < 0.8)])
+    noisy = np.where(ind, rng.random(ind.shape) >= dlt, rng.random(ind.shape) < eps)
+    return NeuralCode.from_binary_matrix(noisy)
+
+
+def test_supported_words_noise_free_keeps_every_common_word():
+    code = _interval_words(5000, np.random.default_rng(1))
+    assert supported_words(code) == {F(), F({0}), F({1}), F({0, 1})}
+
+
+def test_supported_words_drops_false_positive_words():
+    base = _interval_words(5000, np.random.default_rng(2))
+    counts = Counter(base.counts)
+    for w in (F({0, 3}), F({2})):  # rare co-firing from false positives
+        counts[w] = 3
+    code = NeuralCode(counts, n=4)
+    kept = supported_words(code, false_positive=0.002, dropout=0.0)
+    assert F({0, 3}) not in kept and F({2}) not in kept
+    assert {F({0}), F({1}), F({0, 1})} <= kept
+    # with zero noise rates any observed word is a true codeword
+    assert F({0, 3}) in supported_words(code)
+
+
+def test_supported_words_neighbour_contamination():
+    # a word seen only about as often as dropout from a frequent neighbour predicts is not supported
+    code = NeuralCode({F({0, 1}): 4000, F({0}): 200, F(): 5800}, n=3)
+    assert F({0}) not in supported_words(code, dropout=0.06)
+    assert F({0}) in supported_words(code, dropout=0.0)
+
+
+def test_report_records_pruned_words():
+    rng = np.random.default_rng(3)
+    x = rng.uniform(0, 1, 4000)
+    ind = np.column_stack([(0.1 < x) & (x < 0.5), (0.4 < x) & (x < 0.8), (0.85 < x) & (x < 0.95)])
+    raw = NeuralCode.from_binary_matrix(ind ^ (rng.random(ind.shape) < 0.003))
+    truth = {F(), F({0}), F({1}), F({0, 1}), F({2})}
+    # no relations certified: only pruning can drop the co-firing words {1,2}, {0,2}, {0,1,2}
+    rep = convexity_report(raw, [], 0.003, 0.003, prune=True)
+    assert rep.pruned and not (rep.pruned & rep.denoised)
+    assert "pruned" in rep.summary()
+    assert rep.denoised <= truth
+
+
+def test_minimal_nonfaces_large_link():
+    from neurocodes.convexity import _minimal_nonfaces
+
+    # 30 isolated vertices: every pair is a minimal non-face (no 20-vertex limit any more)
+    link = [F({i}) for i in range(30)]
+    assert len(_minimal_nonfaces(link)) == 30 * 29 // 2
+    # boundary of a triangle: the only minimal non-face is the triangle
+    assert _minimal_nonfaces([F({0, 1}), F({1, 2}), F({0, 2})]) == [F({0, 1, 2})]
+
+
+def test_noise_floor_flags_uncertifiable_obstructions():
+    # the two-interval code with a word region that is pure dropout contamination
+    rng = np.random.default_rng(5)
+    x = rng.uniform(0, 3.5, 40000)
+    ind = np.column_stack([((0 < x) & (x < 1)) | ((2 < x) & (x < 3)), (-0.5 < x) & (x < 1), (2 < x) & (x < 3.5)])
+    for dlt, certifiable in ((0.02, True), (0.6, False)):
+        act = np.where(ind, rng.random(ind.shape) >= dlt, False)
+        raw = NeuralCode.from_binary_matrix(act)
+        den = {F({0, 1}), F({0, 2}), F({1}), F({2})}
+        c = certify_obstruction(raw, den, F({0}), dropout=dlt, resolution=0.05)
+        assert c.certifiable is certifiable, c.noise_floor
+        assert 0 <= c.noise_floor <= c.m_bar
+    assert "more data cannot certify" in c.summary()

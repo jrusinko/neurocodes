@@ -302,7 +302,10 @@ def local_obstructions(words: Iterable, include_undetermined: bool = True) -> li
         if sigma in code:
             continue
         lk = link_facets(fac, sigma)
-        status, betti = link_status(lk)
+        try:
+            status, betti = link_status(lk)
+        except ValueError:  # too many faces for the homology computation
+            status, betti = "undetermined", None
         if status == "contractible" or (status == "undetermined" and not include_undetermined):
             continue
         out.append(LocalObstruction(sigma, sorted(lk, key=lambda f: (len(f), sorted(f))), status, betti))
@@ -399,6 +402,17 @@ class MarginCertificate:
     removed_by: list[RemovingRelation] = field(default_factory=list)
     n_bounds: int = 0  # confidence statements, each at level alpha / n_bounds
     resolution: float | None = None  # m0: atoms smaller than this are assumed absent (Section 5)
+    noise_floor: float = math.nan  # plug-in estimate of m_bar as T -> infinity (Proposition G(b))
+
+    @property
+    def certifiable(self) -> bool:
+        """False when the estimated noise floor is at or above the resolution m0.
+
+        Then more bins of the same kind would not make the verdict "certified"
+        (Proposition G(b), with the point estimates in place of the true
+        pattern probabilities and the rate bounds in place of the rates).
+        """
+        return self.resolution is None or not (self.noise_floor >= self.resolution)
 
     @property
     def ratio(self) -> float:
@@ -431,31 +445,32 @@ class MarginCertificate:
             f"{r.relation.describe(labels)} (kappa^={r.kappa_hat:.3f}{', fragile' if r.fragile else ''})"
             for r in self.removed_by
         )
+        floor = "" if self.certifiable else f" Noise floor {self.noise_floor:.2e} >= m0: more data cannot certify."
         return (
             f"{name(self.word)}: {self.verdict}{proviso}. m_bar={self.m_bar:.2e}, gamma_lower={self.gamma_lower:.2e}, "
-            f"word seen {self.word_count}/{self.T} (lower bound {self.word_lower:.2e}). Removed by: {rel or 'none'}"
+            f"word seen {self.word_count}/{self.T} (lower bound {self.word_lower:.2e}). Removed by: {rel or 'none'}."
+            + floor
         )
 
 
-def _minimal_nonfaces(link: Sequence[frozenset], max_vertices: int = 20) -> list[frozenset]:
-    """All minimal non-faces of a complex (given by facets) on its own vertex set."""
+def _minimal_nonfaces(link: Sequence[frozenset], max_faces: int = 200_000) -> list[frozenset]:
+    """All minimal non-faces of a complex (given by facets) on its own vertex set.
+
+    A minimal non-face ``s`` has ``s - {v}`` a face for every ``v`` in ``s``, so
+    it is a face plus one vertex; enumerating those candidates costs
+    (number of faces) x (number of vertices), whatever the number of vertices.
+    """
     verts = sorted(set().union(*link)) if link else []
-    if len(verts) > max_vertices:
-        raise ValueError(f"link has {len(verts)} vertices; minimal non-faces are enumerated only up to {max_vertices}")
-    faces = set()
-    for f in link:
-        for k in range(len(f) + 1):
-            for c in combinations(sorted(f), k):
-                faces.add(frozenset(c))
-    out = []
-    for k in range(2, len(verts) + 1):
-        for c in combinations(verts, k):
-            s = frozenset(c)
-            if s in faces:
+    faces = _all_faces(link, max_faces) if link else {frozenset()}
+    out = set()
+    for f in faces:
+        for v in verts:
+            if v in f:
                 continue
-            if all(s - {v} in faces for v in s):
-                out.append(s)
-    return out
+            s = f | {v}
+            if len(s) >= 2 and s not in faces and all(s - {u} in faces for u in s):
+                out.add(s)
+    return sorted(out, key=lambda x: (len(x), sorted(x)))
 
 
 def certify_obstruction(
@@ -605,6 +620,11 @@ def certify_obstruction(
             / (on_factor(word) * float(np.min(1 - dlt[outside]))),
         )
     m_bar = max([w_up, out_up] + [b for _, _, b in ob])
+    # Proposition G(b): the same patterns at their point estimates, divided by the same noise factors
+    floor = [wc / T / keep if T else math.nan] + [c / T / on_factor(s) if T else math.nan for s, c, _ in ob]
+    if outside and T:
+        floor.append(out_c / T / (on_factor(word) * float(np.min(1 - dlt[outside]))))
+    noise_floor = min(1.0, max(floor)) if T else math.nan
 
     span = []
     for f in star_facets:
@@ -637,6 +657,7 @@ def certify_obstruction(
         removed_by=removed,
         n_bounds=k_bounds,
         resolution=resolution,
+        noise_floor=noise_floor,
     )
 
 
@@ -649,11 +670,16 @@ class ConvexityReport:
     false_positive: np.ndarray | None = None  # rate bounds used (certify_convexity)
     dropout: np.ndarray | None = None
     block: np.ndarray | None = None  # per-cell episode lengths used (certify_convexity)
+    pruned: set = field(default_factory=set)  # observed words dropped by supported_words
 
     def summary(self, labels=None) -> str:
+        head = f"denoised code ({len(self.denoised)} words"
+        if self.pruned:
+            head += f"; {len(self.pruned)} unsupported observed words pruned"
+        head += ")"
         if not self.obstructions:
-            return f"denoised code ({len(self.denoised)} words): no local obstructions found"
-        lines = [f"denoised code ({len(self.denoised)} words): {len(self.obstructions)} local obstruction(s)"]
+            return head + ": no local obstructions found"
+        lines = [f"{head}: {len(self.obstructions)} local obstruction(s)"]
         for o, c in zip(self.obstructions, self.certificates):
             lines.append(f"  [{o.status}] {c.summary(labels)}")
         return "\n".join(lines)
@@ -672,6 +698,10 @@ def convexity_report(
     holdout: NeuralCode | None = None,
     familywise: bool = True,
     resolution: float | None = None,
+    prune: bool = False,
+    prune_rates: tuple | None = None,
+    prune_alpha: float = 0.05,
+    prune_block=None,
 ) -> ConvexityReport:
     """Denoise with ``relations``, find local obstructions, and certify each one.
 
@@ -690,8 +720,24 @@ def convexity_report(
     ``familywise``: divide ``alpha`` by the number of obstructions, so that
     all certificates hold simultaneously with probability >= 1 - alpha
     (margin note, Proposition H).  With ``False`` each holds on its own.
+
+    ``prune``: also drop words of ``raw`` whose atom the data do not show
+    (:func:`supported_words` at level ``prune_alpha``, with noise-rate bounds
+    ``prune_rates = (false_positive, dropout)`` estimated on ``raw`` only;
+    default: the certificate's rates).  Implies ``observed_only``.  Pass
+    ``prune_rates`` whenever the certificate's rates come from the holdout,
+    so the denoised code does not depend on it.  ``prune_block`` (default
+    ``block``) is the episode length used by the pruning bounds; any choice
+    leaves the certificates valid, since pruning only looks at ``raw``.
     """
-    den = denoised_code(relations, raw.n, observed=raw if observed_only else None, max_words=max_words)
+    den = denoised_code(relations, raw.n, observed=raw if (observed_only or prune) else None, max_words=max_words)
+    if prune:
+        fp, dr = prune_rates if prune_rates is not None else (false_positive, dropout)
+        kept = supported_words(raw, fp, dr, prune_alpha, block if prune_block is None else prune_block)
+        pruned = {w for w in den if w not in kept}
+        den -= pruned
+    else:
+        pruned = set()
     obs = local_obstructions(den)
     data = raw if holdout is None else holdout
     a = alpha / len(obs) if (familywise and obs) else alpha
@@ -699,7 +745,68 @@ def convexity_report(
         certify_obstruction(data, den, o.word, relations, false_positive, dropout, a, block, max_ratio, resolution)
         for o in obs
     ]
-    return ConvexityReport(den, obs, certs, list(relations))
+    return ConvexityReport(den, obs, certs, list(relations), pruned=pruned)
+
+
+def supported_words(code: NeuralCode, false_positive=0.0, dropout=0.0, alpha: float = 0.05, block=1) -> set[frozenset]:
+    """Observed words whose atom has a positive lower confidence bound (margin note, Proposition J).
+
+    For each observed word ``w`` the probability ``P(W = w)`` is bounded below
+    (Lemma B) and the most that noise could have moved there from the other
+    words is subtracted: Proposition C(d) and C(e) with ``V`` = all cells, the
+    neighbours ``w △ {i}`` bounded above by C(a).  A word is kept when what
+    remains is positive, i.e. the data show that its atom is not empty, given
+    the noise-rate bounds.  ``alpha`` is split over all bounds, so with
+    probability >= 1 - alpha every kept word is a true codeword.  The empty
+    word is always kept.
+
+    Use it on the *selection* part to drop co-firing words produced by false
+    positives that no certified relation removed; the holdout certificate
+    stays valid however the denoised code was chosen (Section 4.1).
+    """
+    n = code.n
+    eps = _per_cell(false_positive, n)
+    dlt = _per_cell(dropout, n)
+    b = int(np.max(block)) if np.ndim(block) > 0 else int(block)
+    T = code.total
+    words = [w for w in code.counts if w]
+    if not words or T == 0:
+        return {frozenset()}
+    neigh = {w ^ {i} for w in words for i in range(n)}
+    a = alpha / (len(words) + len(neigh))
+
+    def keep_factor(v):
+        on = float(np.prod(1 - dlt[sorted(v)])) if v else 1.0
+        off = [i for i in range(n) if i not in v]
+        return on * (float(np.prod(1 - eps[off])) if off else 1.0)
+
+    up: dict[frozenset, float] = {}
+
+    def upper(v):
+        if v not in up:
+            up[v] = min(1.0, binomial_upper(code.counts.get(v, 0), T, a, b) / keep_factor(v))
+        return up[v]
+
+    out = {frozenset()}
+    for w in words:
+        lo = binomial_lower(code.counts[w], T, a, b)
+        rate = [eps[i] if i in w else dlt[i] for i in range(n)]
+        top = sorted(rate, reverse=True)
+        eta, eta2 = top[0], (top[0] * top[1] if n > 1 else 0.0)
+        crude = (lo - eta) / (1 - eta)
+        items = sorted(((rate[i], upper(w ^ {i})) for i in range(n)), reverse=True)
+        items.append((eta2, 1.0))
+        items.sort(reverse=True)
+        room, contam = 1.0, 0.0
+        for r_i, cap in items:
+            take = min(cap, room)
+            contam += take * r_i
+            room -= take
+            if room <= 0:
+                break
+        if max(crude, lo - contam) > 0:
+            out.add(w)
+    return out
 
 
 def split_bins(B: np.ndarray, fraction: float = 0.5, gap: int = 0, labels=None) -> tuple[NeuralCode, NeuralCode]:
@@ -941,6 +1048,8 @@ def certify_convexity(
     resolution: float | str | None = "auto",
     bin_size: float = 0.05,
     smoothing: float = 0.2,
+    prune: bool = True,
+    prune_block: int = 1,
 ) -> ConvexityReport:
     """Split, find calibrated relations, denoise, and certify every local obstruction.
 
@@ -965,6 +1074,16 @@ def certify_convexity(
        ``resolution="auto"`` (with 1-D ``positions``) sets m0 by
        :func:`resolution_mass` at :func:`resolution_length` (``bin_size``,
        ``smoothing`` in seconds), and verdicts compare ``m_bar`` with it.
+
+    ``prune`` (default on) drops co-firing words of the selection part whose
+    atom the selection data do not show (:func:`supported_words`), with rate
+    bounds cross-fitted *within* the selection part, so the denoised code
+    never looks at the holdout (Proposition J).  ``prune_block`` is 1 by
+    default: pruning is a screen, and with the autocorrelation block it is so
+    conservative on short recordings that it drops true words too.  With
+    ``prune_block=1`` the kept words are true codewords with probability
+    ``1 - 0.05`` only for independent bins; the certificates are valid
+    either way.
 
     The certificates then hold together with probability at least
     ``1 - alpha - rate_alpha`` (or ``1 - alpha`` with assumed rates), under
@@ -1000,6 +1119,19 @@ def certify_convexity(
         eps, dlt = noise_rate_bounds(hold_A, ref[keep], away[keep], alpha=rate_alpha, block=rate_block)
     else:
         eps, dlt = np.zeros(n), np.zeros(n)
+    prune_rates = None
+    if prune:
+        if false_positive is not None or dropout is not None:
+            prune_rates = (eps, dlt)
+        elif positions is not None and edges is not None:
+            half = cut // 2
+            tr = np.zeros(cut, dtype=bool)
+            tr[:half] = True
+            pos_sel = np.asarray(positions)[:cut]
+            r2, a2 = cross_fitted_reference(sel_A, pos_sel, edges, tr)
+            prune_rates = noise_rate_bounds(sel_A[half:], r2[half:], a2[half:], alpha=rate_alpha, block=rate_block)
+        else:
+            prune_rates = (np.zeros(n), np.zeros(n))
     m0 = None
     if resolution == "auto":
         if positions is not None and np.ndim(positions) == 1:
@@ -1018,6 +1150,9 @@ def certify_convexity(
         max_words=max_words,
         holdout=hold,
         resolution=m0,
+        prune=prune,
+        prune_rates=prune_rates,
+        prune_block=prune_block,
     )
     rep.false_positive, rep.dropout, rep.block = eps, dlt, tau
     return rep
