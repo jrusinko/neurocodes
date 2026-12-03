@@ -206,7 +206,7 @@ The threshold choice therefore changes the ground truth as much as it changes th
 | Cicero 09/17 (2 m) | in | 8 | 59 | 0.25 (0.25) | 0.57 / 0.58 / 0.60 | 0.10 (0.03) | 0.75 / 0.85 / 0.82 |
 | Cicero 09/17 (2 m) | out | 9 | 47 | 0.30 (0.30) | 0.50 / 0.59 / 0.58 | 0.00 (0.00) | 0.78 / 0.89 / 0.87 |
 
-κ columns are pooled ratios (ΣO/ΣÊ and the Ê-weighted predictions). Achilles contributes most of the pooled relations. Full per-relation and per-cell tables (ε_i, δ_i, lap dropout, κ̂ with intervals, both predictions, barrier) are written to `results/ca1_predictions/predictions.json`.
+κ columns are pooled ratios (ΣO/ΣÊ and the Ê-weighted predictions). Achilles contributes most of the pooled relations. Full per-relation and per-cell tables (ε_i, δ_i, lap dropout, κ̂ with intervals, both predictions, barrier) are written by `python examples/ca1_theory_predictions.py` to `results/ca1_predictions/predictions.json` (not committed; `results/` is git-ignored, so regenerate it with that script).
 
 ## What this means
 
