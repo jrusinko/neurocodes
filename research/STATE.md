@@ -22,6 +22,7 @@ This is the one live status file. It holds the current position of each workstre
 | W10 | Theory note S1–S7 and checks (PR #42); no data analysis yet | none | A: interval test on mixture and sucrose-concentration sessions (loader check first) | none yet |
 | VIZ | CA1 track-map topology, 15 runs (PR #43) | none | DANDI 001958 W-track junction; taste map for W7/W10 | none yet |
 | MS | Article, 11 chapters, claim register, Figure 1, PRs #1–#45 folded in (PRs #40, #44, #51) | textbook expansion: definitions, worked examples, `worked_examples.py`, standing rule in the manuscript README | Merge it; then fold in W3 PR #47 (robust τ) and the W6 re-run that follows | register |
+| DATA | Survey of head-direction and grid-cell datasets (`docs/data-survey-hd-grid.md`): 000939 and 000056 ring-ready (verified); grid data on DANDI thin (000582 has ≤19 cells per session; 000943 has no sorted spikes) | this PR | (1) Fix `load_session` to read `acquisition` series (000987, part of 000056); (2) full report run on 000939 and 000056; (3) calcium reader for 001676; (4) Joe: Figshare adapter for the torus (Gardner et al. 2022)? | none |
 | ARCH | Instructions, skills, agents, scripts, this file (PR #46); model assignments for the fresh start (`research/ASSIGNMENTS.md`) | assignments PR | Measure token use against the baseline in `research/TOKENS.md` | none |
 
 ## Blockers and waiting items

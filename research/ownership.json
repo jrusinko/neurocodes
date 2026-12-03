@@ -38,6 +38,8 @@
       "owns": ["src/neurocodes/topology.py", "tests/test_topology.py", "examples/track_topology_dandi_000044.py", "docs/results-track-topology.md", "docs/figures/topology/*", "docs/results/track_topology_*.json"]},
     "MS": {"name": "Manuscript", "claims": "",
       "owns": ["docs/manuscript/*"]},
+    "DATA": {"name": "Dataset survey and data access", "claims": "",
+      "owns": ["docs/data-survey-*.md", "examples/data_survey_*.py", "docs/results/data_survey_*.json", "research/runs/*data-survey-*.json"]},
     "ARCH": {"name": "Research architecture (instructions, skills, agents, scripts)", "claims": "",
       "owns": ["AGENTS.md", "CLAUDE.md", ".claude/*", "scripts/*", "research/*.md", "research/ownership.json", "research/checkpoints/TEMPLATE.md", "tests/test_research_scripts.py", "tests/test_theory_checks_discovery.py"]}
   }
