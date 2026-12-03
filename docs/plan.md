@@ -60,7 +60,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Heterogeneous dropout δ_j(x): bias formula (H1), conservative `robust=True` mode (H2), and non-identifiability from per-cell summaries (H3). CA1 dropout is about half skipped laps, half within-lap (zones 0.2–0.55). Robust mode: precision 0.47 → 0.57, recall 0.44 → 0.26.
 - [x] Conjecture H4 (interval fields + unimodal reliability) refuted by an asymmetric counterexample.
 - [x] Conjecture H4′ proved (Theorem H5): edge dropout makes containment identifiable for symmetric unimodal reliability on interval fields; `robust="edge"`. On CA1 it keeps recall (0.43) but lowers precision (0.39), so it is not the default.
-- [ ] Per-cell symmetry test for dropout profiles (mirror comparison), to decide where the edge mode applies; check skew against running direction on CA1.
+- [x] Per-cell symmetry test (`profile_asymmetry`, best mirror axis) and `robust="auto"` (edge only where symmetric and a_i ≤ a_j/2). Few CA1 pairs qualify, so auto ≈ min (recall 0.28, precision 0.58); no consistent skew against running direction (note 7.6).
+- [ ] Edge correction past a_i ≤ a_j/2 (H5 needs the covering share ≤ 1).
 - [ ] Exact or conservative p-value using the lap pairing (with W1); minimax rate for the paired design.
 - [ ] Extend the conditional correction to |τ| ≥ 2 (U_i ⊆ U_j ∪ U_k) and to triples under shared dropout.
 - [ ] Hand to W7 (taste): trials give reference bins directly (responsive tastant trials); hand to W6: re-run Type-2 predictions with `dropout_containment`.

@@ -165,7 +165,42 @@ def _top_mean(eta, w, q):
     return flat_out.reshape(qq.shape)
 
 
-def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, conditional, mode="min"):
+def profile_asymmetry(eta_zone, min_pairs: float = 0.25) -> tuple[np.ndarray, np.ndarray]:
+    """How far each cell's dropout profile is from symmetric about its best mirror axis.
+
+    ``eta_zone`` is (n, Z) dropout per zone, zones in spatial order (NaN for
+    unusable zones), e.g. ``dropout_profile(...)["eta_zone"]`` on a 1-D track.
+    For every candidate axis (at a zone or between two zones) whose mirrored
+    pairs cover at least ``min_pairs`` of the usable zones (and at least two
+    pairs), the profile is compared with its mirror image; the best axis is
+    kept.  Returns ``(asym, skew)``: ``asym`` is the mean of
+    ``|η(axis+k) - η(axis-k)|`` at the best axis and ``skew`` the signed mean
+    (positive: less reliable towards higher zone labels).  NaN when no axis
+    qualifies.
+    """
+    eta_zone = np.asarray(eta_zone, dtype=float)
+    asym = np.full(len(eta_zone), np.nan)
+    skew = np.full(len(eta_zone), np.nan)
+    for j, row in enumerate(eta_zone):
+        v = row[np.isfinite(row)]
+        n = len(v)
+        need = max(2, int(np.ceil(min_pairs * n / 2)))
+        best = (np.inf, np.nan)
+        for twice in range(1, 2 * n - 2):  # axis at twice/2
+            lo, hi = (twice - 1) // 2, twice // 2 + 1  # first pair around the axis
+            h = min(lo + 1, n - hi)
+            if h < need:
+                continue
+            diff = v[hi : hi + h] - v[lo::-1][:h]
+            m = float(np.mean(np.abs(diff)))
+            if m < best[0]:
+                best = (m, float(np.mean(diff)))
+        if np.isfinite(best[0]):
+            asym[j], skew[j] = best
+    return asym, skew
+
+
+def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, conditional, mode="min", symmetric=None):
     """Corrected ratio for dropout that varies across the field (Section 7 of the dropout note).
 
     ``d_ij = 1 - P(j up | i up) (1 - η_ij)``, where ``η_j(z)`` is j's dropout in
@@ -183,15 +218,22 @@ def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, condit
         eta = np.where(zone_ok, Dz_up / Rz_up, np.nan)
         all_nan = ~zone_ok.any(axis=-1)
         eta = np.where(all_nan[..., None], 0.0, eta)  # placeholder, masked below
-        if mode == "edge":
+        if mode in ("edge", "auto"):
             q = np.minimum(1.0, 2 * a[..., :, None] / a[..., None, :])  # (.., i, j)
-            eta_ij = _top_mean(np.where(zone_ok, eta, np.nan), np.where(zone_ok, Rz_up, 0.0), q)
-            eta_ij = np.where(all_nan[..., None, :], np.nan, eta_ij)
-        else:
+            eta_edge = _top_mean(np.where(zone_ok, eta, np.nan), np.where(zone_ok, Rz_up, 0.0), q)
+            eta_edge = np.where(all_nan[..., None, :], np.nan, eta_edge)
+        if mode in ("min", "auto"):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
                 eta_min = np.nanquantile(eta, quantile, axis=-1)
-            eta_ij = np.where(all_nan, np.nan, eta_min)[..., None, :]
+            eta_min = np.where(all_nan, np.nan, eta_min)[..., None, :]
+        if mode == "edge":
+            eta_ij = eta_edge
+        elif mode == "min":
+            eta_ij = eta_min
+        else:  # edge where Theorem H5's hypotheses hold (j symmetric, a_i <= a_j / 2), min elsewhere
+            h5 = symmetric[None, :] & (2 * a[..., :, None] <= a[..., None, :])
+            eta_ij = np.where(h5, eta_edge, eta_min)
         if conditional:
             up = AA / Ai[..., :, None]  # P(j up | i up)
         else:
@@ -274,6 +316,7 @@ def containment_test(
     robust: bool | str = False,
     zone_min_bins: int = 20,
     zone_quantile: float = 0.0,
+    sym_tol: float = 0.05,
 ) -> ContainmentTable:
     """Dropout-aware test of all pairwise containments ``U_i ⊆ U_j``.
 
@@ -302,6 +345,9 @@ def containment_test(
         least reliable zones covering a share ``2 a_i / a_j`` of its field: exact
         (no bias either way) when fields are intervals on a line and each cell's
         reliability is symmetric and unimodal, as for Gaussian tuning.
+        ``robust="auto"`` uses the edge dropout for pairs where *j*'s profile
+        passes the symmetry check (:func:`profile_asymmetry` <= ``sym_tol``,
+        zones in spatial order) and ``a_i <= a_j / 2``, and the minimum elsewhere.
     zone_min_bins: zones with fewer reference bins (on up passes) are ignored.
     zone_quantile: use this quantile of the zone dropouts instead of the minimum.
 
@@ -320,9 +366,9 @@ def containment_test(
         if groups.shape != (T,):
             raise ValueError("groups must have one entry per bin")
         conditional = True if conditional is None else conditional
-    mode = {True: "min", "min": "min", "edge": "edge", False: None}.get(robust, "bad")
+    mode = {True: "min", "min": "min", "edge": "edge", "auto": "auto", False: None}.get(robust, "bad")
     if mode == "bad":
-        raise ValueError("robust must be False, True, 'min' or 'edge'")
+        raise ValueError("robust must be False, True, 'min', 'edge' or 'auto'")
     if robust and zones is None:
         raise ValueError("robust mode needs zones")
     st = _unit_stats(active, reference, groups, zones if robust else None)
@@ -330,6 +376,10 @@ def containment_test(
     if robust:
         rz_full = np.einsum("kj,kjz->jz", st.A, st.Rz)
         zone_ok = rz_full >= zone_min_bins
+        dz_full = np.einsum("kj,kjz->jz", st.A, st.Dz)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            asym, _ = profile_asymmetry(np.where(zone_ok, dz_full / rz_full, np.nan))
+        symmetric = np.nan_to_num(asym, nan=np.inf) <= sym_tol
 
     def sums(w):
         """Weighted sums over groups; w is (K,) or (B, K)."""
@@ -355,7 +405,9 @@ def containment_test(
         Dz_up = np.einsum("...kj,kjz->...jz", wa, st.Dz)
         if not conditional:
             Ai = Ai / w.sum(axis=-1)[..., None]  # marginal P(j up)
-        return _robust_kappa(N, V, P, Tt, R, Ai, AA, Rz_up, Dz_up, zone_ok, zone_quantile, conditional, mode)
+        return _robust_kappa(
+            N, V, P, Tt, R, Ai, AA, Rz_up, Dz_up, zone_ok, zone_quantile, conditional, mode, symmetric
+        )
 
     kappa, raw, d = (np.array(m, dtype=float) for m in ratios(np.ones(K)))
     rng = np.random.default_rng(seed)

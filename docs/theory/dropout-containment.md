@@ -301,3 +301,23 @@ The robust mode removes most acceptances with κ⁰ ≥ r (near-precision 0.74�
 1. **The edge mode keeps recall, as H5(a) says.** It loses nothing on true containments in simulations and almost nothing on CA1 (0.43 against 0.44). The min mode (H2) loses a quarter to a half.
 2. **It does not raise precision; on CA1 it lowers it** (0.47 → 0.39 exact, 0.68 → 0.60 near). H5(b) only promises κ̃ ≥ κ⁰ for non-containments. Accepted pairs with 0 < κ⁰ < r (near-containments) are still accepted, and more pairs are accepted overall (542 against 461). On CA1 the extra acceptances are partly real violations. Likely reasons, none tested yet: reliability profiles that are not symmetric (place fields on a novel track are often skewed against the running direction), pairs with $a_i>a_j/2$ outside H5's hypotheses, and the edge zones being the noisiest to estimate.
 3. **Recommendation, unchanged:** `robust=True` (min) for a list of containments to trust, the default for recall. The edge mode is the right tool only where symmetry can be checked. A test of symmetry per cell (compare the dropout profile with its mirror image) would make it usable and is the next item.
+
+### 7.6 A symmetry test per cell, and the `auto` mode
+
+*Status: Checked numerically (simulations, CA1). No new theorem.*
+
+**Statistic.** For cell j, let η_j(z) be its within-lap dropout in zone z of its field (zones with enough coverage only). For every mirror axis (a zone centre or a zone boundary) leaving at least two zone pairs and a quarter of the zones on each side, take the mean of |η_j(z) − η_j(z′)| over mirrored pairs (z, z′). The asymmetry `asym_j` is the minimum over axes; the signed mean of η_j(right) − η_j(left) at that axis is the skew. `neurocodes.dropout.profile_asymmetry` computes both. Minimizing over axes matters: centring on the noisy argmin gave 0.13 for an exactly symmetric profile.
+
+**Mode.** `robust="auto"` uses the edge correction (H5) for a pair (i, j) only where H5's hypotheses can be checked: `asym_j ≤ sym_tol` (default 0.05) and a_i ≤ a_j/2. Every other pair falls back to the min correction (H2), which is sound without symmetry.
+
+**Results** (`examples/dropout_containment.py`, conditional on laps).
+
+| setting | recall: min / edge / auto | precision, exact: min / edge / auto | precision, κ⁰ < r: min / edge / auto |
+|---|---|---|---|
+| simulations, 0–50% lap dropout | auto identical to min in every setting (e.g. 30% lap dropout: 0.90 / 1.00 / 0.90) | 0.44 / 0.30 / 0.44 | 0.90 / 0.75 / 0.90 |
+| CA1, 10 runs pooled | 0.26 / 0.43 / 0.28 | 0.57 / 0.39 / 0.58 | 0.77 / 0.60 / 0.77 |
+
+**Reading.**
+1. **Symmetry is common, but rarely together with a_i ≤ a_j/2.** Simulated profiles have median asymmetry 0.04–0.05 and 56–62% of cells pass the test; CA1 runs pass 0–80% (median about 0.3). Few pairs meet both hypotheses, so `auto` behaves like the min mode: on CA1 recall rises only 0.26 → 0.28, precision 0.57 → 0.58.
+2. **No consistent skew against running direction on CA1.** Median skew is small and of mixed sign across sessions and directions (share symmetric, inbound / outbound: Buddy 0.18 / 0.24, Gatsby 0.50 / 0.29, Cicero 09-17 0.25 / 0.00, Achilles 0.39 / 0.44, Cicero 09-01 0.60 / 0.80). So the guess in Section 7.5 that the edge mode's precision loss comes from direction-skewed fields is not supported; the a_i > a_j/2 pairs and the noisy edge zones remain the likely causes.
+3. **Recommendation, unchanged.** `robust=True` (min) for a list to trust; the default for recall. `auto` is safe (never less sound than min) and is the mode to use if later data have more small-in-large pairs. Widening H5 past a_i ≤ a_j/2 is what would make the edge correction pay off; that needs a different argument (H5's proof uses that the covering share 2a_i/a_j is at most 1).

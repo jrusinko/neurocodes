@@ -128,3 +128,25 @@ def test_edge_mode_keeps_central_containment_and_rejects_straddler():
     assert edge.kappa[2, 1] > 0.3  # sticks out of U_1: kappa0 = 0.28, edge ratio is an upper bound
     with pytest.raises(ValueError):
         containment_test(active, ref, groups, zones=zones, robust="other")
+
+
+def test_profile_asymmetry_and_auto_mode():
+    from neurocodes.dropout import profile_asymmetry
+
+    z = np.arange(21)
+    sym = 0.1 + 0.002 * (z - 10) ** 2
+    skewed = np.where(z < 10, 0.1 + 0.001 * (10 - z) ** 2, 0.1 + 0.008 * (z - 10) ** 2)
+    rows = np.vstack([sym, skewed, np.full(21, np.nan)])
+    asym, skew = profile_asymmetry(rows)
+    assert asym[0] < 1e-12 and asym[1] > 0.02 and np.isnan(asym[2])
+
+    x = (np.arange(200) + 0.5) / 200
+    spans = [(0.35, 0.45), (0.25, 0.65)]
+    fields = np.array([(x >= a) & (x < b) for a, b in spans])
+    d = np.array([np.clip(0.05 + 0.8 * (np.abs(x - (a + b) / 2) / ((b - a) / 2)) ** 2, 0, 0.95) for a, b in spans])
+    active, ref, groups = simulate_passes(fields, n_passes=200, delta=d, seed=3)
+    zones = np.tile(np.arange(200), 200)
+    auto = containment_test(active, ref, groups, zones=zones, robust="auto", n_boot=30)
+    edge = containment_test(active, ref, groups, zones=zones, robust="edge", n_boot=30)
+    assert np.isclose(auto.kappa[0, 1], edge.kappa[0, 1])  # symmetric profile, a_0 <= a_1 / 2: edge used
+    assert auto.accepted[0, 1]
