@@ -390,6 +390,31 @@ For (0, 1), spike noise makes the two cells co-active often enough that the rati
 
 **What this settles for C3.** For fields that are close to Gaussian along the path, the scale-free spike-only estimate of the Type-1 profile at the rate-map scale is `gaussian_pass_model(spikes, passes).type1_critical(sigma)`. `GaussianPassModel.values()` feeds the exact sweep (`threshold_sweep`, `scale_profile`) at $s=0$. The test-based sweep remains useful as a non-parametric check, but its onsets estimate $\kappa_s$'s onset, which depends on $s$ and on the noise. They should not be read as $\theta^*$.
 
+### 12.1 A robust version for real data (3 December 2026)
+
+On CA1, W6 found that the model's $\hat\theta^*$ ranks pairs well against the map $\theta^*$ but is biased upward by 0.3–0.5. The cause is $\hat\tau$. Spikes outside the field, such as stray spikes and firing at the track ends, give the within-pass spike times heavy tails, and the standard deviation is very sensitive to them. W6 found that an interquartile-range estimate removed most of the bias.
+
+`pass_time_scales(..., robust=True)` and `gaussian_pass_model(..., robust=True)` now do this in two stages, with no extra assumptions.
+
+1. *Start.* Take the median of all within-pass absolute pairwise differences, divided by $0.6745\sqrt2$. For a Gaussian field, a difference of two spike times in the same pass is $N(0,2\tau^2)$ whatever the number of spikes. So this start is consistent with no small-sample correction, unlike deviations from a per-pass median, which shrink when a pass has few spikes.
+2. *Trimming.* Within each pass, keep the spikes within $k\hat\tau$ of the pass centre, re-centring three times from the median. Take their pooled standard deviation, divide by the standard deviation of a standard normal truncated to $[-k,k]$, and iterate. Pass centres use the same trimmed means. The default is $k=2.5$, and it can be changed with the `trim=` argument.
+
+**Checked numerically, not proved.** The setting is the one in check 15 (40 laps, speeds varying per lap, 20 sessions), plus uniform background spikes on every lap. The table gives the largest $|$bias$|$ of $\hat\theta^*$ over the five pairs.
+
+| Background rate | Plain | Robust, $k=2$ | Robust, $k=2.5$ | Robust, $k=3$ |
+|---|---|---|---|---|
+| None | 0.01 | 0.04 | 0.02 | 0.006 |
+| 0.5 Hz | 0.50 | 0.015 | 0.05 | 0.13 |
+| 1 Hz | 0.58 | 0.07 | 0.19 | 0.38 |
+
+Smaller $k$ resists more contamination but is biased low when a pass has few spikes (−12% for $\tau$ at about 8 spikes per pass with $k=2$). Check 15b and `test_robust_pass_time_scales_resist_stray_spikes` cover the default. A mixture model, a Gaussian plus a uniform background fitted by EM, would remove this trade-off. It is not done here.
+
+W6's earlier conclusion that time smoothing barely matters on CA1 used the plain $\tau$ (about 0.9 s). With a robust $\tau$ of about 0.25 s, Proposition 12 gives $\kappa\approx1.6$ at $s=0.2$ s. W6 is re-running that comparison.
+
+**Caveat on Proposition 12 for real maps (W6, CA1, 3 December 2026).** With the robust $\tau$ (quartiles 0.19 / 0.27 / 0.40 s), the per-cell correction needs powers $1/\kappa_i$ of 0.42–0.80 to put rate maps on the spike scale. On CA1 this made the comparison with calibrated onsets *worse*: the Spearman correlation fell from 0.53 to 0.31, and the containment base rate rose from 0.26 to 0.58. The likely reason is unchecked, but it follows from the algebra. The identity $\tilde\lambda_{i,s}=\tilde\lambda_{i,0}^{1/\rho_i}$ holds only for an exact Gaussian. A real map has a background floor $b$ outside the field, and a power below 1 raises it: $0.05^{0.42}\approx0.28$. That creates spurious overlaps at low thresholds. Two practical consequences follow.
+- Apply the correction in the direction that shrinks: raise spike-scale curves to $\kappa_i\ge1$, not maps to $1/\kappa_i$. Or subtract the floor first.
+- Calibrated onsets are not $\theta^*$ in any case (Proposition 14). For comparisons with maps, `gaussian_pass_model(..., robust=True)` is the scale-free route. On CA1 its bias against the map $\theta^*$ is $-0.01$ / $+0.02$, with median absolute error 0.14 / 0.12 (W6, PR #45).
+
 **Still open (C3′).**
 - A model check that tells, from spikes alone, when the Gaussian model is too far off. Candidates: the within-pass skewness, or agreement with the test-based onset at large $s$.
 - A non-parametric version: deconvolving $\pi_i$ in Proposition 14, using the known Poisson noise of $\hat R_{i,s}$.

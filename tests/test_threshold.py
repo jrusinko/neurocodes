@@ -371,3 +371,20 @@ def test_gaussian_pass_model_recovers_fields_and_thresholds():
     # the model curves feed the exact sweep at the rate-map scale
     sweep = threshold_sweep(G.values())
     assert sweep.type1_critical()[frozenset((0, 1))] == pytest.approx(G.type1_critical((0, 1)), abs=0.01)
+
+
+def test_robust_pass_time_scales_resist_stray_spikes():
+    from neurocodes.threshold import pass_time_scales
+
+    rng = np.random.default_rng(11)
+    clean, dirty, iv = [], [], []
+    for L in range(60):
+        t = 10 * L + rng.normal(5, 0.3, rng.poisson(8))
+        clean.append(t)
+        dirty.append(np.concatenate([t, 10 * L + rng.uniform(0, 10, rng.poisson(2))]))
+        iv.append((10 * L, 10 * L + 10))
+    clean, dirty = [np.concatenate(clean)], [np.concatenate(dirty)]
+    assert pass_time_scales(clean, iv)[0] == pytest.approx(0.3, rel=0.1)
+    assert pass_time_scales(clean, iv, robust=True)[0] == pytest.approx(0.3, rel=0.1)
+    assert pass_time_scales(dirty, iv)[0] > 0.6
+    assert pass_time_scales(dirty, iv, robust=True)[0] == pytest.approx(0.3, rel=0.15)
