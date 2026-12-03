@@ -582,6 +582,7 @@ def threshold_free_comparison(
     n_boot: int = 100,
     seed: int = 0,
     robust: bool = False,
+    scale_correction: bool = False,
 ) -> dict:
     """Compare pairwise relations from spikes with the measured fields *across thresholds*.
 
@@ -599,6 +600,12 @@ def threshold_free_comparison(
     Threshold-free summaries: how well the map quantities rank the spike
     verdicts (AUC), and, for each spike threshold, the map threshold whose
     relations agree best with it (the correspondence between the two scales).
+
+    ``scale_correction``: bring the rate maps to the spike code's time scale
+    (``smooth_sigma``) before comparing, by raising each cell's normalised map
+    to the power ``1 / kappa_i`` with ``kappa_i`` from its within-pass spike
+    spread (W3, Proposition 12; :func:`neurocodes.threshold.pass_time_scales`).
+    Exact for Gaussian fields; cells without a spread estimate are left as they are.
     """
     from .binarize import binarize_rates, count_spikes, smoothed_rates
     from .pipeline import spatial_zone
@@ -607,7 +614,10 @@ def threshold_free_comparison(
         containment_sweep,
         fail_set,
         field_reference_at,
+        pass_time_scales,
         rate_map_values,
+        rescale_values,
+        scale_exponents,
         total_length,
         violation_margin,
     )
@@ -627,6 +637,11 @@ def threshold_free_comparison(
 
     # ---- map side
     V = rate_map_values(result.maps)
+    tau = np.full(n, np.nan)
+    if scale_correction:
+        tau = pass_time_scales(spikes, intervals)
+        kappa = np.where(np.isfinite(tau) & (tau > 0), scale_exponents(tau, p["smooth_sigma"]), 1.0)
+        V = rescale_values(V, 1.0 / kappa)
     band = bootstrap_band(counts[ok], pos[ok], p["bin_size"], result.maps.edges, seg[ok], n_boot=n_boot, seed=seed)
     pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
     theta_star = np.array([float(np.minimum(V[:, i], V[:, j]).max()) for i, j in pairs])
@@ -679,6 +694,7 @@ def threshold_free_comparison(
     finite = np.isfinite(onset)
     return dict(
         n_cells=n,
+        tau=tau.tolist(),
         eps=band.eps,
         thetas=thetas.tolist(),
         type1=dict(

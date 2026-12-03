@@ -2,6 +2,22 @@
 
 *December 2026. To reproduce: `python examples/ca1_theory_predictions.py` (calibrated "thinned" test, about an hour; add `--cache DIR` to keep a local copy of the tables, `--relation-test poisson` for the original test, about 6 minutes). The first pass below the update used the original per-bin Poisson test; its κ comparisons do not depend on the test, but its recall numbers do.*
 
+## Update, 3 December (evening): maps at the spike time scale (W3, PR #38)
+
+W3's Proposition 12 says how to bring a rate map to the time scale of the spike code. For each cell, take the spread τᵢ of its spike times within a pass, which is the time it takes to cross the field. Then raise the normalised map to the power 1/κᵢ, where κᵢ = 1 + (s/τᵢ)² and s = 0.2 s. `threshold_free_comparison(..., scale_correction=True)` does this before the comparison (`examples/ca1_threshold_free.py --scale-correction`).
+
+**On CA1 the correction is small and changes little.** Field crossings take τ = 0.57 / 0.87 / 1.27 s (quartiles, 165 cells), much longer than the 0.2 s smoothing, so the exponents 1/κ are 0.89 / 0.95 / 0.98. Pooled over the 8 runs:
+
+| | without | with correction |
+|---|---|---|
+| Disjointness (calibrated): AUC of θ* / Spearman θ* vs onset | 0.858 / 0.534 | 0.852 / **0.572** |
+| Disjointness (Poisson): AUC / Spearman | 0.840 / 0.422 | 0.833 / 0.379 |
+| Containment (W2): AUC of persistence / share holding at some map threshold | 0.838 / 0.79 | 0.832 / 0.80 |
+
+- The calibrated test's onsets track the corrected θ* slightly better (Spearman 0.53 → 0.57), but the Poisson onsets track it slightly worse, and the AUCs move by less than 0.01. None of this is a clear change.
+- So the gap between spike thresholds and map thresholds seen above (calibrated disjointness matches map thresholds of only 0.07–0.14) **does not come from time smoothing** on these data. W3's worked example (8 cm fields at 0.4 m/s, τ = 0.2 s) predicted a large shift. Real CA1 fields take four times longer to cross, so the shift is small. The remaining candidates are the mass weighting and the boundary layer (W3's open item), and the active-fraction rule of the spike code.
+- Caveat: τᵢ assumes one field crossing per pass. For two-field cells it is inflated, which makes the correction smaller still.
+
 ## Update, 3 December (later): certificates re-run with W4's round 6 (PR #32)
 
 PR #32 removed the link-size limit, returns oversized links as "undetermined", adds each certificate's noise floor, and prunes unsupported observed words by default (Proposition J). `examples/ca1_certify_convexity.py` now also runs whole direction-runs. On DANDI 000044 (8 whole runs, 51 two-field stars and 51 control stars) **no local obstruction is left, but only because nothing is left at all**. Pruning keeps only the empty word, in whole runs (424 observed words pruned in Achilles "in") and in every star (median 33–36 pruned). With per-bin dropout bounds of 0.43 / 0.75 / 0.93 (quartiles) and false-positive bounds of 0.02 / 0.05 / 0.10, the data cannot show that any atom is non-empty, not even a single cell's. So "no obstruction" here says nothing about convexity. It is the same obstacle as below, met one step earlier. A certificate on CA1 needs a code with small dropout *and* small false-positive rates, which 50 ms spike bins do not give (see the pass-level caveat below).
