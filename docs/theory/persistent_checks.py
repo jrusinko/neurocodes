@@ -342,4 +342,44 @@ report(
     + "; ".join(f"{'tied' if t else 'single'} peak, {m}: {c:.3f}" for (t, m), c in cov11.items()),
 )
 
+# --- Check 12: Proposition 8' (shared lap dropout, conditional dropout estimate) ----------
+# Lap gains (g_i, g_j) with any joint law; on a lap, cell k fires with probability g_k * sigma_k(x).
+viol12 = {"accept": 0, "reject": 0, "plain": 0}
+n12a = n12r = 0
+for joint in ([0.6, 0.05, 0.05, 0.3], [0.5, 0.2, 0.25, 0.05]):  # P(1,1), P(1,0), P(0,1), P(0,0) for (g_i, g_j)
+    p11, p10, p01, p00 = joint
+    d_cond = p10 / (p11 + p10)  # P(g_j = 0 | g_i = 1)
+    pj_up = p11 + p01
+    for c0 in (0.56, 0.64):
+        Vc = gaussians(Xc, [c0, 0.5], [0.05, 0.11])
+        for u in (0.04, 0.07, 0.1):
+            eta = 1 / (1 + math.exp(slope10 * u))
+            for th in np.linspace(0.08, 0.92, 43):
+                sig = 1 / (1 + np.exp(-slope10 * (Vc - th)))
+                R = Vc[:, 1] >= th + u
+                if not R.any():
+                    continue
+                pti = sig[:, 0].mean()  # P(i on | g_i = 1)
+                c = np.mean(sig[:, 0] * (1 - (1 - d_cond) * sig[:, 1])) / pti  # P(j off | i on)
+                d = np.mean(1 - (1 - d_cond) * sig[R, 1])  # conditional reference estimate
+                pj = pj_up * sig[:, 1].mean()
+                d_marg = np.mean(1 - pj_up * sig[R, 1])
+                D = (1 - d) * (1 - pj / (1 - d_marg))  # the software's denominator
+                kt = (c - d) / D
+                g = np.max(np.minimum(Vc[:, 0] - th, th - Vc[:, 1]))
+                if g < -u:
+                    n12a += 1
+                    viol12["accept"] += not (c - d <= eta * (1 + 1 / pti) + 1e-12)
+                M = np.mean((Vc[:, 0] >= th + u) & (Vc[:, 1] <= th - u))
+                lower = M * (1 - eta) * (1 - 2 * eta - d_cond) / pti - eta
+                if lower > r10 * D:
+                    n12r += 1
+                    viol12["reject"] += not (kt > r10)
+                viol12["plain"] += not (c >= d_cond - 1e-12)
+report(
+    "check12 Proposition 8'",
+    sum(viol12.values()) == 0 and n12a > 0 and n12r > 0,
+    f"acceptance bound at {n12a} cases, rejection bound at {n12r}; violations {viol12}",
+)
+
 print("ALL PASS" if ok_all else "SOME CHECKS FAILED")
