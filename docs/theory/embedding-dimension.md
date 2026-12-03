@@ -112,11 +112,13 @@ Full tables: `docs/results-embedding-dimension.md`. DANDI 000552, CA1 pyramidal 
 
 - **Calibrated confirmation** (`dimension_lower_bound(..., holdout=<matrix>)`: non-faces by W1's thinned exact test or circular shifts, faces by block KL confidence bounds, family-wise 5% per level): 1 in every session. The witnesses are there (a non-face pair with 0 co-active bins against 20 expected), but 12–24 min of held-out activity in 1–2 s episodes is not enough to certify them at a valid level after correction.
 
-So OP7's target is met in the Poisson-calibrated sense, with the linear track as a negative control, and not yet in the calibrated sense. Closing that gap needs more effective sample size: confirmation on the whole session with calibrated tests (no split), pooling across sessions, or episode-level face tests.
+- **Whole-session, cross-fitted evidence** (`session_evidence`): search on even blocks, test on odd ones and the reverse; a witness's p-value is the largest over its sets; non-faces by thinned exact or shift tests, faces by a circular block bootstrap of $\hat\nu$ (asymptotically valid, Künsch 1989); Bonferroni over the ~20 witnesses tested. e15-13f1 220119 gives p = 0.012 for dimension ≥ 2; pooled over the 5 open-field recordings with witnesses, min-p × 5 = 0.062 and Fisher 0.31; every track recording gives 1. With KL face bounds instead of the bootstrap every witness gets p = 1: certifying faces, not non-faces, is now the limit.
+
+So OP7's target is met in the Poisson-calibrated sense, with the linear track as a negative control, and in one recording with an asymptotically valid face test, but not yet with finite-sample tests throughout. Closing that gap needs a tighter finite-sample face test or more open-field recordings to pool.
 
 ## 8. What is not proved
 
-- Finite-sample error control with dependent bins: the calibrated confirmation (W1's thinned and shift tests) is valid but, on these data, too weak to confirm 2; the search step still uses Poisson tests.
+- Finite-sample error control with dependent bins: the calibrated confirmation (W1's thinned and shift tests with KL face bounds) is valid but, on these data, too weak to confirm 2; the whole-session evidence that does confirm 2 in one recording uses a block bootstrap for faces, valid only asymptotically; the search step still uses Poisson tests.
 - E5: whether $\Delta_r$ of planar convex sets can have $L=3$.
 - Place cells with several fields are not convex receptive fields; a cell with two fields can create a chordless cycle on a line, and without the single-field filter one track did give 2. The filter uses position; a spikes-only test for multi-field cells is open.
 - Upper bounds on dimension: none here. A bound of 2 with no confirmed witness of 3 is consistent with, not a proof of, a planar convex realization.

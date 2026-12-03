@@ -16,7 +16,12 @@ For each environment the script
 4. estimates the co-activity complex and reports the dimension lower bound from
    decided witnesses (empty simplices, chordless cycles, octahedra) for several
    thresholds ``r`` (:func:`neurocodes.dimension.dimension_lower_bound`),
-5. as a control, repeats step 4 on circularly shifted spikes.
+5. confirms witnesses on held-out blocks, with Poisson tests and with tests
+   valid for autocorrelated activity, and
+6. pools the recordings: in each one, witnesses of dimension 2 found on one
+   half are tested on the other half and vice versa (all bins are used), the
+   smallest p-value is Bonferroni-corrected, and the recordings' p-values are
+   combined by Fisher's method, separately for open fields and linear tracks.
 
 Theory: docs/theory/embedding-dimension.md.  The convex-field prediction is a
 bound of 2 in the open field and 1 on the track.
@@ -43,7 +48,7 @@ from neurocodes.calibrated import autocorrelation_times
 from neurocodes.compare import circular_shift
 from neurocodes.data.dandi import asset_url
 from neurocodes.data.nwb import load_session
-from neurocodes.dimension import dimension_lower_bound, split_code
+from neurocodes.dimension import dimension_lower_bound, fisher_combine, session_evidence, split_code
 from neurocodes.pipeline import DEFAULTS, select_place_cells, spike_code
 from neurocodes.place import place_fields, rate_maps
 
@@ -137,7 +142,13 @@ def analyse(spikes, t, pos, intervals, edges, n_shuffles, rng, single_field=None
     spacing = max(1, int(np.median(autocorrelation_times(A)))) if A.shape[1] else 1
     search, hold_m = split_code(A, gap=20, labels=labels, block=600, holdout_matrix=True)
     held_t = dimension_lower_bound(search, RATIOS, holdout=hold_m, holdout_alpha=0.05, holdout_spacing=spacing)
+    # pooled-evidence ingredient: cross-fitted p-value that some witness of 2 is real (r = 0.3)
+    ev = session_evidence(A, bound=2, max_ratio=0.3, spacing=spacing, labels=labels)
     row = dict(
+        evidence_p=ev.p_value,
+        evidence_n_tested=ev.n_tested,
+        evidence_best_p=ev.best_p,
+        evidence_best=ev.best.describe(labels) if ev.best else None,
         n_place_cells=n_selected,
         n_cells=len(cells),
         n_bins=int(has.sum()),
@@ -237,6 +248,8 @@ def run_session(path, cache, n_shuffles, rng):
             f"calibrated (spacing {r['spacing']})",
             [x["bound"] for x in r["calibrated_reports"]],
             r["calibrated_consensus"],
+            "evidence p",
+            f"{r['evidence_p']:.3g} ({r['evidence_n_tested']} tested)",
             "null",
             r.get("null_consensus"),
             flush=True,
@@ -257,8 +270,14 @@ def main():
     rows = []
     for p in SESSIONS:
         rows += run_session(p, args.cache, args.shuffles, rng)
+    pooled = {}
+    for kind in ("open field", "linear track"):
+        ps = [r["evidence_p"] for r in rows if r["kind"] == kind and r["evidence_n_tested"] > 0]
+        bonf = min(1.0, min(ps) * len(ps)) if ps else 1.0
+        pooled[kind] = dict(n_recordings=len(ps), fisher_p=fisher_combine(ps), bonferroni_min_p=bonf, p_values=ps)
+        print(f"pooled {kind}: Fisher p = {pooled[kind]['fisher_p']:.3g}, min-p x n = {bonf:.3g} over {len(ps)}")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(args.out).write_text(json.dumps(rows, indent=1, default=str))
+    Path(args.out).write_text(json.dumps(dict(rows=rows, pooled=pooled), indent=1, default=str))
 
 
 if __name__ == "__main__":

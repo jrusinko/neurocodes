@@ -157,3 +157,35 @@ def test_calibrated_holdout_confirms_cycle_and_rejects_independent_cells():
     C = rng.random((20000, 5)) < 0.2
     search, hold = split_code(C, 0.5, holdout_matrix=True)
     assert dimension_lower_bound(search, (0.3,), holdout=hold, holdout_alpha=0.05)[0].bound == 0
+
+
+def test_fisher_combine():
+    from neurocodes.dimension import fisher_combine
+
+    assert abs(fisher_combine([0.5]) - 0.5) < 1e-12
+    assert abs(fisher_combine([0.05, 0.05]) - 0.0175) < 1e-3
+    assert fisher_combine([1.0, 1.0, 1.0]) == pytest.approx(1.0)
+
+
+def test_session_evidence_cycle_vs_independent():
+    from neurocodes.dimension import session_evidence
+
+    ind = _ring_of_intervals()
+    rng = np.random.default_rng(7)
+    x = rng.integers(0, ind.shape[0], 40000)
+    s = ind[x] * 0.9 + (1 - ind[x]) * 0.01
+    B = rng.random(s.shape) < s
+    ev = session_evidence(B, bound=2, max_ratio=0.3, block=600, gap=10, spacing=1)
+    assert ev.n_tested >= 1 and ev.p_value < 0.01
+    C = rng.random((20000, 5)) < 0.2
+    assert session_evidence(C, bound=2, max_ratio=0.3, spacing=1).p_value == 1.0
+
+
+def test_bootstrap_face_test():
+    from neurocodes.dimension import _face_p_bootstrap
+
+    rng = np.random.default_rng(9)
+    a = rng.random(20000) < 0.2
+    B = np.column_stack([a, a | (rng.random(20000) < 0.05), rng.random(20000) < 0.2])
+    assert _face_p_bootstrap(B, F({0, 1}), 0.3, 20, n_boot=999) < 0.01  # strongly co-active
+    assert _face_p_bootstrap(B, F({0, 2}), 1.5, 20, n_boot=999) > 0.5  # independent: nu ~ 1 < 1.5

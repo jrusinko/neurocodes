@@ -1,2328 +1,2407 @@
-[
- {
-  "session": "sub-e13-26m1_ses-e13-26m1-211124",
-  "env": "openField_gergo",
-  "kind": "open field",
-  "direction": "",
-  "n_place_cells": 55,
-  "n_cells": 32,
-  "n_bins": 19304,
-  "minutes": 16.3,
-  "mean_active": 2.12,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 597,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 11202,
-    "n_undetermined": 8551,
-    "examples": [
-     "empty simplex on [61, 62, 68, 78]: dimension >= 3",
-     "empty simplex on [43, 62, 135]: dimension >= 2",
-     "empty simplex on [48, 61, 67]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 686,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 7247,
-    "n_undetermined": 5037,
-    "examples": [
-     "empty simplex on [40, 76, 151]: dimension >= 2",
-     "empty simplex on [67, 68, 94]: dimension >= 2",
-     "empty simplex on [43, 60, 151]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 469,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 5714,
-    "n_undetermined": 3781,
-    "examples": [
-     "empty simplex on [67, 68, 94]: dimension >= 2",
-     "empty simplex on [67, 78, 87]: dimension >= 2",
-     "empty simplex on [48, 50, 94]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 236,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 3751,
-    "n_undetermined": 2322,
-    "examples": [
-     "empty simplex on [21, 67, 88]: dimension >= 2",
-     "empty simplex on [60, 62, 101]: dimension >= 2",
-     "empty simplex on [60, 78, 111]: dimension >= 2"
-    ]
-   }
-  ],
-  "bound_consensus": 2,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 3,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 8924,
-    "n_undetermined": 6891,
-    "examples": [
-     "chordless cycle on [60, 111, 67, 68]: dimension >= 2",
-     "chordless cycle on [60, 78, 135, 77]: dimension >= 2",
-     "chordless cycle on [50, 109, 76, 78]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 7117,
-    "n_undetermined": 5399,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 5294,
-    "n_undetermined": 3837,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 3918,
-    "n_undetermined": 2748,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 1,
-  "spacing": 34,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 8924,
-    "n_undetermined": 6891,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 7117,
-    "n_undetermined": 5399,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 5294,
-    "n_undetermined": 3837,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 3918,
-    "n_undetermined": 2748,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
- },
- {
-  "session": "sub-e15-13f1_ses-e15-13f1-220117",
-  "env": "openField_coolbox",
-  "kind": "open field",
-  "direction": "",
-  "n_place_cells": 42,
-  "n_cells": 13,
-  "n_bins": 23491,
-  "minutes": 19.9,
-  "mean_active": 0.41,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 395,
-    "n_undetermined": 303,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 280,
-    "n_undetermined": 198,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 244,
-    "n_undetermined": 162,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 219,
-    "n_undetermined": 145,
-    "examples": []
-   }
-  ],
-  "bound_consensus": 1,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 354,
-    "n_undetermined": 291,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 322,
-    "n_undetermined": 260,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 311,
-    "n_undetermined": 250,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 311,
-    "n_undetermined": 254,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 1,
-  "spacing": 39,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 354,
-    "n_undetermined": 291,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 322,
-    "n_undetermined": 260,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 311,
-    "n_undetermined": 250,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 311,
-    "n_undetermined": 254,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
- },
- {
-  "session": "sub-e15-13f1_ses-e15-13f1-220118",
-  "env": "linear_manu",
-  "kind": "linear track",
-  "direction": "+",
-  "n_place_cells": 133,
-  "n_cells": 82,
-  "n_bins": 3786,
-  "minutes": 3.2,
-  "mean_active": 8.12,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 281596,
-    "n_undetermined": 219631,
-    "examples": [
-     "empty simplex on [22, 25, 97]: dimension >= 2",
-     "empty simplex on [217, 245, 276]: dimension >= 2",
-     "empty simplex on [93, 102, 307]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 197555,
-    "n_undetermined": 147992,
-    "examples": [
-     "empty simplex on [25, 48, 152]: dimension >= 2",
-     "empty simplex on [50, 115, 228]: dimension >= 2",
-     "empty simplex on [229, 249, 276]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 147445,
-    "n_undetermined": 107093,
-    "examples": [
-     "empty simplex on [50, 115, 228]: dimension >= 2",
-     "empty simplex on [60, 229, 249]: dimension >= 2",
-     "empty simplex on [134, 228, 304]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 110143,
-    "n_undetermined": 79935,
-    "examples": [
-     "empty simplex on [39, 256, 305]: dimension >= 2",
-     "empty simplex on [74, 115, 133]: dimension >= 2",
-     "empty simplex on [39, 121, 170]: dimension >= 2"
-    ]
-   }
-  ],
-  "bound_consensus": 2,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 330093,
-    "n_undetermined": 288308,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 278256,
-    "n_undetermined": 242795,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 244221,
-    "n_undetermined": 213668,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 226569,
-    "n_undetermined": 201930,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 1,
-  "spacing": 15,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 330093,
-    "n_undetermined": 288308,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 278256,
-    "n_undetermined": 242795,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 244221,
-    "n_undetermined": 213668,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 226569,
-    "n_undetermined": 201930,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
- },
- {
-  "session": "sub-e15-13f1_ses-e15-13f1-220118",
-  "env": "linear_manu",
-  "kind": "linear track",
-  "direction": "-",
-  "n_place_cells": 125,
-  "n_cells": 84,
-  "n_bins": 4078,
-  "minutes": 3.4,
-  "mean_active": 8.4,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 210795,
-    "n_undetermined": 148078,
-    "examples": [
-     "empty simplex on [7, 115, 207, 228]: dimension >= 3",
-     "empty simplex on [45, 288, 297]: dimension >= 2",
-     "empty simplex on [45, 141, 270]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1001,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 149568,
-    "n_undetermined": 98986,
-    "examples": [
-     "empty simplex on [7, 115, 207, 228]: dimension >= 3",
-     "empty simplex on [7, 36, 115]: dimension >= 2",
-     "empty simplex on [45, 141, 270]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 110132,
-    "n_undetermined": 68704,
-    "examples": [
-     "empty simplex on [45, 141, 270]: dimension >= 2",
-     "empty simplex on [48, 134, 228]: dimension >= 2",
-     "empty simplex on [34, 77, 282]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 76902,
-    "n_undetermined": 46523,
-    "examples": [
-     "empty simplex on [39, 91, 207]: dimension >= 2",
-     "empty simplex on [66, 114, 229]: dimension >= 2",
-     "empty simplex on [41, 229, 295]: dimension >= 2"
-    ]
-   }
-  ],
-  "bound_consensus": 3,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 247282,
-    "n_undetermined": 198847,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 205703,
-    "n_undetermined": 164691,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 175602,
-    "n_undetermined": 140763,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 149635,
-    "n_undetermined": 122578,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 1,
-  "spacing": 15,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 247282,
-    "n_undetermined": 198847,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 205703,
-    "n_undetermined": 164691,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 175602,
-    "n_undetermined": 140763,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 149635,
-    "n_undetermined": 122578,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
- },
- {
-  "session": "sub-e15-13f1_ses-e15-13f1-220118",
-  "env": "openField_thomas",
-  "kind": "open field",
-  "direction": "",
-  "n_place_cells": 170,
-  "n_cells": 109,
-  "n_bins": 27964,
-  "minutes": 23.6,
-  "mean_active": 8.19,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 18,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 932735,
-    "n_undetermined": 657875,
-    "examples": [
-     "empty simplex on [25, 63, 172, 270]: dimension >= 3",
-     "empty simplex on [77, 90, 218, 273]: dimension >= 3",
-     "empty simplex on [17, 37, 186, 237]: dimension >= 3"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 62,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 559930,
-    "n_undetermined": 348592,
-    "examples": [
-     "empty simplex on [25, 63, 172, 270]: dimension >= 3",
-     "empty simplex on [37, 99, 270, 295]: dimension >= 3",
-     "empty simplex on [17, 74, 220, 302]: dimension >= 3"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1001,
-    "n_octahedra": 40,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 366026,
-    "n_undetermined": 200666,
-    "examples": [
-     "empty simplex on [37, 78, 132, 157]: dimension >= 3",
-     "empty simplex on [73, 97, 241, 278]: dimension >= 3",
-     "empty simplex on [17, 59, 214, 270]: dimension >= 3"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 22,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 187025,
-    "n_undetermined": 79995,
-    "examples": [
-     "empty simplex on [37, 78, 157, 221]: dimension >= 3",
-     "empty simplex on [17, 37, 221, 310]: dimension >= 3",
-     "empty simplex on [36, 74, 78, 95]: dimension >= 3"
-    ]
-   }
-  ],
-  "bound_consensus": 3,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 2,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 897155,
-    "n_undetermined": 696190,
-    "examples": [
-     "empty simplex on [29, 59, 216, 301]: dimension >= 3",
-     "chordless cycle on [0, 301, 250, 81]: dimension >= 2",
-     "chordless cycle on [0, 301, 48, 81]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 2,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 559805,
-    "n_undetermined": 400169,
-    "examples": [
-     "chordless cycle on [0, 301, 250, 309, 38, 122]: dimension >= 2",
-     "chordless cycle on [0, 301, 250, 309, 302, 122]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 384280,
-    "n_undetermined": 254218,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 214488,
-    "n_undetermined": 125485,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 2,
-  "spacing": 38,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 897155,
-    "n_undetermined": 696190,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 559805,
-    "n_undetermined": 400169,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 384280,
-    "n_undetermined": 254218,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 214488,
-    "n_undetermined": 125485,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
- },
- {
-  "session": "sub-e15-13f1_ses-e15-13f1-220119",
-  "env": "openField_gergo",
-  "kind": "open field",
-  "direction": "",
-  "n_place_cells": 131,
-  "n_cells": 86,
-  "n_bins": 19543,
-  "minutes": 16.4,
-  "mean_active": 7.98,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1002,
-    "n_octahedra": 10,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 338939,
-    "n_undetermined": 195903,
-    "examples": [
-     "empty simplex on [29, 207, 236, 261]: dimension >= 3",
-     "empty simplex on [21, 29, 47, 88]: dimension >= 3",
-     "empty simplex on [51, 86, 217, 279]: dimension >= 3"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1004,
-    "n_octahedra": 11,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 215162,
-    "n_undetermined": 107546,
-    "examples": [
-     "empty simplex on [12, 100, 142, 255]: dimension >= 3",
-     "empty simplex on [107, 133, 142, 261]: dimension >= 3",
-     "empty simplex on [88, 125, 272, 274]: dimension >= 3"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1003,
-    "n_octahedra": 1,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 150111,
-    "n_undetermined": 65014,
-    "examples": [
-     "empty simplex on [47, 105, 236, 255]: dimension >= 3",
-     "empty simplex on [28, 29, 50, 105]: dimension >= 3",
-     "empty simplex on [12, 100, 105, 255]: dimension >= 3"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 3,
-    "helly": 3,
-    "n_chordless_cycles": 1000,
-    "n_octahedra": 5,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 83648,
-    "n_undetermined": 27593,
-    "examples": [
-     "empty simplex on [47, 105, 236, 255]: dimension >= 3",
-     "empty simplex on [12, 47, 236, 279]: dimension >= 3",
-     "empty simplex on [47, 54, 150, 236]: dimension >= 3"
-    ]
-   }
-  ],
-  "bound_consensus": 3,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 6,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 318589,
-    "n_undetermined": 208945,
-    "examples": [
-     "chordless cycle on [12, 174, 59, 54]: dimension >= 2",
-     "chordless cycle on [12, 174, 59, 162]: dimension >= 2",
-     "chordless cycle on [21, 243, 106, 50]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 2,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 206360,
-    "n_undetermined": 121343,
-    "examples": [
-     "chordless cycle on [12, 209, 59, 54]: dimension >= 2",
-     "chordless cycle on [12, 236, 275, 174]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 12,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 140487,
-    "n_undetermined": 72998,
-    "examples": [
-     "chordless cycle on [12, 264, 133, 101]: dimension >= 2",
-     "chordless cycle on [12, 264, 133, 105]: dimension >= 2",
-     "chordless cycle on [12, 264, 143, 261]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 16,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 86934,
-    "n_undetermined": 40037,
-    "examples": [
-     "chordless cycle on [12, 255, 133, 272, 174]: dimension >= 2",
-     "chordless cycle on [12, 255, 133, 272, 243]: dimension >= 2",
-     "chordless cycle on [12, 243, 272, 133, 142]: dimension >= 2"
-    ]
-   }
-  ],
-  "holdout_consensus": 2,
-  "spacing": 27,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 318589,
-    "n_undetermined": 208945,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 206360,
-    "n_undetermined": 121343,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 140487,
-    "n_undetermined": 72998,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 86934,
-    "n_undetermined": 40037,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
- },
- {
-  "session": "sub-e16-3m2_ses-e16-3m2-211210",
-  "env": "openField_coolbox",
-  "kind": "open field",
-  "direction": "",
-  "n_place_cells": 16,
-  "n_cells": 1,
-  "n_bins": 23219,
-  "minutes": 19.7,
-  "mean_active": 0.02,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   }
-  ],
-  "bound_consensus": 0,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 0,
-  "spacing": 13,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 0
- },
- {
-  "session": "sub-e16-3m2_ses-e16-3m2-211211",
-  "env": "linear_manu",
-  "kind": "linear track",
-  "direction": "+",
-  "n_place_cells": 8,
-  "n_cells": 2,
-  "n_bins": 2983,
-  "minutes": 2.5,
-  "mean_active": 0.07,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 3,
-    "n_undetermined": 1,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 3,
-    "n_undetermined": 1,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 3,
-    "n_undetermined": 1,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 3,
-    "n_undetermined": 1,
-    "examples": []
-   }
-  ],
-  "bound_consensus": 0,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 0,
-  "spacing": 19,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1,
-    "n_undetermined": 0,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 0
- },
- {
-  "session": "sub-e16-3m2_ses-e16-3m2-211211",
-  "env": "linear_manu",
-  "kind": "linear track",
-  "direction": "-",
-  "n_place_cells": 10,
-  "n_cells": 4,
-  "n_bins": 2900,
-  "minutes": 2.4,
-  "mean_active": 0.17,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 6,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 8,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 8,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 8,
-    "examples": []
-   }
-  ],
-  "bound_consensus": 0,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 8,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 10,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 10,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 10,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 0,
-  "spacing": 17,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 8,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 10,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 10,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 0,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15,
-    "n_undetermined": 10,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 0
- },
- {
-  "session": "sub-e16-3m2_ses-e16-3m2-211211",
-  "env": "openField_thomas",
-  "kind": "open field",
-  "direction": "",
-  "n_place_cells": 74,
-  "n_cells": 37,
-  "n_bins": 14536,
-  "minutes": 12.3,
-  "mean_active": 2.23,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 568,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 15559,
-    "n_undetermined": 12518,
-    "examples": [
-     "empty simplex on [45, 89, 158]: dimension >= 2",
-     "empty simplex on [98, 101, 109]: dimension >= 2",
-     "empty simplex on [62, 80, 89]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 462,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 11567,
-    "n_undetermined": 8985,
-    "examples": [
-     "empty simplex on [62, 80, 89]: dimension >= 2",
-     "empty simplex on [62, 135, 158]: dimension >= 2",
-     "empty simplex on [69, 81, 149]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 516,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 9392,
-    "n_undetermined": 7160,
-    "examples": [
-     "empty simplex on [62, 80, 89]: dimension >= 2",
-     "empty simplex on [62, 135, 158]: dimension >= 2",
-     "empty simplex on [69, 81, 149]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 235,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 6063,
-    "n_undetermined": 4419,
-    "examples": [
-     "empty simplex on [69, 98, 106]: dimension >= 2",
-     "empty simplex on [69, 72, 98]: dimension >= 2",
-     "empty simplex on [35, 138, 158]: dimension >= 2"
-    ]
-   }
-  ],
-  "bound_consensus": 2,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 3,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 14239,
-    "n_undetermined": 12202,
-    "examples": [
-     "chordless cycle on [4, 146, 158, 101]: dimension >= 2",
-     "chordless cycle on [101, 158, 146, 143]: dimension >= 2",
-     "chordless cycle on [102, 135, 158, 146, 143]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 1,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 11080,
-    "n_undetermined": 9332,
-    "examples": [
-     "chordless cycle on [4, 146, 158, 101]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 2,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 8917,
-    "n_undetermined": 7343,
-    "examples": [
-     "chordless cycle on [80, 100, 139, 98]: dimension >= 2",
-     "chordless cycle on [4, 146, 158, 101]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 1,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 7008,
-    "n_undetermined": 5688,
-    "examples": [
-     "chordless cycle on [80, 100, 139, 98]: dimension >= 2"
-    ]
-   }
-  ],
-  "holdout_consensus": 2,
-  "spacing": 40,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 14239,
-    "n_undetermined": 12202,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 11080,
-    "n_undetermined": 9332,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 8917,
-    "n_undetermined": 7343,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 7008,
-    "n_undetermined": 5688,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
- },
- {
-  "session": "sub-e16-3m2_ses-e16-3m2-211212",
-  "env": "linear_thomas",
-  "kind": "linear track",
-  "direction": "+",
-  "n_place_cells": 54,
-  "n_cells": 29,
-  "n_bins": 2415,
-  "minutes": 2.0,
-  "mean_active": 2.86,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 62,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 9736,
-    "n_undetermined": 6310,
-    "examples": [
-     "empty simplex on [39, 45, 70]: dimension >= 2",
-     "empty simplex on [25, 70, 117]: dimension >= 2",
-     "empty simplex on [45, 70, 138]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 34,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 8089,
-    "n_undetermined": 5021,
-    "examples": [
-     "empty simplex on [25, 70, 117]: dimension >= 2",
-     "empty simplex on [45, 70, 138]: dimension >= 2",
-     "empty simplex on [25, 62, 132]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 28,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 6439,
-    "n_undetermined": 3839,
-    "examples": [
-     "chordless cycle on [3, 152, 132, 131]: dimension >= 2",
-     "chordless cycle on [3, 152, 39, 68]: dimension >= 2",
-     "chordless cycle on [3, 131, 132, 124]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 2,
-    "helly": 0,
-    "n_chordless_cycles": 5,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 4682,
-    "n_undetermined": 2589,
-    "examples": [
-     "chordless cycle on [12, 152, 53, 68, 44]: dimension >= 2",
-     "chordless cycle on [12, 152, 45, 44]: dimension >= 2",
-     "chordless cycle on [12, 120, 68, 44]: dimension >= 2"
-    ]
-   }
-  ],
-  "bound_consensus": 2,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 12139,
-    "n_undetermined": 9943,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 11276,
-    "n_undetermined": 9235,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 10664,
-    "n_undetermined": 8851,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 10095,
-    "n_undetermined": 8555,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 1,
-  "spacing": 16,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 12139,
-    "n_undetermined": 9943,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 11276,
-    "n_undetermined": 9235,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 10664,
-    "n_undetermined": 8851,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 10095,
-    "n_undetermined": 8555,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
- },
- {
-  "session": "sub-e16-3m2_ses-e16-3m2-211212",
-  "env": "linear_thomas",
-  "kind": "linear track",
-  "direction": "-",
-  "n_place_cells": 42,
-  "n_cells": 23,
-  "n_bins": 2293,
-  "minutes": 1.9,
-  "mean_active": 2.49,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 17,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 4132,
-    "n_undetermined": 3322,
-    "examples": [
-     "empty simplex on [56, 63, 144]: dimension >= 2",
-     "empty simplex on [70, 141, 144]: dimension >= 2",
-     "empty simplex on [56, 63, 70]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 30,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 3427,
-    "n_undetermined": 2754,
-    "examples": [
-     "empty simplex on [39, 130, 144]: dimension >= 2",
-     "chordless cycle on [39, 155, 70, 56]: dimension >= 2",
-     "chordless cycle on [39, 155, 70, 67]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 43,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 2806,
-    "n_undetermined": 2219,
-    "examples": [
-     "empty simplex on [39, 130, 144]: dimension >= 2",
-     "chordless cycle on [39, 155, 70, 56]: dimension >= 2",
-     "chordless cycle on [39, 155, 70, 67]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 17,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 2417,
-    "n_undetermined": 1930,
-    "examples": [
-     "empty simplex on [39, 130, 144]: dimension >= 2",
-     "chordless cycle on [39, 155, 45, 56]: dimension >= 2",
-     "chordless cycle on [39, 155, 45, 63]: dimension >= 2"
-    ]
-   }
-  ],
-  "bound_consensus": 2,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 5539,
-    "n_undetermined": 5168,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 5124,
-    "n_undetermined": 4796,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 4661,
-    "n_undetermined": 4360,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 4501,
-    "n_undetermined": 4253,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 1,
-  "spacing": 17,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 5539,
-    "n_undetermined": 5168,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 5124,
-    "n_undetermined": 4796,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 4661,
-    "n_undetermined": 4360,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 4501,
-    "n_undetermined": 4253,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
- },
- {
-  "session": "sub-e16-3m2_ses-e16-3m2-211212",
-  "env": "openField_gergo",
-  "kind": "open field",
-  "direction": "",
-  "n_place_cells": 55,
-  "n_cells": 20,
-  "n_bins": 13128,
-  "minutes": 11.1,
-  "mean_active": 1.5,
-  "reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 9,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1674,
-    "n_undetermined": 1121,
-    "examples": [
-     "empty simplex on [39, 67, 127]: dimension >= 2",
-     "empty simplex on [38, 68, 124]: dimension >= 2",
-     "empty simplex on [39, 77, 125]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 29,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 988,
-    "n_undetermined": 549,
-    "examples": [
-     "empty simplex on [38, 68, 124]: dimension >= 2",
-     "empty simplex on [57, 125, 154]: dimension >= 2",
-     "empty simplex on [67, 126, 135]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 37,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 766,
-    "n_undetermined": 373,
-    "examples": [
-     "empty simplex on [72, 125, 126]: dimension >= 2",
-     "empty simplex on [91, 97, 154]: dimension >= 2",
-     "empty simplex on [57, 91, 126]: dimension >= 2"
-    ]
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 2,
-    "helly": 2,
-    "n_chordless_cycles": 21,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 499,
-    "n_undetermined": 213,
-    "examples": [
-     "empty simplex on [91, 97, 154]: dimension >= 2",
-     "chordless cycle on [39, 156, 65, 77]: dimension >= 2",
-     "chordless cycle on [39, 147, 125, 97]: dimension >= 2"
-    ]
-   }
-  ],
-  "bound_consensus": 2,
-  "holdout_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1222,
-    "n_undetermined": 808,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 893,
-    "n_undetermined": 540,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 696,
-    "n_undetermined": 396,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 447,
-    "n_undetermined": 226,
-    "examples": []
-   }
-  ],
-  "holdout_consensus": 1,
-  "spacing": 29,
-  "calibrated_reports": [
-   {
-    "max_ratio": 0.1,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 1222,
-    "n_undetermined": 808,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.2,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 893,
-    "n_undetermined": 540,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.3,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 696,
-    "n_undetermined": 396,
-    "examples": []
-   },
-   {
-    "max_ratio": 0.5,
-    "bound": 1,
-    "helly": 0,
-    "n_chordless_cycles": 0,
-    "n_octahedra": 0,
-    "leray": -1,
-    "leray_if_undetermined_dropped": -1,
-    "n_faces": 447,
-    "n_undetermined": 226,
-    "examples": []
-   }
-  ],
-  "calibrated_consensus": 1
+{
+ "rows": [
+  {
+   "session": "sub-e13-26m1_ses-e13-26m1-211124",
+   "env": "openField_gergo",
+   "kind": "open field",
+   "direction": "",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 20,
+   "evidence_best_p": 0.0961,
+   "evidence_best": "chordless cycle on [62, 78, 67, 74]: dimension >= 2",
+   "n_place_cells": 55,
+   "n_cells": 32,
+   "n_bins": 19304,
+   "minutes": 16.3,
+   "mean_active": 2.12,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 597,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 11202,
+     "n_undetermined": 8551,
+     "examples": [
+      "empty simplex on [61, 62, 68, 78]: dimension >= 3",
+      "empty simplex on [43, 62, 135]: dimension >= 2",
+      "empty simplex on [48, 61, 67]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 686,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 7247,
+     "n_undetermined": 5037,
+     "examples": [
+      "empty simplex on [40, 76, 151]: dimension >= 2",
+      "empty simplex on [67, 68, 94]: dimension >= 2",
+      "empty simplex on [43, 60, 151]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 469,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 5714,
+     "n_undetermined": 3781,
+     "examples": [
+      "empty simplex on [67, 68, 94]: dimension >= 2",
+      "empty simplex on [67, 78, 87]: dimension >= 2",
+      "empty simplex on [48, 50, 94]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 236,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 3751,
+     "n_undetermined": 2322,
+     "examples": [
+      "empty simplex on [21, 67, 88]: dimension >= 2",
+      "empty simplex on [60, 62, 101]: dimension >= 2",
+      "empty simplex on [60, 78, 111]: dimension >= 2"
+     ]
+    }
+   ],
+   "bound_consensus": 2,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 3,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 8924,
+     "n_undetermined": 6891,
+     "examples": [
+      "chordless cycle on [60, 111, 67, 68]: dimension >= 2",
+      "chordless cycle on [60, 78, 135, 77]: dimension >= 2",
+      "chordless cycle on [50, 109, 76, 78]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 7117,
+     "n_undetermined": 5399,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 5294,
+     "n_undetermined": 3837,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 3918,
+     "n_undetermined": 2748,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 1,
+   "spacing": 34,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 8924,
+     "n_undetermined": 6891,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 7117,
+     "n_undetermined": 5399,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 5294,
+     "n_undetermined": 3837,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 3918,
+     "n_undetermined": 2748,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  },
+  {
+   "session": "sub-e15-13f1_ses-e15-13f1-220117",
+   "env": "openField_coolbox",
+   "kind": "open field",
+   "direction": "",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 0,
+   "evidence_best_p": 1.0,
+   "evidence_best": null,
+   "n_place_cells": 42,
+   "n_cells": 13,
+   "n_bins": 23491,
+   "minutes": 19.9,
+   "mean_active": 0.41,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 395,
+     "n_undetermined": 303,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 280,
+     "n_undetermined": 198,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 244,
+     "n_undetermined": 162,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 219,
+     "n_undetermined": 145,
+     "examples": []
+    }
+   ],
+   "bound_consensus": 1,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 354,
+     "n_undetermined": 291,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 322,
+     "n_undetermined": 260,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 311,
+     "n_undetermined": 250,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 311,
+     "n_undetermined": 254,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 1,
+   "spacing": 39,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 354,
+     "n_undetermined": 291,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 322,
+     "n_undetermined": 260,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 311,
+     "n_undetermined": 250,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 311,
+     "n_undetermined": 254,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  },
+  {
+   "session": "sub-e15-13f1_ses-e15-13f1-220118",
+   "env": "linear_manu",
+   "kind": "linear track",
+   "direction": "+",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 20,
+   "evidence_best_p": 0.2966,
+   "evidence_best": "chordless cycle on [27, 308, 39, 276]: dimension >= 2",
+   "n_place_cells": 133,
+   "n_cells": 82,
+   "n_bins": 3786,
+   "minutes": 3.2,
+   "mean_active": 8.12,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 281596,
+     "n_undetermined": 219631,
+     "examples": [
+      "empty simplex on [22, 25, 97]: dimension >= 2",
+      "empty simplex on [217, 245, 276]: dimension >= 2",
+      "empty simplex on [93, 102, 307]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 197555,
+     "n_undetermined": 147992,
+     "examples": [
+      "empty simplex on [25, 48, 152]: dimension >= 2",
+      "empty simplex on [50, 115, 228]: dimension >= 2",
+      "empty simplex on [229, 249, 276]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 147445,
+     "n_undetermined": 107093,
+     "examples": [
+      "empty simplex on [50, 115, 228]: dimension >= 2",
+      "empty simplex on [60, 229, 249]: dimension >= 2",
+      "empty simplex on [134, 228, 304]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 110143,
+     "n_undetermined": 79935,
+     "examples": [
+      "empty simplex on [39, 256, 305]: dimension >= 2",
+      "empty simplex on [74, 115, 133]: dimension >= 2",
+      "empty simplex on [39, 121, 170]: dimension >= 2"
+     ]
+    }
+   ],
+   "bound_consensus": 2,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 330093,
+     "n_undetermined": 288308,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 278256,
+     "n_undetermined": 242795,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 244221,
+     "n_undetermined": 213668,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 226569,
+     "n_undetermined": 201930,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 1,
+   "spacing": 15,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 330093,
+     "n_undetermined": 288308,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 278256,
+     "n_undetermined": 242795,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 244221,
+     "n_undetermined": 213668,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 226569,
+     "n_undetermined": 201930,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  },
+  {
+   "session": "sub-e15-13f1_ses-e15-13f1-220118",
+   "env": "linear_manu",
+   "kind": "linear track",
+   "direction": "-",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 20,
+   "evidence_best_p": 0.5655172413793104,
+   "evidence_best": "chordless cycle on [36, 219, 241, 81]: dimension >= 2",
+   "n_place_cells": 125,
+   "n_cells": 84,
+   "n_bins": 4078,
+   "minutes": 3.4,
+   "mean_active": 8.4,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 210795,
+     "n_undetermined": 148078,
+     "examples": [
+      "empty simplex on [7, 115, 207, 228]: dimension >= 3",
+      "empty simplex on [45, 288, 297]: dimension >= 2",
+      "empty simplex on [45, 141, 270]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1001,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 149568,
+     "n_undetermined": 98986,
+     "examples": [
+      "empty simplex on [7, 115, 207, 228]: dimension >= 3",
+      "empty simplex on [7, 36, 115]: dimension >= 2",
+      "empty simplex on [45, 141, 270]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 110132,
+     "n_undetermined": 68704,
+     "examples": [
+      "empty simplex on [45, 141, 270]: dimension >= 2",
+      "empty simplex on [48, 134, 228]: dimension >= 2",
+      "empty simplex on [34, 77, 282]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 76902,
+     "n_undetermined": 46523,
+     "examples": [
+      "empty simplex on [39, 91, 207]: dimension >= 2",
+      "empty simplex on [66, 114, 229]: dimension >= 2",
+      "empty simplex on [41, 229, 295]: dimension >= 2"
+     ]
+    }
+   ],
+   "bound_consensus": 3,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 247282,
+     "n_undetermined": 198847,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 205703,
+     "n_undetermined": 164691,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 175602,
+     "n_undetermined": 140763,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 149635,
+     "n_undetermined": 122578,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 1,
+   "spacing": 15,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 247282,
+     "n_undetermined": 198847,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 205703,
+     "n_undetermined": 164691,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 175602,
+     "n_undetermined": 140763,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 149635,
+     "n_undetermined": 122578,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  },
+  {
+   "session": "sub-e15-13f1_ses-e15-13f1-220118",
+   "env": "openField_thomas",
+   "kind": "open field",
+   "direction": "",
+   "evidence_p": 0.24,
+   "evidence_n_tested": 20,
+   "evidence_best_p": 0.012,
+   "evidence_best": "chordless cycle on [0, 301, 296, 309, 302, 122]: dimension >= 2",
+   "n_place_cells": 170,
+   "n_cells": 109,
+   "n_bins": 27964,
+   "minutes": 23.6,
+   "mean_active": 8.19,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 18,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 932735,
+     "n_undetermined": 657875,
+     "examples": [
+      "empty simplex on [25, 63, 172, 270]: dimension >= 3",
+      "empty simplex on [77, 90, 218, 273]: dimension >= 3",
+      "empty simplex on [17, 37, 186, 237]: dimension >= 3"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 62,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 559930,
+     "n_undetermined": 348592,
+     "examples": [
+      "empty simplex on [25, 63, 172, 270]: dimension >= 3",
+      "empty simplex on [37, 99, 270, 295]: dimension >= 3",
+      "empty simplex on [17, 74, 220, 302]: dimension >= 3"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1001,
+     "n_octahedra": 40,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 366026,
+     "n_undetermined": 200666,
+     "examples": [
+      "empty simplex on [37, 78, 132, 157]: dimension >= 3",
+      "empty simplex on [73, 97, 241, 278]: dimension >= 3",
+      "empty simplex on [17, 59, 214, 270]: dimension >= 3"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 22,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 187025,
+     "n_undetermined": 79995,
+     "examples": [
+      "empty simplex on [37, 78, 157, 221]: dimension >= 3",
+      "empty simplex on [17, 37, 221, 310]: dimension >= 3",
+      "empty simplex on [36, 74, 78, 95]: dimension >= 3"
+     ]
+    }
+   ],
+   "bound_consensus": 3,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 2,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 897155,
+     "n_undetermined": 696190,
+     "examples": [
+      "empty simplex on [29, 59, 216, 301]: dimension >= 3",
+      "chordless cycle on [0, 301, 250, 81]: dimension >= 2",
+      "chordless cycle on [0, 301, 48, 81]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 2,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 559805,
+     "n_undetermined": 400169,
+     "examples": [
+      "chordless cycle on [0, 301, 250, 309, 38, 122]: dimension >= 2",
+      "chordless cycle on [0, 301, 250, 309, 302, 122]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 384280,
+     "n_undetermined": 254218,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 214488,
+     "n_undetermined": 125485,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 2,
+   "spacing": 38,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 897155,
+     "n_undetermined": 696190,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 559805,
+     "n_undetermined": 400169,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 384280,
+     "n_undetermined": 254218,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 214488,
+     "n_undetermined": 125485,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  },
+  {
+   "session": "sub-e15-13f1_ses-e15-13f1-220119",
+   "env": "openField_gergo",
+   "kind": "open field",
+   "direction": "",
+   "evidence_p": 0.012496094970321774,
+   "evidence_n_tested": 20,
+   "evidence_best_p": 0.0006248047485160887,
+   "evidence_best": "chordless cycle on [12, 211, 274, 133, 142]: dimension >= 2",
+   "n_place_cells": 131,
+   "n_cells": 86,
+   "n_bins": 19543,
+   "minutes": 16.4,
+   "mean_active": 7.98,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1002,
+     "n_octahedra": 10,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 338939,
+     "n_undetermined": 195903,
+     "examples": [
+      "empty simplex on [29, 207, 236, 261]: dimension >= 3",
+      "empty simplex on [21, 29, 47, 88]: dimension >= 3",
+      "empty simplex on [51, 86, 217, 279]: dimension >= 3"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1004,
+     "n_octahedra": 11,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 215162,
+     "n_undetermined": 107546,
+     "examples": [
+      "empty simplex on [12, 100, 142, 255]: dimension >= 3",
+      "empty simplex on [107, 133, 142, 261]: dimension >= 3",
+      "empty simplex on [88, 125, 272, 274]: dimension >= 3"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1003,
+     "n_octahedra": 1,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 150111,
+     "n_undetermined": 65014,
+     "examples": [
+      "empty simplex on [47, 105, 236, 255]: dimension >= 3",
+      "empty simplex on [28, 29, 50, 105]: dimension >= 3",
+      "empty simplex on [12, 100, 105, 255]: dimension >= 3"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 3,
+     "helly": 3,
+     "n_chordless_cycles": 1000,
+     "n_octahedra": 5,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 83648,
+     "n_undetermined": 27593,
+     "examples": [
+      "empty simplex on [47, 105, 236, 255]: dimension >= 3",
+      "empty simplex on [12, 47, 236, 279]: dimension >= 3",
+      "empty simplex on [47, 54, 150, 236]: dimension >= 3"
+     ]
+    }
+   ],
+   "bound_consensus": 3,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 6,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 318589,
+     "n_undetermined": 208945,
+     "examples": [
+      "chordless cycle on [12, 174, 59, 54]: dimension >= 2",
+      "chordless cycle on [12, 174, 59, 162]: dimension >= 2",
+      "chordless cycle on [21, 243, 106, 50]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 2,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 206360,
+     "n_undetermined": 121343,
+     "examples": [
+      "chordless cycle on [12, 209, 59, 54]: dimension >= 2",
+      "chordless cycle on [12, 236, 275, 174]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 12,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 140487,
+     "n_undetermined": 72998,
+     "examples": [
+      "chordless cycle on [12, 264, 133, 101]: dimension >= 2",
+      "chordless cycle on [12, 264, 133, 105]: dimension >= 2",
+      "chordless cycle on [12, 264, 143, 261]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 16,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 86934,
+     "n_undetermined": 40037,
+     "examples": [
+      "chordless cycle on [12, 255, 133, 272, 174]: dimension >= 2",
+      "chordless cycle on [12, 255, 133, 272, 243]: dimension >= 2",
+      "chordless cycle on [12, 243, 272, 133, 142]: dimension >= 2"
+     ]
+    }
+   ],
+   "holdout_consensus": 2,
+   "spacing": 27,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 318589,
+     "n_undetermined": 208945,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 206360,
+     "n_undetermined": 121343,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 140487,
+     "n_undetermined": 72998,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 86934,
+     "n_undetermined": 40037,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  },
+  {
+   "session": "sub-e16-3m2_ses-e16-3m2-211210",
+   "env": "openField_coolbox",
+   "kind": "open field",
+   "direction": "",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 0,
+   "evidence_best_p": 1.0,
+   "evidence_best": null,
+   "n_place_cells": 16,
+   "n_cells": 1,
+   "n_bins": 23219,
+   "minutes": 19.7,
+   "mean_active": 0.02,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    }
+   ],
+   "bound_consensus": 0,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 0,
+   "spacing": 13,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 0
+  },
+  {
+   "session": "sub-e16-3m2_ses-e16-3m2-211211",
+   "env": "linear_manu",
+   "kind": "linear track",
+   "direction": "+",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 0,
+   "evidence_best_p": 1.0,
+   "evidence_best": null,
+   "n_place_cells": 8,
+   "n_cells": 2,
+   "n_bins": 2983,
+   "minutes": 2.5,
+   "mean_active": 0.07,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 3,
+     "n_undetermined": 1,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 3,
+     "n_undetermined": 1,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 3,
+     "n_undetermined": 1,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 3,
+     "n_undetermined": 1,
+     "examples": []
+    }
+   ],
+   "bound_consensus": 0,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 0,
+   "spacing": 19,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1,
+     "n_undetermined": 0,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 0
+  },
+  {
+   "session": "sub-e16-3m2_ses-e16-3m2-211211",
+   "env": "linear_manu",
+   "kind": "linear track",
+   "direction": "-",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 0,
+   "evidence_best_p": 1.0,
+   "evidence_best": null,
+   "n_place_cells": 10,
+   "n_cells": 4,
+   "n_bins": 2900,
+   "minutes": 2.4,
+   "mean_active": 0.17,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 6,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 8,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 8,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 8,
+     "examples": []
+    }
+   ],
+   "bound_consensus": 0,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 8,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 10,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 10,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 10,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 0,
+   "spacing": 17,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 8,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 10,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 10,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 0,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15,
+     "n_undetermined": 10,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 0
+  },
+  {
+   "session": "sub-e16-3m2_ses-e16-3m2-211211",
+   "env": "openField_thomas",
+   "kind": "open field",
+   "direction": "",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 20,
+   "evidence_best_p": 0.0526,
+   "evidence_best": "chordless cycle on [80, 100, 139, 98]: dimension >= 2",
+   "n_place_cells": 74,
+   "n_cells": 37,
+   "n_bins": 14536,
+   "minutes": 12.3,
+   "mean_active": 2.23,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 568,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 15559,
+     "n_undetermined": 12518,
+     "examples": [
+      "empty simplex on [45, 89, 158]: dimension >= 2",
+      "empty simplex on [98, 101, 109]: dimension >= 2",
+      "empty simplex on [62, 80, 89]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 462,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 11567,
+     "n_undetermined": 8985,
+     "examples": [
+      "empty simplex on [62, 80, 89]: dimension >= 2",
+      "empty simplex on [62, 135, 158]: dimension >= 2",
+      "empty simplex on [69, 81, 149]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 516,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 9392,
+     "n_undetermined": 7160,
+     "examples": [
+      "empty simplex on [62, 80, 89]: dimension >= 2",
+      "empty simplex on [62, 135, 158]: dimension >= 2",
+      "empty simplex on [69, 81, 149]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 235,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 6063,
+     "n_undetermined": 4419,
+     "examples": [
+      "empty simplex on [69, 98, 106]: dimension >= 2",
+      "empty simplex on [69, 72, 98]: dimension >= 2",
+      "empty simplex on [35, 138, 158]: dimension >= 2"
+     ]
+    }
+   ],
+   "bound_consensus": 2,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 3,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 14239,
+     "n_undetermined": 12202,
+     "examples": [
+      "chordless cycle on [4, 146, 158, 101]: dimension >= 2",
+      "chordless cycle on [101, 158, 146, 143]: dimension >= 2",
+      "chordless cycle on [102, 135, 158, 146, 143]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 1,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 11080,
+     "n_undetermined": 9332,
+     "examples": [
+      "chordless cycle on [4, 146, 158, 101]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 2,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 8917,
+     "n_undetermined": 7343,
+     "examples": [
+      "chordless cycle on [80, 100, 139, 98]: dimension >= 2",
+      "chordless cycle on [4, 146, 158, 101]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 1,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 7008,
+     "n_undetermined": 5688,
+     "examples": [
+      "chordless cycle on [80, 100, 139, 98]: dimension >= 2"
+     ]
+    }
+   ],
+   "holdout_consensus": 2,
+   "spacing": 40,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 14239,
+     "n_undetermined": 12202,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 11080,
+     "n_undetermined": 9332,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 8917,
+     "n_undetermined": 7343,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 7008,
+     "n_undetermined": 5688,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  },
+  {
+   "session": "sub-e16-3m2_ses-e16-3m2-211212",
+   "env": "linear_thomas",
+   "kind": "linear track",
+   "direction": "+",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 14,
+   "evidence_best_p": 1.0,
+   "evidence_best": "chordless cycle on [12, 138, 62, 82]: dimension >= 2",
+   "n_place_cells": 54,
+   "n_cells": 29,
+   "n_bins": 2415,
+   "minutes": 2.0,
+   "mean_active": 2.86,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 62,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 9736,
+     "n_undetermined": 6310,
+     "examples": [
+      "empty simplex on [39, 45, 70]: dimension >= 2",
+      "empty simplex on [25, 70, 117]: dimension >= 2",
+      "empty simplex on [45, 70, 138]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 34,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 8089,
+     "n_undetermined": 5021,
+     "examples": [
+      "empty simplex on [25, 70, 117]: dimension >= 2",
+      "empty simplex on [45, 70, 138]: dimension >= 2",
+      "empty simplex on [25, 62, 132]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 28,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 6439,
+     "n_undetermined": 3839,
+     "examples": [
+      "chordless cycle on [3, 152, 132, 131]: dimension >= 2",
+      "chordless cycle on [3, 152, 39, 68]: dimension >= 2",
+      "chordless cycle on [3, 131, 132, 124]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 2,
+     "helly": 0,
+     "n_chordless_cycles": 5,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 4682,
+     "n_undetermined": 2589,
+     "examples": [
+      "chordless cycle on [12, 152, 53, 68, 44]: dimension >= 2",
+      "chordless cycle on [12, 152, 45, 44]: dimension >= 2",
+      "chordless cycle on [12, 120, 68, 44]: dimension >= 2"
+     ]
+    }
+   ],
+   "bound_consensus": 2,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 12139,
+     "n_undetermined": 9943,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 11276,
+     "n_undetermined": 9235,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 10664,
+     "n_undetermined": 8851,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 10095,
+     "n_undetermined": 8555,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 1,
+   "spacing": 16,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 12139,
+     "n_undetermined": 9943,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 11276,
+     "n_undetermined": 9235,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 10664,
+     "n_undetermined": 8851,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 10095,
+     "n_undetermined": 8555,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  },
+  {
+   "session": "sub-e16-3m2_ses-e16-3m2-211212",
+   "env": "linear_thomas",
+   "kind": "linear track",
+   "direction": "-",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 19,
+   "evidence_best_p": 0.6554,
+   "evidence_best": "chordless cycle on [39, 144, 70, 131]: dimension >= 2",
+   "n_place_cells": 42,
+   "n_cells": 23,
+   "n_bins": 2293,
+   "minutes": 1.9,
+   "mean_active": 2.49,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 17,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 4132,
+     "n_undetermined": 3322,
+     "examples": [
+      "empty simplex on [56, 63, 144]: dimension >= 2",
+      "empty simplex on [70, 141, 144]: dimension >= 2",
+      "empty simplex on [56, 63, 70]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 30,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 3427,
+     "n_undetermined": 2754,
+     "examples": [
+      "empty simplex on [39, 130, 144]: dimension >= 2",
+      "chordless cycle on [39, 155, 70, 56]: dimension >= 2",
+      "chordless cycle on [39, 155, 70, 67]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 43,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 2806,
+     "n_undetermined": 2219,
+     "examples": [
+      "empty simplex on [39, 130, 144]: dimension >= 2",
+      "chordless cycle on [39, 155, 70, 56]: dimension >= 2",
+      "chordless cycle on [39, 155, 70, 67]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 17,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 2417,
+     "n_undetermined": 1930,
+     "examples": [
+      "empty simplex on [39, 130, 144]: dimension >= 2",
+      "chordless cycle on [39, 155, 45, 56]: dimension >= 2",
+      "chordless cycle on [39, 155, 45, 63]: dimension >= 2"
+     ]
+    }
+   ],
+   "bound_consensus": 2,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 5539,
+     "n_undetermined": 5168,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 5124,
+     "n_undetermined": 4796,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 4661,
+     "n_undetermined": 4360,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 4501,
+     "n_undetermined": 4253,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 1,
+   "spacing": 17,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 5539,
+     "n_undetermined": 5168,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 5124,
+     "n_undetermined": 4796,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 4661,
+     "n_undetermined": 4360,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 4501,
+     "n_undetermined": 4253,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  },
+  {
+   "session": "sub-e16-3m2_ses-e16-3m2-211212",
+   "env": "openField_gergo",
+   "kind": "open field",
+   "direction": "",
+   "evidence_p": 1.0,
+   "evidence_n_tested": 19,
+   "evidence_best_p": 0.2092580849714648,
+   "evidence_best": "chordless cycle on [57, 126, 68, 124, 65]: dimension >= 2",
+   "n_place_cells": 55,
+   "n_cells": 20,
+   "n_bins": 13128,
+   "minutes": 11.1,
+   "mean_active": 1.5,
+   "reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 9,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1674,
+     "n_undetermined": 1121,
+     "examples": [
+      "empty simplex on [39, 67, 127]: dimension >= 2",
+      "empty simplex on [38, 68, 124]: dimension >= 2",
+      "empty simplex on [39, 77, 125]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 29,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 988,
+     "n_undetermined": 549,
+     "examples": [
+      "empty simplex on [38, 68, 124]: dimension >= 2",
+      "empty simplex on [57, 125, 154]: dimension >= 2",
+      "empty simplex on [67, 126, 135]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 37,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 766,
+     "n_undetermined": 373,
+     "examples": [
+      "empty simplex on [72, 125, 126]: dimension >= 2",
+      "empty simplex on [91, 97, 154]: dimension >= 2",
+      "empty simplex on [57, 91, 126]: dimension >= 2"
+     ]
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 2,
+     "helly": 2,
+     "n_chordless_cycles": 21,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 499,
+     "n_undetermined": 213,
+     "examples": [
+      "empty simplex on [91, 97, 154]: dimension >= 2",
+      "chordless cycle on [39, 156, 65, 77]: dimension >= 2",
+      "chordless cycle on [39, 147, 125, 97]: dimension >= 2"
+     ]
+    }
+   ],
+   "bound_consensus": 2,
+   "holdout_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1222,
+     "n_undetermined": 808,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 893,
+     "n_undetermined": 540,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 696,
+     "n_undetermined": 396,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 447,
+     "n_undetermined": 226,
+     "examples": []
+    }
+   ],
+   "holdout_consensus": 1,
+   "spacing": 29,
+   "calibrated_reports": [
+    {
+     "max_ratio": 0.1,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 1222,
+     "n_undetermined": 808,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.2,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 893,
+     "n_undetermined": 540,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.3,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 696,
+     "n_undetermined": 396,
+     "examples": []
+    },
+    {
+     "max_ratio": 0.5,
+     "bound": 1,
+     "helly": 0,
+     "n_chordless_cycles": 0,
+     "n_octahedra": 0,
+     "leray": -1,
+     "leray_if_undetermined_dropped": -1,
+     "n_faces": 447,
+     "n_undetermined": 226,
+     "examples": []
+    }
+   ],
+   "calibrated_consensus": 1
+  }
+ ],
+ "pooled": {
+  "open field": {
+   "n_recordings": 5,
+   "fisher_p": 0.3113705148567546,
+   "bonferroni_min_p": 0.06248047485160887,
+   "p_values": [
+    1.0,
+    0.24,
+    0.012496094970321774,
+    1.0,
+    1.0
+   ]
+  },
+  "linear track": {
+   "n_recordings": 4,
+   "fisher_p": 1.0,
+   "bonferroni_min_p": 1,
+   "p_values": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
  }
-]
+}

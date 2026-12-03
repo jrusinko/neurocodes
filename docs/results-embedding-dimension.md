@@ -1,6 +1,6 @@
 # Embedding dimension of CA1 place-cell codes: open field vs linear track
 
-*W8, December 2026. Theory: [theory/embedding-dimension.md](theory/embedding-dimension.md). To reproduce: `python examples/embedding_dimension_dandi_000552.py` (add `--all-cells` for the second table). Raw output: `results/embedding_dimension_000552_*.json`.*
+*W8, December 2026. Theory: [theory/embedding-dimension.md](theory/embedding-dimension.md). To reproduce: `python examples/embedding_dimension_dandi_000552.py` (add `--all-cells` for the second table). Raw output: `docs/results/embedding_dimension_000552_*.json`.*
 
 ## Question
 
@@ -12,25 +12,28 @@ If place fields are convex regions of the environment, the co-activity complex o
 - **Code.** Running periods only (speed above 5% of the arena's extent per second; tracks split by running direction). 50 ms bins, Gaussian smoothing σ = 0.2 s, a cell is active at ≥ 30% of its peak rate, as in the place-cell pipeline. Place cells are selected from spikes + position (spatial information ≥ 0.5 bits/spike, peak ≥ 1 Hz). **Single-field filter:** only cells whose place field (≥ 30% of peak on the rate map) has one connected component, since a cell with two fields is not a convex receptive field and can close a cycle even on a line.
 - **Bound.** `dimension_lower_bound`: the co-activity complex is estimated with the facet-baseline ratio ν̂ (Theorem E1 proves it consistent), and the bound is the largest *witness*: an empty triangle or chordless cycle (dimension ≥ 2), an empty tetrahedron or octahedron (≥ 3). Thresholds r ∈ {0.1, 0.2, 0.3, 0.5}; "consensus" is the value reached by at least half of them.
 - **Held-out confirmation.** Witnesses are searched on alternating 30 s blocks and the 20 strongest at each level are re-tested on the other blocks, Bonferroni-corrected within the level. "Same bins" means search and report on the same data. *Poisson*: per-set Poisson tests at α = 10⁻³ per level, which treat bins as independent. *Calibrated*: tests valid for autocorrelated stationary activity, with spacing = the cells' median autocorrelation time (13–40 bins, 0.7–2 s): non-faces by W1's thinned exact conditional test (Fisher, PR #21) or its circular-shift test; faces by block KL confidence bounds showing ν > r (margin note, Lemma B); family-wise α = 0.05 per level.
+- **Whole-session evidence and pooling.** Cross-fitting uses every bin for confirmation: witnesses of 2 are searched on the even 30 s blocks and tested on the odd ones, then the other way round (r = 0.3, the 10 strongest per half). A witness's p-value is the largest over its sets (intersection–union). Non-faces get 2 · min(thinned exact, circular shift) after the gate O ≤ rÊ. Faces get a circular block bootstrap of ν̂ with blocks of 4 × the autocorrelation time, 9,999 draws, for the null ν ≤ r; this is asymptotically valid for stationary mixing activity, not a finite-sample bound. The recording's p-value is the smallest witness p-value times the number tested (Bonferroni, about 20). Recordings are pooled by Fisher's method and by min-p × n. The tracks are the control.
 
 ## Results (single-field cells)
 
-| Session | Environment | Cells (of place cells) | Running min | Same bins | **Held out** (Poisson) | Held out, calibrated |
-|---|---|---|---|---|---|---|
-| e15-13f1 220118 | open field | 109 (170) | 23.6 | 3 | **2** | 1 |
-| e15-13f1 220119 | open field | 86 (131) | 16.4 | 3 | **2** | 1 |
-| e16-3m2 211211 | open field | 37 (74) | 12.3 | 2 | **2** | 1 |
-| e13-26m1 211124 | open field | 32 (55) | 16.3 | 2 | 1 | 1 |
-| e16-3m2 211212 | open field | 20 (55) | 11.1 | 2 | 1 | 1 |
-| e15-13f1 220117 | open field | 13 (42) | 19.9 | 1 | 1 | 1 |
-| e16-3m2 211210 | open field | 1 (16) | 19.7 | 0 | 0 | 0 |
-| e15-13f1 220118 | linear track, → | 82 (133) | 3.2 | 2 | **1** | 1 |
-| e15-13f1 220118 | linear track, ← | 84 (125) | 3.4 | 3 | **1** | 1 |
-| e16-3m2 211212 | linear track, → | 29 (54) | 2.0 | 2 | **1** | 1 |
-| e16-3m2 211212 | linear track, ← | 23 (42) | 1.9 | 2 | **1** | 1 |
-| e16-3m2 211211 | linear track, → / ← | 2, 4 | 2.5 | 0 | 0 | 0 |
+| Session | Environment | Cells (of place cells) | Running min | Same bins | **Held out** (Poisson) | Held out, calibrated | Whole-session p for 2 |
+|---|---|---|---|---|---|---|---|
+| e15-13f1 220118 | open field | 109 (170) | 23.6 | 3 | **2** | 1 | 0.24 |
+| e15-13f1 220119 | open field | 86 (131) | 16.4 | 3 | **2** | 1 | **0.012** |
+| e16-3m2 211211 | open field | 37 (74) | 12.3 | 2 | **2** | 1 | 1 (best witness 0.05) |
+| e13-26m1 211124 | open field | 32 (55) | 16.3 | 2 | 1 | 1 | 1 (best 0.10) |
+| e16-3m2 211212 | open field | 20 (55) | 11.1 | 2 | 1 | 1 | 1 (best 0.21) |
+| e15-13f1 220117 | open field | 13 (42) | 19.9 | 1 | 1 | 1 | no witness |
+| e16-3m2 211210 | open field | 1 (16) | 19.7 | 0 | 0 | 0 | no witness |
+| e15-13f1 220118 | linear track, → | 82 (133) | 3.2 | 2 | **1** | 1 | 1 (best 0.30) |
+| e15-13f1 220118 | linear track, ← | 84 (125) | 3.4 | 3 | **1** | 1 | 1 (best 0.57) |
+| e16-3m2 211212 | linear track, → | 29 (54) | 2.0 | 2 | **1** | 1 | 1 (best 1) |
+| e16-3m2 211212 | linear track, ← | 23 (42) | 1.9 | 2 | **1** | 1 | 1 (best 0.66) |
+| e16-3m2 211211 | linear track, → / ← | 2, 4 | 2.5 | 0 | 0 | 0 | no witness |
 
 **Reading.**
+
+**Whole-session evidence (last column): one open-field recording confirms 2 on its own, and no track does.** In e15-13f1 220119 the chordless 5-cycle 12–211–274–133–142 has p = 0.0006, or 0.012 after correcting for the 20 witnesses tested. In 220118 the best witness has p = 0.012, which is 0.24 after correction. Every track recording gives 1 (best witness p 0.30 or more), as a 1-D environment should. Pooled over the 5 open-field recordings with witnesses, Fisher's p is 0.31 and min-p × 5 is 0.062; the 3 recordings with p = 1 dilute Fisher's method. So the corrected claim is: dimension 2 is confirmed in one recording at 1.2% and is at 6% when the choice among recordings is accounted for. This rests on the bootstrap face test; with the finite-sample KL face bounds every witness gets p = 1, because certifying an edge (ν > 0.3) from 300–400 effectively independent bins is the bottleneck, not the non-faces (the non-face pairs of the 4–146–158–101 cycle have shift p-values of 7·10⁻⁵ and 3·10⁻⁴ on the whole session).
 
 0. **With calibrated tests, nothing above 1 is confirmed** (last column). The bound of 2 rests on Poisson tests that treat 50 ms bins as independent; activity comes in episodes of 1–2 s, so those p-values are too small. Example, e16-3m2 211211, cycle 4–146–158–101 on 12 min of held-out data: the non-face pair 101–146 has 0 co-active bins against 20 expected, but its shift p-value is 0.014, above the level-corrected 0.008; and after thinning to every 40th bin only 174 bins are left, too few to certify the cycle's edges. W1's exact thinned test (PR #21) does not change this: after thinning, the expected co-activity of that pair is about 0.5 bins, so no valid test can reject independence; the limit is effective sample size, not the test. So the open-field result below is **strong evidence but not yet a calibrated finding**: it needs more held-out time (or a better use of it), not a different method.
 
