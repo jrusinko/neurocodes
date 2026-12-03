@@ -2,6 +2,31 @@
 
 *December 2026. To reproduce: `python examples/ca1_theory_predictions.py` (calibrated "thinned" test, about an hour; add `--cache DIR` to keep a local copy of the tables, `--relation-test poisson` for the original test, about 6 minutes). The first pass below the update used the original per-bin Poisson test; its κ comparisons do not depend on the test, but its recall numbers do.*
 
+## Update, 3 December: pooling laps of the same cells across a day (DANDI 001958), and W4's certificates
+
+**Pooling laps.** DANDI 000044 cannot pool laps beyond one session, because each session is a different rat and units are sorted per session. DANDI 001958 (Lee et al., CC-BY-4.0, open without an account) records rats on a W-track in 4–7 run epochs on one day, with CA1 units sorted over the whole day, so the same cells are seen in every epoch. `neurocodes.data.trajectories` streams only the tables needed (CA1 units, head position, epochs, traversals), a few hundred MB out of 200–400 GB per file. Each traversal type ("center_to_left", ...) plays the role of a running direction, with 102–189 traversals per route. Fields are 2-D rate maps on 4 cm bins measured from all traversals; the ladder draws k of the traversals at random from all epochs. `examples/ca1_pooled_epochs.py` reproduces it (about 1.5 h per rat; `--pool` pools the per-rat files).
+
+Pooled over 4 rats × 4 routes (16 runs, 636 cells), strict recall:
+
+| share of traversals (≈ laps) | 25% (26–47) | 50% | 75% | 100% (102–189) |
+|---|---|---|---|---|
+| Type 1, calibrated (thinned) test | 0.012 | 0.049 | 0.089 | **0.119** |
+| Type 1, Poisson test | 0.32 | 0.36 | 0.37 | 0.38 |
+| Type 2, Poisson test (barrier) | 0.099 | 0.107 | 0.108 | 0.108 |
+| Type 2, calibrated test | 0.008 | 0.012 | 0.015 | 0.017 |
+| W2 containment recall (precision) | 0.29 (0.38) | 0.34 (0.39) | 0.36 (0.41) | 0.36 (0.40) |
+
+- **Calibrated Type-1 recall keeps rising with laps of the same cells, tenfold from 25% to 100%, in every one of the 16 runs** (full-data values 0.03–0.52). On 000044 (about 50 laps per run) it was 0.04; here, with two to four times as many laps, it is 0.12 and has not levelled off. This is T3(a) and W1's episode count at work: detectability is limited by violation episodes, and pooling epochs supplies them.
+- **Type 2 with the plain test stays flat (0.10–0.11)**, as the dropout barrier predicts; W2's test recovers about a third of the containments, rising slowly (0.29 → 0.36) at precision about 0.4.
+- **Caveat:** the run epochs differ in visual condition (light, dark, stimulation), so fields need not be the same in every epoch, and the fields measured from all traversals mix conditions. `trajectory_laps(session, route, epochs=[...])` restricts to chosen epochs when that matters.
+
+**W4's `certify_convexity` on 000044.** On a whole session it does not run: with 40–50 cells the denoised code has hundreds of local obstructions (461 in Achilles "in") with links of 20–40 vertices, beyond the 20-vertex limit for minimal non-faces, and some links are too large for the homology computation. So `examples/ca1_certify_convexity.py` certifies local stars: each of the 51 cells whose 30% field has two components, with the six cells whose fields overlap most with its span, and as a control 51 single-field cells with their neighbours (7 direction-runs with two-field cells; holdout 861–1,964 bins).
+
+- 29 two-field stars and 12 control stars have local obstructions (87 in all). **Every one is inconclusive, with m̄ = 1 and γ_L = 0**; none is refuted.
+- The cause is the per-bin dropout bound. The cross-fitted bounds of Proposition F′ are δ = 0.41 / 0.71 / 0.93 (quartiles) and ε = 0.03 / 0.05 / 0.10. With δ that large the noise factors (1−δ)^|σ| of Proposition C push every upper bound to 1, and the crude lower bound of Proposition C(d) is positive only when a region's probability exceeds η = max δ, which no region of a 7-cell star does; the sharper bound C(e) is also zero because its neighbour upper bounds are 1. So **at 50 ms bins on CA1 the certificates are vacuous, and stay so with more laps**: the obstacle comes before the noise floor of Proposition G. More laps would not fix it. In a non-convex star the word's region is pure contamination, q ≈ δμ, where μ is the mass of the neighbouring atoms. The bound divides q by a keep factor of about 1−δ, so the noise floor of Proposition G is about δμ/(1−δ) (W4's estimate). At δ = 0.7 that is about 2.3μ, larger than the neighbouring atoms themselves. So at per-bin dropout this high, no number of laps certifies at a resolution finer than those atoms.
+- The thinned relation test also finds almost nothing on half the data of a 7-cell star (median 0 relations for two-field stars), so the denoised code keeps the noisy observed words.
+- What might help (for W4): certify at the level of field passes (one word per spatial bin per lap), where the dropout is the share of passes with no activity at all. On these cells that is lower but still large (quartiles 0.17 / 0.43 / 0.69, against 0.47 / 0.70 / 0.82 per bin), so it would help only for stars of reliable cells. Pass-level words also multiply the false-positive rate by the pass length. At ε = 0.03–0.10 per bin and about 16 bins per pass, that gives ε_pass ≈ 0.4–0.8, so out-of-field firing has to be handled first, probably through rate thresholds (W3). For whole sessions, certificates would need the link only up to the faces that matter.
+
 ## Update, 2 December (late): comparison across thresholds (W3)
 
 The comparisons above fix the place-field threshold at 30% of the rate-map peak. Here the measured fields enter through W3's exact threshold sweep instead, so no map threshold is chosen. For each pair of cells the rate maps give the **critical threshold** θ*_ij, above which the two fields are disjoint (Theorem 8(b)), and for each ordered pair the **length of the threshold range** on which U_i ⊆ U_j holds. Spikes are tested at spike thresholds 0.1, 0.2, …, 0.6. Disjointness uses the pipeline's relation test at degree 2; containment uses W2's dropout-aware test (`containment_sweep`, standard and robust modes). The comparison asks how well the map quantities *rank* the spike verdicts. `examples/ca1_threshold_free.py` reproduces it in about 10 minutes.
