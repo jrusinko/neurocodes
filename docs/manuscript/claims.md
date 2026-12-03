@@ -1,6 +1,6 @@
 # Claim register
 
-*Every claim made in [`article.md`](article.md) and the [textbook chapters](textbook/), with its status and source. State at commit `53d2ab4` (3 December 2026). Labels are defined in the [README](README.md#status-labels). "Source" names the file and the result number, table or section the claim (and any number in it) was copied from. Edit this file first when a result changes.*
+*Every claim made in [`article.md`](article.md) and the [textbook chapters](textbook/), with its status and source. State at commit `53d2ab4` (3 December 2026), updated for PRs #36–#38. Labels are defined in the [README](README.md#status-labels). "Source" names the file and the result number, table or section the claim (and any number in it) was copied from. Edit this file first when a result changes.*
 
 Paths are relative to `docs/`.
 
@@ -70,7 +70,9 @@ Paths are relative to `docs/`.
 | W3.5 | Rate maps estimate the persistent CF at margin $\varepsilon_T$; margin 0.1 needs ≈ 2000 (summary table) or ≈ 9000 (worked example, n = 50, G = 32, β = 0.05) expected peak spikes per bin | proved; the count is a plug-in calculation | same, P6 and the worked example after it |
 | W3.6 | Lap bootstrap asymptotically exact with single peak bins; relative band valid with ties; 90% coverage at nominal 90%, width 0.20 (20 laps), 0.14 (40 laps); ties: 0.77 at nominal 0.90 | proved; numbers numerical, simulation | same, B1 / Theorem 9 |
 | W3.7 | Containment threshold intervals from spikes whatever the dropout (P8), also for shared dropout (P8′) | proved | same, P8, P8′ (PR #30) |
-| W3.8 | Two-parameter (θ, s) persistence | open (round 6 in review, PR #38) | same, C3 |
+| W3.8 | (θ, s) Type-1 complexes are a bifiltration for Gaussian fields, not in general; per-scale profiles are the summary | proved | same, P10 (PR #38) |
+| W3.9 | Stability in the scale: change ≤ $2Lv\sqrt{2/\pi}\sqrt{s'^2-s^2}/M$; observed ≤ 0.13 of the bound | proved; numerical, simulation | same, T11 |
+| W3.10 | Gaussian fields: scale change = per-cell shift $\log(1+s^2/\tau_i^2)$ in $u=\log(-\log\theta)$; $\tau_i$ estimable from spikes (3% error at 20 laps); profile error 0.28 → 0.05 | proved; numbers numerical, simulation | same, P12 |
 
 ## W4 Convexity certificates
 
@@ -131,6 +133,7 @@ Paths are relative to `docs/`.
 | D8 | 001958 (636 cells, 16 runs): calibrated strict Type-1 0.012 → 0.119, rising in all 16 runs; plain Type-2 0.099–0.108; W2 0.29 → 0.36 at ≈ 0.4 | numerical, data | same, 3 December update |
 | D9 | Threshold-free: AUC 0.86 (calibrated disjointness), 0.84 (containment); 79% of W2 containments hold at some map threshold vs 26%; band 0.5–1.0 | numerical, data | same, 2 December (late) |
 | D10 | Certificates on 000044: 87 obstructions all inconclusive; δ quartiles 0.41 / 0.71 / 0.93; pass-level 0.17 / 0.43 / 0.69 | numerical, data | same, 3 December update |
+| D10′ | Re-run with pruning (8 whole runs, 102 stars): pruning keeps only the empty word (424 words pruned in Achilles "in"); "no obstruction" is vacuous; δ quartiles 0.43 / 0.75 / 0.93 | numerical, data | same, 3 December (later) update (PR #36) |
 | D11 | Fields' code not interval in 7 of 10 runs; track order recovered, |ρ| 0.51–0.89 vs null 0.13–0.25, p = 0.01 in 3 runs; Helly rejects 62 / 60 in Achilles at block 1, none after thinning | numerical, data | `results-interval-codes.md` |
 | D12 | 000552: dimension 2 in 3 of 3 open-field sessions with ≥ 37 single-field cells (Poisson held-out), 1 on tracks; calibrated: 220119 alone p = 0.012; pooled 0.062 / 0.31 | numerical, data | `results-embedding-dimension.md` |
 

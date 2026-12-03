@@ -1,6 +1,6 @@
 # Chapter 5. Thresholds, time scales and persistence (W3)
 
-*Source: [theory/persistent-canonical-form.md](../../theory/persistent-canonical-form.md). PRs #6, #13, #20, #24, #30; round 6 (two-parameter persistence) in review as PR #38. Labels as in the [manuscript README](../README.md#status-labels).*
+*Source: [theory/persistent-canonical-form.md](../../theory/persistent-canonical-form.md). PRs #6, #13, #20, #24, #30, #38. Labels as in the [manuscript README](../README.md#status-labels).*
 
 ## 5.1 Two arbitrary choices
 
@@ -46,11 +46,19 @@ So Type-2 relations get threshold intervals from spikes, like Type 1 (`containme
 
 In simulation: 90% coverage at nominal 90%, width 0.20 at 20 laps and 0.14 at 40 laps; with tied peaks, coverage 0.77 at nominal 0.90 **[numerical, simulation]**. Relations with margin above the band width are reported as certified.
 
-## 5.7 On data
+## 5.7 Threshold and time scale together (round 6)
+
+**Proposition 5.10 [proved] (Proposition 10).** Across threshold $\theta$ and time scale $s$, the Type-1 complexes form a bifiltration for Gaussian fields but not in general: a narrow secondary bump can make a pair's critical threshold fall as $s$ grows. So multiparameter persistence invariants are the wrong summary; the per-scale profiles $\theta^*_\sigma(s)$ (the vineyard of diagrams) are the right one.
+
+**Theorem 5.11 [proved, with the stability theorem cited] (Theorem 11).** The profiles, margins and diagrams move by at most $2Lv\sqrt{2/\pi}\sqrt{s'^2-s^2}/M$ between scales $s$ and $s'$. Scales should be sampled uniformly in $s^2$. In checks, observed changes were at most 0.13 of the bound **[numerical, simulation]**.
+
+**Proposition 5.12 [proved] (Proposition 12).** For Gaussian fields, in the coordinate $u=\log(-\log\theta)$ a change of scale is a per-cell shift by $\log(1+s^2/\tau_i^2)$, where $\tau_i$ is the spread of the cell's spike times within a pass. $\tau_i$ is estimable from spikes alone (3% error at 20 laps **[numerical, simulation]**), so each cell's spike-scale map can be put on the rate-map scale. In simulation the profile error at $s=0.2$ s fell from 0.28 to 0.05 **[numerical, simulation]**.
+
+## 5.8 On data
 
 - **CA1, threshold-free comparison** (8 direction-runs, 2,888 unordered and 5,776 ordered pairs). The critical threshold $\theta^*_{ij}$ ranks spike-certified disjointness with AUC 0.86 (calibrated test); the persistence of a containment over thresholds ranks W2's acceptances with AUC 0.84; 79% of W2's containments hold at some map threshold, against a base rate of 26% **[numerical, data]**. The lap-bootstrap band is 0.5–1.0, so nothing is certified by margin **[numerical, data]**: CA1 cells with two fields of similar height have tied peaks.
 - **Taste, persistence as a filter.** Relations accepted at more than half of the activity thresholds are the most precise for every test (W2: 1,282 containments at 91%) **[numerical, data]**.
 
 ## Open
 
-C3, a two-parameter persistence summary in (threshold, time scale) that is stable and estimable (round 6 in review, PR #38); scale-free test-based spike onsets.
+Scale-free test-based spike onsets (making Proposition 5.12 apply to the test-based sweep). C3's first answer is §5.7; an application of the scale correction to CA1 is in review (PR #39).

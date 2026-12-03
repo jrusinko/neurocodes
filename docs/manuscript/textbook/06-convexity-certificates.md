@@ -1,6 +1,6 @@
 # Chapter 6. Convexity obstructions and their certificates (W4)
 
-*Source: [theory/margin-certificates.md](../../theory/margin-certificates.md) (Propositions A–J, Theorem D, checks M1–M11). PRs #5, #11, #18, #28, #32. The proofs in this note are flagged in the plan for an independent (human) review, which has not happened yet. Labels as in the [manuscript README](../README.md#status-labels).*
+*Source: [theory/margin-certificates.md](../../theory/margin-certificates.md) (Propositions A–J, Theorem D, checks M1–M11). PRs #5, #11, #18, #28, #32, #37. The proofs in this note are flagged in the plan for an independent (human) review, which has not happened yet. Labels as in the [manuscript README](../README.md#status-labels).*
 
 ## 6.1 The question
 
@@ -53,7 +53,7 @@ On DANDI 000044 (W6, PR #35):
 - The cause is dropout. The cross-fitted per-bin dropout bounds have quartiles 0.41 / 0.71 / 0.93 (false positives 0.03 / 0.05 / 0.10). With $\delta$ that large every noise-corrected upper bound is 1, and the floor of §6.5 is larger than the atoms **[numerical, data]**. More laps of the same kind cannot help.
 - Coding by field passes (one word per spatial bin per lap) lowers dropout to quartiles 0.17 / 0.43 / 0.69, but multiplies false positives by the pass length: about 0.4–0.8 per pass at 16 bins **[numerical, data]**.
 
-A follow-up with the round-6 software (pruning, noise floors, whole runs) is in review (PR #36): pruning keeps only the empty word, so "no obstruction" there is vacuous.
+A re-run with the round-6 software (pruning, noise floors, whole direction-runs; PR #36) finds no local obstruction left, but only because pruning keeps only the empty word, in all 8 whole runs (424 observed words pruned in Achilles "in") and in every star. With per-bin dropout bounds of 0.43 / 0.75 / 0.93 (quartiles) the data cannot show that any atom is non-empty, so "no obstruction" says nothing about convexity **[numerical, data]**. The convexity report now flags this case as vacuous (PR #37).
 
 *Reading.* This is a statement about the measurement, not about place fields: at 50 ms resolution, single-bin CA1 codes are too unreliable to certify convexity obstructions at any useful resolution. A coding with small $\delta$ and small $\varepsilon$ is needed first, probably via rate thresholds (Chapter 5).
 

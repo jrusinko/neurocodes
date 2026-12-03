@@ -14,7 +14,7 @@
 
 ## Thresholds and time
 
-8. ★ **Two-parameter persistence (W3, C3).** A stable, estimable summary in (threshold, time scale); in review (PR #38).
+8. ★ **Two-parameter persistence (W3, C3).** First answer in Chapter 5.7 (per-scale profiles, stable in the scale); open: making test-based spike onsets scale-free.
 9. **Scale-free spike onsets (W3).** A test-based estimate of onset thresholds that does not depend on the smoothing scale.
 
 ## Convexity and dimension
