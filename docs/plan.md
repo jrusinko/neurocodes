@@ -85,7 +85,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: rounds 1–6 merged (PRs #6, #13, #20, #24, #30, #38); round 7 (scale-free spike-only θ*) in review (3 Dec 2026); math stays open with C3′ (model check, non-parametric version, two-field cells).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: rounds 1–7 merged (PRs #6, #13, #20, #24, #30, #38, #41); robust τ for real data (W6's request) in review (3 Dec 2026); math stays open with C3′ (model check, non-parametric version, two-field cells).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
@@ -95,7 +95,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] B1: lap bootstrap proved asymptotically exact when each cell's rate map has a single peak bin (Theorem 9a); tied peaks break it (coverage 0.77 at nominal 0.90), so `bootstrap_band(method="relative")` gives a tie-robust conservative band (Theorem 9b). Use the relative band for cells with two fields of similar height.
 - [x] C3 (round 6): the threshold × time-scale family is a bifiltration only for Gaussian-like fields (Proposition 10), so the summary is the per-scale Type-1 profiles and their vineyard (`scale_profile`), stable in the scale (Theorem 11). For Gaussian fields a change of scale is a per-cell shift in log(−log θ), with the crossing time τᵢ estimable from spike times alone (`pass_time_scales`, `scale_exponents`, `rescale_values`; Proposition 12).
 - [x] C3, round 7: the test-based onsets cannot be made scale-free; their large-sample limit depends on s through spike noise, and calibration does not change the limit (Proposition 14). Instead, the Gaussian pass model estimates θ*_σ and containment thresholds from spike times alone, with no time scale (`gaussian_pass_model`; Proposition 13; bias ≤ 0.02, sd ≤ 0.04 at 40 laps).
-- [ ] C3′: a spike-only check of the Gaussian model; a non-parametric (deconvolution) version; cells with two fields per pass.
+- [x] Robust τ and pass centres for real data with stray spikes (`robust=True`; Section 12.1; W6's CA1 bias +0.34 came from the plain τ).
+- [ ] C3′: a spike-only check of the Gaussian model; a Gaussian-plus-background mixture fit; a non-parametric (deconvolution) version; cells with two fields per pass.
 - **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or put spike-scale maps on the rate-map scale with `rescale_values(values, scale_exponents(pass_time_scales(spikes, laps), s))`, or compare sweeps; report each relation's margin and whether it clears the lap-bootstrap band. W7 (trials play the role of laps): use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)

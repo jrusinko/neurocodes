@@ -520,7 +520,7 @@ pairs15 = [(0, 1), (1, 3), (0, 2), (2, 4), (3, 4)]
 xg = np.linspace(0, 1, 4001)
 
 
-def sim15(rg, laps, shape="gauss", c=c14, w=w14):
+def sim15(rg, laps, shape="gauss", c=c14, w=w14, bg=0.0):
     st, iv, t0 = [[] for _ in c], [], 0.0
     for _ in range(laps):
         vL = rg.uniform(0.3, 0.5)
@@ -532,7 +532,8 @@ def sim15(rg, laps, shape="gauss", c=c14, w=w14):
                 lamb = np.exp(-0.5 * (d / np.where(d < 0, 1.5 * w[i], 0.75 * w[i])) ** 2)
             else:
                 lamb = np.exp(-0.5 * (d / w[i]) ** 2)
-            st[i].append(t0 + np.sort(t[rg.uniform(size=len(t)) < lamb]))
+            stray = rg.uniform(0, TL, rg.poisson(bg * TL))  # background spikes anywhere on the lap
+            st[i].append(t0 + np.sort(np.concatenate([t[rg.uniform(size=len(t)) < lamb], stray])))
         iv.append((t0, t0 + TL))
         t0 += TL + 1.0
     return [np.concatenate(z) for z in st], iv
@@ -560,6 +561,22 @@ lsk = np.exp(-0.5 * ((xg[:, None] - c14) / dsk) ** 2)
 true_sk = np.array([lsk[:, list(p)].min(1).max() for p in pairs15])
 Gs = gaussian_pass_model(*sim15(np.random.default_rng(8), 200, "skew"))
 skew_err = float(np.abs(np.array([Gs.type1_critical(p) for p in pairs15]) - true_sk).max())
+# robust version (Section 12.1): 0.5 Hz background spikes on every lap
+rob15 = {}
+for robust in (False, True):
+    E = []
+    for r in range(20):
+        G = gaussian_pass_model(*sim15(np.random.default_rng(300 + r), 40, bg=0.5), robust=robust)
+        E.append([G.type1_critical(p) for p in pairs15] - true15)
+    rob15[robust] = float(np.abs(np.mean(E, 0)).max())
+Gc = gaussian_pass_model(*sim15(np.random.default_rng(400), 40), robust=True)
+rob_clean = float(np.abs(np.array([Gc.type1_critical(p) for p in pairs15]) - true15).max())
+report(
+    "check15b robust pass model",
+    rob15[False] > 0.3 and rob15[True] < 0.1 and rob_clean < 0.1,
+    f"0.5 Hz background, 40 laps, max |bias| of theta*: plain {rob15[False]:.3f}, robust {rob15[True]:.3f}; "
+    f"robust on clean data, one session: max error {rob_clean:.3f}",
+)
 report(
     "check15 Proposition 13",
     err15[40][0] < 0.03 and err15[40][1] < 0.05 and abs(model_cont - grid_cont) < 0.05 and grid_cont > 0.5 and skew_err > 0.05,

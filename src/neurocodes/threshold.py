@@ -1001,8 +1001,44 @@ def scale_profile(
     return ScaleProfile(scales, prof, diagrams, theta_min, m)
 
 
+_TRIM_K = 2.5  # default trimmed window, in units of tau
+
+
+def _phi_cdf(z: float) -> float:
+    from math import erf, sqrt
+
+    return 0.5 * (1 + erf(z / sqrt(2)))
+
+
+def _trim_sd_factor(k: float) -> float:
+    from math import exp, pi, sqrt
+
+    return sqrt(1 - 2 * k * exp(-k * k / 2) / sqrt(2 * pi) / (2 * _phi_cdf(k) - 1))
+
+
+def _pass_spikes(st: np.ndarray, intervals) -> list[np.ndarray]:
+    st = np.asarray(st, dtype=float)
+    return [st[(st >= lo) & (st < hi)] for lo, hi in intervals]
+
+
+def _trimmed_centre(t: np.ndarray, tau: float, k: float = _TRIM_K) -> np.ndarray:
+    """Spikes of one pass within ``k * tau`` of their (re-centred) centre, starting from the median."""
+    m, u = float(np.median(t)), t
+    for _ in range(3):
+        u = t[np.abs(t - m) <= k * tau]
+        if len(u) == 0:
+            return u
+        m = float(u.mean())
+    return u
+
+
 def pass_time_scales(
-    spike_times: Sequence[np.ndarray], intervals: Sequence[tuple[float, float]], min_spikes: int = 2
+    spike_times: Sequence[np.ndarray],
+    intervals: Sequence[tuple[float, float]],
+    min_spikes: int = 2,
+    robust: bool = False,
+    n_iter: int = 10,
+    trim: float = _TRIM_K,
 ) -> np.ndarray:
     """Each cell's field crossing time ``tau_i`` (seconds): pooled within-pass standard deviation of its spike times.
 
@@ -1013,18 +1049,45 @@ def pass_time_scales(
     centred on its own mean, ``n - 1`` denominators) is unbiased for it.  No
     position and no peak rate are needed.  Passes with fewer than
     ``min_spikes`` spikes are skipped; cells with none get ``nan``.
+
+    ``robust=True`` is for real data, where spikes outside the field (stray
+    spikes, firing at the track ends) make the standard deviation much too
+    large.  It starts from the median of the within-pass absolute pairwise
+    differences divided by ``0.6745 * sqrt(2)`` (consistent for Gaussian
+    fields at any number of spikes per pass), then iterates a trimmed
+    estimate: in each pass, spikes within ``trim * tau`` of the pass centre,
+    their pooled standard deviation divided by that of a standard normal
+    truncated to ``[-trim, trim]``.  A smaller ``trim`` resists more stray
+    spikes but is biased low with few spikes per pass (see the notes,
+    Section 12.1).
     """
     out = np.full(len(spike_times), np.nan)
+    kmin = max(min_spikes, 2)
+    fac = _trim_sd_factor(trim)
     for i, st in enumerate(spike_times):
-        st = np.asarray(st, dtype=float)
-        ss, dof = 0.0, 0
-        for lo, hi in intervals:
-            t = st[(st >= lo) & (st < hi)]
-            if len(t) >= max(min_spikes, 2):
-                ss += float(((t - t.mean()) ** 2).sum())
-                dof += len(t) - 1
-        if dof > 0:
-            out[i] = np.sqrt(ss / dof)
+        passes = [t for t in _pass_spikes(st, intervals) if len(t) >= kmin]
+        if not passes:
+            continue
+        if not robust:
+            ss = sum(float(((t - t.mean()) ** 2).sum()) for t in passes)
+            out[i] = np.sqrt(ss / sum(len(t) - 1 for t in passes))
+            continue
+        diffs = []
+        for t in passes:
+            a, b = np.triu_indices(len(t), 1)
+            diffs.append(np.abs(t[a] - t[b]))
+        tau = float(np.median(np.concatenate(diffs))) / (0.6745 * np.sqrt(2))
+        for _ in range(n_iter):
+            ss, dof = 0.0, 0
+            for t in passes:
+                u = _trimmed_centre(t, tau, trim)
+                if len(u) >= 2:
+                    ss += float(((u - u.mean()) ** 2).sum())
+                    dof += len(u) - 1
+            if dof == 0 or ss == 0:
+                break
+            tau = np.sqrt(ss / dof) / fac
+        out[i] = tau
     return out
 
 
@@ -1102,7 +1165,11 @@ class GaussianPassModel:
 
 
 def gaussian_pass_model(
-    spike_times: Sequence[np.ndarray], intervals: Sequence[tuple[float, float]], n_iter: int = 100
+    spike_times: Sequence[np.ndarray],
+    intervals: Sequence[tuple[float, float]],
+    n_iter: int = 100,
+    robust: bool = False,
+    trim: float = _TRIM_K,
 ) -> GaussianPassModel:
     """Fit :class:`GaussianPassModel` from spike times and passes (e.g. laps).
 
@@ -1112,9 +1179,14 @@ def gaussian_pass_model(
     so only differences of spike times inside the same pass are used.  Each
     pass is assumed to cross each field once, at a speed that is constant
     within the pass.
+
+    ``robust=True`` uses the robust ``tau`` of :func:`pass_time_scales` and,
+    for the pass centres, the mean of the spikes within ``trim * tau`` of the
+    pass median.  Use it on real data, where spikes outside the field give heavy
+    tails.
     """
     n = len(spike_times)
-    tau = pass_time_scales(spike_times, intervals)
+    tau = pass_time_scales(spike_times, intervals, robust=robust, trim=trim)
     P = len(intervals)
     m = np.full((n, P), np.nan)
     cnt = np.zeros((n, P))
@@ -1122,6 +1194,8 @@ def gaussian_pass_model(
         st = np.asarray(st, dtype=float)
         for L, (lo, hi) in enumerate(intervals):
             t = st[(st >= lo) & (st < hi)]
+            if robust and len(t) and np.isfinite(tau[i]):
+                t = _trimmed_centre(t, float(tau[i]), trim)
             if len(t):
                 m[i, L], cnt[i, L] = t.mean(), len(t)
     tau_safe = np.where(np.isfinite(tau) & (tau > 0), tau, np.nanmedian(tau))
