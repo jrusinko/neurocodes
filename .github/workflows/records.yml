@@ -1,0 +1,40 @@
+name: records
+
+# Research-record checks (AGENTS.md, "Verification"). They read Markdown and git only,
+# so they need no package install and finish in seconds.
+#   claims register  - blocking: IDs unique, cells match columns, labels map to a tier, sources exist
+#   links            - blocking: no broken relative link in tracked Markdown
+#   ownership        - pull requests only; warns or blocks as "ci_mode" in research/ownership.json says
+#                      (staged: "warn" until research/DECISIONS.md A-2026-12-04-a says to switch)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: claims register
+        run: python scripts/claims.py check --strict
+      - name: links
+        run: python scripts/links.py --strict
+      - name: ownership
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          python scripts/ownership.py --ci --base "origin/$BASE_REF" --pr-body "$RUNNER_TEMP/pr-body.md"

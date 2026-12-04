@@ -4,24 +4,54 @@ build-backend = "hatchling.build"
 
 [project]
 name = "neurocodes"
-version = "0.1.0"
+dynamic = ["version"]  # single source: __version__ in src/neurocodes/__init__.py
 description = "Neural codes, neural ideals and receptive-field structure from spike data"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Joseph Rusinko" }]
+keywords = ["neuroscience", "neural codes", "neural ideals", "place cells", "topology", "NWB", "DANDI"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+# The core (codes, ideals, relation tests, simulation, the report's computations) needs only NumPy.
 dependencies = ["numpy>=1.24"]
+
+[project.urls]
+Homepage = "https://github.com/jrusinko/neurocodes"
+Documentation = "https://github.com/jrusinko/neurocodes/blob/main/docs/tool/README.md"
+Changelog = "https://github.com/jrusinko/neurocodes/blob/main/docs/tool/CHANGELOG.md"
 
 [project.scripts]
 neurocodes = "neurocodes.cli:main"
 
 [project.optional-dependencies]
-data = ["pynwb>=2.5", "h5py>=3.8", "remfile>=0.1"]
-viz = ["matplotlib>=3.7"]
-dev = ["pytest>=7", "ruff>=0.4"]
+data = ["pynwb>=2.5", "h5py>=3.8", "remfile>=0.1"]  # NWB files, streaming from DANDI
+viz = ["matplotlib>=3.7"]  # figures
+report = ["neurocodes[data,viz]"]  # everything `neurocodes report` can use
+all = ["neurocodes[data,viz]"]
+dev = ["neurocodes[viz]", "pytest>=7", "ruff>=0.4", "build>=1"]
+
+[tool.hatch.version]
+path = "src/neurocodes/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/neurocodes"]
+
+[tool.hatch.build.targets.sdist]
+# The source distribution carries the package only: research notes, the manuscript and data stay in the repository.
+include = ["/src/neurocodes", "/README.md", "/LICENSE", "/pyproject.toml", "/docs/tool/CHANGELOG.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -25,6 +25,8 @@ def _get_json(url: str, timeout: float = 60):
 
 @dataclass
 class Asset:
+    """One file of a dandiset: its path inside the dandiset, size in bytes and a direct, streamable S3 URL."""
+
     dandiset: str
     path: str
     size: int
@@ -48,6 +50,7 @@ def list_assets(dandiset: str, version: str = "draft") -> list[Asset]:
 
 
 def asset_url(dandiset: str, path: str, version: str = "draft") -> str:
+    """The streamable S3 URL of one file of a dandiset (``KeyError`` if the path is not in it)."""
     for a in list_assets(dandiset, version):
         if a.path == path:
             return a.url
@@ -71,6 +74,7 @@ def list_dandisets() -> list[str]:
 
 
 def dandiset_metadata(dandiset: str, version: str = "draft") -> dict | None:
+    """A dandiset's metadata (name, citation, contributors ...) from the public bucket, or None if it has none."""
     try:
         return _get_json(f"{S3}dandisets/{dandiset}/{version}/dandiset.jsonld")
     except Exception:  # noqa: BLE001 - embargoed or empty dandisets have no metadata file

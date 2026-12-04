@@ -9,6 +9,8 @@ import numpy as np
 
 @dataclass
 class SimulatedSession:
+    """A simulated recording: spike times per cell, position samples, the true field centres and widths, and laps."""
+
     spike_times: list[np.ndarray]
     times: np.ndarray  # position sample times
     positions: np.ndarray  # (T,) for 1-D, (T, 2) for 2-D

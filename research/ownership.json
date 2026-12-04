@@ -1,5 +1,7 @@
 {
   "_doc": "Who may edit what. Checked by scripts/ownership.py. 'owns': files only that owner edits. 'sections': shared files where each owner edits only its own heading/row. 'core': shared code; any owner may edit in a PR that says so in its description, keeping public behaviour unchanged unless the PR is about that change. Paths are globs relative to the repository root.",
+  "ci_mode": "warn",
+  "_ci_mode_doc": "CI (.github/workflows/records.yml) runs scripts/ownership.py --ci on every PR. 'warn': conflicts show as warnings and do not fail the check. 'block': conflicts fail it. When to switch: research/DECISIONS.md A-2026-12-04-a.",
   "sections": {
     "docs/plan.md": "## {ws}.",
     "research/STATE.md": "| {ws} |"
@@ -39,13 +41,16 @@
     "TOOL": {"name": "One-command report tool (command line, report folder, user guide)", "claims": "",
       "owns": ["src/neurocodes/report/*", "src/neurocodes/cli.py", "src/neurocodes/__main__.py", "tests/test_report*.py", "docs/tool/*", "research/runs/*tool-*"]},
     "MS": {"name": "Manuscript", "claims": "",
-      "owns": ["docs/manuscript/*"]},
+      "owns": ["docs/manuscript/*", "tests/test_references.py"]},
     "DATA": {"name": "Dataset survey and data access", "claims": "",
       "owns": ["docs/data-survey-*.md", "examples/data_survey_*.py", "docs/results/data_survey_*.json", "research/runs/*data-survey-*.json"]},
     "ARCH": {"name": "Research architecture (instructions, skills, agents, scripts)", "claims": "",
       "owns": ["AGENTS.md", "CLAUDE.md", ".claude/*", "scripts/*", "research/*.md", "research/ownership.json", "research/checkpoints/TEMPLATE.md", "tests/test_research_scripts.py", "tests/test_theory_checks_discovery.py"]},
     "MATH": {"name": "Math track: embeddability, topology and persistence under noise", "claims": "",
       "owns": ["docs/theory/embeddability-framing.md", "docs/theory/loop-recovery.md",
-               "docs/theory/loop_recovery_checks.py", "research/checkpoints/*-math-*.md"]}
+               "docs/theory/loop_recovery_checks.py",
+               "docs/theory/loop-recovery-review.md",
+               "docs/theory/loop_review_adversarial.py", "docs/theory/intrinsic-dimension.md",
+               "docs/theory/intrinsic_dimension_checks.py", "research/checkpoints/*-math-*.md"]}
   }
 }
