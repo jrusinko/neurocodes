@@ -12,13 +12,15 @@ p-value computed by one of these methods is at most ``alpha``:
 
 ``"thinned"``
     Keep every ``s``-th bin, with ``s`` beyond the autocorrelation time of the
-    cells involved, and apply the Poisson test to the kept bins.  Exactly
-    level ``alpha`` when activity is stationary and ``(s-1)``-dependent
-    (``docs/theory/calibration.md``, Theorems 10 and 11).
+    cells involved, and apply the Poisson test to the kept bins.  Level at
+    most ``alpha`` when activity is stationary and ``(s-1)``-dependent and the
+    spacing is fixed in advance (``docs/theory/calibration.md``, Theorems 10
+    and 11; the default data-chosen spacing is checked numerically only).
 ``"shift"``
     Circularly shift the cells' time series against each other and use the
-    shifted violation counts as the null distribution.  Exactly level
-    ``alpha`` when the shifted cells' laws are invariant under rotation, and
+    shifted violation counts as the null distribution.  Level at most
+    ``alpha`` when the cells' series are independent and the shifted cells'
+    laws are invariant under rotation, and
     close to it for stationary activity (Theorem 12 and the checks).  Uses
     all the data, and needs no choice of spacing.
 ``"episodes"``

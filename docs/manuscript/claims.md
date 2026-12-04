@@ -35,9 +35,9 @@ Paths are relative to `docs/`.
 
 | ID | Claim | Status | Source |
 |---|---|---|---|
-| W1.1 | Poisson p-value with plug-in mean is conservative for independent bins, every degree, where the test can accept | proved (from Hoeffding; Grace–Walsh–Szegő) | `theory/calibration.md` T10 |
-| W1.2 | Thinning to every $s$-th bin: exactly level α for stationary $(s-1)$-dependent activity | proved | same, T11 |
-| W1.3 | Per-relation circular shifts: exactly level α for rotation-invariant laws; stationary non-cyclic case | proved; second part numerical, simulation | same, T12 |
+| W1.1 | Poisson p-value with plug-in mean is conservative for independent bins, every degree with the product baseline (not the default facet baseline for degree ≥ 3), where the test can accept | proved (from Hoeffding; Grace–Walsh–Szegő) | `theory/calibration.md` T10 |
+| W1.2 | Thinning to every $s$-th bin (spacing fixed in advance): level at most α for stationary $(s-1)$-dependent activity | proved | same, T11 |
+| W1.3 | Per-relation circular shifts: level at most α for independent, rotation-invariant factor vectors; stationary non-cyclic case | proved; second part numerical, simulation | same, T12 |
 | W1.4 | Shift test p-value ≥ $(2g+1)/T$ for cells separated by $g$ bins | proved | same, P13 |
 | W1.5 | Leave-one-out (facet) baseline valid for degree ≥ 3 against "some factor independent of the rest" | proved | same, T14 |
 | W1.6 | Exact conditional p-values (Fisher; hypergeometric recursion) valid; power 0.60 → 0.84 (disjoint pair, 40 laps), 0.01 → 0.56 (containment, 10 laps) | proved; power numerical, simulation | same, T15 and Summary |
@@ -82,12 +82,12 @@ Paths are relative to `docs/`.
 |---|---|---|---|
 | W4.1 | No nontrivial confidence lower bound for the margin γ | proved | `theory/margin-certificates.md` Proposition A |
 | W4.2 | KL bounds valid for independent and, by interleaving, $(b-1)$-dependent bins | proved | same, Lemma B |
-| W4.3 | Relative certificate: obstruction real unless true code has an atom ≤ $\bar m$ (obstruction chosen on separate bins) | proved | same, Theorem D, §4.1 |
+| W4.3 | Relative certificate: obstruction real unless true code has an atom ≤ $\bar m$ (obstruction chosen on separate bins; rate bounds fixed or from the selection part, else level α + α_r); "not convex" is about the abstract code of positive-occupancy atoms, not the fields | proved | same, Theorem D, §4.1 |
 | W4.4 | Refutation test catches Proposition 7's spurious obstruction | proved | same, Proposition E, C(e) |
 | W4.5 | Estimated and cross-fitted noise-rate bounds; same-data marking biases dropout down (0.228 vs 0.296 at truth 0.30) | proved; bias numerical, simulation | same, F, F′, check M9 |
-| W4.6 | Power and noise floor; family-wise control; per-cell episode lengths; pruning keeps only true codewords w.p. ≥ 1 − α | proved | same, G, H, I, J |
+| W4.6 | Power and noise floor (fixed rate bounds and star); family-wise control; per-cell episode lengths (dependence range assumed); pruning keeps only true codewords w.p. ≥ 1 − α when the candidate list is fixed in advance (gap for the software's data-dependent list) | proved | same, G, H, I, J |
 | W4.7 | Simulated 2 m track, 800 laps, δ = 0.1, ε = 0.001: non-convex cell certified at $m_0=0.047$, $\bar m=0.035$ | numerical, simulation | same, check M10 |
-| W4.8 | Noise floor ≈ δμ/(1 − δ) | plug-in estimate (not a confidence statement); derivation in note §5 | same, §5 round 6; `results-ca1-predictions.md` |
+| W4.8 | Noise floor = max over the patterns behind $\bar m$ of $q_i/\kappa_i$; for a non-convex star with one-cell obstruction, ≈ δμ + ε·μ(∅)/(1 − δ). The earlier δμ/(1 − δ) is refuted and is not to be quoted. On CA1 (87 obstructions) the software's floor is 0 for 56, ≥ m₀ for 27 | plug-in estimate (not a confidence statement); derivation in note §5; CA1 numerical, data | same, §5 (corrected 4 Dec 2026), check M12; run `20261204T160659Z-w4-ca1-noise-floor-noprune`; `results-ca1-predictions.md` |
 
 ## W5 Interval codes
 

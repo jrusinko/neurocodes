@@ -7,7 +7,7 @@
 - **p-value and level.** A test's p-value $P$ is *valid* (or the test is *level $\alpha$*) if $\Pr(P\le\alpha)\le\alpha$ under the null hypothesis for every $\alpha$; *exactly* level $\alpha$ if equality can hold; *conservative* if $\Pr(P\le\alpha)<\alpha$. *Calibration* is the check that the nominal $\alpha$ is the actual false-positive rate.
 - **Null hypothesis here.** For a relation $f_{\sigma,\tau}$: the cells' activity patterns are independent (the event "$\sigma$ all on" is independent of "$\tau$ all off"). A small p-value says violations are rarer than independence predicts.
 - **Episode.** A maximal run of consecutive bins in which a cell (or a violation pattern) is active. With 0.2 s smoothing and 50 ms bins, one pass through a place field is one episode of tens of bins.
-- **$m$-dependent.** Bins more than $m$ apart are independent.
+- **$m$-dependent.** Everything up to bin $u$ is independent of everything from bin $u+m+1$ on, for every $u$ (block independence; that each pair of bins more than $m$ apart is independent is not enough).
 - **Thinning with spacing $s$.** Keep bins $t\equiv t_0\pmod s$ and test on those only; $n_{\mathrm{eff}}=T/s$ bins remain. The default spacing is chosen from each cell's autocorrelation time.
 - **Circular shift.** Rotate one cell's (or one group's) activity in time by a random offset, keeping its internal timing, and recompute the statistic; the shift p-value is the rank of the observed statistic among the shifted ones.
 - **Exact conditional p-value.** Condition on the margins (how many bins each factor is on) and compute the exact law of the violation count. For a pair this is the hypergeometric law (Fisher's exact test): with $T$ bins, $K$ bins where cell $i$ is on and $m$ where cell $j$ is on, the co-firing count has $\Pr(X=k)=\binom{K}{k}\binom{T-K}{m-k}/\binom{T}{m}$.
@@ -26,17 +26,19 @@ Spikes are smoothed over 0.2 s and binned at 50 ms, and place cells fire in burs
 
 ## 3.2 With independent bins, the old test was fine
 
-**Theorem 3.1 [proved, from Hoeffding 1956 and Grace–Walsh–Szegő] (Theorem 10).** With independent bins, the Poisson p-value with the plug-in mean $\hat E$ is conservative for relations of every degree, wherever the test can accept ($O\le\hat E-1$, which holds when $\alpha\le e^{-1/(1-r)}$).
+**Theorem 3.1 [proved, from Hoeffding 1956 and Grace–Walsh–Szegő] (Theorem 10).** With independent bins, the Poisson p-value with the plug-in mean $\hat E=T\prod_c N_c/T$ (the product of the factors' frequencies, the *product baseline*) is conservative for relations of every degree, wherever the test can accept ($O\le\hat E-1$, which holds when $\alpha\le e^{-1/(1-r)}$).
 
 This settles open problem OP10. The original test's only defect is dependence between bins.
 
 ## 3.3 Three valid tests
 
-**Theorem 3.2 [proved] (Theorem 11, thinning).** Keeping every $s$-th bin gives an exactly level-$\alpha$ test when activity is stationary and $(s-1)$-dependent.
+**Theorem 3.2 [proved] (Theorem 11, thinning).** Keeping every $s$-th bin, with $s$ and the starting bin fixed before looking at the data, gives a test of level at most $\alpha$ when activity is stationary and $(s-1)$-dependent. It is not *exactly* level $\alpha$: it inherits the conservatism of Theorem 3.1. (The code's default spacing is chosen from the data, which the theorem does not cover; its calibration is checked by simulation.)
 
 *Idea.* Bins $s$ apart are independent, so the thinned sequence satisfies the hypotheses of Theorem 3.1. The price is a factor $s$ in sample size: with episodes of 20 bins, 4,000 bins are worth about 200.
 
-**Theorem 3.3 [proved] (Theorem 12, circular shifts).** The per-relation circular-shift test is exactly level $\alpha$ when the shifted cells' laws are invariant under rotation, including the random-coset version for three or more cells. The stationary, non-cyclic case is supported by simulation only **[numerical, simulation]**.
+**Theorem 3.3 [proved] (Theorem 12, circular shifts).** The per-relation circular-shift test has level at most $\alpha$ when the cells' whole time series are independent of each other (not just within each bin) and the shifted cells' laws are invariant under rotation, including the random-coset version for three or more cells. With $M$ rotations the false-positive probability is at most $\lfloor\alpha M\rfloor/M$, which is below $\alpha$ unless $\alpha M$ is a whole number. The stationary, non-cyclic case is supported by simulation only **[numerical, simulation]**.
+
+> **Worked example 3.F (level at most α, not exactly α).** Two cells, $T=250$ bins, so the two-cell shift test uses $M=250$ rotations, and $\alpha=0.01$. The p-value is the share of rotations whose co-firing count is at most the observed one, so it takes values $1/250,2/250,\dots$. It is $\le0.01$ only when it equals $1/250$ or $2/250$ (since $3/250=0.012$). Under the null the observed alignment is a uniformly chosen one of the 250, so (without ties) the probability of $p\le0.01$ is $2/250=0.008=\lfloor0.01\times250\rfloor/250$: the test rejects true nulls 0.8% of the time, not 1%. With ties it rejects even less often. This is why the theorems say "at most $\alpha$".
 
 **Proposition 3.4 [proved] (Proposition 13).** The shift test can never give $p$ below $(2g+1)/T$ when the two cells' activity is separated by $g$ bins. This is why shifts have little power on lap data, where neighbouring fields are close.
 
