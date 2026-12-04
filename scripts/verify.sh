@@ -23,8 +23,8 @@ step() {  # step NAME CMD...
 case "$tier" in
   fast)
     step "ruff" ruff check src tests examples scripts
-    step "claims register" python scripts/claims.py check
-    step "links" python scripts/links.py
+    step "claims register" python scripts/claims.py check --strict
+    step "links" python scripts/links.py --strict
     ;;
   records)
     python scripts/claims.py summary

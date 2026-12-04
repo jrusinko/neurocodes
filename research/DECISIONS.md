@@ -30,3 +30,7 @@ Decisions that fix how the project works, with who made them and where the reaso
 ## Open questions for Joe
 
 - **Q-1.** The package default is still `relation_test="poisson"` (`pipeline.DEFAULTS`), and `scripts/stat_audit.py lint` finds four examples that rely on it (`place_cells_dandi_000044.py`, `interval_codes_dandi_000044.py`, `dropout_containment.py` twice). Some of those calls use only the fields and the activity matrix, not the relation test. Changing the default would change what those scripts report, so it is a decision for Joe and W1, not part of this PR.
+
+## Architecture decisions (4 December 2026)
+
+- **A-2026-12-04-a.** CI enforces the research-record checks in a separate workflow, `.github/workflows/records.yml`. `claims.py check --strict` and `links.py --strict` block now: both pass on `main` (the malformed D11 row was fixed in `89be688`) and no PR was open. The ownership check is staged: `ci_mode` in `research/ownership.json` is `"warn"`, so conflicts show as warnings. Run on the merge commits of PRs #49–#63 with the rules of this entry, all 15 pass (one, #55, changed nothing); none had a `Workstream:` line, so the owner was inferred from the files. Rules added with it: an owner may edit its own entry of `ownership.json` (new tracks must add themselves; PRs #60–#63 were flagged for this before), blank lines in `docs/plan.md` and `STATE.md` are free, a core file must be named in the PR description. **Switch to `"block"`** (ARCH, a one-line change) once the five most recent merged PRs show no ownership warning, or earlier if Joe asks.

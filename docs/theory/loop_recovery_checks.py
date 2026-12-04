@@ -1,6 +1,6 @@
 """Numerical checks for docs/theory/loop-recovery.md (Math track: T1 loop recovery, P3 dropout invariance).
 
-Run: python docs/theory/loop_recovery_checks.py   (about two minutes)
+Run: python docs/theory/loop_recovery_checks.py   (about 40 seconds)
 Each check prints PASS/FAIL with the numbers compared, then ALL PASS (or SOME FAILED, exit code 1).
 
 Every check compares a prediction of the note with an independent computation, and the
