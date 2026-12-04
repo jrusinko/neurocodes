@@ -29,6 +29,10 @@ One row per review. `claim` is a register ID; `verdict` is `confirmed`, `confirm
 
 | claim | verdict | reviewer | date | commit | scope and record |
 |---|---|---|---|---|---|
+| MATH T1 (`loop-recovery.md`) | confirmed | fresh AI session, opus | 2026-12-04 | a40391e | Full proof, steps 1–5, with E1, E2 and the nerve theorem's hypotheses; scope remarks (visited region, conditional independence, hexagonal torus) in `docs/theory/loop-recovery-review.md` §2 |
+| MATH P3, P3′ (`loop-recovery.md`) | confirmed | fresh AI session, opus | 2026-12-04 | a40391e | Proofs exact for bin-level, stationary, independent dropout; spike-level dropout is not covered and can lose a loop (review §3, `loop_review_adversarial.py` R1–R3); summary wording fix requested |
+| MATH L1–L3, N, W (`loop-recovery.md`) | confirmed | fresh AI session, opus | 2026-12-04 | a40391e | Good-cover lemmas, nerve lemma, window lemma (both directions); L2 holds for any lattice with diameter < half the shortest vector (review §2) |
+| W8.1 (E1, E2) | confirmed with fixes | fresh AI session, opus | 2026-12-04 | a40391e | Reviewed as dependencies of MATH T1: E1 confirmed; E2(c) also needs μ(U_i) > 0 for every i (already noted in `loop-recovery.md` §4) |
 | W4.1 | confirmed | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | Prop. A, margin note L36–46; note text only. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
 | W4.2 | confirmed | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | Lemma B and Prop. C, L47–73; wording: state that each bin's marginal law is M1. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
 | W4.3 | confirmed with fixes | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | Thm D and §4.1, L74–109; "C not convex" means the abstract code, not the fields; rate bounds must be fixed or from the selection part. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
