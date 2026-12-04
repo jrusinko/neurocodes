@@ -1,0 +1,228 @@
+{
+ "catalog": {
+  "000939": {
+   "label": "HD: mouse postsubiculum",
+   "n_nwb_files": 31,
+   "n_opened": 31,
+   "n_errors": 0,
+   "n_with_units": 31,
+   "units_per_file": {
+    "min": 42,
+    "median": 77.0,
+    "max": 185
+   },
+   "hd_flagged_per_file_max": 117,
+   "size_gb_total": 731.4,
+   "has_raw_voltage_fraction": 1.0,
+   "series_types_seen": [
+    "processing:SpatialSeries",
+    "processing:TimeSeries"
+   ]
+  },
+  "000056": {
+   "label": "HD: mouse ADn + postsubiculum",
+   "n_nwb_files": 42,
+   "n_opened": 42,
+   "n_errors": 0,
+   "n_with_units": 42,
+   "units_per_file": {
+    "min": 7,
+    "median": 31.5,
+    "max": 278
+   },
+   "hd_flagged_per_file_max": 26,
+   "size_gb_total": 122.8,
+   "has_raw_voltage_fraction": 0.0,
+   "series_types_seen": [
+    "acquisition:SpatialSeries",
+    "processing:SpatialSeries"
+   ]
+  },
+  "000987": {
+   "label": "HD: mouse retrosplenial",
+   "n_nwb_files": 14,
+   "n_opened": 14,
+   "n_errors": 0,
+   "n_with_units": 14,
+   "units_per_file": {
+    "min": 31,
+    "median": 41.0,
+    "max": 71
+   },
+   "hd_flagged_per_file_max": 0,
+   "size_gb_total": 1.2,
+   "has_raw_voltage_fraction": 0.0,
+   "series_types_seen": [
+    "acquisition:SpatialSeries"
+   ]
+  },
+  "001699": {
+   "label": "HD: rat postsubiculum (Fmr1 model)",
+   "n_nwb_files": 36,
+   "n_opened": 36,
+   "n_errors": 0,
+   "n_with_units": 36,
+   "units_per_file": {
+    "min": 8,
+    "median": 37.5,
+    "max": 114
+   },
+   "hd_flagged_per_file_max": 0,
+   "size_gb_total": 825.1,
+   "has_raw_voltage_fraction": 1.0,
+   "series_types_seen": [
+    "processing:SpatialSeries",
+    "processing:TimeSeries"
+   ]
+  },
+  "001676": {
+   "label": "HD: mouse postsubiculum calcium imaging",
+   "n_nwb_files": 406,
+   "n_opened": 60,
+   "n_errors": 0,
+   "n_with_units": 2,
+   "units_per_file": {
+    "min": 0,
+    "median": 0.0,
+    "max": 64
+   },
+   "hd_flagged_per_file_max": 0,
+   "size_gb_total": 50.9,
+   "has_raw_voltage_fraction": 0.0,
+   "series_types_seen": [
+    "acquisition:SpatialSeries"
+   ]
+  },
+  "000582": {
+   "label": "Grid: rat MEC (Sargolini 2006)",
+   "n_nwb_files": 118,
+   "n_opened": 118,
+   "n_errors": 0,
+   "n_with_units": 118,
+   "units_per_file": {
+    "min": 1,
+    "median": 4.0,
+    "max": 19
+   },
+   "hd_flagged_per_file_max": 0,
+   "size_gb_total": 1.9,
+   "has_raw_voltage_fraction": 1.0,
+   "series_types_seen": [
+    "processing:SpatialSeries"
+   ]
+  },
+  "000943": {
+   "label": "Grid: mouse MEC (Clark & Nolan 2024)",
+   "n_nwb_files": 734,
+   "n_opened": 40,
+   "n_errors": 0,
+   "n_with_units": 0,
+   "units_per_file": {
+    "min": 0,
+    "median": 0.0,
+    "max": 0
+   },
+   "hd_flagged_per_file_max": 0,
+   "size_gb_total": 976.2,
+   "has_raw_voltage_fraction": 1.0,
+   "series_types_seen": [
+    "acquisition:TimeSeries"
+   ]
+  },
+  "000053": {
+   "label": "Grid: mouse MEC (Mallory/Giocomo)",
+   "n_nwb_files": 359,
+   "n_opened": 40,
+   "n_errors": 0,
+   "n_with_units": 40,
+   "units_per_file": {
+    "min": 1,
+    "median": 3.0,
+    "max": 424
+   },
+   "hd_flagged_per_file_max": 0,
+   "size_gb_total": 1393.1,
+   "has_raw_voltage_fraction": 0.07,
+   "series_types_seen": [
+    "processing:SpatialSeries",
+    "processing:TimeSeries"
+   ]
+  },
+  "001701": {
+   "label": "Grid/HD: mouse MEC + CA1 Neuropixels",
+   "n_nwb_files": 218,
+   "n_opened": 60,
+   "n_errors": 0,
+   "n_with_units": 60,
+   "units_per_file": {
+    "min": 148,
+    "median": 323.5,
+    "max": 704
+   },
+   "hd_flagged_per_file_max": 0,
+   "size_gb_total": 6.2,
+   "has_raw_voltage_fraction": 0.0,
+   "series_types_seen": [
+    "processing:SpatialSeries"
+   ]
+  },
+  "000897": {
+   "label": "Non-sensory: primate EC mental navigation",
+   "n_nwb_files": 30,
+   "n_opened": 30,
+   "n_errors": 0,
+   "n_with_units": 0,
+   "units_per_file": {
+    "min": 0,
+    "median": 0.0,
+    "max": 0
+   },
+   "hd_flagged_per_file_max": 0,
+   "size_gb_total": 362.0,
+   "has_raw_voltage_fraction": 0.5,
+   "series_types_seen": [
+    "processing:SpatialSeries"
+   ]
+  }
+ },
+ "tuning": {
+  "000939": {
+   "session": "c7214694-66b7-44d5-9576-0019965558fe",
+   "series": "head-direction",
+   "n_units_with_ge100_spikes": 46,
+   "n_strongly_tuned_mvl_ge_0.3": 27,
+   "median_mvl_all": 0.4104667732119611,
+   "largest_gap_between_preferred_directions_deg": 38.53509845253207,
+   "preferred_direction_histogram_8bins": [
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    2,
+    3
+   ],
+   "duration_s": 2419.7299999999996
+  },
+  "000056": {
+   "session": "b1d1bdaa-4098-4bfb-a935-1b7309929b0e",
+   "series": "head_direction",
+   "n_units_with_ge100_spikes": 61,
+   "n_strongly_tuned_mvl_ge_0.3": 30,
+   "median_mvl_all": 0.29444972809115,
+   "largest_gap_between_preferred_directions_deg": 31.367921537281973,
+   "preferred_direction_histogram_8bins": [
+    5,
+    4,
+    2,
+    5,
+    2,
+    2,
+    4,
+    6
+   ],
+   "duration_s": 30519.5264
+  }
+ }
+}

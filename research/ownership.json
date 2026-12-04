@@ -40,7 +40,11 @@
       "owns": ["src/neurocodes/report/*", "src/neurocodes/cli.py", "src/neurocodes/__main__.py", "tests/test_report*.py", "docs/tool/*", "research/runs/*tool-*"]},
     "MS": {"name": "Manuscript", "claims": "",
       "owns": ["docs/manuscript/*"]},
+    "DATA": {"name": "Dataset survey and data access", "claims": "",
+      "owns": ["docs/data-survey-*.md", "examples/data_survey_*.py", "docs/results/data_survey_*.json", "research/runs/*data-survey-*.json"]},
     "ARCH": {"name": "Research architecture (instructions, skills, agents, scripts)", "claims": "",
-      "owns": ["AGENTS.md", "CLAUDE.md", ".claude/*", "scripts/*", "research/*.md", "research/ownership.json", "research/checkpoints/TEMPLATE.md", "tests/test_research_scripts.py", "tests/test_theory_checks_discovery.py"]}
+      "owns": ["AGENTS.md", "CLAUDE.md", ".claude/*", "scripts/*", "research/*.md", "research/ownership.json", "research/checkpoints/TEMPLATE.md", "tests/test_research_scripts.py", "tests/test_theory_checks_discovery.py"]},
+    "MATH": {"name": "Math track: embeddability, topology and persistence under noise", "claims": "",
+      "owns": ["docs/theory/embeddability-framing.md"]}
   }
 }

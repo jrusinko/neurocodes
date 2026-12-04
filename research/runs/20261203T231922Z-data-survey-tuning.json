@@ -1,0 +1,34 @@
+{
+ "run_id": "20261203T231922Z-data-survey-tuning",
+ "name": "data-survey-tuning",
+ "command": "python examples/data_survey_catalog.py --tuning --out results/data_survey",
+ "git_commit": "42f158f8b286d0bbb2848929a9dcd87ae52b567b",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000939 (sub-A5801 session), DANDI 000056 (Mouse28-140312), streamed"
+ ],
+ "seed": null,
+ "started_utc": "20261203T231922Z",
+ "output_patterns": [
+  "docs/results/data_survey_hd_grid.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 24.9,
+ "outputs": {
+  "docs/results/data_survey_hd_grid.json": {
+   "sha256": "ece282df6bcbaf351f39009c9f53902de96f7f2a231028ba1ddc2c92329ec8fa",
+   "bytes": 4855
+  }
+ },
+ "log_dir": "results/runs/20261203T231922Z-data-survey-tuning"
+}
