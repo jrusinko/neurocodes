@@ -21,7 +21,7 @@
     "W3": {"name": "Threshold sweep and persistent canonical form", "claims": "W3",
       "owns": ["docs/theory/persistent-canonical-form.md", "docs/theory/persistent_checks.py", "src/neurocodes/threshold.py", "tests/test_threshold.py", "examples/threshold_sweep_simulated.py"]},
     "W4": {"name": "Certified convexity obstructions", "claims": "W4",
-      "owns": ["docs/theory/margin-certificates.md", "docs/theory/margin_checks.py", "src/neurocodes/convexity.py", "tests/test_convexity.py"]},
+      "owns": ["docs/theory/margin-certificates.md", "docs/theory/margin_checks.py", "src/neurocodes/convexity.py", "tests/test_convexity.py", "research/runs/*-w4-*.json"]},
     "W5": {"name": "Noisy interval codes", "claims": "W5",
       "owns": ["docs/theory/interval-codes.md", "docs/theory/interval_checks.py", "src/neurocodes/interval.py", "tests/test_interval.py", "examples/interval_codes_dandi_000044.py", "docs/results-interval-codes.md"]},
     "W6": {"name": "CA1 predictions", "claims": "Data: place cells",

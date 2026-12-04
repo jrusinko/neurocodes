@@ -321,15 +321,35 @@ def chapter6() -> None:
     for blk in (1, 4):
         lo, hi = binomial_lower(5, 1000, 0.05, block=blk), binomial_upper(5, 1000, 0.05, block=blk)
         print(f"Example 6.B  count 5 of T=1000, alpha=0.05, block {blk}: [{lo:.5f}, {hi:.5f}]")
-    for d, mu in ((0.1, 0.05), (0.7, 0.05)):
-        print(f"Example 6.C  noise floor delta={d}, mu={mu}: delta*mu/(1-delta) = {d * mu / (1 - d):.4f}")
-    # the obstruction of Example 1.C, observed under dropout of cells 1 and 2 only
+    def floor(eps, dlt, atoms, word=frozenset({0}), star=(0, 1, 2)):
+        """Exact max(P(word)/kappa_word, P(all of star on)/(1-dlt)^3) under independent bit flips."""
+
+        def k(w, v):
+            out = 1.0
+            for i in star:
+                if i in v:
+                    out *= (1 - dlt) if i in w else dlt
+                else:
+                    out *= eps if i in w else (1 - eps)
+            return out
+
+        q_word = sum(m * k(word, v) for v, m in atoms.items())
+        q_face = sum(m * k(frozenset(star), v) for v, m in atoms.items())
+        return max(q_word / ((1 - dlt) * (1 - eps) ** 2), q_face / (1 - dlt) ** 3)
+
+    mu = 0.05
+    star_atoms = {frozenset({0, 1}): mu / 2, frozenset({0, 2}): mu / 2, frozenset(): 1 - mu}
+    for eps, d in ((0.0, 0.1), (0.0, 0.7), (0.05, 0.7)):
+        approx = d * mu / (1 - eps) + eps * (1 - mu) / (1 - d)
+        print(f"Example 6.C  floor, mu={mu}, eps={eps}, delta={d}: exact {floor(eps, d, star_atoms):.4f};"
+              f" delta*mu/(1-eps) + eps*mu(empty)/(1-delta) = {approx:.4f}")
+    # the obstruction of Example 1.C, observed under dropout of cells 1 and 2 only (cell 0 noise-free, eps = 0)
     m01 = m02 = 0.1
     for d in (0.1, 0.7):
         q0 = m01 * d + m02 * d
         print(f"Example 6.D  code {{01,02,1,2,∅}}, atoms 01 and 02 of mass 0.1, dropout {d} on cells 1,2:"
               f" spurious word {{0}} appears with probability {q0:.3f} per bin;"
-              f" floor = {q0 / (1 - d):.4f}")
+              f" keep factor of the word = 1 (cell 0 never drops), so floor = {q0:.4f}")
 
 
 # ------------------------------------------------------------------------------------------
