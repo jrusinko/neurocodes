@@ -75,14 +75,21 @@ ND = NormalDist()
 
 
 # ------------------------------------------------------------------ pieces
-def camps(s, d, target, left, right, q=0.05):
-    """Indices of left- and right-camp neurons from the three non-target tastes."""
-    others = [t for t in s.tastes if t != target]
-    P = np.column_stack([sign_flip_pvalues(d[s.trials(taste=t)]) for t in others])
-    E = np.column_stack([d[s.trials(taste=t)].mean(0) for t in others])
+def camps(s, d, target, left, right, q=0.05, require_target=False):
+    """Indices of left- and right-camp neurons from the three non-target tastes.
+
+    ``require_target=True`` (sensitivity run) also asks that the neuron responds to the target
+    taste itself, i.e. fields {left, target} versus {target, right} as in the note.  It uses the
+    target trials' means only; the trial-shuffle null keeps every neuron's values, so the null
+    stays valid, but the groups are then no longer fixed without the target trials.
+    """
+    used = list(s.tastes) if require_target else [t for t in s.tastes if t != target]
+    P = np.column_stack([sign_flip_pvalues(d[s.trials(taste=t)]) for t in used])
+    E = np.column_stack([d[s.trials(taste=t)].mean(0) for t in used])
     M = benjamini_hochberg(P, q) & (E > 0)
-    L, R = M[:, others.index(left)], M[:, others.index(right)]
-    return np.flatnonzero(L & ~R), np.flatnonzero(R & ~L)
+    L, R = M[:, used.index(left)], M[:, used.index(right)]
+    T = M[:, used.index(target)] if require_target else np.ones(len(L), dtype=bool)
+    return np.flatnonzero(L & ~R & T), np.flatnonzero(R & ~L & T)
 
 
 def residuals(x, cond):
@@ -201,6 +208,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--B", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=20261204)
+    ap.add_argument("--require-target", action="store_true", help="camps must also respond to the target taste")
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     files = sorted(glob.glob(os.path.join(a.data_dir, "*palatability*.nwb")))
@@ -215,6 +223,7 @@ def main():
         n_neurons=[s.n_neurons for s in sessions],
         seed=a.seed,
         B=a.B,
+        require_target=a.require_target,
         s6_effect_binary=effect_s6,
         analyses={},
     )
@@ -229,7 +238,7 @@ def main():
             if subset == "tdTomato" and not s.is_control_animal:
                 continue
             d = trial_responses(s, window, BASELINE)
-            g1, g2 = camps(s, d, target, left, right)
+            g1, g2 = camps(s, d, target, left, right, require_target=a.require_target)
             sel = s.trials(taste=eval_taste)
             if trial_mode == "control":
                 sel &= ~s.stim
