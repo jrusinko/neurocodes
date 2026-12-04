@@ -1,0 +1,36 @@
+{
+ "run_id": "20261204T205232Z-repro-w6-ca1-predictions-thinned-at-2479bef",
+ "name": "repro-w6-ca1-predictions-thinned-at-2479bef",
+ "command": "python examples/ca1_theory_predictions.py --draws 3 --no-plots --cache cache044repro --out results/repro/ca1_thinned_2479bef",
+ "git_commit": "2479bef06e143429170273b645270ce2bd086d16",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.1.0"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044 (linear-track sessions, cached tables in cache044repro)"
+ ],
+ "seed": "fixed in script",
+ "started_utc": "20261204T205232Z",
+ "output_patterns": [
+  "results/repro/ca1_thinned_2479bef/*"
+ ],
+ "notes": "Calibrated CA1 run at the commit that wrote the 2 December (evening) table, --draws 3, package imported from this worktree's src via PYTHONPATH; scripts/run.py copied from 39c92b8+ (ARCH thread)",
+ "exit_code": 0,
+ "seconds": 401.1,
+ "outputs": {
+  "results/repro/ca1_thinned_2479bef/predictions.json": {
+   "sha256": "56286c81fdb8105b45c746603eca5663ac8b2a8226f522083d9ec724ff0bee52",
+   "bytes": 11123752
+  }
+ },
+ "log_dir": "results/runs/20261204T205232Z-repro-w6-ca1-predictions-thinned-at-2479bef"
+}
