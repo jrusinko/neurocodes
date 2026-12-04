@@ -8,6 +8,7 @@ rules (:func:`neurocodes.report.ring_report.verdict`):
   exploratory sessions A5801-200924 (000939) and Mouse28-140312 (000056) before this script was run);
 * ``flagged``: the authors' head-direction flag (``is_head_direction`` / ``is_hd_cell``).
 
+The dimension bound is left to the two full reports (cost); the secondary set gets 3 shuffles.
 Per-session JSON goes to ``--out`` (git-ignored); a compact table goes to ``--summary``.
 
     python examples/data_survey_hd_ring.py --out results/hd_ring --cache cache_hd/
@@ -50,7 +51,8 @@ def one_session(dandiset: str, path: str, url: str, out: str, cache: str | None,
     code = None
     for k, cells in enumerate(("sharp", "flagged")):
         try:
-            res = ring_analysis(rec, cells=cells, n_shuffles=shuffles, dimension=(k == 0), dimension_shuffles=5,
+            # the dimension bound is in the two full reports, not here (cost); the secondary set gets 3 shuffles
+            res = ring_analysis(rec, cells=cells, n_shuffles=shuffles if k == 0 else 3, dimension=False,
                                 seed=seed, code=code)  # fmt: skip
         except RingError as err:
             row[cells] = dict(status="skipped", reason=str(err))
