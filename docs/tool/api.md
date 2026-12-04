@@ -750,7 +750,7 @@ The relation tests `--relation-test` accepts; the package default is `neurocodes
 #### `neurocodes.report.SECTIONS`
 
 ```python
-SECTIONS: dict  # ['map', 'relations', 'dimension']
+SECTIONS: dict  # ['map', 'relations', 'dimension', 'shape']
 ```
 
 The report's sections, each with a one-line description (`neurocodes sections` prints them).
@@ -781,6 +781,11 @@ class ReportConfig(
     track_length: float | None = None,
     n_spatial_bins: int = 32,
     min_cells: int = 4,
+    data_dir: str | None = None,
+    download: bool = False,
+    min_speed: float = 0.025,
+    max_cells: int = 40,
+    subsets: int = 3,
     params: dict = <factory>,
     relation_tests: tuple = ('poisson',),
     shuffles: int = 20,
