@@ -14,6 +14,8 @@ import numpy as np
 
 @dataclass
 class Session:
+    """Spikes, unit columns, position series and interval tables read from one NWB file by :func:`load_session`."""
+
     spike_times: list[np.ndarray]
     unit_ids: list
     unit_info: dict = field(default_factory=dict)  # column name -> list of values (e.g. cell_type)

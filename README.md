@@ -30,8 +30,16 @@ DANDI / NWB --> spikes + stimulus --> binary code --> canonical form / RF relati
 
 ## Install and run
 
+Documentation for users (install, extras, a five-minute start, the Python API, the changelog) starts at [`docs/tool/README.md`](docs/tool/README.md).
+
 ```bash
-pip install -e ".[data,viz,dev]"
+pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes"   # the package, with NWB reading and figures
+```
+
+To work on the code, from a checkout:
+
+```bash
+pip install -e ".[report,dev]"
 pytest -q
 python examples/place_cells_dandi_000044.py         # streams a few MB from DANDI; writes results/
 python examples/place_cells_dandi_000044.py --all   # all sessions
@@ -44,6 +52,8 @@ neurocodes report dandi:000044 --out report/       # map shape, dimension bound,
 neurocodes report simulated --quick --out demo/    # no download, about a minute
 neurocodes report --help                           # every option; see docs/tool/user-guide.md
 ```
+
+From Python ([API guide and reference](docs/tool/api.md)):
 
 ```python
 from neurocodes import NeuralCode, canonical_form
