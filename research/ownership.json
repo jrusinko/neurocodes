@@ -43,6 +43,7 @@
     "ARCH": {"name": "Research architecture (instructions, skills, agents, scripts)", "claims": "",
       "owns": ["AGENTS.md", "CLAUDE.md", ".claude/*", "scripts/*", "research/*.md", "research/ownership.json", "research/checkpoints/TEMPLATE.md", "tests/test_research_scripts.py", "tests/test_theory_checks_discovery.py"]},
     "MATH": {"name": "Math track: embeddability, topology and persistence under noise", "claims": "",
-      "owns": ["docs/theory/embeddability-framing.md"]}
+      "owns": ["docs/theory/embeddability-framing.md", "docs/theory/loop-recovery.md",
+               "docs/theory/loop_recovery_checks.py", "research/checkpoints/*-math-*.md"]}
   }
 }
