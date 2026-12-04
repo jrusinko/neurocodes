@@ -35,7 +35,7 @@
     "W9": {"name": "Polarized neural ideals", "claims": "W9",
       "owns": ["docs/theory/polarized-stability.md", "docs/theory/polarized_stability.py", "tests/test_polarized_stability.py"]},
     "W10": {"name": "Perceptual map of a sense", "claims": "",
-      "owns": ["docs/theory/perceptual-space.md", "docs/theory/perceptual_space_checks.py", "src/neurocodes/perceptual*.py", "tests/test_perceptual*.py", "examples/perceptual_*.py", "docs/results-perceptual-*.md"]},
+      "owns": ["docs/theory/perceptual-space.md", "docs/theory/perceptual_space_checks.py", "src/neurocodes/perceptual*.py", "tests/test_perceptual*.py", "examples/perceptual_*.py", "docs/results-perceptual-*.md", "docs/results/perceptual_*.json", "docs/figures/perceptual/*", "research/runs/*w10-*.json"]},
     "VIZ": {"name": "Visualization and track topology", "claims": "",
       "owns": ["src/neurocodes/topology.py", "tests/test_topology.py", "examples/track_topology_dandi_000044.py", "docs/results-track-topology.md", "docs/figures/topology/*", "docs/results/track_topology_*.json"]},
     "TOOL": {"name": "One-command report tool (command line, report folder, user guide)", "claims": "",
