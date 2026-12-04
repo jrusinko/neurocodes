@@ -18,15 +18,38 @@ from __future__ import annotations
 import json
 import time
 import traceback
+from importlib.util import find_spec
 from pathlib import Path
 
 from .analyses import SectionResult, run_dimension, run_map, run_relations
-from .config import ReportConfig
+from .config import ConfigError, ReportConfig
 from .figures import dimension_figure, map_figure, relations_figures
 from .provenance import command_line, data_identity, git_info, sha256, software, utc_now
 from .render import nan_to_none, render_report
 from .sources import SourceError, build_runs, load_recording, parse_dataset, resolve_dandi, spec_for
 from .summary import map_readout
+
+
+def missing_extras(cfg: ReportConfig) -> list[str]:
+    """Optional dependencies this run needs but are not installed, each with the command that installs them.
+
+    Checked before anything is loaded or computed, so a bare ``pip install neurocodes`` fails at once with the fix
+    instead of after the analysis.
+    """
+    kind, _ = parse_dataset(cfg.dataset)
+    missing = []
+    need = ["pynwb", "h5py"] + (["remfile"] if kind == "dandi" else [])
+    absent = [m for m in need if find_spec(m) is None] if kind in ("dandi", "file") else []
+    if absent:
+        missing.append(
+            f"reading NWB files needs {', '.join(absent)}: pip install 'neurocodes[data]' (or 'neurocodes[report]')"
+        )
+    if cfg.figures != "none" and find_spec("matplotlib") is None:
+        missing.append(
+            "figures need matplotlib: pip install 'neurocodes[viz]' (or 'neurocodes[report]'), "
+            "or run without figures (--figures none)"
+        )
+    return missing
 
 
 def plan(cfg: ReportConfig) -> list[str]:
@@ -57,12 +80,16 @@ def plan(cfg: ReportConfig) -> list[str]:
         f"figures:   {cfg.figures} ({cfg.figure_format})",
         f"output:    {cfg.out}/",
     ]
+    lines += [f"missing:   {m}" for m in missing_extras(cfg)]
     return lines
 
 
 def run_report(cfg: ReportConfig, argv: list[str] | None = None, progress=print) -> tuple[Path, bool]:
     """Run the analysis and write the report folder.  Returns (folder, all_sections_ok)."""
     t_start = time.time()
+    missing = missing_extras(cfg)
+    if missing:
+        raise ConfigError("; ".join(missing))
     out = Path(cfg.out)
     out.mkdir(parents=True, exist_ok=True)
     progress(f"loading {cfg.dataset} ...")
@@ -138,7 +165,7 @@ def run_report(cfg: ReportConfig, argv: list[str] | None = None, progress=print)
     (out / "results.json").write_text(json.dumps(nan_to_none(payload), indent=1) + "\n", encoding="utf-8")
     cfg.save(out / "config.json")
     prov["outputs"] = {
-        str(p.relative_to(out)): sha256(p)
+        p.relative_to(out).as_posix(): sha256(p)
         for p in sorted(out.rglob("*"))
         if p.is_file() and p.name != "provenance.json"
     }

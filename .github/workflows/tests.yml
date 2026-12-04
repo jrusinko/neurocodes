@@ -19,3 +19,46 @@ jobs:
       - run: pip install -e ".[dev,viz]"
       - run: ruff check src tests examples scripts
       - run: pytest -q
+
+  # Build the sdist and wheel, install them the way another lab would (not editable, outside the checkout),
+  # and run docs/tool/check_install.py: bare install first, then with the extras.
+  package:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python-version: "3.10" }
+          - { os: ubuntu-latest, python-version: "3.13" }
+          - { os: windows-latest, python-version: "3.12" }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --outdir dist .
+      - name: The sdist holds the package only (no research notes, manuscript or data)
+        run: |
+          tar tzf dist/*.tar.gz > sdist.txt
+          cat sdist.txt
+          if grep -E '/(research|docs/manuscript|docs/theory|examples|tests|\.claude)/' sdist.txt; then exit 1; fi
+      - name: Bare install from the wheel (NumPy only)
+        run: |
+          python -m venv "$RUNNER_TEMP/bare"
+          if [ -d "$RUNNER_TEMP/bare/Scripts" ]; then BIN="$RUNNER_TEMP/bare/Scripts"; else BIN="$RUNNER_TEMP/bare/bin"; fi
+          "$BIN/python" -m pip install dist/*.whl
+          cp docs/tool/check_install.py "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP" && "$BIN/python" -I check_install.py
+      - name: Install from the sdist with the report extras
+        run: |
+          python -m venv "$RUNNER_TEMP/full"
+          if [ -d "$RUNNER_TEMP/full/Scripts" ]; then BIN="$RUNNER_TEMP/full/Scripts"; else BIN="$RUNNER_TEMP/full/bin"; fi
+          "$BIN/python" -m pip install --upgrade pip
+          "$BIN/python" -m pip install "$(ls dist/*.tar.gz)[report]"
+          cd "$RUNNER_TEMP" && "$BIN/python" -I check_install.py
