@@ -202,6 +202,8 @@ A grid-cell module's cells each fire at one phase of a 2-dimensional periodic pa
 
 The Betti numbers in step 1 come from a one-off computation in the thread that wrote this note (exact on the 200 × 200 sample, GF(2) coefficients); they should be added to a check script before anything cites them.
 
+*Update (4 December 2026, [loop-recovery.md](loop-recovery.md) §6).* The Betti numbers $(1,2,1)$ and $(1,10,0)$ of step 1 are now checked exactly (`loop_recovery_checks.py`, K2). The sentence "with noise, under E2's conditions the estimate converges to the nerve" is true but the conditions fail for this example at the usual threshold: the diagonal overlaps are slivers (ratio 0.016), so at $r=0.3$ the population complex is the $3\times3$ grid graph with Betti $(1,10,0)$ for every dropout level, and with false positives of 0.3% per bin no threshold recovers the torus. A $4\times4$ lattice of discs of radius 0.22 is recovered.
+
 ---
 
 ## 7. Tractability and recommended order
