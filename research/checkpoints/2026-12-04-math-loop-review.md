@@ -1,6 +1,6 @@
 # MATH: independent review of T1 and P3 — all confirmed, P3's summary overstated (2026-12-04)
 
-- **Thread / PR:** [Math] Review loop and dropout proofs, PR for review notes (open), branch `claude/project-thread-ubr0oe`
+- **Thread / PR:** [Math] Review loop and dropout proofs, PR #64 (open), branch `claude/project-thread-ubr0oe`
 - **Commit at checkpoint:** `a40391e` (reviewed commit; review notes on the branch above)
 - **Goal of this session:** independent adversarial review of `docs/theory/loop-recovery.md` (PR #63) by a session that did not write it.
 
