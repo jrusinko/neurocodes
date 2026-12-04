@@ -64,7 +64,40 @@ Run time on the machine used for the worked example (4 CPU cores): about 5 minut
 
 Open `report/report.md`. `python -m neurocodes ...` is the same as `neurocodes ...`.
 
-@@WORKED@@
+## 4. Worked example: one session of DANDI 000044
+
+DANDI 000044 holds recordings from rat hippocampal area CA1 while rats ran back and forth on a 1.6 m linear track, so the true geometry is a line and the report can be graded. This example takes the tool's default session (rat Achilles, 25 October 2013), the inbound laps, and runs both relation tests so that the option is visible:
+
+```bash
+neurocodes report dandi:000044 --directions in --relation-test poisson,thinned --cache cache044 --out docs/tool/example-report
+```
+
+It took 290 s on 4 cores (map 14 s, relations 34 s with `poisson` and 174 s with `thinned`, dimension 63 s). The whole report is in [`example-report/`](example-report/report.md), made through `scripts/run.py` (run record `research/runs/20261203T235539Z-tool-example-dandi-000044.json`, clean working tree). To check it, `python scripts/run.py reproduce 20261203T235539Z-tool-example-dandi-000044`.
+
+**Step 1: read the summary (first page of `report.md`).** It says that 120 pyramidal cells were recorded, 46 of them place cells in the inbound laps (49 laps), and gives three answers:
+
+1. *Shape.* "The population's activity lies along a curve: reading position off that curve, with no use of position or time order, is off by 9 cm (median), against about 40 cm for a random guess." The rule behind this reading is printed under *How to read the summary*: at least 40 place cells (46 here) and an error at most half that of guessing (9 cm against 40 cm). The cell order recovered from co-firing alone matches the order of the fields (|ρ| = 0.86, against 0.13 for shuffled spikes).
+2. *Loops.* "A loop-like feature in the co-firing nerve is longer than in shuffled data (0.73 against 0.58)", followed by the warning that the shuffle null is weak. Look at panels e and f of the map figure: the field nerve (f) has one piece and no loop at the 30% threshold, and the long H1 bar in the spikes is the case `docs/results-track-topology.md` (point 3) describes. The summary does not say "loop".
+3. *Dimension.* The confirmed lower bound is **1**, consistent with the known line, while the same cells tested without held-out confirmation give 2. That gap is the reason the report keeps both: witnesses found and tested on the same bins overstate.
+
+**Step 2: check the numbers against the project's results page.** These numbers are the Achilles inbound row of `docs/results-track-topology.md` (46 cells, 49 laps, 9 cm, |ρ| 0.86 against 0.13, longest H1 bar 0.73 against 0.58), because the tool calls the same code with the same seed. A report that disagrees with a results page for the same session should be treated as a bug.
+
+![The map, inbound laps](example-report/figures/map_in.png)
+
+*From `example-report/figures/map_in.png`. (a) fields and dropout; (b) co-firing pairs drawn over the track; (c) layout of the co-firing nerve; (d) population manifold; (e, f) barcodes; (g, h) position read off the manifold against true position, on average and on single laps.*
+
+**Step 3: compare the two relation tests.** The key numbers table shows `poisson: 20% (5%); thinned: 3% (0%)`: the share of relations implied by the measured fields that the method recovers from spikes alone, with the share under shuffled spikes in brackets. The bin-level test recovers more, the calibrated one is much stricter (precision 86% against 89% among the relations each reports). Both beat the shuffles; with 20 shuffles the smallest possible empirical p-value is 1/21 = 0.048, which is what both show, so run `--relation-shuffles 200` before quoting a p-value. Which test should be the default is the open decision Q-1; the tool reports both and changes nothing.
+
+**Step 4: see how sure we are.** Section 4 of the report lists every headline number beside what shuffled spikes give (for example, the confirmed dimension bound never exceeds 1 on 20 shuffles, the unconfirmed one reaches 3). It also says what is *not* covered: no resampling confidence intervals yet.
+
+**Step 5: repeat or vary.** The report folder contains `config.json`. Re-run with another direction and a different number of shuffles by overriding what you want to change:
+
+```bash
+neurocodes report --config docs/tool/example-report/config.json --directions out --shuffles 100 --out report-out/
+```
+
+or run another session of the same dandiset with `--session Buddy`. `neurocodes report dandi:000044 --session Buddy --dry-run` prints which session it would use, without running anything.
+
 
 ## 5. What is in the report folder
 

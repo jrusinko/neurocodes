@@ -1,0 +1,588 @@
+{
+ "runs": [
+  {
+   "name": "in",
+   "label": "inbound laps",
+   "n_laps": 49,
+   "axis_length_m": 1.6,
+   "expected": "a straight track (a line)"
+  }
+ ],
+ "results": [
+  {
+   "section": "map",
+   "run": "in",
+   "key": "",
+   "status": "ok",
+   "reason": "",
+   "seconds": 13.51,
+   "data": {
+    "name": "Achilles-10252013 in",
+    "n_cells": 46,
+    "n_laps": 49,
+    "n_time_bins": 3546,
+    "null_threshold": 0.8869839663258312,
+    "true_overlap_share": 0.5671497584541063,
+    "edges_beyond_chance": 89,
+    "edge_precision": 0.9775280898876404,
+    "edge_recall": 0.14821124361158433,
+    "auc_lift_present": 0.8446398150401557,
+    "auc_lift_all": 0.8284368155268922,
+    "auc_jaccard": 0.8178769165247018,
+    "components_beyond_chance": 7,
+    "loops_beyond_chance": 3,
+    "h1_longest": 0.7292905799716018,
+    "h1_longest_null_95": 0.581249771731967,
+    "field_loops_at_0_3": 0,
+    "field_components_at_0_3": 1,
+    "layout_cells": 46,
+    "layout_rho": 0.8629059213316614,
+    "layout_rho_null_mean": 0.13238871590102388,
+    "layout_eig_ratio": 662985968029352.9,
+    "decoded_rho": 0.8856364687115587,
+    "decoded_rho_null_mean": 0.05286948785185598,
+    "decoded_median_error_m": 0.12159872052542003,
+    "decoded_share": 0.9974619289340102,
+    "manifold_rho": 0.9164144119437942,
+    "manifold_median_error_m": 0.0912710645584805,
+    "manifold_eig_ratio": 0.3383930139066295,
+    "median_bin_dropout": 0.6812015503875969,
+    "median_pass_dropout": 0.4320413436692506,
+    "n_shuffles": 20,
+    "axis_length_m": 1.6,
+    "chance_error_m": 0.4
+   }
+  },
+  {
+   "section": "relations",
+   "run": "in",
+   "key": "poisson",
+   "status": "ok",
+   "reason": "",
+   "seconds": 33.72,
+   "data": {
+    "n_cells": 46,
+    "n_time_bins": 2928,
+    "n_codewords_observed": 1491,
+    "n_codewords_fields": 29,
+    "relations_recall": 0.20278539776324123,
+    "relations_precision": 0.8599062133645956,
+    "relations_n_truth": 4739,
+    "relations_n_inferred": 1706,
+    "relations_missed": 3778,
+    "relations_spurious": 239,
+    "relations_detectable_recall": 0.19451073985680192,
+    "relations_n_detectable": 4190,
+    "relations_type2_recall": 0.14037735849056604,
+    "relations_type2_n": 3975,
+    "relations_type1_recall": 0.5274869109947644,
+    "relations_type1_n": 764,
+    "null_recall_mean": 0.05112893015404094,
+    "null_precision_mean": 0.6359322576412721,
+    "p_recall": 0.047619047619047616,
+    "relation_test": "poisson",
+    "max_degree": 3,
+    "max_ratio": 0.3,
+    "alpha": 0.001,
+    "n_shuffles": 20,
+    "null_recall": [
+     0.044524161215446334,
+     0.06119434479848074,
+     0.04283604135893648,
+     0.04895547583878457,
+     0.07364422874024057,
+     0.05148765562354929,
+     0.06351550960118169,
+     0.031441232327495294,
+     0.051909685587676724,
+     0.056974045157206166,
+     0.07849757332770624,
+     0.05001055074910321,
+     0.04895547583878457,
+     0.05423085039037767,
+     0.0407258915382992,
+     0.04979953576703944,
+     0.04747837096433849,
+     0.042202996412745275,
+     0.04262502637687271,
+     0.04156995146655418
+    ],
+    "null_precision": [
+     0.6089527027027026,
+     0.5934744268077601,
+     0.6614238410596027,
+     0.7203237410071943,
+     0.6430868167202572,
+     0.6282173498570067,
+     0.6316232127838519,
+     0.6333333333333333,
+     0.6308973172987974,
+     0.618431689571544,
+     0.5963302752293578,
+     0.666049953746531,
+     0.6508820798514392,
+     0.6233766233766234,
+     0.6465677179962894,
+     0.668046357615894,
+     0.6466101694915254,
+     0.6297770700636942,
+     0.6092333058532564,
+     0.6120071684587813
+    ],
+    "null_n_relations_mean": 1158.55,
+    "strongest_relations": [
+     {
+      "relation": "U_927 \u2286 U_305 \u222a U_532",
+      "observed": 72.0,
+      "expected": 507.85,
+      "p": 3.424105667950541e-130
+     },
+     {
+      "relation": "U_413 \u2286 U_305 \u222a U_532",
+      "observed": 74.0,
+      "expected": 448.07,
+      "p": 1.4556474031921882e-106
+     },
+     {
+      "relation": "U_413 \u2286 U_128 \u222a U_532",
+      "observed": 49.0,
+      "expected": 388.33,
+      "p": 3.132026830985682e-105
+     },
+     {
+      "relation": "U_927 \u2286 U_305 \u222a U_418",
+      "observed": 140.0,
+      "expected": 550.98,
+      "p": 2.9475440478164357e-97
+     },
+     {
+      "relation": "U_532 \u2286 U_413 \u222a U_1115",
+      "observed": 131.0,
+      "expected": 520.83,
+      "p": 7.781731385162788e-93
+     },
+     {
+      "relation": "U_418 \u2286 U_927",
+      "observed": 75.0,
+      "expected": 410.26,
+      "p": 3.152952214252577e-92
+     },
+     {
+      "relation": "U_117 \u2286 U_532 \u222a U_931",
+      "observed": 56.0,
+      "expected": 367.32,
+      "p": 2.164385624017166e-91
+     },
+     {
+      "relation": "U_927 \u2286 U_128 \u222a U_532",
+      "observed": 91.0,
+      "expected": 440.14,
+      "p": 2.4315288502176772e-91
+     },
+     {
+      "relation": "U_532 \u2286 U_413 \u222a U_927",
+      "observed": 69.0,
+      "expected": 393.04,
+      "p": 1.4889811977482444e-90
+     },
+     {
+      "relation": "U_532 \u2286 U_413 \u222a U_535",
+      "observed": 141.0,
+      "expected": 531.25,
+      "p": 2.523869941044044e-90
+     }
+    ]
+   }
+  },
+  {
+   "section": "relations",
+   "run": "in",
+   "key": "thinned",
+   "status": "ok",
+   "reason": "",
+   "seconds": 173.85,
+   "data": {
+    "n_cells": 46,
+    "n_time_bins": 2928,
+    "n_codewords_observed": 1491,
+    "n_codewords_fields": 29,
+    "relations_recall": 0.02933108250685801,
+    "relations_precision": 0.8939393939393939,
+    "relations_n_truth": 4739,
+    "relations_n_inferred": 66,
+    "relations_missed": 4600,
+    "relations_spurious": 7,
+    "relations_detectable_recall": 0.03174224343675418,
+    "relations_n_detectable": 4190,
+    "relations_type2_recall": 0.019874213836477986,
+    "relations_type2_n": 3975,
+    "relations_type1_recall": 0.07853403141361257,
+    "relations_type1_n": 764,
+    "null_recall_mean": 0.00016881198565098509,
+    "null_precision_mean": 0.0,
+    "p_recall": 0.047619047619047616,
+    "relation_test": "thinned",
+    "max_degree": 3,
+    "max_ratio": 0.3,
+    "alpha": 0.001,
+    "n_shuffles": 20,
+    "null_recall": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.000633044946191208,
+     0.0,
+     0.000633044946191208,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.002110149820637286
+    ],
+    "null_precision": [
+     null,
+     null,
+     null,
+     null,
+     0.0,
+     0.0,
+     null,
+     0.0,
+     null,
+     null,
+     null,
+     0.0,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     0.0
+    ],
+    "null_n_relations_mean": 0.25,
+    "strongest_relations": [
+     {
+      "relation": "U_418 \u2286 U_927",
+      "observed": 75.0,
+      "expected": 410.26,
+      "p": 1.6243980289188294e-23
+     },
+     {
+      "relation": "U_418 \u2286 U_532",
+      "observed": 101.0,
+      "expected": 434.24,
+      "p": 2.3319505770572687e-22
+     },
+     {
+      "relation": "U_929 \u2286 U_205",
+      "observed": 78.0,
+      "expected": 333.15,
+      "p": 3.985161572146012e-21
+     },
+     {
+      "relation": "U_305 \u2286 U_927",
+      "observed": 116.0,
+      "expected": 461.02,
+      "p": 1.928059164503235e-18
+     },
+     {
+      "relation": "U_1038 \u2286 U_830",
+      "observed": 27.0,
+      "expected": 207.54,
+      "p": 5.323413041616909e-12
+     },
+     {
+      "relation": "U_110 \u2286 U_124",
+      "observed": 39.0,
+      "expected": 160.33,
+      "p": 7.401725826933696e-11
+     },
+     {
+      "relation": "U_510 \u2286 U_535",
+      "observed": 17.0,
+      "expected": 90.23,
+      "p": 4.5004190794774175e-10
+     },
+     {
+      "relation": "U_205 \u2229 U_413 = \u2205",
+      "observed": 0.0,
+      "expected": 180.09,
+      "p": 1.5522399692169756e-09
+     },
+     {
+      "relation": "U_927 \u2286 U_305 \u222a U_532",
+      "observed": 72.0,
+      "expected": 354.74,
+      "p": 1.9865709708770212e-09
+     },
+     {
+      "relation": "U_205 \u2229 U_532 = \u2205",
+      "observed": 8.0,
+      "expected": 176.88,
+      "p": 7.448217511123853e-09
+     }
+    ]
+   }
+  },
+  {
+   "section": "dimension",
+   "run": "in",
+   "key": "",
+   "status": "ok",
+   "reason": "",
+   "seconds": 63.1,
+   "data": {
+    "n_place_cells": 46,
+    "n_cells": 35,
+    "single_field_only": true,
+    "n_bins": 2928,
+    "mean_active": 4.66,
+    "ratios": [
+     0.1,
+     0.2,
+     0.3,
+     0.5
+    ],
+    "max_size": 4,
+    "block": 600,
+    "spacing": 12,
+    "plain": [
+     {
+      "max_ratio": 0.1,
+      "bound": 3,
+      "helly": 3,
+      "n_chordless_cycles": 73,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 16729,
+      "n_undetermined": 12399,
+      "examples": [
+       "empty simplex on [np.int64(205), np.int64(522), np.int64(615), np.int64(1317)]: dimension >= 3",
+       "empty simplex on [np.int64(128), np.int64(205), np.int64(522), np.int64(615)]: dimension >= 3",
+       "empty simplex on [np.int64(413), np.int64(420), np.int64(522)]: dimension >= 2"
+      ]
+     },
+     {
+      "max_ratio": 0.2,
+      "bound": 2,
+      "helly": 2,
+      "n_chordless_cycles": 68,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 11979,
+      "n_undetermined": 8753,
+      "examples": [
+       "empty simplex on [np.int64(420), np.int64(605), np.int64(615)]: dimension >= 2",
+       "empty simplex on [np.int64(305), np.int64(420), np.int64(522)]: dimension >= 2",
+       "empty simplex on [np.int64(420), np.int64(615), np.int64(1117)]: dimension >= 2"
+      ]
+     },
+     {
+      "max_ratio": 0.3,
+      "bound": 2,
+      "helly": 2,
+      "n_chordless_cycles": 55,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 9164,
+      "n_undetermined": 6573,
+      "examples": [
+       "empty simplex on [np.int64(420), np.int64(605), np.int64(927)]: dimension >= 2",
+       "empty simplex on [np.int64(420), np.int64(605), np.int64(615)]: dimension >= 2",
+       "empty simplex on [np.int64(420), np.int64(615), np.int64(1117)]: dimension >= 2"
+      ]
+     },
+     {
+      "max_ratio": 0.5,
+      "bound": 2,
+      "helly": 2,
+      "n_chordless_cycles": 62,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 6009,
+      "n_undetermined": 4264,
+      "examples": [
+       "empty simplex on [np.int64(420), np.int64(605), np.int64(615)]: dimension >= 2",
+       "empty simplex on [np.int64(305), np.int64(524), np.int64(532)]: dimension >= 2",
+       "chordless cycle on [np.int64(110), np.int64(124), np.int64(929), np.int64(1117), np.int64(1310)]: dimension >= 2"
+      ]
+     }
+    ],
+    "plain_consensus": 2,
+    "holdout": [
+     {
+      "max_ratio": 0.1,
+      "bound": 1,
+      "helly": 0,
+      "n_chordless_cycles": 0,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 15859,
+      "n_undetermined": 12757,
+      "examples": []
+     },
+     {
+      "max_ratio": 0.2,
+      "bound": 1,
+      "helly": 0,
+      "n_chordless_cycles": 0,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 12237,
+      "n_undetermined": 9843,
+      "examples": []
+     },
+     {
+      "max_ratio": 0.3,
+      "bound": 1,
+      "helly": 0,
+      "n_chordless_cycles": 0,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 10075,
+      "n_undetermined": 8149,
+      "examples": []
+     },
+     {
+      "max_ratio": 0.5,
+      "bound": 1,
+      "helly": 0,
+      "n_chordless_cycles": 0,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 8218,
+      "n_undetermined": 6878,
+      "examples": []
+     }
+    ],
+    "holdout_consensus": 1,
+    "calibrated": [
+     {
+      "max_ratio": 0.1,
+      "bound": 1,
+      "helly": 0,
+      "n_chordless_cycles": 0,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 15859,
+      "n_undetermined": 12757,
+      "examples": []
+     },
+     {
+      "max_ratio": 0.2,
+      "bound": 1,
+      "helly": 0,
+      "n_chordless_cycles": 0,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 12237,
+      "n_undetermined": 9843,
+      "examples": []
+     },
+     {
+      "max_ratio": 0.3,
+      "bound": 1,
+      "helly": 0,
+      "n_chordless_cycles": 0,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 10075,
+      "n_undetermined": 8149,
+      "examples": []
+     },
+     {
+      "max_ratio": 0.5,
+      "bound": 1,
+      "helly": 0,
+      "n_chordless_cycles": 0,
+      "n_octahedra": 0,
+      "leray": -1,
+      "leray_if_undetermined_dropped": -1,
+      "n_faces": 8218,
+      "n_undetermined": 6878,
+      "examples": []
+     }
+    ],
+    "calibrated_consensus": 1,
+    "evidence_dim2_p": 1.0,
+    "evidence_dim2_n_tested": 20,
+    "n_shuffles": 20,
+    "null_plain_consensus": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "null_calibrated_consensus": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ ],
+ "readouts": {
+  "in": {
+   "reading": "curve",
+   "reason": "the population manifold reconstructs position much better than guessing",
+   "error_vs_guess": 0.22817766139620124,
+   "loop_beyond_shuffle": true,
+   "few_cells": false
+  }
+ }
+}

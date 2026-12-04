@@ -23,6 +23,7 @@ This is the one live status file. It holds the current position of each workstre
 | VIZ | CA1 track-map topology, 15 runs (PR #43) | none | DANDI 001958 W-track junction; taste map for W7/W10 | none yet |
 | MS | Article, 11 chapters, claim register, Figure 1, PRs #1–#45 folded in (PRs #40, #44, #51) | textbook expansion: definitions, worked examples, `worked_examples.py`, standing rule in the manuscript README | Merge it; then fold in W3 PR #47 (robust τ) and the W6 re-run that follows | register |
 | ARCH | Instructions, skills, agents, scripts, this file (PR #46); model assignments for the fresh start (`research/ASSIGNMENTS.md`) | assignments PR | Measure token use against the baseline in `research/TOKENS.md` | none |
+| TOOL | `neurocodes report` skeleton (not merged): options, sources (DANDI, NWB file, simulation), sections `map`, `relations`, `dimension`, report folder with plain-language summary, figures, provenance; user guide with a worked example on DANDI 000044 (`docs/tool/user-guide.md`) | this PR (skeleton) | Second source with a known geometry: head-direction or grid-cell data from DANDI (ring, torus); then lap-resampling intervals and HTML output | none |
 
 ## Blockers and waiting items
 
