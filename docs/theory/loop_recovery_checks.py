@@ -566,6 +566,8 @@ good = (
     and abs(ex["p2_drop"] - 1 / 3) < 1e-9
     and ex["nu123"] == 0
     and abs(ex["p_noisy"] - (5 / 12 * 0.8 + 7 / 12 * 0.01)) < 1e-9
+    and round(ex["nu12_noisy"], 3) == 0.510
+    and round(ex["nu123_noisy"], 3) == 0.083
     and cond[0]
     and cond[1]
 )
@@ -598,7 +600,7 @@ def data_case(name, sampler, member, eps, dl, T, runs, m, top, want, target, min
     frac = hits / runs
     report(
         f"K6 {name}",
-        frac >= min_frac,
+        frac >= min_frac and eq / runs >= min_frac,
         f"T = {T}: Betti {want} in {hits}/{runs} runs, estimate = target complex in {eq}/{runs}, "
         f"undetermined sets {und / runs:.1f} per run",
     )
