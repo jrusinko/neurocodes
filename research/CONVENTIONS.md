@@ -30,7 +30,7 @@ One line per object, with the note that defines it exactly. When a note and this
 | episode, thinning spacing $s$, $n_{\text{eff}}$ | Runs of consecutive violating bins; keep every $s$-th bin (default: largest autocorrelation time at $\rho_0=0.1$); effective sample size | `docs/theory/calibration.md` §2 |
 | facet baseline | For degree ≥ 3, the expected count if one factor fires independently of the rest; p-value is the maximum over factors | `calibration.md` §2a, T14, P16 |
 | $\theta$, $c_f(\theta)$, $\theta^*_\sigma$ | Activity threshold; canonical margin (positive exactly where $f\in CF$ at $\theta$); critical threshold of a Type-1 relation | `docs/theory/persistent-canonical-form.md` D1, §1 |
-| $\bar m$, noise floor | Certificate level: an obstruction is real unless the true code has an atom of mass ≤ $\bar m$; floor ≈ $\delta\mu/(1-\delta)$ | `margin-certificates.md` Theorem D, §5 |
+| $\bar m$, noise floor | Certificate level: an obstruction is real unless the true code has an atom of mass ≤ $\bar m$; floor = $\max_iq_i/\kappa_i$ over the patterns behind $\bar m$, ≈ $\delta\mu+\varepsilon\mu(\emptyset)/(1-\delta)$ for a one-cell obstruction (not $\delta\mu/(1-\delta)$, refuted 4 Dec 2026) | `margin-certificates.md` Theorem D, §5 |
 
 ## Data conventions
 

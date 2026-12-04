@@ -57,7 +57,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 *Status: PR #10 merged (calibrated tests, T10–T14); exact conditional p-values (T15–P16) in review (PR #21); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–16).
 
 - [x] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values (`neurocodes.calibrated.relation_tests`; `relation_test=` option in `analyze_place_cells`).
-- [x] Validity proved: thinning is exactly level α for stationary m-dependent activity (T11); circular shifts are exact for rotation-invariant laws (T12). Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
+- [x] Validity proved: thinning has level at most α for stationary m-dependent activity with the spacing fixed in advance (T11); circular shifts have level at most α for independent, rotation-invariant factor vectors (T12). Both confirmed with these wording fixes by the independent review of 4 December 2026. Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
 - [x] Report per relation: κ̂, p-value, violation episodes observed and expected, spacing and n_eff, fragility flag (κ̂ > r/2 or p > α/10).
 - [x] Regression target: at 20-bin episodes the false-disjoint share is 0.000 for all three tests (bin-level Poisson: 0.242).
 - [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
@@ -115,7 +115,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] W1's calibration: relations from `relation_tests(method="thinned")`, per-cell episode lengths from `autocorrelation_times` on the selection half (Proposition I); `certify_convexity` runs the whole chain.
 - [x] Spurious co-firing words in the observed-only denoised code: `supported_words` keeps only words whose atom has a positive noise-corrected lower bound (Proposition J, Section 4.5); on by default in `certify_convexity`, using the selection part only, so certificates stay valid. Check M11.
 - [x] Usable on whole CA1 sessions: no vertex limit for links, oversized links reported as "undetermined", and a per-certificate estimated noise floor (`noise_floor`, `certifiable`) that says when more data cannot help (margin note, Section 5). On CA1 at 50 ms bins it is above useful resolutions (W6, PR #35).
-- [ ] Independent (human) review of the margin note's proofs. **Outputs to:** W6 (run `certify_convexity` on DANDI 000044 and report each session's noise floor), W8 (denoised code for open-field data).
+- [ ] Independent (human) review of the margin note's proofs. A fresh-AI review was done on 4 December 2026 and its fixes applied (Theorem D's "not convex" is about the abstract code; Proposition J proved for a candidate list fixed in advance, gap for the software's data-chosen list; §5 floor formula corrected, check M12; CA1 per-star floors recomputed, run `20261204T160659Z-w4-ca1-noise-floor-noprune`). Still open: a review by a person, and Proposition J for a data-chosen list. **Outputs to:** W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 
