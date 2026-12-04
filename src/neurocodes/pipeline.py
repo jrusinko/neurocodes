@@ -56,6 +56,11 @@ def infer_relations(active: np.ndarray, segments: np.ndarray, p: dict) -> list:
 
 @dataclass
 class PlaceAnalysis:
+    """Result of :func:`analyze_place_cells`: selected cells, their fields, the inferred code and relations, grading.
+
+    ``summary()`` gives the headline numbers as a dict; ``null`` is filled in by :func:`shuffle_test`.
+    """
+
     labels: list
     maps: RateMaps
     fields: np.ndarray

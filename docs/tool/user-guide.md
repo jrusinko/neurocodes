@@ -1,6 +1,6 @@
 # User guide: the `neurocodes` report tool
 
-*TOOL workstream, 3 December 2026. Code: `neurocodes.cli`, `neurocodes.report`. Tests: `tests/test_report.py`.*
+*TOOL workstream, 3 December 2026 (install section updated 4 December). Code: `neurocodes.cli`, `neurocodes.report`. Tests: `tests/test_report.py`, `tests/test_report_package.py`. Documentation home: [README.md](README.md); Python API: [api.md](api.md).*
 
 This guide is for someone who has a recording and wants to know what shape the population of neurons draws, how many dimensions that shape needs, and how sure the answer is, without reading the code. It assumes you can use a terminal and know what a spike time is. No part of the tool is new mathematics: it calls the methods documented in `docs/theory/` and `docs/results-*.md` with the package's own defaults and writes the answer down in one folder.
 
@@ -38,14 +38,13 @@ The glossary at the end of every report repeats these in short form.
 ## 2. Install
 
 ```bash
-git clone https://github.com/jrusinko/neurocodes && cd neurocodes
-pip install -e ".[data,viz]"        # data: reading NWB files and streaming from DANDI; viz: figures
+pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes"   # report = data + viz extras
 neurocodes --version
 neurocodes sections                 # what can be run
 neurocodes datasets                 # datasets known by name
 ```
 
-Python 3.10 or later. Without the `data` extra only the simulation source works; without `viz` there are no figures (use `--figures none`).
+Python 3.10 or later. The extras, a check of the installation (`check_install.py`) and an editable install for working on the code are on the [documentation home](README.md#install). Without the `data` extra only the simulation source works; without `viz` there are no figures, so run with `--figures none`. If an extra a run needs is missing, the tool stops at once, before loading anything, and prints the `pip install` line that fixes it; `--dry-run` lists it too.
 
 ## 3. Quick start
 
@@ -194,7 +193,7 @@ If a name is wrong the error lists what the file has. Two-dimensional arenas, ci
 | relation recall close to the shuffled recall | The test cannot tell the structure from sparsity (far-apart fields never co-fire). | That the code has no receptive-field structure. |
 | `skipped` | Too few place cells in that run (`--min-cells`), or the run could not be built. | A failure; the reason is in the report. |
 
-Troubleshooting: `no session ... contains ...` — list the sessions with `neurocodes report dandi:<id> --session xyz` (the error names some). `the units table has no column ...` — name the column with `--cell-column`. `no position series` / `no table of laps` — name them with `--position-series` / `--intervals-table`. `reading NWB files needs the data extras` — `pip install -e ".[data]"`. Slow `thinned` runs — each shuffle re-infers every relation; use `--relation-shuffles 5` for a first look.
+Troubleshooting: `no session ... contains ...` — list the sessions with `neurocodes report dandi:<id> --session xyz` (the error names some). `the units table has no column ...` — name the column with `--cell-column`. `no position series` / `no table of laps` — name them with `--position-series` / `--intervals-table`. `reading NWB files needs ...` — `pip install "neurocodes[data]"` (from a checkout: `pip install -e ".[data]"`). `figures need matplotlib` — `pip install "neurocodes[viz]"`, or `--figures none`. Slow `thinned` runs — each shuffle re-infers every relation; use `--relation-shuffles 5` for a first look.
 
 ## 10. Limits and roadmap
 
@@ -212,4 +211,6 @@ Everything the report states is a restatement of a documented result: the weak p
 - Add a **section**: write `run_<name>(rec, run, cfg) -> SectionResult` in `report/analyses.py`, add it to `SECTIONS` in `report/config.py`, call it in `report/runner.py`, and render it in `report/render.py`. A section calls an existing method; a new statistic belongs in its own module and workstream first.
 - Add a **source**: return a `TrackRecording` from `report/sources.py` (spikes, labels, position along the axis, laps with direction, track length, known geometry).
 - Defaults come from `neurocodes.pipeline.DEFAULTS`; the tool never copies them (`tests/test_report.py::test_config_defaults_follow_the_package`).
-- Tests run offline on a simulated session: `pytest tests/test_report.py -q`.
+- Tests run offline on a simulated session: `pytest tests/test_report.py tests/test_report_package.py -q`.
+- The public Python API (what a lab imports) is listed in [api.md](api.md). Exporting a new name: add it to `__all__`, run `python docs/tool/api_reference.py` to regenerate the reference, and list it in the [changelog](CHANGELOG.md). The tests fail if a public name is missing from api.md or the reference is stale, and they run every Python example on the documentation pages and compare its output with the page.
+- Packaging: the version lives only in `src/neurocodes/__init__.py`; the `package` job in CI builds the sdist and wheel, installs them outside the checkout and runs `check_install.py`.

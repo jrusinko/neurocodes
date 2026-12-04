@@ -18,7 +18,7 @@
 
 ## 9.1 Taste as a code
 
-**Data.** DANDI 002009: two-photon calcium imaging of mouse gustatory cortex, 26 palatability sessions, 16 mice, 5,038 neurons. Each session has 4 tastants (sucrose, NaCl, citric acid, quinine) × 24 trials, 12 control and 12 with locus-coeruleus (LC) stimulation per tastant; 21 sessions from ChrimsonR mice and 5 from tdTomato (light-only) controls.
+**Data.** DANDI 002009 [@dandi002009]: miniscope calcium imaging of mouse gustatory cortex, 26 palatability sessions, 16 mice, 5,038 neurons. Each session has 4 tastants (sucrose, NaCl, citric acid, quinine) × 24 trials, 12 control and 12 with locus-coeruleus (LC) stimulation per tastant; 21 sessions from ChrimsonR mice and 5 from tdTomato (light-only) controls.
 
 **Taste fields.** A neuron's *taste field* is the set of tastes it responds to: an exact one-sided sign-flip test over 12 trials, discoveries at BH-FDR 0.05. Calcium lags spikes, so the epochs are shifted: early 0.5–1.0 s, late 1.0–2.5 s after delivery. The neurons × tastes matrix $M$ is the code of the taste fields.
 

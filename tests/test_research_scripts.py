@@ -79,3 +79,110 @@ def test_ownership_map_is_consistent():
             seen[g] = ws
     out = run(SCRIPTS / "ownership.py", "--who", "src/neurocodes/dropout.py")
     assert out.stdout.strip().endswith("W2")
+
+
+# --- ownership.py as CI runs it (.github/workflows/records.yml) ---------------------------------
+
+
+def _owned_repo(tmp_path, mode="warn"):
+    """A small git repository with this repository's ownership map, scripts and one owned file per owner."""
+    import shutil
+
+    repo = tmp_path / "repo"
+    (repo / "research").mkdir(parents=True)
+    shutil.copytree(SCRIPTS, repo / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+    cfg = json.loads((ROOT / "research" / "ownership.json").read_text())
+    cfg["ci_mode"] = mode
+    (repo / "research" / "ownership.json").write_text(json.dumps(cfg, indent=2) + "\n")
+    (repo / "research" / "STATE.md").write_text("| WS | x |\n|---|---|\n| W1 | a |\n| W2 | b |\n")
+    (repo / "README.md").write_text("readme\n")
+    (repo / ".gitignore").write_text("__pycache__/\n")
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=repo, check=True, capture_output=True)
+    _commit(repo, "base")
+    return repo
+
+
+def _commit(repo, msg):
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg], cwd=repo, check=True)
+
+
+def _own(repo, *args, body=None):
+    cmd = [sys.executable, str(repo / "scripts" / "ownership.py"), "--base", "main", *args]
+    if body is not None:
+        (repo.parent / "body.md").write_text(body)
+        cmd += ["--pr-body", str(repo.parent / "body.md")]
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=repo, timeout=60)
+
+
+def test_workstream_line_parsing():
+    import ownership
+
+    assert ownership.workstream_from_body("Intro\n\n**Workstream:** w2\n") == "W2"
+    assert ownership.workstream_from_body("Workstream: TOOL") == "TOOL"
+    assert ownership.workstream_from_body("no line here") is None
+
+
+def test_ownership_map_own_entry_only(tmp_path):
+    repo = _owned_repo(tmp_path, mode="block")
+    p = repo / "research" / "ownership.json"
+    cfg = json.loads(p.read_text())
+    cfg["workstreams"]["W2"]["owns"].append("docs/new-w2.md")
+    p.write_text(json.dumps(cfg, indent=2) + "\n")
+    assert _own(repo, "--as", "W2").returncode == 0  # own entry: allowed
+    out = _own(repo, "--as", "W1")
+    assert out.returncode == 1 and "entry 'W2' changed" in out.stdout  # someone else's entry: conflict
+    cfg["ci_mode"] = "warn"
+    p.write_text(json.dumps(cfg, indent=2) + "\n")
+    out = _own(repo, "--as", "W2")
+    assert out.returncode == 1 and "key 'ci_mode' changed" in out.stdout  # top-level keys belong to ARCH
+    assert _own(repo, "--as", "ARCH").returncode == 0
+
+
+def _cross_owner_change(repo):
+    """W2's own file plus W1's STATE.md row: two owners touched."""
+    (repo / "src" / "neurocodes").mkdir(parents=True)
+    (repo / "src" / "neurocodes" / "dropout.py").write_text("x = 1\n")  # owned by W2
+    state = repo / "research" / "STATE.md"
+    state.write_text(state.read_text().replace("| W1 | a |", "| W1 | changed |"))
+    return state
+
+
+def test_ownership_ci_modes_and_inference(tmp_path):
+    repo = _owned_repo(tmp_path / "warn", mode="warn")
+    state = _cross_owner_change(repo)
+    # No Workstream line and two owners touched: cannot infer; a warning, exit 0 in warn mode.
+    warn = _own(repo, "--ci", body="Some PR\n")
+    assert warn.returncode == 0 and "::warning" in warn.stdout and "checked as" not in warn.stdout, warn.stdout
+    # Declared owner W2; W1's row is outside W2's: a warning in warn mode.
+    warn = _own(repo, "--ci", body="Workstream: W2\n")
+    assert warn.returncode == 0 and "::warning" in warn.stdout and "outside" in warn.stdout
+    # Own row and own file only, no Workstream line: owner inferred, passes.
+    state.write_text(state.read_text().replace("| W1 | changed |", "| W1 | a |").replace("| W2 | b |", "| W2 | new |"))
+    ok = _own(repo, "--ci", body="Some PR\n")
+    assert ok.returncode == 0 and "checked as W2" in ok.stdout and "::warning" not in ok.stdout, ok.stdout
+    # The same conflict in block mode: an error and exit 1.
+    blocked = _owned_repo(tmp_path / "block", mode="block")
+    _cross_owner_change(blocked)
+    out = _own(blocked, "--ci", body="Workstream: W2\n")
+    assert out.returncode == 1 and "::error" in out.stdout
+    assert _own(blocked, "--ci", body="Some PR\n").returncode == 1  # no owner declared or inferable
+
+
+def test_core_file_must_be_named(tmp_path):
+    repo = _owned_repo(tmp_path, mode="block")
+    (repo / "README.md").write_text("readme changed\n")
+    assert _own(repo, "--ci", body="Workstream: W2\n").returncode == 1
+    assert _own(repo, "--ci", body="Workstream: W2\nCore files: README.md\n").returncode == 0
+    assert _own(repo, "--as", "W2").returncode == 0  # without a description: a note only
+
+
+def test_blank_line_before_new_section_is_free(tmp_path):
+    repo = _owned_repo(tmp_path, mode="block")
+    (repo / "docs").mkdir()
+    plan = repo / "docs" / "plan.md"
+    plan.write_text("# Plan\n\n## W1. one\n\ntext\n")
+    _commit(repo, "plan")
+    plan.write_text(plan.read_text() + "\n## W2. two\n\nmore\n")
+    out = _own(repo, "--as", "W2")
+    assert out.returncode == 0, out.stdout
