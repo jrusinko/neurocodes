@@ -300,6 +300,7 @@ def main():
         caveat="Normal approximation to the trial-shuffle null of the binary statistic; the S6 effect size "
         "depends on the simulated noise levels of perceptual_space_checks.py.",
     )
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w") as f:
         json.dump(out, f, indent=1, default=float)
     print("wrote", a.out)
