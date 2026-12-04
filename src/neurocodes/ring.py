@@ -722,3 +722,42 @@ def ring_dimension(A: np.ndarray, ratios, max_size: int, n_shuffles: int, rng) -
         null.append(_consensus([r.bound for r in dimension_lower_bound(s, ratios, max_size=max_size)]))
     out["null_plain_consensus"] = null
     return out
+
+
+# --------------------------------------------------------------------------- simulation
+def simulate_head_direction(
+    n_cells: int = 20,
+    duration: float = 600.0,
+    peak_rate: float = 20.0,
+    background: float = 0.5,
+    kappa: float = 4.0,
+    turn_speed: float = 1.5,
+    dt: float = 0.01,
+    seed: int = 0,
+) -> CircularRecording:
+    """Head-direction cells with von Mises tuning, evenly spaced preferred directions, Poisson spikes.
+
+    The head turns as a random walk (``turn_speed`` rad/√s).  The known answer is a ring; used by the tests and
+    by ``neurocodes report simulated --variable head_direction``.
+    """
+    rng = np.random.default_rng(seed)
+    t = np.arange(0.0, duration, dt)
+    a = np.mod(np.cumsum(rng.normal(0.0, turn_speed * np.sqrt(dt), len(t))), TWO_PI)
+    pref = np.mod(np.arange(n_cells) * TWO_PI / n_cells + rng.uniform(0, TWO_PI), TWO_PI)
+    spikes = []
+    for c in pref:
+        lam = background + (peak_rate - background) * np.exp(kappa * (np.cos(a - c) - 1))
+        k = rng.poisson(lam * dt)
+        spikes.append(np.sort(np.repeat(t, k) + rng.uniform(0, dt, k.sum())))
+    return CircularRecording(
+        name="simulated",
+        spikes=spikes,
+        labels=list(range(n_cells)),
+        times=t,
+        angle=a,
+        epoch=(0.0, duration),
+        flags={"is_head_direction": [True] * n_cells},
+        meta=dict(source="simulation", epoch_label="simulated", units_total=n_cells, preferred=pref.tolist(),
+                  simulation=dict(n_cells=n_cells, duration=duration, peak_rate=peak_rate, background=background,
+                                  kappa=kappa, turn_speed=turn_speed, seed=seed)),
+    )  # fmt: skip

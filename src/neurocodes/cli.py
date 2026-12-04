@@ -107,7 +107,7 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--variable", choices=("track", "head_direction"), default=S,
                    help="what the recording measures (default: the known dataset's, else track)")  # fmt: skip
     g.add_argument("--cell-sets", default=S,
-                   help=f"comma list from {', '.join(CELL_SETS)} (default sharp,flagged; "all" is slow); the first is primary")  # fmt: skip
+                   help=f"comma list from {', '.join(CELL_SETS)} (default sharp,flagged; all is slow); the first is primary")  # fmt: skip
     g.add_argument(
         "--epoch", default=S, help="part of the epoch label to analyse (default: awake epoch with most tracking)"
     )

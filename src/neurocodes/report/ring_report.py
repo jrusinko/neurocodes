@@ -73,9 +73,13 @@ def load_circular(cfg: ReportConfig, progress=print):
             name = path.stem
             meta = dict(source="NWB file", path=str(path), asset_bytes=path.stat().st_size)
         else:
-            raise SourceError(
-                "the head-direction report needs a recording (dandi:<id> or an .nwb file), not 'simulated'"
-            )
+            from ..ring import simulate_head_direction
+
+            try:
+                sim = simulate_head_direction(**{"seed": cfg.seed, **cfg.sim})
+            except TypeError as err:
+                raise SourceError(f"--sim: {err}") from err
+            return sim, None
     except ImportError as err:
         raise SourceError(f"reading NWB files needs the data extras: pip install 'neurocodes[data]' ({err})") from err
     try:

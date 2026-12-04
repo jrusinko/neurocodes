@@ -63,7 +63,10 @@ class ReportConfig:
     min_cells: int = 4  # runs with fewer place cells are reported as skipped
 
     # --- head direction (variable = "head_direction"; see neurocodes.ring) --------
-    cell_sets: tuple = ("sharp", "flagged")  # "all" is slow (every unit); the first is the primary set; dimension runs on it only
+    cell_sets: tuple = (
+        "sharp",
+        "flagged",
+    )  # "all" is slow (every unit); the first is the primary set; dimension runs on it only
     epoch: str | None = None  # part of the epoch label to analyse (default: the awake epoch with most tracking)
     angle_series: str | None = None  # name of the head-direction series (default: found by name)
     ring_params: dict = field(default_factory=dict)  # overrides of neurocodes.ring.RING_DEFAULTS

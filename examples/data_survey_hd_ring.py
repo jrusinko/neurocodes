@@ -35,6 +35,9 @@ def one_session(dandiset: str, path: str, url: str, out: str, cache: str | None,
     from neurocodes.ring import RingError, recording_from_session, ring_analysis
 
     t0 = time.time()
+    done = Path(out) / f"{dandiset}_{Path(path).stem[:80]}.json"
+    if done.exists():  # resume an interrupted run: sessions already analysed are read back
+        return json.loads(done.read_text())["row"]
     row: dict = dict(dandiset=dandiset, session=path, exploratory=any(e in path for e in EXPLORATORY))
     try:
         s = _cached_session(url, cache, f"{dandiset}/{path}")
