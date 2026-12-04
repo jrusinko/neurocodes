@@ -136,3 +136,9 @@ def test_recording_from_session_prefers_awake_epoch():
     assert ring.recording_from_session(s, "x", epoch="sleep").meta["epoch_label"] == "sleep_pre"
     with pytest.raises(ring.RingError):
         ring.recording_from_session(s, "x", epoch="maze")
+
+
+def test_default_epoch_avoids_stimulation():
+    rec = ring.simulate_head_direction(n_cells=4, duration=100.0, seed=1)
+    s = _Session(rec, [(0.0, 30.0, ["wake_square"]), (30.0, 100.0, ["wake_opto"])])
+    assert ring.recording_from_session(s, "x").meta["epoch_label"] == "wake_square"

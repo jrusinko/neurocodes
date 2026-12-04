@@ -93,6 +93,8 @@ def to_radians(a: np.ndarray) -> tuple[np.ndarray, str]:
 
 HD_SERIES_NAMES = ("head-direction", "head_direction", "headdirection", "hd")
 EPOCH_WORDS = ("wake", "open", "square", "field", "explor", "run", "arena")
+#: epochs never chosen by default: sleep, and manipulations (optogenetic or other stimulation)
+EPOCH_AVOID = ("sleep", "opto", "stim", "laser", "light")
 
 
 def find_angle_series(position: dict) -> str | None:
@@ -123,7 +125,8 @@ def epochs_of(session) -> list[tuple[float, float, str]]:
 
 
 def choose_epoch(session, t: np.ndarray, a: np.ndarray, pattern: str | None = None) -> tuple[float, float, str]:
-    """The epoch to analyse: the one whose label contains ``pattern``; by default the one with most tracked samples."""
+    """The epoch to analyse: the one whose label contains ``pattern``; by default the awake, unmanipulated epoch
+    (label with a word of :data:`EPOCH_WORDS`, none of :data:`EPOCH_AVOID`) with most tracked samples."""
     eps = epochs_of(session)
     ok = np.isfinite(a)
     if pattern:
@@ -138,7 +141,11 @@ def choose_epoch(session, t: np.ndarray, a: np.ndarray, pattern: str | None = No
         m = (t >= e[0]) & (t <= e[1])
         return int(np.count_nonzero(ok & m))
 
-    awake = [e for e in eps if "sleep" not in e[2].lower() and any(w in e[2].lower() for w in EPOCH_WORDS)]
+    awake = [
+        e
+        for e in eps
+        if not any(w in e[2].lower() for w in EPOCH_AVOID) and any(w in e[2].lower() for w in EPOCH_WORDS)
+    ]
     awake = [e for e in awake if tracked(e) > 0]
     return max(awake or eps, key=tracked)
 
@@ -517,7 +524,7 @@ def layout_angle(coords: np.ndarray) -> np.ndarray:
     return np.mod(np.arctan2(c[:, 1], c[:, 0]), TWO_PI)
 
 
-def manifold_decode(rates: np.ndarray, angle: np.ndarray, n_points: int = 2000, k: int = 15, seed: int = 0) -> dict:
+def manifold_decode(rates: np.ndarray, angle: np.ndarray, n_points: int = 1000, k: int = 15, seed: int = 0) -> dict:
     """Isomap of population vectors; angle of the 2-D layout vs the true angle (after rotation and reflection)."""
     idx, lay = population_manifold(rates, k=k, n_points=n_points, seed=seed)
     kept = lay.kept
