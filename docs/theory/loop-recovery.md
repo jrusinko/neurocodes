@@ -1,6 +1,6 @@
 # Loops and hollows from noisy codes (T1) and dropout invariance (P3)
 
-*Math track, 4 December 2026. Written by the thread that proved these results; **not yet independently reviewed** (the review goes to a different thread). Status labels follow `research/EVIDENCE.md`: every "proved" below is an **informal proof (project)** until a review row exists. Checks: `docs/theory/loop_recovery_checks.py` (K1–K7, about 35 s, prints ALL PASS). Builds on [embedding-dimension.md](embedding-dimension.md) (W8: estimator, Theorems E1, E2) and [embeddability-framing.md](embeddability-framing.md) (T1, P3, Section 6).*
+*Math track, 4 December 2026. Written by the thread that proved these results. **Independently reviewed 4 December 2026** ([review notes](loop-recovery-review.md)): P3, P3′, L1–L3, N, W and T1 confirmed, no gap; the review asks for wording fixes (P3 is about dropped *bins*, not spikes; see the review's §4). Status labels follow `research/EVIDENCE.md`; the review rows are in its "Independent reviews" table. Checks: `docs/theory/loop_recovery_checks.py` (K1–K7, about 35 s, prints ALL PASS). Builds on [embedding-dimension.md](embedding-dimension.md) (W8: estimator, Theorems E1, E2) and [embeddability-framing.md](embeddability-framing.md) (T1, P3, Section 6).*
 
 ---
 
