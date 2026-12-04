@@ -58,7 +58,14 @@ from statistics import NormalDist
 import numpy as np
 
 from neurocodes.data.taste import load_taste_session
-from neurocodes.taste import BASELINE, CALCIUM_EPOCHS, benjamini_hochberg, binarize_trials, sign_flip_pvalues, trial_responses
+from neurocodes.taste import (
+    BASELINE,
+    CALCIUM_EPOCHS,
+    benjamini_hochberg,
+    binarize_trials,
+    sign_flip_pvalues,
+    trial_responses,
+)
 
 TARGETS = {  # target taste: (left neighbour, right neighbour) in the order N - S - C - Q
     "sucrose": ("NaCl", "citric acid"),
@@ -136,7 +143,7 @@ def pooled_tests(units, B, rng):
     wunits = [u for u, k in zip(units, has_w) if k]
     for b in range(B):
         vals = []
-        for X, c, g1, g2 in wunits:
+        for X, _c, g1, g2 in wunits:
             allg = rng.permutation(np.concatenate([g1, g2]))
             a, w = corr_blocks(X, allg[: len(g1)], allg[len(g1):])
             vals.append(a - w)
@@ -284,7 +291,8 @@ def main():
             diff_ci95=[float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
             frac_sessions_negative=float(np.mean(diff < 0)),
         )
-        print(f"taste specificity {target}: diff={diff.mean():+.4f} CI={np.round(np.quantile(boot, [0.025, 0.975]), 4)}")
+        ci = np.round(np.quantile(boot, [0.025, 0.975]), 4)
+        print(f"taste specificity {target}: diff={diff.mean():+.4f} CI={ci}")
     sd_bin = out["analyses"]["sucrose, binary code (S6 statistic)"]["null_sd"]
     out["power_note"] = dict(
         s6_effect_binary=effect_s6,
