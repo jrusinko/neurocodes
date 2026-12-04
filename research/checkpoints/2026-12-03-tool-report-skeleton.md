@@ -1,6 +1,6 @@
 # TOOL: one-command report skeleton runs end to end on DANDI 000044 (2026-12-03)
 
-- **Thread / PR:** [Tool] Build one-command report skeleton, PR #TBD (open), branch `claude/project-thread-ljvwl2`
+- **Thread / PR:** [Tool] Build one-command report skeleton, PR #62 (open), branch `claude/project-thread-ljvwl2`
 - **Commit at checkpoint:** see the PR head
 - **Goal of this session:** a command-line entry point that takes one recording to a report folder, with options, a user guide and a worked example.
 
