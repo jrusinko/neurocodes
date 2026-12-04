@@ -17,10 +17,11 @@ It can be used two ways:
 
 ## Install
 
-Python 3.10 or later. The package is not on PyPI yet; install it from GitHub (while the repository is private, this needs a GitHub account with access to it):
+Python 3.10 or later. The package is not on PyPI yet; install it from GitHub (while the repository is private, this needs a GitHub account with access to it). Pin a release for work you will publish, so the analysis can be repeated with the same code:
 
 ```bash
-pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes"
+pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes@v0.2.0"   # a release
+pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes"          # the latest code
 ```
 
 Choose the extras you need:

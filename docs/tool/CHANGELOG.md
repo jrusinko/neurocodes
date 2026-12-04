@@ -8,9 +8,15 @@ What changed in each version of the `neurocodes` package, for people who use it.
 - While the major version is 0, a **minor** release (0.2, 0.3, ...) may change the public API or a default when the research requires it; a **patch** release (0.1.1, ...) only fixes bugs and adds things without changing results.
 - **Public API** means the names documented in [api.md](api.md): the top-level `neurocodes` namespace, `neurocodes.report`, `neurocodes.data`, `neurocodes.viz` and the `neurocodes` command. Other modules belong to active research workstreams and may change in any release.
 - A change to a **default** that alters numbers (for example the relation test, `relation_test`) is always a minor release, is listed here with the reason, and is recorded in the project's decision log.
-- Each release gets a git tag `vX.Y.Z`. Until the package is on PyPI, install a release with `pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes@vX.Y.Z"`.
+- Each release gets a git tag `vX.Y.Z`. The package goes on PyPI once it is complete; until then, install a release with `pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes@vX.Y.Z"`.
 
 ## Unreleased
+
+Nothing yet.
+
+## 0.2.0 (4 December 2026)
+
+First tagged release (`v0.2.0`). Not on PyPI: the package goes there once it is complete. Install with `pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes@v0.2.0"`.
 
 Packaging, so that other labs can install and use the package. No result and no default changed: `relation_test` stays `poisson`.
 
