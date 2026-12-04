@@ -1,6 +1,6 @@
 # MATH: T1 (loop recovery) and P3 (dropout invariance) written out with proofs and checks (2026-12-04)
 
-- **Thread / PR:** [Math] Prove loop recovery and dropout invariance, PR (open), branch `claude/project-thread-myou9e`
+- **Thread / PR:** [Math] Prove loop recovery and dropout invariance, PR #63 (open), branch `claude/project-thread-myou9e`
 - **Commit at checkpoint:** based on `347e39b` (main); see the PR for the commit
 - **Goal of this session:** T1 + P3 of `docs/theory/embeddability-framing.md` (Joe's order: loops and dropout first), with conditions, proofs, a check script that can fail, and status labels.
 

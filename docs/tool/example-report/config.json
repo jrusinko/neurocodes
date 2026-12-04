@@ -1,0 +1,43 @@
+{
+ "cache": "cache044",
+ "cell_column": null,
+ "cell_value": null,
+ "dataset": "dandi:000044",
+ "dimension_max_size": 4,
+ "dimension_shuffles": 20,
+ "direction_column": null,
+ "directions": [
+  "in"
+ ],
+ "dpi": 110,
+ "figure_format": "png",
+ "figures": "all",
+ "intervals_table": null,
+ "min_cells": 4,
+ "n_spatial_bins": 32,
+ "out": "docs/tool/example-report",
+ "params": {},
+ "position_series": null,
+ "ratios": [
+  0.1,
+  0.2,
+  0.3,
+  0.5
+ ],
+ "relation_shuffles": 20,
+ "relation_tests": [
+  "poisson",
+  "thinned"
+ ],
+ "sections": [
+  "map",
+  "relations",
+  "dimension"
+ ],
+ "seed": 0,
+ "session": null,
+ "shuffles": 20,
+ "sim": {},
+ "single_field_only": true,
+ "track_length": null
+}
