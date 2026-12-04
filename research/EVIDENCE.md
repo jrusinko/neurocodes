@@ -29,3 +29,13 @@ One row per review. `claim` is a register ID; `verdict` is `confirmed`, `confirm
 
 | claim | verdict | reviewer | date | commit | scope and record |
 |---|---|---|---|---|---|
+| W4.1 | confirmed | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | Prop. A, margin note L36–46; note text only. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
+| W4.2 | confirmed | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | Lemma B and Prop. C, L47–73; wording: state that each bin's marginal law is M1. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
+| W4.3 | confirmed with fixes | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | Thm D and §4.1, L74–109; "C not convex" means the abstract code, not the fields; rate bounds must be fixed or from the selection part. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
+| W4.4 | confirmed | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | Prop. E and C(e); same holdout condition as Thm D. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
+| W4.5 | confirmed with fixes | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | Props. F, F′, L110–119, L137–140; state α_r/J, δ̄ = 1 convention, ε + δ ≤ 1, lap-respecting split; end-to-end level α + α_r. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
+| W4.6 | gap | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | Prop. J L156: union bound at α/K with K random from the same bins (survives with K fixed in advance). G, I confirmed with fixes; H confirmed. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
+| W4.8 | refuted | fresh AI session, opus (nc-prover-auditor); reproduced by ARCH thread | 2026-12-04 | a40391e | §5 L180: floor formula δμ/(1−δ) wrong; dropout term is ≈ δμ, plus omitted ε·μ(∅)/(1−δ) terms. Code's plug-in noise_floor unaffected. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
+| W1.1 | confirmed with fixes | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | T10, calibration.md L38–66; "every degree" holds for the product baseline only; cited Hoeffding / Grace–Walsh–Szegő steps not checked against sources. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
+| W1.2 | confirmed with fixes | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | T11, L69–78; level ≤ α, not exactly α; needs block m-dependence. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
+| W1.3 | confirmed with fixes | fresh AI session, opus (nc-prover-auditor) | 2026-12-04 | a40391e | T12 proof part, L79–95; level ⌊αM⌋/M ≤ α, not exactly α. Non-cyclic part not reviewed. [record](reviews/2026-12-04-w4-w1-proof-review.md) |
