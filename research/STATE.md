@@ -23,6 +23,7 @@ This is the one live status file. It holds the current position of each workstre
 | VIZ | CA1 track-map topology, 15 runs (PR #43) | none | DANDI 001958 W-track junction; taste map for W7/W10 | none yet |
 | MS | Article, 11 chapters, claim register, Figure 1, PRs #1–#45 folded in (PRs #40, #44, #51) | textbook expansion: definitions, worked examples, `worked_examples.py`, standing rule in the manuscript README | Merge it; then fold in W3 PR #47 (robust τ) and the W6 re-run that follows | register |
 | ARCH | Instructions, skills, agents, scripts, this file (PR #46); model assignments for the fresh start (`research/ASSIGNMENTS.md`) | assignments PR | Measure token use against the baseline in `research/TOKENS.md` | none |
+| MATH | Framing note for Joe: embeddability (upper/lower bounds), topology (ring, torus, sphere), persistence under noise; candidate theorems T1–T9 with literature status and order (`docs/theory/embeddability-framing.md`) | framing PR | **Waiting for Joe to read the framing** (no long proofs until then). Then T1 + P3: noisy recovery of loops and hollows for good covers, dropout invariance, check script on simulated ring/torus codes | none yet |
 
 ## Blockers and waiting items
 
