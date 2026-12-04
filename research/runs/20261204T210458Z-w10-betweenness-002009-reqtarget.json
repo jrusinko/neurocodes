@@ -1,0 +1,34 @@
+{
+ "run_id": "20261204T210458Z-w10-betweenness-002009-reqtarget",
+ "name": "w10-betweenness-002009-reqtarget",
+ "command": "python examples/perceptual_betweenness_002009.py cache/taste002009 results/w10/betweenness_002009_reqtarget.json --B 2000 --require-target",
+ "git_commit": "b4b5895cfac2c4f44db0e7b4b237ccf9c3d1af2a",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "neurocodes": "0.1.0"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 002009, 26 phasic-palatability sessions (21 ChrimsonR, 5 tdTomato)"
+ ],
+ "seed": "20261204",
+ "started_utc": "20261204T210458Z",
+ "output_patterns": [
+  "results/w10/betweenness_002009_reqtarget.json"
+ ],
+ "notes": "W10 analysis B sensitivity, added after the primary run: camps must also respond to the target taste. Cloud container.",
+ "exit_code": 0,
+ "seconds": 193.8,
+ "outputs": {
+  "results/w10/betweenness_002009_reqtarget.json": {
+   "sha256": "f698a41751434eea83f284d48b30b375548792c821183a131d0ebf93b08be184",
+   "bytes": 53394
+  }
+ },
+ "log_dir": "results/runs/20261204T210458Z-w10-betweenness-002009-reqtarget"
+}
