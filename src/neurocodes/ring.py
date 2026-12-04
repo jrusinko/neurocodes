@@ -56,7 +56,8 @@ RING_DEFAULTS = dict(
     manifold_sigma=0.25,  # s; smoothing of the population vectors for the manifold (square-root rates)
     block=60.0,  # s; blocks for the dropout-robust lift and for resampling
     gap=0.5,  # s; tracking gaps longer than this split the analysed intervals
-    max_cells=120,  # cap on cells (most tuned first) to bound the cost of triples
+    max_cells=40,  # cap on cells of the tuned sets (most tuned first) to bound the cost of triples; not for "all"
+    null_curves=5,  # shuffles for the Betti-curve null (each is a full curve; the costliest step)
 )
 
 #: thresholds r of the Betti curve
@@ -332,7 +333,7 @@ def select_cells(rec: CircularRecording, tun: Tuning, cells: str, p: dict) -> tu
     else:
         raise RingError(f"cells must be sharp, flagged, tuned or all (got {cells!r})")
     idx = idx[tun.peak[idx] > 0]
-    if len(idx) > p["max_cells"]:
+    if cells != "all" and len(idx) > p["max_cells"]:
         idx = np.sort(idx[np.argsort(-tun.mvl[idx])[: p["max_cells"]]])
         why += f", the {p['max_cells']} most tuned"
     return idx, why
@@ -646,7 +647,7 @@ def ring_analysis(
     ]
     # shuffle null: each cell's activity circularly shifted by its own offset
     nulls = []
-    n_null_curve = min(n_shuffles, 10)
+    n_null_curve = min(n_shuffles, p["null_curves"])
     for _ in range(n_null_curve):
         nulls.append(betti_curve(shift_columns(A, rng), ratios))
     data["betti_null"] = [[dict(r=row["r"], b0=row["b0"], b1=row["b1"]) for row in c] for c in nulls]
