@@ -42,6 +42,8 @@ class KnownDataset:
     direction_column: str | None
     track_length: float | None
     default_session: str
+    variable: str = "track"  # "track" (1-D position, laps) or "head_direction" (a circle)
+    citation_hint: str = ""
 
 
 KNOWN: dict[str, KnownDataset] = {
@@ -57,6 +59,36 @@ KNOWN: dict[str, KnownDataset] = {
         direction_column="direction",
         track_length=1.6,
         default_session="sub-Achilles/sub-Achilles_ses-Achilles-10252013_behavior+ecephys.nwb",
+    ),
+    "000939": KnownDataset(
+        dandiset="000939",
+        summary="Mouse postsubiculum silicon-probe recordings, open field and sleep, head direction tracked "
+        "(Duszkiewicz, Skromne Carrasco, Peyrache); authors' flag is_head_direction.",
+        geometry="a ring (the circle of head directions; arcs of a circle need the plane, dimension 2, as convex sets)",
+        dimension=2,
+        cell_column="is_head_direction",
+        cell_value=None,
+        position_series="head-direction",
+        intervals_table="epochs",
+        direction_column=None,
+        track_length=None,
+        default_session="sub-A5801/sub-A5801_ses-200924_behavior+ecephys.nwb",
+        variable="head_direction",
+    ),
+    "000056": KnownDataset(
+        dandiset="000056",
+        summary="Mouse anterodorsal thalamus and postsubiculum recordings, open field and sleep, head direction "
+        "tracked (Peyrache et al.); authors' flag is_hd_cell.",
+        geometry="a ring (the circle of head directions; arcs of a circle need the plane, dimension 2, as convex sets)",
+        dimension=2,
+        cell_column="is_hd_cell",
+        cell_value=None,
+        position_series="head_direction",
+        intervals_table="epochs",
+        direction_column=None,
+        track_length=None,
+        default_session="sub-Mouse28/sub-Mouse28_ses-Mouse28-140312_behavior+ecephys.nwb",
+        variable="head_direction",
     ),
 }
 
@@ -138,6 +170,14 @@ def parse_dataset(text: str) -> tuple[str, str]:
 def spec_for(cfg: ReportConfig) -> KnownDataset | None:
     kind, ident = parse_dataset(cfg.dataset)
     return KNOWN.get(ident) if kind == "dandi" else None
+
+
+def variable_of(cfg: ReportConfig) -> str:
+    """What the recording measures: the option ``variable`` if given, else the known dataset's, else ``track``."""
+    if cfg.variable:
+        return cfg.variable
+    spec = spec_for(cfg)
+    return spec.variable if spec else "track"
 
 
 def resolve_dandi(cfg: ReportConfig):

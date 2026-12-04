@@ -20,6 +20,7 @@ from collections.abc import Sequence
 from . import __version__
 from .pipeline import DEFAULTS
 from .report.config import (
+    CELL_SETS,
     DIRECTIONS,
     FIGURE_FORMATS,
     FIGURE_LEVELS,
@@ -40,6 +41,9 @@ examples:
   neurocodes report session.nwb --cell-column cell_type --cell-value "pyramidal cell" \\
       --position-series linearized_position --intervals-table trials
   neurocodes report --config report/config.json --out again/   # repeat a run
+  neurocodes report dandi:000939 --out hd/                      # head direction: is the ring recovered?
+  neurocodes report dandi:000056 --session Mouse12-120806 --cell-sets sharp,flagged
+  neurocodes report hd.nwb --variable head_direction --angle-series head-direction
 """
 
 
@@ -99,6 +103,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=S,
         help="dimension: keep cells whose field has several pieces",
     )
+    g = r.add_argument_group("head direction (a circle; set by dandi:000939 and dandi:000056)")
+    g.add_argument("--variable", choices=("track", "head_direction"), default=S,
+                   help="what the recording measures (default: the known dataset's, else track)")  # fmt: skip
+    g.add_argument("--cell-sets", default=S,
+                   help=f"comma list from {', '.join(CELL_SETS)} (default sharp,flagged; "all" is slow); the first is primary")  # fmt: skip
+    g.add_argument(
+        "--epoch", default=S, help="part of the epoch label to analyse (default: awake epoch with most tracking)"
+    )
+    g.add_argument("--angle-series", default=S, help="name of the head-direction series (default: found by name)")
+    g.add_argument("--ring-param", action="append", default=S, metavar="NAME=VALUE",
+                   help="override a ring parameter (neurocodes.ring.RING_DEFAULTS, e.g. bin_size=0.05); repeatable")  # fmt: skip
     g = r.add_argument_group("statistics")
     g.add_argument("--shuffles", type=int, default=S, help="shuffles for the map null (default 20)")
     g.add_argument("--relation-shuffles", type=int, default=S, help="shuffles for the relations null (default 20)")
@@ -160,9 +175,11 @@ def config_from_args(a: argparse.Namespace) -> ReportConfig:
     if getattr(a, "config", None):
         base = ReportConfig.load(a.config).to_dict()
     given = {
-        k: v for k, v in vars(a).items() if k not in ("command", "config", "dry_run", "quiet", "quick", "param", "sim")
+        k: v
+        for k, v in vars(a).items()
+        if k not in ("command", "config", "dry_run", "quiet", "quick", "param", "sim", "ring_param")
     }
-    for k in ("sections", "directions", "relation_tests", "ratios"):
+    for k in ("sections", "directions", "relation_tests", "ratios", "cell_sets"):
         if k in given:
             given[k] = _csv(given[k])
     if "sections" in given and given["sections"] == ["all"]:
@@ -179,6 +196,21 @@ def config_from_args(a: argparse.Namespace) -> ReportConfig:
         params = dict(base.get("params", {}))
         params.update(parse_param(t) for t in a.param)
         given["params"] = params
+    if "ring_param" in vars(a):
+        from .ring import RING_DEFAULTS
+
+        rp = dict(base.get("ring_params", {}))
+        for t in a.ring_param:
+            if "=" not in t:
+                raise ConfigError(f"--ring-param expects name=value, got {t!r}")
+            k, v = t.split("=", 1)
+            if k not in RING_DEFAULTS:
+                raise ConfigError(f"--ring-param: unknown {k!r}; choose from {', '.join(sorted(RING_DEFAULTS))}")
+            try:
+                rp[k] = type(RING_DEFAULTS[k])(v)
+            except ValueError as err:
+                raise ConfigError(f"--ring-param {k}: {v!r} is not a number") from err
+        given["ring_params"] = rp
     if "sim" in vars(a):
         given["sim"] = {**base.get("sim", {}), **parse_sim(a.sim)}
     cfg = {**base, **given}
