@@ -18,7 +18,7 @@ Use at the start of a thread (resume), and at the end of a session, before a lon
 1. Copy `research/checkpoints/TEMPLATE.md` to `research/checkpoints/YYYY-MM-DD-<ws>-<slug>.md` and fill it in under 60 lines: outcome with evidence tiers and locations, what failed, files changed and files on disk only, runs still going, one next bounded action with success and failure criteria, questions for Joe.
 2. Update your row of `research/STATE.md` and your section of `docs/plan.md`.
 3. If a claim changed, send the manuscript thread the register row to add (claim, label, source).
-4. `python scripts/ownership.py --as <WS>` and `scripts/verify.sh fast`.
+4. `python scripts/ownership.py --as <WS>` and `scripts/verify.sh fast`; the PR description carries `Workstream: <WS>` and names any core file edited.
 5. Project memory: at most one pointer line for the workstream ("<WS>: see research/STATE.md and research/checkpoints/*-<ws>-*"). No numbers or to-do lists in memory.
 6. Messages to dependent threads (plan, "How the workstreams fit together") name the PR and the checkpoint file, not a summary of the result.
 
