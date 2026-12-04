@@ -1,0 +1,244 @@
+"""The ``neurocodes`` command: one run, one report.
+
+::
+
+    neurocodes report dandi:000044 --out report/
+    neurocodes report simulated --quick --out demo/
+    neurocodes sections          # what can be run
+    neurocodes datasets          # datasets the tool knows by name
+
+Exit status: 0 on success, 1 if a section failed (the report is still written), 2 for a usage, option or data
+problem (nothing is written).
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+
+from . import __version__
+from .pipeline import DEFAULTS
+from .report.config import (
+    DIRECTIONS,
+    FIGURE_FORMATS,
+    FIGURE_LEVELS,
+    RELATION_TESTS,
+    SECTIONS,
+    ConfigError,
+    ReportConfig,
+    parse_param,
+)
+from .report.sources import KNOWN, SourceError, parse_sim
+
+EXAMPLES = """\
+examples:
+  neurocodes report dandi:000044 --out report/                 # default session, all sections
+  neurocodes report dandi:000044 --session Buddy --sections map --directions in
+  neurocodes report dandi:000044 --relation-test poisson,thinned   # compare the two relation tests
+  neurocodes report simulated --quick --out demo/              # no download, about a minute
+  neurocodes report session.nwb --cell-column cell_type --cell-value "pyramidal cell" \\
+      --position-series linearized_position --intervals-table trials
+  neurocodes report --config report/config.json --out again/   # repeat a run
+"""
+
+
+def _csv(text: str) -> list[str]:
+    return [t.strip() for t in text.split(",") if t.strip()]
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="neurocodes", description=__doc__.split("\n\n")[0])
+    ap.add_argument("--version", action="version", version=f"neurocodes {__version__}")
+    sub = ap.add_subparsers(dest="command", required=True)
+
+    r = sub.add_parser(
+        "report",
+        help="analyse one recording and write a report folder",
+        description="Analyse one recording (a DANDI session, an NWB file or a simulation) and write a report folder: "
+        "summary in plain language, technical details, uncertainty, figures, options and software versions.",
+        epilog=EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    S = (
+        argparse.SUPPRESS
+    )  # absent options stay out of the namespace, so a --config file is only overridden by what was typed
+    r.add_argument(
+        "dataset", nargs="?", default=S, help="dandi:<id>, a path to an .nwb file, or simulated (default dandi:000044)"
+    )
+    r.add_argument(
+        "--config", help="options from a config.json written by an earlier run; options typed here override it"
+    )
+    r.add_argument(
+        "--session", default=S, help="part of the session's path (DANDI); default: the dataset's default session"
+    )
+    g = r.add_argument_group("what to run")
+    g.add_argument("--sections", default=S, help=f"comma list or 'all'; from {', '.join(SECTIONS)} (default all)")
+    g.add_argument(
+        "--directions",
+        default=S,
+        help=f"comma list from {', '.join(DIRECTIONS)} (default in,out,both); 'both' is the unfolded track",
+    )
+    g.add_argument(
+        "--relation-test",
+        dest="relation_tests",
+        default=S,
+        help=f"comma list from {', '.join(RELATION_TESTS)} (default {DEFAULTS['relation_test']}); several are compared side by side",
+    )
+    g.add_argument("--ratios", default=S, help="thresholds r of the dimension bound (default 0.1,0.2,0.3,0.5)")
+    g.add_argument(
+        "--dimension-max-size",
+        type=int,
+        default=S,
+        help="largest co-active set tested for the dimension bound (default 4)",
+    )
+    g.add_argument(
+        "--all-cells",
+        dest="single_field_only",
+        action="store_false",
+        default=S,
+        help="dimension: keep cells whose field has several pieces",
+    )
+    g = r.add_argument_group("statistics")
+    g.add_argument("--shuffles", type=int, default=S, help="shuffles for the map null (default 20)")
+    g.add_argument("--relation-shuffles", type=int, default=S, help="shuffles for the relations null (default 20)")
+    g.add_argument("--dimension-shuffles", type=int, default=S, help="shuffles for the dimension null (default 20)")
+    g.add_argument("--quick", action="store_true", help="5 shuffles everywhere: a fast look, not a result to quote")
+    g.add_argument("--seed", type=int, default=S, help="random seed (default 0)")
+    g.add_argument(
+        "--param",
+        action="append",
+        default=S,
+        metavar="NAME=VALUE",
+        help=f"override a pipeline parameter ({', '.join(sorted(p for p in DEFAULTS if p != 'relation_test'))}); repeatable",
+    )
+    g = r.add_argument_group("reading the recording")
+    g.add_argument("--cell-column", default=S, help="units-table column that marks the cells to analyse")
+    g.add_argument("--cell-value", default=S, help="value of that column to keep")
+    g.add_argument("--position-series", default=S, help="name of the 1-D position series")
+    g.add_argument("--intervals-table", default=S, help="name of the table of laps or trials")
+    g.add_argument("--direction-column", default=S, help="column of that table with the running direction")
+    g.add_argument(
+        "--track-length",
+        type=float,
+        default=S,
+        help="track length in metres (default: the dataset's, else the largest position)",
+    )
+    g.add_argument("--n-spatial-bins", type=int, default=S, help="spatial bins of the rate maps (default 32)")
+    g.add_argument("--min-cells", type=int, default=S, help="runs with fewer place cells are skipped (default 4)")
+    g.add_argument(
+        "--sim",
+        action="append",
+        default=S,
+        metavar="NAME=VALUE",
+        help="for 'simulated': an argument of neurocodes.simulate.simulate_linear_track (e.g. n_cells=60); repeatable",
+    )
+    g = r.add_argument_group("output")
+    g.add_argument("--out", default=S, help="report folder (default report/)")
+    g.add_argument(
+        "--figures", choices=FIGURE_LEVELS, default=S, help="all, main (map and dimension only) or none (default all)"
+    )
+    g.add_argument("--figure-format", choices=FIGURE_FORMATS, default=S)
+    g.add_argument("--dpi", type=int, default=S)
+    g.add_argument(
+        "--cache",
+        default=S,
+        help="folder for downloaded sessions, reused on later runs (pickles: use only a folder you made)",
+    )
+    g.add_argument(
+        "--dry-run", action="store_true", help="resolve the options and the session, print the plan, run nothing"
+    )
+    g.add_argument("--quiet", action="store_true", help="print only the report folder")
+
+    sub.add_parser("sections", help="list the analyses a report can run")
+    sub.add_parser("datasets", help="list the datasets the tool knows by name")
+    return ap
+
+
+def config_from_args(a: argparse.Namespace) -> ReportConfig:
+    base: dict = {}
+    if getattr(a, "config", None):
+        base = ReportConfig.load(a.config).to_dict()
+    given = {
+        k: v for k, v in vars(a).items() if k not in ("command", "config", "dry_run", "quiet", "quick", "param", "sim")
+    }
+    for k in ("sections", "directions", "relation_tests", "ratios"):
+        if k in given:
+            given[k] = _csv(given[k])
+    if "sections" in given and given["sections"] == ["all"]:
+        given["sections"] = list(SECTIONS)
+    if "ratios" in given:
+        try:
+            given["ratios"] = [float(x) for x in given["ratios"]]
+        except ValueError as err:
+            raise ConfigError(f"--ratios: {err}") from err
+    if getattr(a, "quick", False):
+        for k in ("shuffles", "relation_shuffles", "dimension_shuffles"):
+            given.setdefault(k, 5)
+    if "param" in vars(a):
+        params = dict(base.get("params", {}))
+        params.update(parse_param(t) for t in a.param)
+        given["params"] = params
+    if "sim" in vars(a):
+        given["sim"] = {**base.get("sim", {}), **parse_sim(a.sim)}
+    cfg = {**base, **given}
+    if "dataset" not in cfg and not base:
+        cfg["dataset"] = "dandi:000044"
+    return ReportConfig.from_dict(cfg)
+
+
+def cmd_report(a: argparse.Namespace, argv: Sequence[str] | None = None) -> int:
+    from .report.runner import plan, run_report
+
+    cfg = config_from_args(a)
+    if a.dry_run:
+        print("\n".join(plan(cfg)))
+        return 0
+    say = (lambda *_: None) if a.quiet else print
+    folder, ok = run_report(cfg, list(argv) if argv is not None else sys.argv[1:], progress=say)
+    print(f"{folder}/report.md" if a.quiet else f"report written to {folder}/ (start with report.md)")
+    return 0 if ok else 1
+
+
+def cmd_sections(_: argparse.Namespace) -> int:
+    for name, text in SECTIONS.items():
+        print(f"{name:<10} {text}")
+    print("\nrelation tests (--relation-test):")
+    notes = {
+        "poisson": "bin-level Poisson test; valid only for independent bins (the package default)",
+        "thinned": "bins thinned beyond the autocorrelation time, exact conditional p-values (calibrated)",
+        "episodes": "counts violation episodes instead of bins (calibrated)",
+        "shift": "circular-shift null for the observed violations (calibrated)",
+    }
+    for t in RELATION_TESTS:
+        print(f"  {t:<9} {notes[t]}")
+    return 0
+
+
+def cmd_datasets(_: argparse.Namespace) -> int:
+    for ident, d in KNOWN.items():
+        print(f"dandi:{ident}  {d.summary}")
+        print(f"             geometry: {d.geometry}")
+        print(f"             default session: {d.default_session}")
+    print(
+        "\nAny other DANDI NWB session or local .nwb file works if you name its tables (see 'neurocodes report --help')."
+    )
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = build_parser()
+    a = ap.parse_args(argv)
+    try:
+        if a.command == "report":
+            return cmd_report(a, argv)
+        if a.command == "sections":
+            return cmd_sections(a)
+        return cmd_datasets(a)
+    except (ConfigError, SourceError) as err:
+        print(f"neurocodes: {err}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

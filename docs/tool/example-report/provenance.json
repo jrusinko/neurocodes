@@ -1,0 +1,60 @@
+{
+ "command": "neurocodes report dandi:000044 --directions in --relation-test poisson,thinned --cache cache044 --out docs/tool/example-report",
+ "generated_utc": "2026-12-04 00:00:28 UTC",
+ "seconds_total": 289.0660967826843,
+ "software": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.1.0"
+ },
+ "git": {
+  "commit": "73978842668305e7163d05437b85c9a9f4fb24b7",
+  "dirty": true
+ },
+ "data": {
+  "source": "DANDI",
+  "dandiset": "000044",
+  "dandiset_name": "Diversity in neural firing dynamics supports both rigid and learned hippocampal sequences",
+  "dandiset_version": "draft",
+  "dandiset_license": [
+   "spdx:CC-BY-4.0"
+  ],
+  "asset_path": "sub-Achilles/sub-Achilles_ses-Achilles-10252013_behavior+ecephys.nwb",
+  "asset_id": "f7bb0103-a026-41ee-a856-a0d01f3fba71",
+  "asset_sha256": "eefecbc9517d69643124ca8e90ada9bb8042e25ab7d4c0620c82e7e010be25b0",
+  "asset_modified": "2026-11-05T10:07:35.199139-05:00",
+  "asset_url": "https://dandiarchive.s3.amazonaws.com/blobs/170/bca/170bca2e-c8ef-4a96-bb54-38a6e5dc6d8f",
+  "asset_bytes": 9745823699,
+  "units_total": 137,
+  "units_used": 120,
+  "cell_selection": "cell_type == 'pyramidal cell'",
+  "position_series": "linearized_position",
+  "intervals_table": "trials",
+  "direction_column": "direction",
+  "n_laps": 92
+ },
+ "warnings": [],
+ "timings": {
+  "map/in": 13.5,
+  "relations/poisson/in": 33.7,
+  "relations/thinned/in": 173.9,
+  "dimension/in": 63.1
+ },
+ "errors": {},
+ "outputs": {
+  "config.json": "ede3feef510b76989c8bf9778ed09299e355ff1f788d5f3503f1f7094beca171",
+  "figures/dimension.png": "b31e92bede8a0db2ad0c5710879ab9caa98cda9bcb623d10452d8cf030577977",
+  "figures/map_in.png": "4797972c0b2c6a34ab25c12ccaf4ad1d68ab4ddcbf0a59396a9eccec023ad854",
+  "figures/relations_in_poisson.png": "088effb52a58e8e0cbf0752d2bb004f975ac5dbb594d5f5d908b5698c6b55012",
+  "figures/relations_in_thinned.png": "1d22349eff38fe3dfb5a68bd557b570d42be19325a26a39b33a856b4905f1c2e",
+  "figures/relations_null_in_poisson.png": "b275dd711f2683f081b8ccd46c8138dff265d3a91a8aa40b1fb99e4bb8f427b1",
+  "figures/relations_null_in_thinned.png": "b7ff8b21d19c56733a81fef5372e40418e3b1a5e5ed7128ec2aded63ddd9f62b",
+  "report.md": "e2c747b78ca6ae7806a980838fde5311903f6a32a2669c41401566535850c238",
+  "results.json": "1548e4a75efb0974af472b513f9f5e688dbe33a92c7eac4b0d679d4c48877f66"
+ }
+}

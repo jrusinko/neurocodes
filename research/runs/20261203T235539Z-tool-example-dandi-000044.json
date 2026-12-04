@@ -1,0 +1,72 @@
+{
+ "run_id": "20261203T235539Z-tool-example-dandi-000044",
+ "name": "tool-example-dandi-000044",
+ "command": "neurocodes report dandi:000044 --directions in --relation-test poisson,thinned --cache cache044 --out docs/tool/example-report",
+ "git_commit": "73978842668305e7163d05437b85c9a9f4fb24b7",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.1.0"
+ },
+ "host": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044, default session (Achilles 2013-10-25), inbound laps"
+ ],
+ "seed": "0",
+ "started_utc": "20261203T235539Z",
+ "output_patterns": [
+  "docs/tool/example-report/**"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 289.5,
+ "outputs": {
+  "docs/tool/example-report/config.json": {
+   "sha256": "ede3feef510b76989c8bf9778ed09299e355ff1f788d5f3503f1f7094beca171",
+   "bytes": 691
+  },
+  "docs/tool/example-report/figures/dimension.png": {
+   "sha256": "b31e92bede8a0db2ad0c5710879ab9caa98cda9bcb623d10452d8cf030577977",
+   "bytes": 30523
+  },
+  "docs/tool/example-report/figures/map_in.png": {
+   "sha256": "4797972c0b2c6a34ab25c12ccaf4ad1d68ab4ddcbf0a59396a9eccec023ad854",
+   "bytes": 381214
+  },
+  "docs/tool/example-report/figures/relations_in_poisson.png": {
+   "sha256": "088effb52a58e8e0cbf0752d2bb004f975ac5dbb594d5f5d908b5698c6b55012",
+   "bytes": 168234
+  },
+  "docs/tool/example-report/figures/relations_in_thinned.png": {
+   "sha256": "1d22349eff38fe3dfb5a68bd557b570d42be19325a26a39b33a856b4905f1c2e",
+   "bytes": 165072
+  },
+  "docs/tool/example-report/figures/relations_null_in_poisson.png": {
+   "sha256": "b275dd711f2683f081b8ccd46c8138dff265d3a91a8aa40b1fb99e4bb8f427b1",
+   "bytes": 24986
+  },
+  "docs/tool/example-report/figures/relations_null_in_thinned.png": {
+   "sha256": "b7ff8b21d19c56733a81fef5372e40418e3b1a5e5ed7128ec2aded63ddd9f62b",
+   "bytes": 24966
+  },
+  "docs/tool/example-report/provenance.json": {
+   "sha256": "cde64bb12814ea92f997d75cad593ccdb672a1ecc57aa5c64fd91e0f452b9191",
+   "bytes": 2491
+  },
+  "docs/tool/example-report/report.md": {
+   "sha256": "e2c747b78ca6ae7806a980838fde5311903f6a32a2669c41401566535850c238",
+   "bytes": 16753
+  },
+  "docs/tool/example-report/results.json": {
+   "sha256": "1548e4a75efb0974af472b513f9f5e688dbe33a92c7eac4b0d679d4c48877f66",
+   "bytes": 13802
+  }
+ },
+ "log_dir": "results/runs/20261203T235539Z-tool-example-dandi-000044"
+}

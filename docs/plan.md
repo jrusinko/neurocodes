@@ -200,3 +200,15 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [ ] **F. Pictures.** A drawing of the inferred taste map for each session type (landmarks, mixture path, sign graph of noise correlations), to sit next to the place-cell track pictures.
 - [ ] **G. Other senses.** Same recipe on smell (DANDI 000785, 000167).
 - [ ] Math next: identifiability of the map from codes plus noise signs; finite-sample negative-clique test; calcium smoothing; whether W2's dropout correction stays unbiased when misses are shared jitter (note, Section 9).
+
+## TOOL. One-command report tool
+
+*Status: skeleton in place (3 Dec 2026).* Software. Goal (Joe): other labs can run the pipeline on a DANDI-style dataset with one command and get a report with the map shape, dimension estimates, uncertainty and figures, with options for what to run and what to output. Guide: [tool/user-guide.md](tool/user-guide.md). Code: `neurocodes.report`, `neurocodes.cli`. The tool calls existing methods with the package defaults and adds no statistic; the one pending default (`relation_test`, Q-1 in `research/DECISIONS.md`) is an option.
+
+- [x] `neurocodes report`: sources (DANDI, NWB file, simulation), sections `map`, `relations`, `dimension`, report folder with plain-language summary, technical details, uncertainty table, figures, options and software versions; saved `config.json` repeats a run.
+- [x] User guide with a worked example on DANDI 000044 (committed report in `docs/tool/example-report/`).
+- [ ] Second source: head-direction or grid-cell data from DANDI, with a ring or torus as ground truth (Joe's next step for tool development); new `KnownDataset` entries and a `sections` entry for circular position.
+- [ ] Uncertainty beyond shuffle nulls: confidence intervals from resampling laps (needs a decision on the resampling unit), and a loop test that keeps the track's structure.
+- [ ] Sources and sections for other senses (taste trials instead of laps, W7/W10) once those results are settled; non-sensory tasks last.
+- [ ] A single-file HTML rendering of the report, and a progress bar for long runs.
+
