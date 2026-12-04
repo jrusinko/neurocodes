@@ -37,7 +37,7 @@ On mathematical status the order of authority is: a checked proof or committed c
 
 - Each workstream edits only the files it owns (`research/ownership.json`), its own section of `docs/plan.md` and its own row of `research/STATE.md`. Core package files may be edited by any workstream, named in the PR description, without changing public behaviour unless that is the PR's purpose. `docs/manuscript/**` belongs to the manuscript thread.
 - Append-only: `research/checkpoints/*`, `research/DECISIONS.md`, the review table in `research/EVIDENCE.md`, the open-problem list in `docs/research-update-2026-12.md`.
-- Before opening a PR: `python scripts/ownership.py --as <WS>`.
+- Before opening a PR: `python scripts/ownership.py --as <WS>`. Put a line `Workstream: <WS>` in the PR description and name every core file the PR edits; CI (`.github/workflows/records.yml`) reads both.
 
 ## Data, outputs and logs
 
@@ -46,6 +46,7 @@ Large files stay on disk and out of git: `cache*/`, `results/`, `*.nwb`, `*.pkl`
 ## Verification
 
 - Fast: `scripts/verify.sh fast` (ruff, claim register structure, links).
+- Blocking in CI on every PR: `claims.py check --strict` and `links.py --strict` (`.github/workflows/records.yml`). The ownership check runs there too; it warns or blocks as `ci_mode` in `research/ownership.json` says (DECISIONS A-2026-12-04-a).
 - Targeted: `scripts/verify.sh targeted <pattern>`; one theory check: `scripts/verify.sh theory <name>`.
 - Full (what CI runs): `scripts/verify.sh full`, i.e. `ruff check src tests examples scripts` and `pytest -q`. The theory checks run inside pytest.
 - Report which checks were not run.

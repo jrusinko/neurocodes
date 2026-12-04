@@ -16,7 +16,7 @@ Write `research/checkpoints/YYYY-MM-DD-<ws>-<slug>.md` from `TEMPLATE.md` (lower
 - update your row in `research/STATE.md` (merged work only in "Position"; the open PR in "Open PR");
 - update your section's status line and checkboxes in `docs/plan.md`;
 - if a claim changed, tell the manuscript thread (it owns `claims.md`), or add the row yourself only in a manuscript PR;
-- run `python scripts/ownership.py --as <WS>` and `scripts/verify.sh fast`;
+- run `python scripts/ownership.py --as <WS>` and `scripts/verify.sh fast` (the PR description needs a `Workstream: <WS>` line);
 - optionally record token use: `python scripts/token_report.py ~/.claude/projects --csv research/tokens/<checkpoint-name>.csv` (see `research/TOKENS.md`).
 
 A checkpoint record is append-only. If a later record corrects it, say so in the new record and link the old one.

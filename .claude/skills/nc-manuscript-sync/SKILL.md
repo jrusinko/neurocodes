@@ -26,4 +26,4 @@ Use `mathbox:proofread-math` for a final notation and typography pass and `mathb
 
 - Should trigger: "fold PR #45 into the manuscript", "does the article still match the results?".
 - Should not trigger: writing new mathematics.
-- Behaviour check: on 3 December the checks report the D11 row of `claims.md`, where an unescaped `|ρ|` splits the row into 6 cells.
+- Behaviour check: on 3 December the checks reported the D11 row of `claims.md`, where an unescaped `|ρ|` split the row into 6 cells (fixed in commit `89be688`); since 4 December `claims.py check --strict` fails CI on such a row.

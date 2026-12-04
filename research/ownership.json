@@ -1,5 +1,7 @@
 {
   "_doc": "Who may edit what. Checked by scripts/ownership.py. 'owns': files only that owner edits. 'sections': shared files where each owner edits only its own heading/row. 'core': shared code; any owner may edit in a PR that says so in its description, keeping public behaviour unchanged unless the PR is about that change. Paths are globs relative to the repository root.",
+  "ci_mode": "warn",
+  "_ci_mode_doc": "CI (.github/workflows/records.yml) runs scripts/ownership.py --ci on every PR. 'warn': conflicts show as warnings and do not fail the check. 'block': conflicts fail it. When to switch: research/DECISIONS.md A-2026-12-04-a.",
   "sections": {
     "docs/plan.md": "## {ws}.",
     "research/STATE.md": "| {ws} |"
