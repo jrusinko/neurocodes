@@ -113,17 +113,27 @@ def test_select_cells_rules(sim):
         ring.select_cells(rec, tun, "nonsense", p)
 
 
+class _Table:
+    """The parts of a pandas DataFrame that ``epochs_of`` reads (pandas is not a test dependency)."""
+
+    columns = ("start_time", "stop_time", "tags")
+
+    def __init__(self, rows):
+        self.rows = [dict(zip(self.columns, r)) for r in rows]
+
+    def iterrows(self):
+        return enumerate(self.rows)
+
+
 class _Session:
     """The parts of neurocodes.data.nwb.Session that recording_from_session reads."""
 
     def __init__(self, rec, epochs):
-        import pandas as pd
-
         self.spike_times = rec.spikes
         self.unit_ids = rec.labels
         self.unit_info = {"is_hd_cell": [True] * len(rec.spikes)}
         self.position = {"head_direction": (rec.times, np.degrees(rec.angle))}
-        self.intervals = {"epochs": pd.DataFrame(epochs, columns=["start_time", "stop_time", "tags"])}
+        self.intervals = {"epochs": _Table(epochs)}
 
 
 def test_recording_from_session_prefers_awake_epoch():
