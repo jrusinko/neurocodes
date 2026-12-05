@@ -28,7 +28,7 @@ from neurocodes.calibrated import hyper_cdf
 from neurocodes.convexity import binomial_lower, binomial_upper
 from neurocodes.dimension import closure, leray_number, reduced_betti
 from neurocodes.dropout import barrier, corrected_ratio, estimate_dropout, sample_size, simulate_passes
-from neurocodes.interval import is_interval_code
+from neurocodes.interval import interval_order, is_circular_interval_code, is_interval_code
 from neurocodes.threshold import canonical_margin, threshold_sweep
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -321,15 +321,35 @@ def chapter6() -> None:
     for blk in (1, 4):
         lo, hi = binomial_lower(5, 1000, 0.05, block=blk), binomial_upper(5, 1000, 0.05, block=blk)
         print(f"Example 6.B  count 5 of T=1000, alpha=0.05, block {blk}: [{lo:.5f}, {hi:.5f}]")
-    for d, mu in ((0.1, 0.05), (0.7, 0.05)):
-        print(f"Example 6.C  noise floor delta={d}, mu={mu}: delta*mu/(1-delta) = {d * mu / (1 - d):.4f}")
-    # the obstruction of Example 1.C, observed under dropout of cells 1 and 2 only
+    def floor(eps, dlt, atoms, word=frozenset({0}), star=(0, 1, 2)):
+        """Exact max(P(word)/kappa_word, P(all of star on)/(1-dlt)^3) under independent bit flips."""
+
+        def k(w, v):
+            out = 1.0
+            for i in star:
+                if i in v:
+                    out *= (1 - dlt) if i in w else dlt
+                else:
+                    out *= eps if i in w else (1 - eps)
+            return out
+
+        q_word = sum(m * k(word, v) for v, m in atoms.items())
+        q_face = sum(m * k(frozenset(star), v) for v, m in atoms.items())
+        return max(q_word / ((1 - dlt) * (1 - eps) ** 2), q_face / (1 - dlt) ** 3)
+
+    mu = 0.05
+    star_atoms = {frozenset({0, 1}): mu / 2, frozenset({0, 2}): mu / 2, frozenset(): 1 - mu}
+    for eps, d in ((0.0, 0.1), (0.0, 0.7), (0.05, 0.7)):
+        approx = d * mu / (1 - eps) + eps * (1 - mu) / (1 - d)
+        print(f"Example 6.C  floor, mu={mu}, eps={eps}, delta={d}: exact {floor(eps, d, star_atoms):.4f};"
+              f" delta*mu/(1-eps) + eps*mu(empty)/(1-delta) = {approx:.4f}")
+    # the obstruction of Example 1.C, observed under dropout of cells 1 and 2 only (cell 0 noise-free, eps = 0)
     m01 = m02 = 0.1
     for d in (0.1, 0.7):
         q0 = m01 * d + m02 * d
         print(f"Example 6.D  code {{01,02,1,2,∅}}, atoms 01 and 02 of mass 0.1, dropout {d} on cells 1,2:"
               f" spurious word {{0}} appears with probability {q0:.3f} per bin;"
-              f" floor = {q0 / (1 - d):.4f}")
+              f" keep factor of the word = 1 (cell 0 never drops), so floor = {q0:.4f}")
 
 
 # ------------------------------------------------------------------------------------------
@@ -449,8 +469,57 @@ def chapter11() -> None:
           f" (order {'-'.join(TASTES[i] for i in best[1])})")
 
 
+def chapter12() -> None:
+    header("Chapter 12. References: following a citation, and checking the bibliography")
+    # Example 12.A: what the cited theorem (Rosen-Zhang, F3) decides, and why its hypotheses matter.
+    codes = {
+        "path": ([{0}, {0, 1}, {1}, {1, 2}, {2}], 3),
+        "ring": ([{0, 1}, {1, 2}, {0, 2}], 3),
+        "gap": ([{0}, {1}], 2),
+        "gap + empty word": ([set(), {0}, {1}], 2),
+    }
+    res = {}
+    for name, (c, n) in codes.items():
+        sparse, dense, circ = is_interval_code(c, n), is_interval_code(c, n, dense=True), is_circular_interval_code(c, n)
+        order = interval_order(c, n)
+        res[name] = (sparse, dense, circ)
+        print(f"Example 12.A  {name:17s} {', '.join(word(w) for w in c):28s} line (sampled) {sparse!s:5s}"
+              f"  line (open, dense) {dense!s:5s}  circle {circ!s:5s}"
+              f"  order {'-'.join(word(w) for w in order) if order else 'none'}")
+    assert res["path"] == (True, True, True) and res["ring"] == (False, False, True)
+    assert res["gap"] == (True, False, True) and res["gap + empty word"] == (True, True, True)
+
+    # Example 12.B: the bibliography checker on a toy repository with three planted mistakes.
+    import importlib.util
+    import tempfile
+
+    spec = importlib.util.spec_from_file_location("references_check", ROOT / "docs/manuscript/references_check.py")
+    rc = importlib.util.module_from_spec(spec)
+    sys.modules["references_check"] = rc
+    spec.loader.exec_module(rc)
+    bib = (
+        "@article{rosen2017dimension,\n  author = {Rosen, Zvi and Zhang, Yan X.},\n"
+        "  title = {Convex Neural Codes in Dimension 1},\n  year = {2017},\n  eprint = {1702.06907},\n"
+        "  x-status = {verified},\n  x-checked = {OpenAlex W2590680805, 2026-12-04},\n"
+        "  x-read = {statement: Theorem 3.11},\n  x-topic = {codes},\n}\n"
+    )
+    note = "Interval codes are decided by consecutive ones [@rosen2017dimension; @booth1976pq].\n"
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / "docs/manuscript/textbook").mkdir(parents=True)
+        (root / "docs/manuscript/references.bib").write_text(bib, encoding="utf-8")
+        (root / "docs/manuscript/textbook/12-references.md").write_text("", encoding="utf-8")
+        (root / "docs/note.md").write_text(note, encoding="utf-8")
+        errors, info = rc.run_checks(root, root / "docs/manuscript/references.bib",
+                                     root / "docs/manuscript/textbook/12-references.md")
+    for e in errors:
+        print("Example 12.B  ERROR", e)
+    print(f"Example 12.B  {info['entries']} entry, {info['citations']} citations, {len(errors)} errors")
+    assert len(errors) == 3
+
+
 CHAPTERS = {1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4, 5: chapter5, 6: chapter6,
-            7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10, 11: chapter11}
+            7: chapter7, 8: chapter8, 9: chapter9, 10: chapter10, 11: chapter11, 12: chapter12}
 
 if __name__ == "__main__":
     wanted = [int(a) for a in sys.argv[1:]] or list(CHAPTERS)

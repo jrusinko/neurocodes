@@ -10,6 +10,7 @@
 | [`claims.md`](claims.md) | Claim register | Every claim the article and the chapters make, with its status label and source. Edit this first when a result changes. |
 | [`textbook/`](textbook/) | Textbook-style chapters | A slower, self-contained treatment, one chapter per topic, with a definitions section, statements, worked examples and readings of the data. Proofs stay in `docs/theory/`; chapters state results and give the idea. Example numbers come from [`textbook/worked_examples.py`](textbook/worked_examples.py). |
 | [`figures.md`](figures.md) | Figure register | Existing figures, and the figures expected from the visualisation work (place-cell map topology), with where each one goes. |
+| [`references.bib`](references.bib) | Bibliography | Every work and dataset the repository cites, one BibTeX entry each, with how it was checked (`x-status`, `x-checked`) and how far it was read (`x-read`). Checked by [`references_check.py`](references_check.py); annotated in chapter 12. Cite as `[@key]`. |
 
 ### Textbook chapters
 
@@ -24,6 +25,7 @@
 9. [Case study: taste](textbook/09-taste.md) (W7, and W10 on taste as a space).
 10. [Algebraic invariants under noise](textbook/10-algebraic-invariants.md) (W9).
 11. [Open problems](textbook/11-open-problems.md).
+12. [References](textbook/12-references.md): the annotated bibliography, how references are recorded and checked, and the discrepancies found.
 
 ## Standing rule for textbook chapters
 
@@ -54,6 +56,7 @@ A claim marked [proved] that also has a numerical check keeps the [proved] label
 ## Conventions
 
 - **Numbers.** Every number about the project's results in the article and chapters is copied from a table or sentence of a results page or theory note, named in [`claims.md`](claims.md). None was recomputed for this write-up. The only exception is the textbook's worked examples, whose toy numbers are printed by `textbook/worked_examples.py` and are marked as examples. Where two places in the sources disagree, both are given (see below).
+- **Citations.** New text cites works as `[@key]`, with keys from [`references.bib`](references.bib). Add a work by the steps in [chapter 12, §12.1](textbook/12-references.md#121-how-the-reference-system-works), then run `python docs/manuscript/references_check.py` (also run by `tests/test_references.py`).
 - **Novelty.** No sentence here claims a result is new. The literature search behind the project (alphaXiv and OpenAlex, 1 December 2026, in [`../research-update-2026-12.md`](../research-update-2026-12.md)) was bounded; the theory notes say the same.
 - **Authorship and tools.** The text was drafted by Claude (Anthropic), working in AI sessions of this project, from the repository's notes and results, which were themselves written by AI sessions under Joe Rusinko's direction. That disclosure stays in the article until the text is rewritten or checked by its human authors.
 - **Merged work only.** Open pull requests (at the last update, #39, W6's scale correction) are mentioned only as "in review".

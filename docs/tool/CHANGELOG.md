@@ -1,0 +1,32 @@
+# Changelog
+
+What changed in each version of the `neurocodes` package, for people who use it. Research results are recorded elsewhere (`docs/results-*.md`, the claim register); this file lists changes to what the package does and how it is called.
+
+## Versioning policy
+
+- The version is `MAJOR.MINOR.PATCH`, kept in one place (`__version__` in `src/neurocodes/__init__.py`); `neurocodes --version` prints it and every report records it in `provenance.json`.
+- While the major version is 0, a **minor** release (0.2, 0.3, ...) may change the public API or a default when the research requires it; a **patch** release (0.1.1, ...) only fixes bugs and adds things without changing results.
+- **Public API** means the names documented in [api.md](api.md): the top-level `neurocodes` namespace, `neurocodes.report`, `neurocodes.data`, `neurocodes.viz` and the `neurocodes` command. Other modules belong to active research workstreams and may change in any release.
+- A change to a **default** that alters numbers (for example the relation test, `relation_test`) is always a minor release, is listed here with the reason, and is recorded in the project's decision log.
+- Each release gets a git tag `vX.Y.Z`. The package goes on PyPI once it is complete; until then, install a release with `pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes@vX.Y.Z"`.
+
+## Unreleased
+
+Nothing yet.
+
+## 0.2.0 (4 December 2026)
+
+First tagged release (`v0.2.0`). Not on PyPI: the package goes there once it is complete. Install with `pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes@v0.2.0"`.
+
+Packaging, so that other labs can install and use the package. No result and no default changed: `relation_test` stays `poisson`.
+
+- **Install.** Extras `report` (= `data` + `viz`, everything the report command uses) and `all`; `dev` now includes `build` and matplotlib. The version is read from `__version__` only (it was written in two places). Package metadata: classifiers, keywords, project links.
+- **Source distribution** holds the package, README, license and this changelog only. Before, it also carried the research notes, the manuscript, the agent instructions and the figures.
+- **Public API.** The top-level namespace now also exports the end-to-end entry points: `analyze_place_cells`, `PlaceAnalysis`, `shuffle_test`, `simulate_linear_track`, `simulate_open_field`, `SimulatedSession`, `track_topology`, `TrackTopology`, `dimension_lower_bound`, `DimensionReport`. `neurocodes.data` exports `load_session`, `Session`, `list_assets`, `asset_url`, `list_dandisets`, `dandiset_metadata`, `search_dandisets`, `Asset`. Existing import paths still work.
+- **Report tool.** A run that needs a missing extra (matplotlib for figures, pynwb/h5py/remfile for NWB and DANDI) now stops before loading or computing anything, with exit status 2 and the `pip install` line that fixes it; `--dry-run` lists what is missing. Before, a bare install computed for a while and then crashed with a traceback while drawing the first figure, writing nothing. `config.json` is read and written as UTF-8, and `provenance.json` lists output files with forward slashes on every platform.
+- **Documentation.** [Documentation home](README.md) (install, extras, five-minute start), [Python API](api.md) (terms, three worked examples checked by the tests, reference generated from the docstrings by `api_reference.py`), this changelog, and [`check_install.py`](check_install.py), which checks an installation.
+- **Continuous integration.** A `package` job builds the sdist and wheel, checks what the sdist contains, installs the wheel bare and the sdist with `[report]` in fresh environments outside the checkout, and runs `check_install.py`, on Linux (Python 3.10 and 3.13) and Windows (Python 3.12).
+
+## 0.1.0 (1 December 2026)
+
+First version: pure-Python neural codes, canonical form and RF relations; the statistical canonical form for noisy spikes; place-cell pipeline validated on DANDI 000044. Later additions before versioning started (calibrated relation tests, dropout-aware containment, threshold sweeps, convexity certificates, interval codes, embedding dimension, map topology, the `neurocodes report` command) are described in `docs/plan.md` and the results pages.

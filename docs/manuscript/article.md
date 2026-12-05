@@ -14,11 +14,11 @@ On hippocampal CA1 recordings, relations recovered from spikes alone beat a circ
 
 ## 1. Introduction
 
-The brain's representation of a stimulus space is not directly observable. What can be recorded is which neurons fire when. Combinatorial neural codes formalise the question of how much of the stimulus space's geometry is recoverable from that alone. If neuron $i$ fires exactly when the stimulus lies in its receptive field $U_i$, then the set of co-firing patterns, the *code*, is the set of regions of the Venn diagram of the fields. Algebraic tools turn the code into statements about the fields: the neural ideal and its canonical form list every relation of the form $U_\sigma \subseteq \bigcup_{j\in\tau} U_j$, and convexity of the fields constrains which codes can occur at all **[cited]** (Curto et al. 2013; Curto et al. 2017).
+The brain's representation of a stimulus space is not directly observable. What can be recorded is which neurons fire when. Combinatorial neural codes formalise the question of how much of the stimulus space's geometry is recoverable from that alone. If neuron $i$ fires exactly when the stimulus lies in its receptive field $U_i$, then the set of co-firing patterns, the *code*, is the set of regions of the Venn diagram of the fields. Algebraic tools turn the code into statements about the fields: the neural ideal and its canonical form list every relation of the form $U_\sigma \subseteq \bigcup_{j\in\tau} U_j$, and convexity of the fields constrains which codes can occur at all **[cited]** (Curto et al. 2013; Curto et al. 2017) [@curto2013neural; @curto2017convex].
 
 Hippocampal place cells are the natural test case, because there the stimulus (position) is recorded, the fields can be measured directly, and the code's predictions can be checked against them. Other senses are the reason to care. For taste there is no measured field to check against, so whatever is concluded about the structure of taste representation has to come from the code with a known error rate.
 
-An earlier pipeline (Boucher 2022, continued here) computed exact canonical forms from binned spikes. On real data it returned the full code and no relations. The first result of this project explains why: with any false-positive rate and any dropout, the observed code converges to the whole Boolean cube **[proved]** (Proposition 5). Exact relations are statements that a co-firing pattern *never* occurs, and one stray spike refutes them. So the question becomes statistical: which relations can be certified from finite, noisy, autocorrelated data, at what error rate, and with how much data?
+An earlier pipeline (Boucher 2022 [@boucher2022thesis], continued here) computed exact canonical forms from binned spikes. On real data it returned the full code and no relations. The first result of this project explains why: with any false-positive rate and any dropout, the observed code converges to the whole Boolean cube **[proved]** (Proposition 5). Exact relations are statements that a co-firing pattern *never* occurs, and one stray spike refutes them. So the question becomes statistical: which relations can be certified from finite, noisy, autocorrelated data, at what error rate, and with how much data?
 
 ### Contributions
 
@@ -27,7 +27,7 @@ An earlier pipeline (Boucher 2022, continued here) computed exact canonical form
 3. **Calibration under dependence.** The bin-level Poisson test is anti-conservative for clumped activity: 24% false "disjoint" calls at nominal $10^{-3}$ in a simulation of independent cells with 20-bin episodes **[numerical, simulation]**. Thinned, circular-shift and exact conditional tests are valid **[proved]** (Theorems 11, 12, 15), and the effective sample size is the number of violation *episodes*, not bins.
 4. **A dropout-corrected containment test** whose ratio equals the fields' noise-free ratio, removing the barrier **[proved]** (Theorem D1), with sample-size bounds that match up to constants **[proved]** (Theorem D2), and an account of shared and position-dependent dropout, including a non-identifiability result **[proved]** (D3, H1–H5).
 5. **Thresholds and persistence.** A canonical margin per relation that is stable under perturbation of the tuning curves, a translation between temporal smoothing and spatial field width, and the part of this that spikes alone can estimate **[proved]** (persistent-canonical-form note, Theorems 1, 3, 9; Propositions 4–8′).
-6. **Convexity certificates.** No nontrivial confidence lower bound for a code's margin exists **[proved]** (Proposition A). Relative certificates, of the form "this obstruction is real unless the true code has an atom of probability at most $\bar m$", are valid and come with a power analysis and a noise floor **[proved]** (Theorem D, Propositions G, J).
+6. **Convexity certificates.** No nontrivial confidence lower bound for a code's margin exists **[proved]** (Proposition A). Relative certificates, of the form "this obstruction is real unless the true code has an atom of probability at most $\bar m$", are valid and come with a power analysis and a noise floor **[proved]** (Theorem D, Proposition G); pruning of spurious words is proved for a candidate list fixed in advance (Proposition J), not yet for the data-chosen list the software uses.
 7. **Dimension.** Tests for one-dimensional (interval) structure that tolerate any dropout below 1 **[proved]** (Theorem H of the interval note), and a consistent estimator of the co-activity complex whose small witnesses bound the embedding dimension from below **[proved]** (Theorems E1–E2).
 8. **Algebraic invariants are not noise-stable.** One added word can change the regularity of the polarized neural ideal by $n-1$ and its projective dimension by $n-2$ **[proved]**; multigraded Betti numbers away from the flipped neurons are stable **[proved]** (W9).
 9. **Data.** Tests of all of the above on three public datasets of CA1 place cells and one of gustatory cortex (Section 5).
@@ -36,7 +36,7 @@ The results are elementary in their mathematics. Their value is that they pin do
 
 ## 2. Setting
 
-**Codes and relations.** Neurons are $[n]=\{1,\dots,n\}$. The stimulus space $X$ carries the occupancy distribution $\mu$. Receptive fields are sets $U_i\subseteq X$; for $w\subseteq[n]$ the atom is $A_w=\bigcap_{i\in w}U_i\cap\bigcap_{j\notin w}U_j^c$, and the code is $\mathcal C=\{w:\mu(A_w)>0\}$. A pseudo-monomial $f_{\sigma,\tau}=x_\sigma\prod_{j\in\tau}(1-x_j)$ lies in the neural ideal $J_{\mathcal C}$ iff $\mu(U_\sigma\setminus\bigcup_{j\in\tau}U_j)=0$ **[cited]** (Curto et al. 2013, Lemma 4.2). *Type 1* relations ($\tau=\emptyset$) say $U_\sigma=\emptyset$: the fields in $\sigma$ do not all overlap. *Type 2* relations ($\sigma,\tau\neq\emptyset$) say $U_\sigma\subseteq\bigcup_\tau U_j$: a containment. The canonical form is the set of minimal pseudo-monomials in $J_{\mathcal C}$ **[cited]**.
+**Codes and relations.** Neurons are $[n]=\{1,\dots,n\}$. The stimulus space $X$ carries the occupancy distribution $\mu$. Receptive fields are sets $U_i\subseteq X$; for $w\subseteq[n]$ the atom is $A_w=\bigcap_{i\in w}U_i\cap\bigcap_{j\notin w}U_j^c$, and the code is $\mathcal C=\{w:\mu(A_w)>0\}$. A pseudo-monomial $f_{\sigma,\tau}=x_\sigma\prod_{j\in\tau}(1-x_j)$ lies in the neural ideal $J_{\mathcal C}$ iff $\mu(U_\sigma\setminus\bigcup_{j\in\tau}U_j)=0$ **[cited]** (Curto et al. 2013, Lemma 4.2) [@curto2013neural, Lemma 4.2]. *Type 1* relations ($\tau=\emptyset$) say $U_\sigma=\emptyset$: the fields in $\sigma$ do not all overlap. *Type 2* relations ($\sigma,\tau\neq\emptyset$) say $U_\sigma\subseteq\bigcup_\tau U_j$: a containment. The canonical form is the set of minimal pseudo-monomials in $J_{\mathcal C}$ **[cited]**.
 
 **Observation model M1.** Time bins $t=1,\dots,T$ give stimuli $x_t\sim\mu$ and observed words $W_t$. Given $x_t$, neurons fire independently, with *bit-flip noise*: $\Pr(i\in W_t\mid x)=(1-\delta_i)$ inside $U_i$ and $\varepsilon_i$ outside. $\delta_i$ is the dropout rate and $\varepsilon_i$ the false-positive rate.
 
@@ -74,9 +74,9 @@ Smoothed spike trains come in episodes of tens of 50 ms bins, so bins are not in
 
 In a simulation of ten *independent* neurons with 20-bin episodes, the bin-level Poisson test called 24.2% of pairs disjoint at nominal $\alpha=10^{-3}$; the thinned, episode and shift tests called 0.0% **[numerical, simulation]**.
 
-**Theorem 10 [proved, from known results of Hoeffding and Grace–Walsh–Szegő].** With independent bins, the Poisson p-value with plug-in mean is conservative for relations of every degree wherever the test can accept. So the original test's only defect is dependence.
+**Theorem 10 [proved, from known results of Hoeffding and Grace–Walsh–Szegő [@hoeffding1956successes; @wagner2011stable]].** With independent bins, the Poisson p-value with plug-in mean is conservative for relations of every degree wherever the test can accept. So the original test's only defect is dependence.
 
-**Theorems 11, 12 [proved].** Keeping every $s$-th bin gives an exactly level-$\alpha$ test for stationary $(s-1)$-dependent activity. Per-relation circular shifts are exactly level $\alpha$ when the shifted cells' laws are rotation invariant.
+**Theorems 11, 12 [proved].** Keeping every $s$-th bin, with the spacing fixed in advance, gives a test of level at most $\alpha$ for stationary $(s-1)$-dependent activity. Per-relation circular shifts have level at most $\alpha$ when the cells' series are independent and the shifted cells' laws are rotation invariant.
 
 **Theorem 15 [proved].** Under the same hypotheses, the exact conditional law of the violation count given the margins (Fisher's exact test for pairs, a hypergeometric recursion for more cells) gives a valid p-value. It adds a great deal of power: in a simulated track, a disjoint pair at 40 laps is certified with probability 0.84 instead of 0.60, and a containment at 10 laps with probability 0.56 instead of 0.01 **[numerical, simulation]**.
 
@@ -112,15 +112,15 @@ Removing noisy words can create spurious local obstructions to convexity: for ev
 
 **Proposition A [proved].** The margin $\gamma$ of a code (its smallest atom probability) has no nontrivial confidence lower bound: any valid lower bound is 0 with probability at least $1-\alpha$ whenever the code is not the full code.
 
-**Theorem D [proved].** For an obstruction chosen on separate bins, with probability at least $1-\alpha$: if the true code's margin exceeds a computable $\bar m$ and the star's facets have positive lower bounds, the true code has the same local obstruction and is not convex. Companion results give a refutation test (E), noise-rate bounds estimated from inside- and outside-field bins with cross-fitting (F, F′), per-cell episode lengths (I), family-wise control over many obstructions (H), and pruning of spurious words that keeps the certificate valid (J) **[proved]**.
+**Theorem D [proved].** For an obstruction chosen on separate bins, with probability at least $1-\alpha$: if the true code's margin exceeds a computable $\bar m$ and the star's facets have positive lower bounds, the true code has the same local obstruction, so the code of positive-occupancy atoms is not convex (a statement about that abstract code, not about the fields: an atom of occupancy zero is invisible to data). Companion results give a refutation test (E), noise-rate bounds estimated from inside- and outside-field bins with cross-fitting (F, F′), per-cell episode lengths (I), family-wise control over many obstructions (H), and pruning of spurious words that keeps the certificate valid (J) **[proved]**; J's own guarantee, that every kept word is real, is proved only for a candidate list fixed in advance.
 
-**Proposition G (power and noise floor) [proved].** Certification at resolution $m_0$ is eventually possible iff every pattern behind $\bar m$ has probability below $m_0$ times its noise factor. In a non-convex star the word's region is pure contamination, of probability about $\delta\mu$ for neighbouring atoms of mass $\mu$, so the floor is about $\delta\mu/(1-\delta)$ (a plug-in estimate, not a confidence statement).
+**Proposition G (power and noise floor) [proved].** Certification at resolution $m_0$ is eventually possible iff every pattern behind $\bar m$ has probability below $m_0$ times its noise factor. In a non-convex star the word's region is pure contamination. Dividing by the keep factor cancels the survival of the word's own cells, so for a one-cell obstruction the floor is about $\delta\mu+\varepsilon\,\mu(\emptyset)/(1-\delta)$, for neighbouring atoms of mass $\mu$ and an outside region of mass $\mu(\emptyset)$ (a plug-in estimate, not a confidence statement). An earlier version gave $\delta\mu/(1-\delta)$; an independent review refuted it.
 
 End to end on a simulated 2 m track with 800 laps, $\delta=0.1$ and $\varepsilon=0.001$, a non-convex cell is certified at 10 cm resolution ($m_0=0.047$, $\bar m=0.035$) **[numerical, simulation]**.
 
 ### 3.7 Dimension (W5, W8)
 
-**Intervals.** A code is realisable by intervals on a discretised line iff its words can be ordered so every neuron's words are consecutive (the consecutive-ones property) **[cited]** (Rosen and Zhang 2017, source checked). The fewest deletions to reach an interval code is NP-hard **[cited]** (consecutive-ones submatrix, with a one-line reduction); for a fixed order, the fewest bit flips is a maximum-subarray scan per neuron **[proved]**; the frequent-word code is consistent with an explicit sample size when noise per bit is small relative to the smallest atom **[proved]** (Theorem 5). Whether fewest flips over all orders is NP-hard is open **[conjectured]** (C10).
+**Intervals.** A code is realisable by intervals on a discretised line iff its words can be ordered so every neuron's words are consecutive (the consecutive-ones property) **[cited]** (Rosen and Zhang 2017, source checked) [@rosen2017dimension]. The fewest deletions to reach an interval code is NP-hard **[cited]** (consecutive-ones submatrix, with a one-line reduction); for a fixed order, the fewest bit flips is a maximum-subarray scan per neuron **[proved]**; the frequent-word code is consistent with an explicit sample size when noise per bit is small relative to the smallest atom **[proved]** (Theorem 5). Whether fewest flips over all orders is NP-hard is open **[conjectured]** (C10).
 
 **A Helly-type test [proved].** The overlap of three intervals equals the overlap of two of them (Lemma 11). Hence interval fields satisfy a three-cell inequality under bit-flip noise with *any* dropout below 1, even dropout that varies along the track, and `helly_test` rejects it at level $\alpha$ (Theorem H).
 
@@ -128,7 +128,7 @@ End to end on a simulated 2 m track with 800 laps, $\delta=0.1$ and $\varepsilon
 
 ### 3.8 Algebraic invariants are not noise-stable (W9)
 
-Is the regularity or projective dimension of the polarized neural ideal (Kara and Lew 2026) a usable data summary? No. One added or removed word can move reg by $n-1$ and pdim by $n-2$, for large nondegenerate codes and for words at Hamming distance 1 **[proved]** (families S3, from values in Kara–Lew). About half of all one-word changes at $n=4$ change at least one invariant (exhaustive), and adding one random non-codeword to codes of 5 random intervals changed (pdim, reg) in 73% of 150 trials **[numerical, simulation]**. Whether $n-1$ and $n-2$ are the worst case is open **[conjectured]** (C5). Multigraded Betti numbers in multidegrees that avoid the flipped neurons do not change **[proved]** (S2), and if the denoised code equals the true code with probability tending to 1, so does its whole Betti table **[proved]** (S6).
+Is the regularity or projective dimension of the polarized neural ideal (Kara and Lew 2026) [@kara2026polarized] a usable data summary? No. One added or removed word can move reg by $n-1$ and pdim by $n-2$, for large nondegenerate codes and for words at Hamming distance 1 **[proved]** (families S3, from values in Kara–Lew). About half of all one-word changes at $n=4$ change at least one invariant (exhaustive), and adding one random non-codeword to codes of 5 random intervals changed (pdim, reg) in 73% of 150 trials **[numerical, simulation]**. Whether $n-1$ and $n-2$ are the worst case is open **[conjectured]** (C5). Multigraded Betti numbers in multidegrees that avoid the flipped neurons do not change **[proved]** (S2), and if the denoised code equals the true code with probability tending to 1, so does its whole Betti table **[proved]** (S6).
 
 ### 3.9 The space of a sense (W10)
 
@@ -140,10 +140,10 @@ Four tastes cannot settle the map dimension: any taste-field matrix on $m$ stimu
 
 | Dataset | Content | Used for |
 |---|---|---|
-| DANDI 000044 (Buzsáki lab, also CRCNS hc-11) | Silicon-probe CA1, rats on novel linear tracks; 10 direction-runs with linearised laps | Place-cell pipeline, theory predictions, intervals, certificates |
-| DANDI 001958 (Lee et al., CC-BY-4.0) | CA1 on a W-track, 4–7 run epochs per day, units sorted over the whole day; 4 rats × 4 routes, 636 cells | Pooling laps of the *same* cells |
-| DANDI 000552 (Huszár et al. 2022) | CA1 in mice; 7 open-field sessions, 3 also with a linear track in the same recording | Embedding dimension |
-| DANDI 002009 | Two-photon calcium imaging of mouse gustatory cortex; 26 palatability sessions, 16 mice, 5,038 neurons, 4 tastants × 24 trials, with locus-coeruleus stimulation | Taste |
+| DANDI 000044 (Grosmark and Buzsáki, Buzsáki lab; also CRCNS hc-11) [@dandi000044; @grosmark2016diversity] | Silicon-probe CA1, rats on novel linear tracks; 10 direction-runs with linearised laps | Place-cell pipeline, theory predictions, intervals, certificates |
+| DANDI 001958 (Lee, CC-BY-4.0) [@dandi001958] | CA1 on a W-track, 4–7 run epochs per day, units sorted over the whole day; 4 rats × 4 routes, 636 cells | Pooling laps of the *same* cells |
+| DANDI 000552 (Huszár et al. 2022) [@dandi000552; @huszar2022preconfigured] | CA1 in mice; 7 open-field sessions, 3 also with a linear track in the same recording | Embedding dimension |
+| DANDI 002009 (Sciolino, Fan, To) [@dandi002009; @fan2026locus] | Miniscope calcium imaging of mouse gustatory cortex; 26 palatability sessions, 16 mice, 5,038 neurons, 4 tastants × 24 trials, with locus-coeruleus stimulation | Taste |
 
 Place cells: 50 ms bins inside laps, Gaussian smoothing 0.2 s, active at ≥ 30% of the cell's peak, pyramidal cells with a place field, peak ≥ 1 Hz and ≥ 0.5 bits/spike; each running direction analysed separately. Ground truth: each cell's place field (rate ≥ 30% of the rate-map peak) and the canonical form of the field cover. *Recall* is the share of true relations (degree ≤ 3) implied by the inferred ones; *strict recall* counts only inferences that are themselves true; *precision* is the share of inferred relations that hold for the measured fields. Null: independent circular shifts of each cell's spikes within laps.
 
@@ -193,13 +193,13 @@ With calibrated tests the claim is weaker. On whole sessions with cross-fitting,
 
 ### 5.6 Convexity certificates on CA1: a negative result
 
-Run on local stars around the 51 two-field cells of 000044 (and 51 single-field controls), all 87 local obstructions found are inconclusive ($\bar m=1$, $\gamma_L=0$); none is refuted **[numerical, data]**. The cause is dropout: the cross-fitted per-bin dropout bounds have quartiles 0.41 / 0.71 / 0.93, which push every noise-corrected bound to its trivial value. Proposition G's floor is about $\delta\mu/(1-\delta)\approx2.3\mu$ at $\delta=0.7$, larger than the neighbouring atoms themselves, so more laps of the same kind cannot help **[proved]** for the formula, **[numerical, data]** for the plug-in value. Coding by field passes lowers dropout (pass-level quartiles 0.17 / 0.43 / 0.69) but multiplies false positives by the pass length **[numerical, data]**. A re-run with pruning of spurious words on 8 whole runs and every star finds no obstruction left, but only because pruning keeps only the empty word, so "no obstruction" says nothing about convexity **[numerical, data]**.
+Run on local stars around the 51 two-field cells of 000044 (and 51 single-field controls), all 87 local obstructions found are inconclusive ($\bar m=1$, $\gamma_L=0$); none is refuted **[numerical, data]**. The cause is dropout: the cross-fitted per-bin dropout bounds have quartiles 0.41 / 0.71 / 0.93, which push every noise-corrected bound to its trivial value. The software's plug-in noise floor on these 87 obstructions is 0 for 56 (no pattern behind $\bar m$ in the holdout), at or above the resolution $m_0$ for 27 and below it for 4 **[numerical, data]**: for about a third, more laps coded this way would not reach $m_0$; for the rest the plug-in does not decide. Coding by field passes lowers dropout (pass-level quartiles 0.17 / 0.43 / 0.69) but multiplies false positives by the pass length **[numerical, data]**. A re-run with pruning of spurious words on 8 whole runs and every star finds no obstruction left, but only because pruning keeps only the empty word, so "no obstruction" says nothing about convexity **[numerical, data]**.
 
 The negative result is informative: at 50 ms resolution, CA1 single-bin codes cannot certify convexity obstructions at any useful resolution, and a coding with small $\delta$ and small $\varepsilon$ is needed first.
 
 ### 5.7 Taste (DANDI 002009)
 
-**Taste fields.** In the calcium-late epoch, 1,896 of 4,200 neurons (45%) of ChrimsonR mice respond to at least one taste; 37% of responsive neurons respond to 3–4 tastes, narrower than the about 66% reported by Levitan et al. (2019) **[numerical, data]**.
+**Taste fields.** In the calcium-late epoch, 1,896 of 4,200 neurons (45%) of ChrimsonR mice respond to at least one taste; 37% of responsive neurons respond to 3–4 tastes, narrower than the about 66% reported by Levitan et al. (2019) [@levitan2019taste] **[numerical, data]**.
 
 **A one-dimensional order that is not palatability.** Counting neurons whose taste set is not an interval in a given order of the four tastes, the best of the 12 orders is NaCl–sucrose–citric acid–quinine in every epoch, condition and group, far below the null for the best order (late ChrimsonR control: 285 violations against 428 ± 9, $p\le0.002$) **[numerical, data]**. The palatability order (sucrose–NaCl–citric–quinine) beats chance only in the late epoch of ChrimsonR mice, and by less. The order is stronger late (margin about 16 sd) than early (about 4 sd). Per session it is noisier: best or tied in 7 of 20 ChrimsonR sessions. Caveat: these pooled p-values assume neurons are independent.
 
@@ -241,18 +241,23 @@ Drafted by Claude (Anthropic) from the repository's notes and results, which wer
 
 ## References
 
-Only works the repository's notes cite are listed; the notes record how far each was read.
+The bibliography is [`references.bib`](references.bib); [chapter 12](textbook/12-references.md) of the textbook annotates every entry (summary, connection to the project, how far it was read) and records how each was checked. Citations in this article are written `[@key]`. The works cited here:
 
-- Curto, Itskov, Veliz-Cuba, Youngs (2013). The neural ring: an algebraic tool for analyzing the intrinsic structure of neural codes. *Bull. Math. Biol.*
-- Curto, Gross, Jeffries, Morrison, Omar, Rosen, Shiu, Youngs (2017). What makes a neural code convex? *SIAM J. Appl. Algebra Geom.*
-- Rosen, Zhang (2017). Convex neural codes in dimension 1. arXiv:1702.06907.
-- Kara, Lew (2026). arXiv:2602.16993 (regularity and projective dimension of polarized neural ideals).
-- Burns, Irwansyah (2022). Efficient, probabilistic analysis of combinatorial neural codes. arXiv:2210.10492.
-- Giusti, Pastalkova, Curto, Itskov (2015). Clique topology reveals intrinsic geometric structure in neural correlations. *PNAS*.
-- Amarasingham, Geman, Harrison (2015). Ambiguity and nonidentifiability in the statistical analysis of neural codes. *PNAS*.
-- Petersen, Youngs, Kruse, Miyata, Garcia, García Puente (2018). Neural ideals in SageMath. ICMS; arXiv:1609.09602.
-- Levitan et al. (2019), taste responses in gustatory cortex (as cited in `docs/results-taste.md`).
-- Huszár et al. (2022), DANDI 000552. Lee et al., DANDI 001958.
-- Boucher (2022), honors thesis, Hobart and William Smith Colleges; FASEB J. abstract.
+- [@curto2013neural] Curto, Itskov, Veliz-Cuba, Youngs (2013). The neural ring: an algebraic tool for analyzing the intrinsic structure of neural codes. *Bull. Math. Biol.* 75, 1571–1611. doi:10.1007/s11538-013-9860-3
+- [@curto2017convex] Curto, Gross, Jeffries, Morrison, Omar, Rosen, Shiu, Youngs (2017). What makes a neural code convex? *SIAM J. Appl. Algebra Geom.* 1, 222–238. doi:10.1137/16M1073170
+- [@rosen2017dimension] Rosen, Zhang (2017). Convex neural codes in dimension 1. arXiv:1702.06907.
+- [@kara2026polarized] Kara, Lew (2026). Neural codes via homological invariants of polarized neural ideals. arXiv:2602.16993.
+- [@hoeffding1956successes] Hoeffding (1956). On the distribution of the number of successes in independent trials. *Ann. Math. Statist.* 27, 713–721. doi:10.1214/aoms/1177728178
+- [@wagner2011stable] Wagner (2011). Multivariate stable polynomials: theory and applications. *Bull. AMS* 48, 53–84. doi:10.1090/S0273-0979-2010-01321-5
+- [@burns2022probabilistic] Burns, Irwansyah (2022). Efficient, probabilistic analysis of combinatorial neural codes. arXiv:2210.10492.
+- [@giusti2015clique] Giusti, Pastalkova, Curto, Itskov (2015). Clique topology reveals intrinsic geometric structure in neural correlations. *PNAS* 112, 13455–13460. doi:10.1073/pnas.1506407112
+- [@amarasingham2015ambiguity] Amarasingham, Geman, Harrison (2015). Ambiguity and nonidentifiability in the statistical analysis of neural codes. *PNAS* 112, 6455–6460. doi:10.1073/pnas.1506400112
+- [@petersen2018sage] Petersen, Youngs, Kruse, Miyata, Garcia, García Puente (2018). Neural ideals in SageMath. ICMS 2018, LNCS, 182–190. doi:10.1007/978-3-319-96418-8_22
+- [@levitan2019taste] Levitan, Lin, Wachutka, Mukherjee, Nelson, Katz (2019). Single and population coding of taste in the gustatory cortex of awake mice. *J. Neurophysiol.* 122, 1342–1356. doi:10.1152/jn.00357.2019
+- [@grosmark2016diversity] Grosmark, Buzsáki (2016). Diversity in neural firing dynamics supports both rigid and learned hippocampal sequences. *Science* 351, 1440–1443. doi:10.1126/science.aad1935
+- [@huszar2022preconfigured] Huszár, Zhang, Blockus, Buzsáki (2022). Preconfigured dynamics in the hippocampus are guided by embryonic birthdate and rate of neurogenesis. *Nat. Neurosci.* 25, 1201–1212. doi:10.1038/s41593-022-01138-x
+- [@fan2026locus] Fan, To, Sciolino (2026). Locus coeruleus activation transforms cortical taste representations. *Cell Rep.* 45, 117990. doi:10.1016/j.celrep.2026.117990
+- [@boucher2022thesis] Boucher (2022). Honors thesis, Hobart and William Smith Colleges; FASEB J. abstract. *Not verified against a published record.*
+- Datasets, by versioned DOI: DANDI 000044 [@dandi000044], 000552 [@dandi000552], 001958 [@dandi001958], 002009 [@dandi002009].
 
-*Bibliographic details marked incomplete above (journal names, full author lists for the datasets) should be checked against the sources before submission; they were not re-read for this draft.*
+*Unverified details (the Boucher thesis) are marked in chapter 12; check them before submission.*

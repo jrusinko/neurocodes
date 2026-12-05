@@ -30,8 +30,16 @@ DANDI / NWB --> spikes + stimulus --> binary code --> canonical form / RF relati
 
 ## Install and run
 
+Documentation for users (install, extras, a five-minute start, the Python API, the changelog) starts at [`docs/tool/README.md`](docs/tool/README.md).
+
 ```bash
-pip install -e ".[data,viz,dev]"
+pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes"   # the package, with NWB reading and figures
+```
+
+To work on the code, from a checkout:
+
+```bash
+pip install -e ".[report,dev]"
 pytest -q
 python examples/place_cells_dandi_000044.py         # streams a few MB from DANDI; writes results/
 python examples/place_cells_dandi_000044.py --all   # all sessions
@@ -44,6 +52,8 @@ neurocodes report dandi:000044 --out report/       # map shape, dimension bound,
 neurocodes report simulated --quick --out demo/    # no download, about a minute
 neurocodes report --help                           # every option; see docs/tool/user-guide.md
 ```
+
+From Python ([API guide and reference](docs/tool/api.md)):
 
 ```python
 from neurocodes import NeuralCode, canonical_form
@@ -64,7 +74,7 @@ An exact RF relation says a pattern of co-firing *never* happens, and one stray 
 
 See [`docs/results-place-cells.md`](docs/results-place-cells.md) for real CA1 recordings (DANDI 000044, 1.6 m linear track) and simulations. [`docs/next-sense-taste.md`](docs/next-sense-taste.md) covers data availability and a plan for taste.
 
-The theory behind the noise handling (what the statistical canonical form estimates, which relations survive which kind of noise, thresholds, and calibration) is in [`docs/theory/statistical-canonical-form.md`](docs/theory/statistical-canonical-form.md), summarised with a literature review and open problems in [`docs/research-update-2026-12.md`](docs/research-update-2026-12.md). Containment relations under dropout (the dropout-aware Type-2 test in `neurocodes.dropout`) are treated in [`docs/theory/dropout-containment.md`](docs/theory/dropout-containment.md). The current to-do list is [`docs/plan.md`](docs/plan.md).
+The theory behind the noise handling (what the statistical canonical form estimates, which relations survive which kind of noise, thresholds, and calibration) is in [`docs/theory/statistical-canonical-form.md`](docs/theory/statistical-canonical-form.md), summarised with a literature review and open problems in [`docs/research-update-2026-12.md`](docs/research-update-2026-12.md). Containment relations under dropout (the dropout-aware Type-2 test in `neurocodes.dropout`) are treated in [`docs/theory/dropout-containment.md`](docs/theory/dropout-containment.md). The current to-do list is [`docs/plan.md`](docs/plan.md). Hypotheses about the shape and dimension of sensory maps, with experiments that would test them (a living list of proposals, not planned work), are in [`docs/experiments/hypotheses.md`](docs/experiments/hypotheses.md).
 
 ## Working on the project
 

@@ -57,7 +57,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 *Status: PR #10 merged (calibrated tests, T10–T14); exact conditional p-values (T15–P16) in review (PR #21); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–16).
 
 - [x] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values (`neurocodes.calibrated.relation_tests`; `relation_test=` option in `analyze_place_cells`).
-- [x] Validity proved: thinning is exactly level α for stationary m-dependent activity (T11); circular shifts are exact for rotation-invariant laws (T12). Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
+- [x] Validity proved: thinning has level at most α for stationary m-dependent activity with the spacing fixed in advance (T11); circular shifts have level at most α for independent, rotation-invariant factor vectors (T12). Both confirmed with these wording fixes by the independent review of 4 December 2026. Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
 - [x] Report per relation: κ̂, p-value, violation episodes observed and expected, spacing and n_eff, fragility flag (κ̂ > r/2 or p > α/10).
 - [x] Regression target: at 20-bin episodes the false-disjoint share is 0.000 for all three tests (bin-level Poisson: 0.242).
 - [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
@@ -115,7 +115,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] W1's calibration: relations from `relation_tests(method="thinned")`, per-cell episode lengths from `autocorrelation_times` on the selection half (Proposition I); `certify_convexity` runs the whole chain.
 - [x] Spurious co-firing words in the observed-only denoised code: `supported_words` keeps only words whose atom has a positive noise-corrected lower bound (Proposition J, Section 4.5); on by default in `certify_convexity`, using the selection part only, so certificates stay valid. Check M11.
 - [x] Usable on whole CA1 sessions: no vertex limit for links, oversized links reported as "undetermined", and a per-certificate estimated noise floor (`noise_floor`, `certifiable`) that says when more data cannot help (margin note, Section 5). On CA1 at 50 ms bins it is above useful resolutions (W6, PR #35).
-- [ ] Independent (human) review of the margin note's proofs. **Outputs to:** W6 (run `certify_convexity` on DANDI 000044 and report each session's noise floor), W8 (denoised code for open-field data).
+- [ ] Independent (human) review of the margin note's proofs. A fresh-AI review was done on 4 December 2026 and its fixes applied (Theorem D's "not convex" is about the abstract code; Proposition J proved for a candidate list fixed in advance, gap for the software's data-chosen list; §5 floor formula corrected, check M12; CA1 per-star floors recomputed, run `20261204T160659Z-w4-ca1-noise-floor-noprune`). Still open: a review by a person, and Proposition J for a data-chosen list. **Outputs to:** W8 (denoised code for open-field data).
 
 ## W5. Noisy interval codes on the track (OP6)
 
@@ -185,7 +185,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W10. The perceptual map of a sense: taste as a space, not only channels (OP13)
 
-*Status: theory note and checks in (3 Dec 2026), no data analysis yet.* Math and data analysis. Note: [theory/perceptual-space.md](theory/perceptual-space.md). Adds to W7; W7's channel analysis (interval order, Boolean rank) stays. Idea (Joe): as place cells tile one mental map of the track, taste cells may tile one continuous "taste map", so overlapping firing can mean a region *between* tastes, not two independent tastes at once. The dimension of a sense is then the dimension of that map, not the number of independent channels.
+*Status: theory note and checks in (3 Dec 2026); first data test (B) run 4 Dec 2026: predicted negative sign not seen.* Math and data analysis. Note: [theory/perceptual-space.md](theory/perceptual-space.md). Adds to W7; W7's channel analysis (interval order, Boolean rank) stays. Idea (Joe): as place cells tile one mental map of the track, taste cells may tile one continuous "taste map", so overlapping firing can mean a region *between* tastes, not two independent tastes at once. The dimension of a sense is then the dimension of that map, not the number of independent channels.
 
 - [x] Three meanings of "dimension of a sense" (channel count, map dimension, population-state dimension) and the map / labelled-line models.
 - [x] S1: four landmarks show map dimension 1 or 2 only (1 iff W7's interval order); higher dimension needs mixtures or trial-to-trial variability.
@@ -193,7 +193,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] S3–S5: under a jitter model, noise-correlation signs are signs of inner products of field-boundary normals (angles of the map); k pairwise negative neurons force dimension ≥ k − 1; a shared gain cannot create negatives; labelled lines never give negatives.
 - [x] S6: simulated level and power of the pre-specified betweenness test (pooled power 0.92 over 10 sessions in the simulation's noise model). S7: a hollow-sphere map cannot have quality fields covering all four tastes.
 - [ ] **A. Known axes (mixture, 20 sessions; sucrose concentration, 16 sessions).** Interval test along the known order (W7 P4b, exact) and the best-order null; holes; order recovered from the code alone (W5) versus the true order; up-set versus bounded intervals for concentration. Needs a loader check of the mixture and concentration files (labels load; one file of each checked).
-- [ ] **B. Betweenness by noise correlations (26 palatability sessions).** Groups fixed by responses to the other tastes; on sucrose trials {NaCl, sucrose} versus {sucrose, citric} cells (predicted negative), likewise around citric acid; controls: taste-specificity (drift), LC stimulation versus control trials, light-only mice.
+- [x] **B. Betweenness by noise correlations (26 palatability sessions).** Groups fixed by responses to the other tastes; on sucrose trials {NaCl, sucrose} versus {sucrose, citric} cells (predicted negative), likewise around citric acid; controls: taste-specificity (drift), LC stimulation versus control trials, light-only mice. *Done 4 Dec 2026, [results-perceptual-betweenness.md](results-perceptual-betweenness.md): cross-camp correlation positive in every variant, no taste-specific negative component, power ≈ 1 at the S6 effect size (numerical).*
+- [ ] **B2. Gain-corrected betweenness test** (remove a per-trial shared factor without creating negatives; theory addition to S5), mouse-level bootstrap.
 - [ ] **C. Re-read W7.** Are W7's false single-trial Type-1 calls enriched for pairs whose fields leave a shared taste in opposite directions of the order NaCl–sucrose–citric–quinine?
 - [ ] **D. Dimension witnesses.** Negative k-cliques with held-out confirmation (needs open problem 2 of the note); balanced sign graph test for a 1-D map at each taste.
 - [ ] **E. Map without labels.** W8's co-activity complex on single-trial words and within-trial time bins; clique-topology Betti curves; compare with simulated labelled-line sessions. Hollow (sphere-like) versus solid (ball-like) map.
@@ -203,10 +204,13 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## TOOL. One-command report tool
 
-*Status: skeleton in place (3 Dec 2026).* Software. Goal (Joe): other labs can run the pipeline on a DANDI-style dataset with one command and get a report with the map shape, dimension estimates, uncertainty and figures, with options for what to run and what to output. Guide: [tool/user-guide.md](tool/user-guide.md). Code: `neurocodes.report`, `neurocodes.cli`. The tool calls existing methods with the package defaults and adds no statistic; the one pending default (`relation_test`, Q-1 in `research/DECISIONS.md`) is an option.
+*Status: report tool (PR #62) and packaging (PR #67) merged; release v0.2.0 (4 Dec 2026).* Software. Goal (Joe): other labs can run the pipeline on a DANDI-style dataset with one command and get a report with the map shape, dimension estimates, uncertainty and figures, with options for what to run and what to output. Guide: [tool/user-guide.md](tool/user-guide.md). Code: `neurocodes.report`, `neurocodes.cli`. The tool calls existing methods with the package defaults and adds no statistic; the one pending default (`relation_test`, Q-1 in `research/DECISIONS.md`) is an option.
 
 - [x] `neurocodes report`: sources (DANDI, NWB file, simulation), sections `map`, `relations`, `dimension`, report folder with plain-language summary, technical details, uncertainty table, figures, options and software versions; saved `config.json` repeats a run.
 - [x] User guide with a worked example on DANDI 000044 (committed report in `docs/tool/example-report/`).
+- [x] Installable package for other labs (4 Dec 2026, Joe's rule: an importable package with the command as a thin layer): one version source, extras `data`/`viz`/`report`/`all`/`dev`, an sdist without research files, a documented public API ([tool/api.md](tool/api.md), reference generated from docstrings), [documentation home](tool/README.md), [changelog and versioning policy](tool/CHANGELOG.md), `check_install.py`, and a CI job that installs the built package outside the checkout (Linux and Windows).
+- [x] Release `v0.2.0` (Joe, 4 Dec 2026: tag releases to keep things organized).
+- [ ] PyPI: Joe wants it there once the package is complete, not before.
 - [ ] Second source: head-direction or grid-cell data from DANDI, with a ring or torus as ground truth (Joe's next step for tool development); new `KnownDataset` entries and a `sections` entry for circular position.
 - [ ] Uncertainty beyond shuffle nulls: confidence intervals from resampling laps (needs a decision on the resampling unit), and a loop test that keeps the track's structure.
 - [ ] Sources and sections for other senses (taste trials instead of laps, W7/W10) once those results are settled; non-sensory tasks last.

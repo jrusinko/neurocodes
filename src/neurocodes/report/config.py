@@ -161,7 +161,7 @@ class ReportConfig:
         return d
 
     def save(self, path: Path) -> None:
-        Path(path).write_text(json.dumps(self.to_dict(), indent=1, sort_keys=True) + "\n")
+        Path(path).write_text(json.dumps(self.to_dict(), indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
     @classmethod
     def from_dict(cls, d: dict) -> ReportConfig:
@@ -174,7 +174,7 @@ class ReportConfig:
     @classmethod
     def load(cls, path: Path) -> ReportConfig:
         try:
-            d = json.loads(Path(path).read_text())
+            d = json.loads(Path(path).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as err:
             raise ConfigError(f"cannot read config {path}: {err}") from err
         return cls.from_dict(d)

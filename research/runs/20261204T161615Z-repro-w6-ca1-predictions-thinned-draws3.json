@@ -1,0 +1,36 @@
+{
+ "run_id": "20261204T161615Z-repro-w6-ca1-predictions-thinned-draws3",
+ "name": "repro-w6-ca1-predictions-thinned-draws3",
+ "command": "python examples/ca1_theory_predictions.py --draws 3 --no-plots --cache cache044repro --out results/repro/ca1_thinned_draws3",
+ "git_commit": "39c92b8600aa1fdab6abef7d162e0f4721b593dd",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.1.0"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044 (linear-track sessions, cached tables in cache044repro)"
+ ],
+ "seed": "fixed in script",
+ "started_utc": "20261204T161615Z",
+ "output_patterns": [
+  "results/repro/ca1_thinned_draws3/*"
+ ],
+ "notes": "Same as the thinned reproduction with --draws 3, the number of lap subsets the 2 December update states for the calibrated-test columns (ARCH thread)",
+ "exit_code": 0,
+ "seconds": 350.4,
+ "outputs": {
+  "results/repro/ca1_thinned_draws3/predictions.json": {
+   "sha256": "56286c81fdb8105b45c746603eca5663ac8b2a8226f522083d9ec724ff0bee52",
+   "bytes": 11123752
+  }
+ },
+ "log_dir": "results/runs/20261204T161615Z-repro-w6-ca1-predictions-thinned-draws3"
+}

@@ -1,0 +1,44 @@
+{
+ "run_id": "20261204T154818Z-repro-w6-ca1-predictions-poisson",
+ "name": "repro-w6-ca1-predictions-poisson",
+ "command": "python examples/ca1_theory_predictions.py --relation-test poisson --cache cache044repro --out results/repro/ca1_poisson",
+ "git_commit": "a40391e041c8b09811d29d5e40c8ce0c3e092390",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.1.0"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044 (linear-track sessions, streamed from S3)"
+ ],
+ "seed": "fixed in script",
+ "started_utc": "20261204T154818Z",
+ "output_patterns": [
+  "results/repro/ca1_poisson/*"
+ ],
+ "notes": "Independent reproduction of docs/results-ca1-predictions.md first pass, 1 December (original Poisson test) (ARCH thread)",
+ "exit_code": 0,
+ "seconds": 596.6,
+ "outputs": {
+  "results/repro/ca1_poisson/kappa_predicted_vs_observed.png": {
+   "sha256": "bd3154a6b9f9126b910a01208ca72deecef0b9ed8dec69e9f69f9671fb24ae11",
+   "bytes": 663431
+  },
+  "results/repro/ca1_poisson/predictions.json": {
+   "sha256": "6b62107a7037a28cc7066f11d001a68f857d9b0642174e6ab06532646a3b1202",
+   "bytes": 11116739
+  },
+  "results/repro/ca1_poisson/recall_vs_laps.png": {
+   "sha256": "e2fa0a2da864d2469cd34e4ae65533eec4d6a24399fe05095946d8830fa9e223",
+   "bytes": 106835
+  }
+ },
+ "log_dir": "results/runs/20261204T154818Z-repro-w6-ca1-predictions-poisson"
+}

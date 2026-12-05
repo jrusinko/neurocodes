@@ -15,6 +15,11 @@ gamma_lower and the rate bounds.
 Usage::
 
     python examples/ca1_certify_convexity.py --cache cache/ [--out results/ca1_certify_convexity.json]
+
+``--no-prune`` turns off Proposition J's pruning (the configuration of PR #35,
+before pruning existed), so that obstructions and their estimated noise floors
+are reported even when pruning would keep only the empty word.
+``--stars-only`` skips the whole-session runs.
 """
 
 from __future__ import annotations
@@ -65,7 +70,10 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--cache", type=Path, default=None)
     ap.add_argument("--out", type=Path, default=Path("results/ca1_certify_convexity.json"))
+    ap.add_argument("--no-prune", action="store_true", help="certify without pruning unsupported words")
+    ap.add_argument("--stars-only", action="store_true", help="skip whole direction-runs")
     a = ap.parse_args()
+    prune = not a.no_prune
     out = []
     for name, s in sessions(a.cache):
         t, x = s.position["linearized_position"]
@@ -82,7 +90,9 @@ def main() -> None:
             F = data.fields
             row = dict(run=f"{name} {d}", kind="whole", n_cells=len(F))
             try:
-                rep = certify_convexity(data.active, data.pos[:, 0], edges, segments=data.lap)
+                if a.stars_only:
+                    raise ValueError("skipped (--stars-only)")
+                rep = certify_convexity(data.active, data.pos[:, 0], edges, segments=data.lap, prune=prune)
                 c = rep.certificates
                 out.append(
                     dict(
@@ -111,7 +121,9 @@ def main() -> None:
                     sub = [i, *neighbours(F, i)]
                     row = dict(run=f"{name} {d}", kind=kind, cell=int(r.labels[i]), n_cells=len(sub))
                     try:
-                        rep = certify_convexity(data.active[:, sub], data.pos[:, 0], edges, segments=data.lap)
+                        rep = certify_convexity(
+                            data.active[:, sub], data.pos[:, 0], edges, segments=data.lap, prune=prune
+                        )
                     except ValueError as e:
                         out.append(dict(row, error=str(e)))
                         continue
@@ -124,6 +136,8 @@ def main() -> None:
                             verdicts=[x.verdict for x in c],
                             noise_floor=[x.noise_floor for x in c],
                             certifiable=[bool(x.certifiable) for x in c],
+                            # observed share of holdout bins in the star's facet regions (no noise correction)
+                            facet_share=[sum(n for _, n, _ in x.span_bounds) / x.T if x.T else None for x in c],
                             n_pruned=len(rep.pruned),
                             m_bar=[x.m_bar for x in c],
                             gamma_lower=[x.gamma_lower for x in c],
@@ -152,6 +166,12 @@ def main() -> None:
             f"relations (median) {np.median([row['n_relations'] for row in rows]):.0f}, "
             f"pruned (median) {np.median([row['n_pruned'] for row in rows]):.0f}"
         )
+    stars = [row for row in ok if row["kind"] != "whole"]
+    ratio_m0 = [f / row["m0"] for row in stars if row["m0"] for f in row["noise_floor"]]
+    ratio_mu = [f / s for row in stars for f, s in zip(row["noise_floor"], row["facet_share"]) if s]
+    for label, v in (("noise floor / m0", ratio_m0), ("noise floor / facet share", ratio_mu)):
+        q = np.round(np.nanpercentile(v, [25, 50, 75]), 3) if v else None
+        print(f"stars: {label} quartiles {q} (n = {len(v)})")
     print("dropout bound quartiles", np.round(np.percentile(dlt, [25, 50, 75]), 2))
     print("false-positive bound quartiles", np.round(np.percentile(eps, [25, 50, 75]), 3))
 
