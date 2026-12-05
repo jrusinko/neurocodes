@@ -170,9 +170,48 @@ neurocodes report path/to/session.nwb \
 
 If a name is wrong the error lists what the file has. Two-dimensional arenas, circular tracks and recordings without laps are not supported yet (see §10); the tool says so rather than guessing.
 
-**Datasets known by name.** `neurocodes datasets` lists them. A known dataset carries the table names above, a default session, and its true geometry, which the report grades against. To add one, add a `KnownDataset` to `KNOWN` in `src/neurocodes/report/sources.py`; nothing else changes. Today only DANDI 000044 is registered. DANDI's own manifest supplies the dataset's title, citation and licence, which the report prints; the tool does not copy citations by hand.
+**Datasets known by name.** `neurocodes datasets` lists them. A known dataset carries the table names above, a default session, and its true geometry, which the report grades against. To add one, add a `KnownDataset` to `KNOWN` in `src/neurocodes/report/sources.py`; nothing else changes. Registered: DANDI 000044 (track), 000939 and 000056 (head direction, §7a). DANDI's own manifest supplies the dataset's title, citation and licence, which the report prints; the tool does not copy citations by hand.
 
 **Streaming.** For DANDI the tool reads the public asset manifest from DANDI's S3 bucket and streams only the units, position and interval tables from the NWB file, so a 10 GB session costs a few MB and a few minutes. It sends no project data anywhere.
+
+## 7a. Head-direction recordings (a ring)
+
+*Added 4 December 2026 (DATA/TOOL). Code: `neurocodes.ring`, `neurocodes.report.ring_report`. Results: `docs/results-head-direction.md`.*
+
+When the recording measures **head direction** (an angle, so the stimulus space is a circle), the report asks one question: *can the ring be found from spikes alone?* DANDI 000939 and 000056 are known to the tool, so one word is enough:
+
+```bash
+neurocodes report dandi:000939 --out hd/                      # default session A5801-200924
+neurocodes report dandi:000056 --session Mouse12-120806 --out hd12/
+neurocodes report dandi:000939 --cell-sets sharp,flagged,all   # add every unit as a control (slow)
+neurocodes report hd.nwb --variable head_direction --angle-series head-direction --epoch wake
+neurocodes report simulated --variable head_direction --sim n_cells=20   # no download
+```
+
+From Python: `ReportConfig(dataset="dandi:000939", cell_sets=("sharp",), shuffles=10)` with `run_report`, or the analysis alone with `neurocodes.ring.ring_analysis(recording)`.
+
+**Terms.**
+
+- **Tuning curve, vector length, preferred direction.** A cell's mean rate at each head direction (10° bins); the vector length $R\in[0,1]$ is 1 when every spike comes at one angle; the preferred direction is that angle.
+- **Field arc.** The arc around the tuning curve's peak where the rate is at least 30% of the way from its minimum to its maximum.
+- **Cell sets** (`--cell-sets`). `sharp`: $R\ge0.6$ and peak ≥ 1 Hz (primary); `flagged`: the authors' head-direction flag; `tuned`: $R\ge0.3$; `all`: every unit. The first set is the primary one and also gets the dimension bound.
+- **Betti curve.** Pieces and loops $(\beta_0,\beta_1)$ of the co-firing complex estimated from spikes at thresholds $r=0.1,\dots,0.9$. A circle has $(1,1)$.
+- **Ring coordinate.** The angle of the population's activity laid out in two dimensions (Isomap), compared with head direction after the best rotation and reflection.
+- **Window.** The range of thresholds for which Theorem T1 (`docs/theory/loop-recovery.md`) guarantees the loop, estimated from the measured arcs. *Closed* means the theorem does not apply to the recording.
+- **Verdict.** *Recovered*: one loop at two or more neighbouring thresholds (never in shuffles there) **and** a ring coordinate within 45° (half of chance) including its 95% interval, below every shuffle. *Partly*: one of the two. *Not recovered*: neither.
+
+**Options.** `--variable track|head_direction` (default: the known dataset's), `--cell-sets`, `--epoch` (part of the epoch label; default the awake epoch with most tracking, never sleep or stimulation), `--angle-series`, `--ring-param NAME=VALUE` (any of `neurocodes.ring.RING_DEFAULTS`, e.g. `bin_size=0.05`), `--shuffles`, `--dimension-shuffles`, `--ratios`, `--dimension-max-size`. The relation scan (`relations`) assumes interval fields on a line and is not run for a circle.
+
+**Worked example (DANDI 000939, A5801-200924; run `20261204T211426Z-tool-ring-report-dandi-000939`).** `neurocodes report dandi:000939 --cell-sets sharp,flagged,all` streams the session (12.7 GB file, a few MB read), picks the `wake_square` epoch (2411 s tracked) and finds 15 sharp cells among 46 units. Their arcs are 60° wide (median), none over half the circle, and cover it.
+
+1. *Betti curve.* $(1,1)$ at $r=0.1$ and $0.4$–$0.9$; two and three loops at $0.2$, $0.3$. Shuffles give $(1,0)$ everywhere. Loop: yes.
+2. *Ring coordinate.* Median error 17.4° (95% interval 15.7°–19.0°); shuffles 81° or more. Ring coordinate: yes. Verdict: **recovered**.
+3. *Theory check.* Window $(2.77, 0.00)$: closed. T1 does not certify the loop here; it is a numerical finding (graded tuning curves are not arcs).
+4. *Control.* With all 46 units the loop is filled at every threshold (untuned cells co-fire with everyone, breaking the good-cover condition), while the ring coordinate (14.1°) is unchanged.
+
+Read the result as: *the spikes contain the ring; the algebraic loop count sees it with these 15 cells at most thresholds; no theorem guarantees it for this recording.*
+
+**Cost.** One session with two cell sets takes 1–3 minutes; `all` with 50–60 units adds 7–8 minutes. When running several sessions in parallel set `OMP_NUM_THREADS=1`.
 
 ## 8. Reproducibility
 
@@ -199,7 +238,7 @@ Troubleshooting: `no session ... contains ...` — list the sessions with `neuro
 
 What the tool does **not** do yet (also listed in `docs/plan.md`, section TOOL):
 
-- **Geometry.** One-dimensional tracks only. Head-direction (a ring) and grid cells (a torus) are the next sources, because their geometry is known; then senses without a known geometry (taste, smell); non-sensory tasks last.
+- **Geometry.** One-dimensional tracks and head direction (a ring, §7a). Grid cells (a torus) are next, because their geometry is known; then senses without a known geometry (taste, smell); non-sensory tasks last.
 - **Uncertainty.** Every number is compared with shuffled spikes. There are no confidence intervals from resampling laps yet, and no loop test that keeps the track's structure.
 - **Output.** Markdown, JSON and images. A single-file HTML report is planned.
 - **Scale.** One session per run. Pooling sessions (as `examples/embedding_dimension_dandi_000552.py` does with Fisher's method) is not in the tool.

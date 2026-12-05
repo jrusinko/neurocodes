@@ -28,6 +28,9 @@ RELATION_TESTS = ("poisson", "thinned", "episodes", "shift")
 FIGURE_LEVELS = ("all", "main", "none")
 FIGURE_FORMATS = ("png", "svg")
 DIRECTIONS = ("in", "out", "both", "all")
+VARIABLES = ("track", "head_direction")
+#: cell sets of a head-direction report (see neurocodes.ring.select_cells)
+CELL_SETS = ("sharp", "flagged", "tuned", "all")
 
 
 class ConfigError(ValueError):
@@ -46,6 +49,7 @@ class ReportConfig:
     dataset: str = "dandi:000044"  # "dandi:<id>", a path to an .nwb file, or "simulated"
     session: str | None = None  # substring of the asset path (dandi) or None for the dataset's default
     sections: tuple = tuple(SECTIONS)
+    variable: str | None = None  # "track" or "head_direction"; None = the known dataset's (else "track")
     directions: tuple = ("in", "out", "both")  # runs: each lap direction, "both" = unfolded track, "all" = every lap
 
     # --- how to read the recording (defaults suit DANDI 000044) -----------------
@@ -57,6 +61,16 @@ class ReportConfig:
     track_length: float | None = None  # metres; None = the dataset's known length, else the largest position
     n_spatial_bins: int = 32  # spatial bins of the rate maps
     min_cells: int = 4  # runs with fewer place cells are reported as skipped
+
+    # --- head direction (variable = "head_direction"; see neurocodes.ring) --------
+    cell_sets: tuple = (
+        "sharp",
+        "flagged",
+    )  # "all" is slow (every unit); the first is the primary set; dimension runs on it only
+    epoch: str | None = None  # part of the epoch label to analyse (default: the awake epoch with most tracking)
+    angle_series: str | None = None  # name of the head-direction series (default: found by name)
+    ring_params: dict = field(default_factory=dict)  # overrides of neurocodes.ring.RING_DEFAULTS
+    ring_ratios: tuple = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)  # thresholds r of the Betti curve
 
     # --- statistics -----------------------------------------------------------
     params: dict = field(default_factory=dict)  # overrides of neurocodes.pipeline.DEFAULTS
@@ -85,6 +99,9 @@ class ReportConfig:
         self.directions = _tuple(self.directions)
         self.relation_tests = _tuple(self.relation_tests)
         self.ratios = tuple(float(r) for r in _tuple(self.ratios))
+        self.cell_sets = _tuple(self.cell_sets)
+        self.ring_ratios = tuple(float(r) for r in _tuple(self.ring_ratios))
+        self.ring_params = dict(self.ring_params or {})
         self.params = dict(self.params or {})
         self.sim = dict(self.sim or {})
         self.validate()
@@ -93,6 +110,20 @@ class ReportConfig:
         bad = [s for s in self.sections if s not in SECTIONS]
         if bad or not self.sections:
             raise ConfigError(f"sections: {bad or 'empty'}; choose from {', '.join(SECTIONS)}")
+        if self.variable is not None and self.variable not in VARIABLES:
+            raise ConfigError(f"variable: {self.variable!r}; choose from {', '.join(VARIABLES)}")
+        bad = [c for c in self.cell_sets if c not in CELL_SETS]
+        if bad or not self.cell_sets:
+            raise ConfigError(f"cell_sets: {bad or 'empty'}; choose from {', '.join(CELL_SETS)}")
+        if not all(0 < r < 1 for r in self.ring_ratios):
+            raise ConfigError("ring_ratios must be numbers strictly between 0 and 1")
+        from ..ring import RING_DEFAULTS
+
+        unknown = sorted(set(self.ring_params) - set(RING_DEFAULTS))
+        if unknown:
+            raise ConfigError(
+                f"ring_params: unknown {unknown}; the ring parameters are {', '.join(sorted(RING_DEFAULTS))}"
+            )
         bad = [d for d in self.directions if d not in DIRECTIONS]
         if bad or not self.directions:
             raise ConfigError(f"directions: {bad or 'empty'}; choose from {', '.join(DIRECTIONS)}")
@@ -125,7 +156,7 @@ class ReportConfig:
 
     def to_dict(self) -> dict:
         d = asdict(self)
-        for k in ("sections", "directions", "relation_tests", "ratios"):
+        for k in ("sections", "directions", "relation_tests", "ratios", "cell_sets", "ring_ratios"):
             d[k] = list(d[k])
         return d
 
