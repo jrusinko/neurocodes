@@ -1,0 +1,27 @@
+{
+ "run_id": "20261205T024916Z-data-survey-gardner-torus-laptop",
+ "name": "data-survey-gardner-torus-laptop",
+ "command": "6 runs of neurocodes report figshare:16764508 (commands in docs/results/data_survey_gardner_torus.json); D = Brain\\data\\figshare-16764508",
+ "git_commit": "3b0e871cafda16c6fc5b3f445f032644bfc03909",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.15.2",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Joe's laptop (Windows-11-10.0.26200), via Remote Control; not started through scripts/run.py",
+ "data": [
+  "Figshare 16764508 v6, Toroidal_topology_grid_cell_data.zip, md5 379bfdca61cd54d5f58cab9d3ba477de, sha256 56842a7ae8e8f9144e390c9cdd72494d8ea2c48f2ce89cdee4780a49ed495372"
+ ],
+ "seed": 0,
+ "started_utc": "20261204T210000Z (first run) to 20261205T024916Z (last report generated)",
+ "output_patterns": [
+  "Brain\\reports\\figshare-16764508\\*\\ (on the laptop)"
+ ],
+ "notes": "Run on the laptop because Figshare is blocked from the cloud container and device file transfer was not available in this thread; output hashes are in each report's provenance.json on the laptop and were not copied. The numbers in docs/results/data_survey_gardner_torus.json were copied from the reports as returned. Wall times: 3164, 146, 36, 1082, 1087, 1104 s.",
+ "exit_code": 0,
+ "seconds": 6619,
+ "outputs": {}
+}
