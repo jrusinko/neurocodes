@@ -28,7 +28,9 @@ HERE = Path(__file__).resolve().parent
 CHECKS = HERE / "intrinsic_dimension_checks.py"
 SRC = CHECKS.read_text()
 ns = {"__name__": "defs"}
-exec(compile(SRC.split("# ============================================================ D1")[0], str(CHECKS), "exec"), ns)
+exec(
+    compile(SRC.split("# ============================================================ D1")[0], str(CHECKS), "exec"), ns
+)
 dhat, local_leray, closure_upto, pc, arcs, intervals = (
     ns[k] for k in ("dhat", "local_leray_all_w", "closure_upto", "pc", "arcs", "intervals")
 )
@@ -117,7 +119,9 @@ for name, fac, m, want in cases:
     report(f"R1 {name}", a == b == want, f"script dhat_{m} = {a}, independent = {b}, note says {want}")
 s3 = {F(c) for k in range(5) for c in itertools.combinations(range(5), k)}
 vals = [(dhat(s3, m)[0], my_dhat(s3, m)) for m in (4, 5)]
-report("R1 3-sphere (boundary of the 4-simplex)", vals == [(0, 0), (3, 3)], f"(script, independent) at m = 4, 5: {vals}")
+report(
+    "R1 3-sphere (boundary of the 4-simplex)", vals == [(0, 0), (3, 3)], f"(script, independent) at m = 4, 5: {vals}"
+)
 
 # ------------------------------------------------------------------ R2: the upper-bound check can fail
 print("R2  local Leray check on a cover that is not good")
@@ -167,7 +171,9 @@ for seed, trials in ((1, 60), (2, 45)):
     report(
         f"R3 seed {seed}",
         not bad,
-        "; ".join(f"d={d}: {t[0]} covers, upper bound {t[1]}, (E2) {t[2]}, dhat as predicted {t[3]}" for d, t in tally.items())
+        "; ".join(
+            f"d={d}: {t[0]} covers, upper bound {t[1]}, (E2) {t[2]}, dhat as predicted {t[3]}" for d, t in tally.items()
+        )
         + f"; violations {bad}",
     )
 
@@ -191,7 +197,11 @@ MUTATIONS = [
         "k = top_degree({f for f in lk if f <= W}, m - 2)",
     ),
     ("off by one in the reading", "best, wit = k + 1, (i, W, k)", "best, wit = k + 2, (i, W, k)"),
-    ("only tau = {i}", "    for tau in sorted(faces, key=len):", "    for tau in sorted([t for t in faces if len(t) <= 1], key=len):"),
+    (
+        "only tau = {i}",
+        "    for tau in sorted(faces, key=len):",
+        "    for tau in sorted([t for t in faces if len(t) <= 1], key=len):",
+    ),
     (
         "every cell interior",
         "all(fac[cell[c]][2] or (fac[cell[c]][0] > 0 and fac[cell[c]][1] < 1) for c, fac in enumerate(factors))",
