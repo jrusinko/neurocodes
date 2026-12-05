@@ -168,11 +168,48 @@ neurocodes report path/to/session.nwb \
 | a table with `start_time` and `stop_time` per lap, and optionally a column of running directions (`in`, `out`) | `--intervals-table`, `--direction-column` | `trials`, `direction` |
 | the track length, to set the spatial bins and the error of a random guess | `--track-length` (metres) | 1.6; otherwise the largest position |
 
-If a name is wrong the error lists what the file has. Two-dimensional arenas, circular tracks and recordings without laps are not supported yet (see §10); the tool says so rather than guessing.
+If a name is wrong the error lists what the file has. Two-dimensional arenas from NWB files, circular tracks and recordings without laps are not supported yet (see §10); the tool says so rather than guessing. Open-field grid-cell data from Figshare is supported (next subsection).
 
 **Datasets known by name.** `neurocodes datasets` lists them. A known dataset carries the table names above, a default session, and its true geometry, which the report grades against. To add one, add a `KnownDataset` to `KNOWN` in `src/neurocodes/report/sources.py`; nothing else changes. Today only DANDI 000044 is registered. DANDI's own manifest supplies the dataset's title, citation and licence, which the report prints; the tool does not copy citations by hand.
 
 **Streaming.** For DANDI the tool reads the public asset manifest from DANDI's S3 bucket and streams only the units, position and interval tables from the NWB file, so a 10 GB session costs a few MB and a few minutes. It sends no project data anywhere.
+
+### Grid cells and the torus (open-field data)
+
+A second kind of recording is supported: cells in an **open field** (a 2-D arena) whose population should describe a known shape. The first such dataset is the grid-cell recording of Gardner et al. 2022, which is on Figshare, not DANDI.
+
+**Terms.**
+
+- **Grid module.** A group of grid cells with the same grid spacing and orientation. In the arena each cell fires on the corners of a triangular lattice; what differs between cells of a module is the lattice's offset, the cell's *phase*.
+- **Torus.** The phases of a module live on a doughnut-shaped surface: moving one lattice step in either direction brings you back to the same phase. In the space of phases each cell has a single firing field.
+- **Betti numbers** (b0, b1, b2). The number of pieces, independent loops and enclosed hollows of a shape. A torus has (1, 2, 1); a circle (1, 1, 0); a filled-in blob (1, 0, 0).
+- **Co-firing complex at threshold r.** One vertex per cell; a set of up to 4 cells is a face when the cells fire together more than r times the rate expected from their parts (`estimate_complex`, `docs/theory/embedding-dimension.md`). Sets of 4 are needed to see a hollow.
+- **Window.** The range of thresholds r for which the complex has the true shape. The loop-recovery theorem (T1, `docs/theory/loop-recovery.md`, informal proof) says the window exists when the fields overlap generously and cells rarely fire outside their fields; it is not visible directly in the data, so the report scans several r (a barcode).
+- **Cell subset.** Exact homology of complexes of 100 or more cells is too slow, so the report draws random subsets of `--max-cells` cells (default 60) and computes the Betti numbers of each.
+- **False-positive proxy.** The share of a cell's active time bins spent outside its own fields in the arena. It uses position, but only to judge the noise, never to build the complex.
+
+**Running it.**
+
+```bash
+neurocodes report figshare:16764508 --session R1-day1 --data-dir data/figshare-16764508 --download --out report-R1/
+```
+
+`--download` fetches the 320 MB zip into `--data-dir` (which must be new or empty) and checks its MD5 against the Figshare record (article 16764508, version 6, DOI 10.6084/m9.figshare.16764508.v6) before anything is read. If Figshare is not reachable from the machine running the analysis, download the zip by hand into a folder and pass that folder; it is checked the same way. The archives in the zip are read in place, never extracted, and their pickled arrays are opened by an unpickler that builds NumPy arrays only. Sessions: `R1-day1`, `R2-day1`, `R3-day1`, the same with `day2`, `Q1`, `Q2`, `S1` (open field; add `-WW` for the wagon-wheel track). Session times are copied from the authors' code, and only running periods (above 2.5 cm/s, the authors' threshold) are analysed. `--max-cells`, `--subsets`, `--ratios`, `--shuffles` and `--param` (bin size, smoothing, activity threshold) work as for track data.
+
+**Worked example: a simulated module where the answer is known.** `simulated-torus` simulates a grid module with phases spread over the torus (30 minutes in a 1.5 m box, Poisson spikes). Run 20261205T021145Z-tool-example-simulated-torus:
+
+```bash
+neurocodes report simulated-torus --sim n_cells=60 --seed 1 --ratios 0.3,0.4,0.5 --shuffles 0 --out results/tool-example-simulated-torus
+```
+
+1. *Binary code.* 50 ms bins, rates smoothed over 0.2 s, a cell active at 0.3 of its own peak: 35,999 bins, 8.73 of 60 cells active per bin.
+2. *Complex at each threshold.* At r = 0.4 the complex has 60 vertices, 1,015 pairs, 8,171 triples and 46,967 sets of four.
+3. *Betti numbers.* r = 0.3 gives (1, 1, 1): one loop is missing because some real overlaps are thin and fall below the threshold. r = 0.4 and r = 0.5 give (1, 2, 1), the torus. The report says **recovered** at r = 0.4, 0.5.
+4. *Diagnostics.* Pair ratios spread widely (10th percentile 0.08, 90th 3.42): cells either clearly co-fire or clearly avoid each other. The false-positive proxy is 0.17 (median).
+
+The same run with subsets of 40 cells finds the two loops but not the hollow. In 8 simulated modules of 40 cells the full torus never appeared, while 3 of 4 modules of 60 cells and 2 of 2 of 80 cells gave it at some threshold (run 20261204T210400Z-data-survey-torus-calibration, `docs/data-survey-grid-torus.md`). That is why the default subset is 60 cells.
+
+**Reading the result.** *recovered* means (1, 2, 1) at some threshold in every subset; *partly*, in some subsets; *not recovered*, in none. A miss is not evidence against a torus: too few cells or thin overlaps give extra loops, and cells that fire outside their fields fill loops and hollows in. Compare the pair-ratio spread and the false-positive proxy with the example above. For the real data, see `docs/data-survey-grid-torus.md`.
 
 ## 8. Reproducibility
 
@@ -199,7 +236,7 @@ Troubleshooting: `no session ... contains ...` — list the sessions with `neuro
 
 What the tool does **not** do yet (also listed in `docs/plan.md`, section TOOL):
 
-- **Geometry.** One-dimensional tracks only. Head-direction (a ring) and grid cells (a torus) are the next sources, because their geometry is known; then senses without a known geometry (taste, smell); non-sensory tasks last.
+- **Geometry.** One-dimensional tracks, and open-field grid modules through the `shape` section (torus; §7). Head-direction (a ring) is next; then senses without a known geometry (taste, smell); non-sensory tasks last.
 - **Uncertainty.** Every number is compared with shuffled spikes. There are no confidence intervals from resampling laps yet, and no loop test that keeps the track's structure.
 - **Output.** Markdown, JSON and images. A single-file HTML report is planned.
 - **Scale.** One session per run. Pooling sessions (as `examples/embedding_dimension_dandi_000552.py` does with Fisher's method) is not in the tool.

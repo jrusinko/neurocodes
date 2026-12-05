@@ -68,7 +68,7 @@ class ReportConfig:
     data_dir: str | None = None  # folder holding the downloaded Figshare files (default data/figshare-<id>)
     download: bool = False  # download into data_dir (new or empty) when the files are missing
     min_speed: float = 0.025  # m/s; only running periods faster than this are analysed
-    max_cells: int = 40  # shape: cells per subset (the exact homology of larger complexes is slow)
+    max_cells: int = 60  # shape: cells per subset (40 cells are too few for the hollow; larger complexes are slow)
     subsets: int = 3  # shape: random subsets of max_cells cells when there are more cells
 
     # --- statistics -----------------------------------------------------------

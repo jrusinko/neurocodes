@@ -309,6 +309,9 @@ def run_shape(rec: OpenFieldRecording, cfg: ReportConfig, progress=print) -> dic
     diag, maps = field_diagnostics(rec, bins, active, keep, p["field_threshold"])
     out.update(diag)
     out["torus_counts"] = [sum(r in s["torus_at"] for s in out["subsets"]) for r in cfg.ratios]
+    out["two_loop_counts"] = [
+        sum(tuple(s["barcode"][j]["betti"][:2]) == TORUS[:2] for s in out["subsets"]) for j in range(len(cfg.ratios))
+    ]
     out["seconds"] = round(time.time() - t0, 1)
     out["_maps"] = maps[: min(len(maps), 12)]
     return out
@@ -332,6 +335,15 @@ def verdict(res: dict) -> tuple[str, str]:
         return "partly", (
             f"the torus's Betti numbers (1, 2, 1) appear in only {best} of {n} cell subsets, at r = "
             f"{', '.join(f'{r:g}' for r in rs)}; the other subsets and thresholds show other numbers"
+        )
+    loops = res.get("two_loop_counts") or []
+    lb = max(loops) if loops else 0
+    if lb > 0:
+        lr = [r for r, c in zip(res["ratios"], loops) if c == lb]
+        return "not recovered", (
+            f"no tested threshold gives the torus's Betti numbers (1, 2, 1) in any of the {n} cell subset(s); "
+            f"the torus's one piece and two loops, without its hollow, appear in {lb} of {n} subset(s) at r = "
+            f"{', '.join(f'{r:g}' for r in lr)}"
         )
     return (
         "not recovered",

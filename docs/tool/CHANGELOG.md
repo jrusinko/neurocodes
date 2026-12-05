@@ -12,7 +12,11 @@ What changed in each version of the `neurocodes` package, for people who use it.
 
 ## Unreleased
 
-Nothing yet.
+Open-field data and the torus test. No existing result and no default of a track report changed: `relation_test` stays `poisson`, and the default sections of a track report are still `map`, `relations`, `dimension`.
+
+- **Figshare.** New module `neurocodes.data.figshare`: `article` reads an article's public record (DOI, version, licence, files and MD5s); `download_article` downloads into a new or empty folder, checks size and MD5, and writes `figshare-record.json` with each file's SHA-256; `verify_folder` repeats the checks on a folder filled by hand; `load_npz_safely` opens `.npz` archives with object arrays using an allow-list unpickler (NumPy arrays only), so a data file cannot run code.
+- **Gardner et al. 2022 grid cells.** New module `neurocodes.data.gardner2022`: the pinned Figshare record (article 16764508 v6), session windows copied from the authors' code, running periods (2.5 cm/s), and `load_grid_module(folder, "R1-day1")`, which checks the zip's MD5 and reads one module without extracting anything.
+- **Report.** Datasets `figshare:16764508` (alias `gardner2022`) and `simulated-torus`; new section `shape` (Betti numbers of the co-firing complex across thresholds on random cell subsets, shifted null, window and false-positive diagnostics; `neurocodes.report.openfield`). New options `--data-dir`, `--download`, `--min-speed`, `--max-cells`, `--subsets`. `--sections all` means the three track sections. `neurocodes datasets` lists the Figshare dataset.
 
 ## 0.2.0 (4 December 2026)
 

@@ -159,7 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument(
         "--min-speed", type=float, default=S, help="m/s; analyse only running faster than this (default 0.025)"
     )
-    g.add_argument("--max-cells", type=int, default=S, help="shape: cells per subset (default 40)")
+    g.add_argument("--max-cells", type=int, default=S, help="shape: cells per subset (default 60)")
     g.add_argument(
         "--subsets", type=int, default=S, help="shape: random cell subsets when there are more cells (default 3)"
     )

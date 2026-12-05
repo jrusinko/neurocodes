@@ -784,7 +784,7 @@ class ReportConfig(
     data_dir: str | None = None,
     download: bool = False,
     min_speed: float = 0.025,
-    max_cells: int = 40,
+    max_cells: int = 60,
     subsets: int = 3,
     params: dict = <factory>,
     relation_tests: tuple = ('poisson',),
