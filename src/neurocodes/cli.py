@@ -25,6 +25,7 @@ from .report.config import (
     FIGURE_LEVELS,
     RELATION_TESTS,
     SECTIONS,
+    TRACK_SECTIONS,
     ConfigError,
     ReportConfig,
     parse_param,
@@ -64,16 +65,28 @@ def build_parser() -> argparse.ArgumentParser:
         argparse.SUPPRESS
     )  # absent options stay out of the namespace, so a --config file is only overridden by what was typed
     r.add_argument(
-        "dataset", nargs="?", default=S, help="dandi:<id>, a path to an .nwb file, or simulated (default dandi:000044)"
+        "dataset",
+        nargs="?",
+        default=S,
+        help="dandi:<id>, figshare:16764508 (grid cells), a path to an .nwb file, simulated or simulated-torus "
+        "(default dandi:000044)",
     )
     r.add_argument(
         "--config", help="options from a config.json written by an earlier run; options typed here override it"
     )
     r.add_argument(
-        "--session", default=S, help="part of the session's path (DANDI); default: the dataset's default session"
+        "--session",
+        default=S,
+        help="part of the session's path (DANDI), or a grid module such as R1-day1 or Q2 (figshare:16764508); "
+        "default: the dataset's default session",
     )
     g = r.add_argument_group("what to run")
-    g.add_argument("--sections", default=S, help=f"comma list or 'all'; from {', '.join(SECTIONS)} (default all)")
+    g.add_argument(
+        "--sections",
+        default=S,
+        help=f"comma list or 'all'; from {', '.join(SECTIONS)} (default and 'all': "
+        f"{','.join(TRACK_SECTIONS)}; open-field data runs shape)",
+    )
     g.add_argument(
         "--directions",
         default=S,
@@ -133,6 +146,23 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="NAME=VALUE",
         help="for 'simulated': an argument of neurocodes.simulate.simulate_linear_track (e.g. n_cells=60); repeatable",
     )
+    g = r.add_argument_group("open-field data (figshare:16764508, simulated-torus)")
+    g.add_argument(
+        "--data-dir", default=S, help="folder holding the downloaded Figshare files (default data/figshare-<id>)"
+    )
+    g.add_argument(
+        "--download",
+        action="store_true",
+        default=S,
+        help="download the files into --data-dir (a new or empty folder) when they are missing; checked by MD5",
+    )
+    g.add_argument(
+        "--min-speed", type=float, default=S, help="m/s; analyse only running faster than this (default 0.025)"
+    )
+    g.add_argument("--max-cells", type=int, default=S, help="shape: cells per subset (default 60)")
+    g.add_argument(
+        "--subsets", type=int, default=S, help="shape: random cell subsets when there are more cells (default 3)"
+    )
     g = r.add_argument_group("output")
     g.add_argument("--out", default=S, help="report folder (default report/)")
     g.add_argument(
@@ -166,7 +196,7 @@ def config_from_args(a: argparse.Namespace) -> ReportConfig:
         if k in given:
             given[k] = _csv(given[k])
     if "sections" in given and given["sections"] == ["all"]:
-        given["sections"] = list(SECTIONS)
+        given["sections"] = list(TRACK_SECTIONS)
     if "ratios" in given:
         try:
             given["ratios"] = [float(x) for x in given["ratios"]]
@@ -220,6 +250,13 @@ def cmd_datasets(_: argparse.Namespace) -> int:
         print(f"dandi:{ident}  {d.summary}")
         print(f"             geometry: {d.geometry}")
         print(f"             default session: {d.default_session}")
+    from .report.openfield import FIGSHARE_DATASETS
+
+    for ident, d in FIGSHARE_DATASETS.items():
+        print(f"figshare:{ident}  {d['summary']}")
+        print(f"             geometry: {d['geometry']}")
+        print(f"             sessions: {d['sessions']}; default {d['default_session']}")
+    print("simulated-torus  a simulated grid module (torus by construction; no download)")
     print(
         "\nAny other DANDI NWB session or local .nwb file works if you name its tables (see 'neurocodes report --help')."
     )

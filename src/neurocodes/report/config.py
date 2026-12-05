@@ -20,7 +20,11 @@ SECTIONS = {
     "map": "Shape of the population map: co-firing nerve, barcodes, layout, manifold, reconstruction (neurocodes.topology).",
     "relations": "Receptive-field relations inferred from spikes alone, compared with the measured fields (neurocodes.pipeline).",
     "dimension": "Lower bound on the embedding dimension of convex receptive fields, with held-out confirmation (neurocodes.dimension).",
+    "shape": "Open-field data (grid modules): Betti numbers of the co-firing complex across thresholds, against a torus (neurocodes.report.openfield).",
 }
+
+#: sections run on linear-track data by default; open-field data runs ``shape``
+TRACK_SECTIONS = ("map", "relations", "dimension")
 
 #: values of ``relation_test`` (see ``neurocodes.pipeline.DEFAULTS`` and ``neurocodes.calibrated.relation_tests``)
 RELATION_TESTS = ("poisson", "thinned", "episodes", "shift")
@@ -43,9 +47,11 @@ class ReportConfig:
     """All options of one report run (see the user guide for what each one does)."""
 
     # --- what to analyse ------------------------------------------------------
-    dataset: str = "dandi:000044"  # "dandi:<id>", a path to an .nwb file, or "simulated"
+    dataset: str = (
+        "dandi:000044"  # "dandi:<id>", "figshare:<id>", a path to an .nwb file, "simulated", "simulated-torus"
+    )
     session: str | None = None  # substring of the asset path (dandi) or None for the dataset's default
-    sections: tuple = tuple(SECTIONS)
+    sections: tuple = TRACK_SECTIONS
     directions: tuple = ("in", "out", "both")  # runs: each lap direction, "both" = unfolded track, "all" = every lap
 
     # --- how to read the recording (defaults suit DANDI 000044) -----------------
@@ -57,6 +63,13 @@ class ReportConfig:
     track_length: float | None = None  # metres; None = the dataset's known length, else the largest position
     n_spatial_bins: int = 32  # spatial bins of the rate maps
     min_cells: int = 4  # runs with fewer place cells are reported as skipped
+
+    # --- open-field data (figshare:16764508, simulated-torus) ---------------------
+    data_dir: str | None = None  # folder holding the downloaded Figshare files (default data/figshare-<id>)
+    download: bool = False  # download into data_dir (new or empty) when the files are missing
+    min_speed: float = 0.025  # m/s; only running periods faster than this are analysed
+    max_cells: int = 60  # shape: cells per subset (40 cells are too few for the hollow; larger complexes are slow)
+    subsets: int = 3  # shape: random subsets of max_cells cells when there are more cells
 
     # --- statistics -----------------------------------------------------------
     params: dict = field(default_factory=dict)  # overrides of neurocodes.pipeline.DEFAULTS
@@ -115,6 +128,8 @@ class ReportConfig:
             raise ConfigError("n_spatial_bins >= 4, min_cells >= 3, dimension_max_size >= 2 and dpi >= 30 are required")
         if not self.ratios or not all(0 < r < 1 for r in self.ratios):
             raise ConfigError("ratios must be numbers strictly between 0 and 1")
+        if self.max_cells < 4 or self.subsets < 1 or self.min_speed < 0:
+            raise ConfigError("max_cells >= 4, subsets >= 1 and min_speed >= 0 are required")
         if self.track_length is not None and self.track_length <= 0:
             raise ConfigError("track_length must be positive")
 
