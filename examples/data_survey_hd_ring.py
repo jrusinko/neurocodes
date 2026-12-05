@@ -127,6 +127,43 @@ def tally(rows: list[dict], cells: str, exploratory: bool | None = None) -> dict
     )
 
 
+def figure(summary: dict, path: Path) -> None:
+    """Two panels: manifold error against number of cells (marker = loop found), share of sessions with (1, 1) by r."""
+    from neurocodes import viz
+
+    plt = viz._plt()
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
+    colors = {"000939": viz.BLUE, "000056": viz.ORANGE}
+    for ds, col in colors.items():
+        ok = [
+            r["sharp"] for r in summary["sessions"] if r["dandiset"] == ds and r.get("sharp", {}).get("status") == "ok"
+        ]
+        for loop, marker in ((True, "o"), (False, "x")):
+            g = [x for x in ok if x["loop_in_complex"] == loop]
+            axes[0].scatter([x["n_cells"] for x in g], [x["manifold_error_deg"] for x in g], c=col, marker=marker,
+                            s=28, label=f"{ds}, loop {'found' if loop else 'not found'}")  # fmt: skip
+        rs = [row[0] for row in ok[0]["betti_curve"]] if ok else []
+        share = [
+            np.mean([x["betti_curve"][k][1] == 1 and x["betti_curve"][k][2] == 1 for x in ok]) for k in range(len(rs))
+        ]
+        axes[1].plot(rs, share, "o-", color=col, label=f"{ds} ({len(ok)} sessions)")
+    axes[0].axhline(45, color=viz.INK_2, ls="--", lw=0.8)
+    axes[0].text(1, 46, "half of chance (45°)", fontsize=7, color=viz.INK_2)
+    axes[0].set_xlabel("sharply tuned cells in the session")
+    axes[0].set_ylabel("ring read from spikes: median error (°)")
+    axes[0].set_ylim(0, 90)
+    axes[0].legend(fontsize=7, frameon=False)
+    axes[0].set_title("a. Reading head direction off the population", fontsize=9)
+    axes[1].set_xlabel("threshold r")
+    axes[1].set_ylabel("share of sessions with β = (1, 1)")
+    axes[1].set_ylim(0, 1)
+    axes[1].legend(fontsize=7, frameon=False)
+    axes[1].set_title("b. Co-firing complex is a ring, by threshold", fontsize=9)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150, bbox_inches="tight")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="results/hd_ring")
@@ -136,7 +173,11 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--limit", type=int, default=None, help="at most this many sessions per dandiset (testing)")
+    ap.add_argument("--figure", default=None, help="draw the survey figure from --summary to this path and stop")
     a = ap.parse_args()
+    if a.figure:
+        figure(json.loads(Path(a.summary).read_text()), Path(a.figure))
+        return
     from neurocodes.data import dandi
 
     jobs = []
