@@ -1,6 +1,6 @@
 # DATA: head-direction ring recovered from spikes on DANDI 000939 and 000056 (2026-12-05)
 
-- **Thread / PR:** [Data] Run reports on head-direction datasets, PR (open), branch `claude/project-thread-jykctt`
+- **Thread / PR:** [Data] Run reports on head-direction datasets, PR #78 (open), branch `claude/project-thread-jykctt`
 - **Commit at checkpoint:** see the PR head
 - **Goal of this session:** run the report on the head-direction datasets (ring expected), adding a head-direction source to the package.
 
