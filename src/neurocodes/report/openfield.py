@@ -416,8 +416,8 @@ def render(rec: OpenFieldRecording, cfg: ReportConfig, res: dict, figs: dict, wa
         )
         L.append("")
         L.append(
-            "**How to read it.** The project's loop-recovery theorem (T1, informal proof, not yet independently "
-            "reviewed) says this method returns (1, 2, 1) for a long enough recording *if* (G) the cells' fields on "
+            "**How to read it.** The project's loop-recovery theorem (T1; proof reviewed in the project by an independent AI "
+            "session, research/EVIDENCE.md) says this method returns (1, 2, 1) for a long enough recording *if* (G) the cells' fields on "
             "the torus are blobs that overlap generously and cover it, and (W) the threshold r sits in a window that "
             "the data do not reveal directly. Too few cells or thin overlaps give extra loops; cells firing outside "
             "their fields fill loops in. So a miss is not evidence against a torus, and a hit at one threshold is "
@@ -476,7 +476,7 @@ def render(rec: OpenFieldRecording, cfg: ReportConfig, res: dict, figs: dict, wa
     L += table(
         ["Claim", "Status"],
         [
-            ["T1: the estimated complex recovers the torus's Betti numbers under (G) and (W)", "informal proof (project), awaiting independent review"],
+            ["T1: the estimated complex recovers the torus's Betti numbers under (G) and (W)", "proof-reviewed (in-project AI review, research/EVIDENCE.md)"],
             ["The Betti numbers in this report, at each r and subset", "numerical (this run)"],
             ["The recorded cells' phases form a good cover of the torus and r is in the window", "conjectured (not checked by this report)"],
         ],

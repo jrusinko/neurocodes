@@ -163,7 +163,7 @@ def test_simulated_torus_report(tmp_path):
     assert len(res["subsets"]) == 1 and len(res["subsets"][0]["barcode"]) == 1
     assert res["verdict"] in ("recovered", "partly", "not recovered")
     text = (folder / "report.md").read_text()
-    assert "Summary in plain language" in text and "informal proof" in text
+    assert "Summary in plain language" in text and "proof-reviewed" in text
     prov = json.loads((folder / "provenance.json").read_text())
     assert prov["data"]["source"] == "simulation"
 

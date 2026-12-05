@@ -304,4 +304,44 @@ report(
     + r1.summary().replace("\n", " | "),
 )
 
+# M12 (independent review, 4 Dec 2026): the estimated noise floor of a genuinely non-convex star.
+# True atoms {0,1} and {0,2} of mass 0.05 each (mu = 0.1), the rest empty; obstruction {0}.
+# The exact floor is max(P(W={0}) / kappa_word, P(W ⊇ {0,1,2}) / (1-delta)^3). With eps = 0 it equals
+# delta*mu, not delta*mu/(1-delta): the survival factor of cell 0 cancels against kappa.
+
+
+def exact_floor(atoms, eps, dlt, n=3):
+    def k(w, v):
+        out = 1.0
+        for i in range(n):
+            if i in v:
+                out *= (1 - dlt) if i in w else dlt
+            else:
+                out *= eps if i in w else (1 - eps)
+        return out
+
+    q_word = sum(m * k(SIGMA, v) for v, m in atoms.items())
+    q_face = sum(m * k(F({0, 1, 2}), v) for v, m in atoms.items())
+    return max(q_word / ((1 - dlt) * (1 - eps) ** 2), q_face / (1 - dlt) ** 3)
+
+
+atoms12 = {F({0, 1}): 0.05, F({0, 2}): 0.05, F(): 0.9}
+keys12 = list(atoms12)
+rows12, good12 = [], True
+for eps12, dlt12 in [(0.0, 0.3), (0.0, 0.7), (0.05, 0.7)]:
+    pick = rng.choice(len(keys12), size=400_000, p=[atoms12[w] for w in keys12])
+    truth12 = np.array([[i in keys12[j] for i in range(3)] for j in range(len(keys12))])[pick]
+    cert12 = certify_obstruction(
+        code_from(flip(truth12, eps12, dlt12)), DEN, SIGMA, false_positive=eps12, dropout=dlt12
+    )
+    ex = exact_floor(atoms12, eps12, dlt12)
+    old = dlt12 * 0.1 / (1 - dlt12)
+    good12 &= abs(cert12.noise_floor - ex) <= 0.05 * ex
+    if eps12 == 0:
+        good12 &= abs(ex - dlt12 * 0.1) < 1e-12 and abs(cert12.noise_floor - old) > 0.2 * old
+    rows12.append(
+        f"eps={eps12}, delta={dlt12}: noise_floor {cert12.noise_floor:.4f}, exact {ex:.4f}, old rule {old:.4f}"
+    )
+report("M12 noise floor", good12, "; ".join(rows12))
+
 print("ALL PASS" if ok else "SOME CHECK FAILED")

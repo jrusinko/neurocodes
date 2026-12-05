@@ -22,7 +22,7 @@ Status, 5 December 2026: first runs. Every number below is copied from a run rec
 - **Binary code.** Spikes in time bins (50 ms), rates smoothed over 0.2 s, a cell *active* in a bin when its rate is at least a fraction (0.3) of its own peak; only running periods (above 2.5 cm/s).
 - **Pair ratio ν.** How often two cells are active together, divided by the rate expected if they were independent. Cells whose fields overlap have ν well above 1; cells whose fields are far apart have ν near 0 if they never fire outside their fields.
 - **Co-firing complex at threshold r.** Cells are vertices; a set of up to 4 cells is a face when every subset co-fires above r times its baseline (`estimate_complex`, W8). Sets of 4 are needed to see a hollow.
-- **Window (T1).** Thresholds r that keep every real overlap and drop every non-overlap. It exists when (i) out-of-field firing is rare and (ii) real overlaps are not thin (`docs/theory/loop-recovery.md`, informal proof).
+- **Window (T1).** Thresholds r that keep every real overlap and drop every non-overlap. It exists when (i) out-of-field firing is rare and (ii) real overlaps are not thin (`docs/theory/loop-recovery.md`; proof reviewed in the project by a fresh AI session, `research/EVIDENCE.md`).
 - **False-positive proxy.** Share of a cell's active bins spent outside its own fields in the arena (fields: at least 0.3 of the cell's peak). Uses position only as a diagnostic.
 
 ## 1. Calibration on simulated modules (torus by construction)
@@ -63,7 +63,7 @@ R1-day1 also ran 3 circular-shift shuffles per subset: none gave (1, 2, 1) at an
 | With 50 or 100 ms bins and activity at 0.3 or 0.5 of the peak, the co-firing complex of random 40- and 60-cell subsets of rat R day 1 modules 1–3 has Betti numbers (1, 0, 0) at every tested r | numerical (run 20261205T024916Z) |
 | The failure comes from out-of-field firing (condition (i) of T1), not from too few cells | conjectured: supported by the pair-ratio spread and the out-of-field share against the simulations, and by 60 cells not helping; not tested by a cleaned-up code |
 | Simulated modules: (1, 2, 1) at some r in 0 of 8 runs with 40 cells, 3 of 4 with 60, 2 of 2 with 80 | numerical (run 20261204T210400Z) |
-| T1 recovers the torus under (G) and (W) | informal proof (project), not yet independently reviewed |
+| T1 recovers the torus under (G) and (W) | proof-reviewed (in-project AI review, `research/EVIDENCE.md`, 4 Dec 2026; the review notes it covers the hexagonal torus) |
 | These data contain a torus | cited (Gardner et al. 2022, with their method); not reproduced here |
 
 The real-data runs were made by commit 3b0e871, before the default subset size changed from 40 to 60 cells and before the verdict line learnt to mention two loops without a hollow; neither change affects the numbers above.
