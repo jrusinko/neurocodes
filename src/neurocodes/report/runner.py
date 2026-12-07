@@ -118,6 +118,12 @@ def plan(cfg: ReportConfig) -> list[str]:
 
 def run_report(cfg: ReportConfig, argv: list[str] | None = None, progress=print) -> tuple[Path, bool]:
     """Run the analysis and write the report folder.  Returns (folder, all_sections_ok)."""
+    if parse_dataset(cfg.dataset)[0] in ("figshare", "simulated-torus"):
+        from .openfield import run_openfield_report
+
+        if cfg.figures != "none" and find_spec("matplotlib") is None:
+            raise ConfigError("figures need matplotlib: pip install 'neurocodes[viz]', or run with --figures none")
+        return run_openfield_report(cfg, argv, progress)
     if variable_of(cfg) == "head_direction":
         from .ring_report import run_ring_report
 

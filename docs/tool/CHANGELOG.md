@@ -17,10 +17,11 @@ Open-field data and the torus test. No existing result and no default of a track
 - **Figshare.** New module `neurocodes.data.figshare`: `article` reads an article's public record (DOI, version, licence, files and MD5s); `download_article` downloads into a new or empty folder, checks size and MD5, and writes `figshare-record.json` with each file's SHA-256; `verify_folder` repeats the checks on a folder filled by hand; `load_npz_safely` opens `.npz` archives with object arrays using an allow-list unpickler (NumPy arrays only), so a data file cannot run code.
 - **Gardner et al. 2022 grid cells.** New module `neurocodes.data.gardner2022`: the pinned Figshare record (article 16764508 v6), session windows copied from the authors' code, running periods (2.5 cm/s), and `load_grid_module(folder, "R1-day1")`, which checks the zip's MD5 and reads one module without extracting anything.
 - **Report.** Datasets `figshare:16764508` (alias `gardner2022`) and `simulated-torus`; new section `shape` (Betti numbers of the co-firing complex across thresholds on random cell subsets, shifted null, window and false-positive diagnostics; `neurocodes.report.openfield`). New options `--data-dir`, `--download`, `--min-speed`, `--max-cells`, `--subsets`. `--sections all` means the three track sections. `neurocodes datasets` lists the Figshare dataset.
+- **Fixed.** A merge of two branches dropped the open-field options (`data_dir`, `download`, `min_speed`, `max_cells`, `subsets`), the default `sections` of a track report and the route to the open-field report, so every report failed to start; restored, with user guide §7b.
 
 ## 0.2.0 (4 December 2026)
 
-First tagged release (`v0.2.0`). Not on PyPI: the package goes there once it is complete. Install with `pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes@v0.2.0"`.
+First tagged release (`v0.2.0`; the tag `v0.2.1` points at the same commit and the same code). Not on PyPI: the package goes there once it is complete. Install with `pip install "neurocodes[report] @ git+https://github.com/jrusinko/neurocodes@v0.2.0"`.
 
 Packaging, so that other labs can install and use the package. No result and no default changed: `relation_test` stays `poisson`.
 
