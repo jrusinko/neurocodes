@@ -54,7 +54,7 @@ class ReportConfig:
         "dandi:000044"  # "dandi:<id>", "figshare:<id>", a path to an .nwb file, "simulated", "simulated-torus"
     )
     session: str | None = None  # substring of the asset path (dandi) or None for the dataset's default
-    sections: tuple = tuple(SECTIONS)
+    sections: tuple = TRACK_SECTIONS
     variable: str | None = None  # "track" or "head_direction"; None = the known dataset's (else "track")
     directions: tuple = ("in", "out", "both")  # runs: each lap direction, "both" = unfolded track, "all" = every lap
 
@@ -67,6 +67,13 @@ class ReportConfig:
     track_length: float | None = None  # metres; None = the dataset's known length, else the largest position
     n_spatial_bins: int = 32  # spatial bins of the rate maps
     min_cells: int = 4  # runs with fewer place cells are reported as skipped
+
+    # --- open-field data (figshare:16764508, simulated-torus) ---------------------
+    data_dir: str | None = None  # folder holding the downloaded Figshare files (default data/figshare-<id>)
+    download: bool = False  # download into data_dir (new or empty) when the files are missing
+    min_speed: float = 0.025  # m/s; only running periods faster than this are analysed
+    max_cells: int = 60  # shape: cells per subset (40 cells are too few for the hollow; larger complexes are slow)
+    subsets: int = 3  # shape: random subsets of max_cells cells when there are more cells
 
     # --- head direction (variable = "head_direction"; see neurocodes.ring) --------
     cell_sets: tuple = (
