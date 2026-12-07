@@ -108,6 +108,10 @@ GLOSSARY = [
         "a record of which pieces (H0) and loops (H1) of the nerve appear and disappear as the co-firing threshold is lowered; long bars are features, short bars are noise.",
     ),
     (
+        "Certified and possible loop counts",
+        "for two co-firing levels s > t: at least (certified) and at most (possible) this many loops of the population's barcode live from s down to t, with the stated confidence. Two options are shown: exact for independent time bins, and an approximate lap bootstrap. Provisional (theory note T4, proofs not yet reviewed).",
+    ),
+    (
         "Population manifold",
         "the cloud of population activity vectors, one point per time bin. If it is a curve, the population is drawing a line.",
     ),
@@ -213,6 +217,105 @@ def key_numbers(rec: TrackRecording, cfg: ReportConfig, runs: list[Run], results
     return table(header, rows)
 
 
+def _cp(c, p) -> str:
+    return f"at least {c}, at most {'?' if p is None else p}"
+
+
+def loop_bands_lines(d: dict | None, figure: str | None, heading: str = "####") -> list[str]:
+    """Technical text for both loop-count options (``neurocodes.report.bands``); ``d`` is ``LoopBands.as_dict()``."""
+    L = [f"{heading} Loops with confidence (provisional)", ""]
+    if not d:
+        return L + ["Not computed.", ""]
+    if d["status"] != "ok":
+        return L + [f"Not computed: {d['reason']}.", ""]
+    L += [
+        f"How many loops of the co-firing barcode are real? Both options of `docs/theory/barcode-band.md` (T4) are "
+        f"shown, at confidence {d['level']:.0%}, as decided on 7 December 2026 until their mathematics is better "
+        "understood. They are computed for the filtration the note covers: the co-firing ratio ν of every group of up "
+        f"to {d['max_size']} cells over all {d['n_bins']} bins, log scale clipped to [{d['floor']:g}, {d['cap']:g}]. "
+        "This is not the lift barcode drawn in the map figure, so the bars differ.",
+        "",
+        f"- **Exact counts** (Theorem B2): a box for every group's ratio, valid simultaneously at any recording length "
+        f"*if time bins are independent*. Here they are not (smoothing, {d['unit']}s), so these counts are optimistic. "
+        f"Uniform width implied by the box: ±{num(d['kl_eta'])} (log scale).",
+        f"- **{d['unit'].capitalize()} bootstrap** (Proposition B3): {d['resamples']} resamples of the {d['n_units']} "
+        f"{d['unit']}s; band ±{num(d['boot_eta'])} (log scale). It allows for dependence within a {d['unit']} and is "
+        "approximate (coverage 0.86 to 0.91 at nominal 0.90 on simulated rings); with few "
+        f"{d['unit']}s it is less reliable.",
+        "",
+    ]
+    if figure:
+        L += [f"![Loops with confidence]({figure})", ""]
+    if not d["intervals"]:
+        L += ["The estimated ratio barcode has **no loop** (no H1 bar), so there is nothing to count.", ""]
+    else:
+        rows = []
+        for r in d["intervals"]:
+            rows.append([
+                f"{num(math.exp(r['birth']))} → {num(math.exp(r['death']))}",
+                f"{num(r['s_ratio'])} → {num(r['t_ratio'])}",
+                _cp(r["kl_certified"], r["kl_possible"]),
+                _cp(r["boot_certified"], r["boot_possible"]),
+                _match(r.get("kl_matched"), "exact") + "; " + _match(r.get("boot_matched"), "bootstrap"),
+            ])  # fmt: skip
+        L += table(
+            ["H1 bar (ratio, birth → death)", "counted from s → t", "exact (independent bins)",
+             f"{d['unit']} bootstrap (approximate)", "matched to a real loop (bar longer than 2η)"],
+            rows,
+        ) + [""]  # fmt: skip
+        L += [
+            f"{len(d['h1_bars'])} H1 bar(s) in all; the longest {len(d['intervals'])} are examined at the inner third "
+            "of each bar. 'At least a' (certified): with the stated confidence, at least a loops of the population "
+            "barcode live from s down to t. 'At most b' (possible): at most b do; '?' means the box is too wide for an "
+            "upper bound. A bar longer than 2η is matched to a real bar of the population barcode, alive at least over "
+            "the stated range of ratios (Corollary B1′); that range is narrower than the bar, so a matched bar can "
+            "still have a certified count of 0 from s to t.",
+            "",
+        ]
+    L += [
+        "Read with care: a certified loop is a loop of **these cells' co-firing**, not necessarily of the stimulus "
+        "space. Fields that are intervals on a line can produce a long, certified loop (Proposition P5); the count "
+        "equals the space's loops only when s and t lie in the window of Theorem T1 (Theorem B4), which the barcode "
+        "does not show. The proofs are the project's informal proofs and await independent review.",
+        "",
+    ]
+    return L
+
+
+def _match(m, name: str) -> str:
+    return f"{name}: no" if not m else f"{name}: yes, alive {num(m[0])} → {num(m[1])}"
+
+
+def _plain(c, p) -> str:
+    up = f" and at most {p}" if p is not None else ", with no upper bound from this much data"
+    return f"at least {c} loop{'s' if c != 1 else ''}{up}"
+
+
+def loop_bands_sentence(d: dict | None) -> str | None:
+    """One plain-language line for the summary, or None."""
+    if not d or d.get("status") != "ok":
+        return None
+    level = f"{d['level']:.0%}"
+    if not d["intervals"]:
+        return f"Loop counts ({level}, provisional): the co-firing ratio barcode has no loop to count."
+    r = d["intervals"][0]
+    m = r.get("boot_matched")
+    matched = (
+        f"The bar is longer than the bootstrap band, so a real co-firing loop lives at least from ratio {num(m[0])} "
+        f"down to {num(m[1])}. "
+        if m and r["boot_certified"] == 0
+        else ""
+    )
+    return (
+        f"Loop counts ({level}, provisional; two options): for the longest loop-like bar, from co-firing ratio "
+        f"{num(r['s_ratio'])} down to {num(r['t_ratio'])}, the exact count gives "
+        f"{_plain(r['kl_certified'], r['kl_possible'])}, but it assumes independent time bins, which these are not; "
+        f"the {d['unit']} bootstrap, which allows for that, gives {_plain(r['boot_certified'], r['boot_possible'])}. "
+        + matched
+        + "A counted loop is a loop of these cells' co-firing, not necessarily of the space."
+    )
+
+
 def map_section(rec, runs, results, figures) -> list[str]:
     L = ["## 1. The map", "", SECTIONS["map"], ""]
     for run in runs:
@@ -239,6 +342,7 @@ def map_section(rec, runs, results, figures) -> list[str]:
         L += table(["Quantity", "Value", "Meaning"], rows) + [""]
         rd = map_readout(res)
         L += [f"Reading by the stated rules: **{rd['reading']}** ({rd['reason']}).", ""]
+        L += loop_bands_lines(res.data.get("loop_bands"), figures.get(("loops", run.name)))
     return L
 
 
@@ -443,9 +547,10 @@ def uncertainty_section(cfg, runs, results) -> list[str]:
                 )
     L += table(["Run", "Quantity", "Estimate", "Shuffled spikes", "Shuffles"], rows) + [""]
     L += [
-        "What this does **not** include yet: confidence intervals from resampling laps, and a null for loops that keeps "
-        "the track's structure (the H1 shuffle null is weak). Single numbers are from one session and one seed "
-        f"(seed {cfg.seed}).",
+        "Loops have their own confidence statements in section 1 (*Loops with confidence*, provisional): exact counts "
+        "for independent bins and a lap bootstrap. What this does **not** include yet: confidence intervals from "
+        "resampling laps for the other numbers, and a null for loops that keeps the track's structure (the H1 shuffle "
+        f"null is weak). Single numbers are from one session and one seed (seed {cfg.seed}).",
         "",
     ]
     return L

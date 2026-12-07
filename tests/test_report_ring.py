@@ -57,5 +57,9 @@ def test_ring_report_end_to_end(tmp_path, capsys):
     assert d["verdict"]["verdict"] == "recovered"
     text = (out / "report.md").read_text()
     assert "ring **recovered**" in text and "(numerical)" in text and "*proved*" in text
+    # both loop-count options of the barcode-band note, per block of time (provisional)
+    assert d["loop_bands"]["status"] == "ok" and d["loop_bands"]["unit"] == "block"
+    assert "Loops with confidence (provisional)" in text and "block bootstrap (approximate)" in text
+    assert (out / "figures/loops_sharp.png").exists()
     cfg = json.loads((out / "config.json").read_text())
     assert cfg["ring_params"] == {"bin_size": 0.1} and cfg["cell_sets"] == ["sharp"]

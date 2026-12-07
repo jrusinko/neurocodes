@@ -30,9 +30,11 @@ import numpy as np
 
 from .. import viz
 from ..ring import RING_DEFAULTS, RingError, is_ring, recording_from_session, ring_analysis
+from .bands import loop_bands
 from .config import ReportConfig
+from .figures import loop_bands_figure
 from .provenance import command_line, data_identity, git_info, sha256, software, utc_now
-from .render import nan_to_none, num, table
+from .render import loop_bands_lines, loop_bands_sentence, nan_to_none, num, table
 from .sources import SourceError, _cached_session, dandi_records, parse_dataset, resolve_dandi, spec_for
 
 #: rules behind the yes/no readings (printed in the report)
@@ -280,6 +282,8 @@ def summary_lines(rec, spec, cfg, results: dict) -> list[str]:
             f"against 90° for a guess and {_deg(min(m['null_median_error_deg'], default=float('nan')))} or more for "
             "shuffled spikes."
         )
+        if (sentence := loop_bands_sentence(d.get("loop_bands"))) is not None:
+            L.append(f"  {sentence}")
     first = next((r for r in results.values() if not isinstance(r, str)), None)
     if first is not None:
         d = first.data
@@ -393,6 +397,7 @@ def technical_lines(results: dict, figures: dict) -> list[str]:
             L += ["", f"Shuffled spikes (consensus over r): {dd['null_plain_consensus']}.", ""]
             if ("dimension", "") in figures:
                 L += [f"![dimension]({figures[('dimension', '')]})", ""]
+        L += loop_bands_lines(d.get("loop_bands"), figures.get((name, "loops")), heading="####")
     return L
 
 
@@ -419,6 +424,12 @@ def run_ring_report(cfg: ReportConfig, argv=None, progress=print) -> tuple[Path,
             )  # fmt: skip
             code = res.objects["code"]
             res.data["verdict"] = verdict(res.data)
+            bands = loop_bands(
+                code.active[:, res.objects["idx"]], code.blocks, level=cfg.band_level,
+                resamples=cfg.band_resamples, max_cells=cfg.band_max_cells, unit="block", seed=cfg.seed,
+            )  # fmt: skip
+            res.data["loop_bands"] = bands.as_dict()
+            res.objects["bands"] = bands
             results[cells] = res
             progress(f"  {cells}: ring {res.data['verdict']['verdict']}, {time.time() - t0:.0f} s")
         except RingError as err:
@@ -437,6 +448,11 @@ def run_ring_report(cfg: ReportConfig, argv=None, progress=print) -> tuple[Path,
                 continue
             title = f"{rec.name}, {name} cells ({res.data['n_cells']}): ring {res.data['verdict']['verdict']}"
             figures[(name, "ring")] = ring_figure(rec, res, title, cfg, out, f"figures/ring_{name}.{cfg.figure_format}")
+            if res.objects["bands"].status == "ok":
+                figures[(name, "loops")] = loop_bands_figure(
+                    res.objects["bands"], f"{rec.name}, {name} cells", cfg, out,
+                    f"figures/loops_{name}.{cfg.figure_format}",
+                )  # fmt: skip
             if "dimension" in res.data:
                 figures[("dimension", "")] = dimension_ring_figure(
                     res.data["dimension"], cfg, out, f"figures/dimension.{cfg.figure_format}"
