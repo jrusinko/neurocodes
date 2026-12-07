@@ -51,7 +51,8 @@
                "docs/theory/loop_recovery_checks.py",
                "docs/theory/loop-recovery-review.md",
                "docs/theory/loop_review_adversarial.py", "docs/theory/intrinsic-dimension.md",
-               "docs/theory/intrinsic_dimension_checks.py", "docs/theory/barcode-band.md",
+               "docs/theory/intrinsic_dimension_checks.py",
+               "docs/theory/intrinsic-dimension-review.md", "docs/theory/intrinsic_dimension_review_adversarial.py", "docs/theory/barcode-band.md",
                "docs/theory/barcode_band_checks.py", "research/checkpoints/*-math-*.md"]},
     "EXP": {"name": "Proposed experiments: hypotheses about map geometry (a list, not run by the project)", "claims": "",
       "owns": ["docs/experiments/*"]}
