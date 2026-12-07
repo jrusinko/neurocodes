@@ -1,0 +1,36 @@
+{
+ "run_id": "20261204T210400Z-data-survey-torus-calibration",
+ "name": "data-survey-torus-calibration",
+ "command": "python examples/data_survey_torus_calibration.py --out docs/results/data_survey_torus_calibration.json",
+ "git_commit": "be4bf8560676fbc1aa0cb0832f5ae667eba2289b",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "data": [
+  "simulation (neurocodes.report.openfield.simulate_grid_module)"
+ ],
+ "seed": null,
+ "started_utc": "20261204T210400Z",
+ "output_patterns": [
+  "docs/results/data_survey_torus_calibration.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 1406.8,
+ "outputs": {
+  "docs/results/data_survey_torus_calibration.json": {
+   "sha256": "fd59781582a1367cb8c9ecb58f1cd3304043cb184cd71937e137c2df03229e1b",
+   "bytes": 5860
+  }
+ },
+ "log_dir": "results/runs/20261204T210400Z-data-survey-torus-calibration"
+}

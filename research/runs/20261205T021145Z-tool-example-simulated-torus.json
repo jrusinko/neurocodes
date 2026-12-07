@@ -1,0 +1,56 @@
+{
+ "run_id": "20261205T021145Z-tool-example-simulated-torus",
+ "name": "tool-example-simulated-torus",
+ "command": "neurocodes report simulated-torus --sim n_cells=60 --seed 1 --ratios 0.3,0.4,0.5 --shuffles 0 --out results/tool-example-simulated-torus",
+ "git_commit": "be4bf8560676fbc1aa0cb0832f5ae667eba2289b",
+ "git_dirty": true,
+ "diff_sha256": "b7947d50c3213e6fcfdd77ac1514e396904ec27319f5e3763d6c03a447395f0e",
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "data": [
+  "simulation (simulated-torus, 60 cells, seed 1)"
+ ],
+ "seed": null,
+ "started_utc": "20261205T021145Z",
+ "output_patterns": [
+  "results/tool-example-simulated-torus/**"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 84.7,
+ "outputs": {
+  "results/tool-example-simulated-torus/config.json": {
+   "sha256": "f42817581b5510ac49681e47363d110f559b6a1461d3ebb6f525193af3102c2a",
+   "bytes": 809
+  },
+  "results/tool-example-simulated-torus/figures/shape_barcode.png": {
+   "sha256": "a707d32211b1f38d00659a23469eeef18b3fc7bb5e47839bf6fe17676b57085e",
+   "bytes": 49556
+  },
+  "results/tool-example-simulated-torus/figures/shape_ratemaps.png": {
+   "sha256": "17dd4852e2c3de6020e9973acc1798bda461f8e6e1ca4f4ad273e1e309b7044a",
+   "bytes": 43017
+  },
+  "results/tool-example-simulated-torus/provenance.json": {
+   "sha256": "14bfa86a10375aeda302618c011de9e44145f6c0cfa49cbbb722796ceb0ef5c3",
+   "bytes": 1330
+  },
+  "results/tool-example-simulated-torus/report.md": {
+   "sha256": "f96cdfd7d0bee8ba3ca98fc7ba0cece9a6fb5622ef1adc883f7ca1f950bf047b",
+   "bytes": 3010
+  },
+  "results/tool-example-simulated-torus/results.json": {
+   "sha256": "79cecd08a19b480fc4cd587c3ca1e413cc8caf790fbed251f4dd14045d556635",
+   "bytes": 2266
+  }
+ },
+ "log_dir": "results/runs/20261205T021145Z-tool-example-simulated-torus"
+}

@@ -168,7 +168,7 @@ neurocodes report path/to/session.nwb \
 | a table with `start_time` and `stop_time` per lap, and optionally a column of running directions (`in`, `out`) | `--intervals-table`, `--direction-column` | `trials`, `direction` |
 | the track length, to set the spatial bins and the error of a random guess | `--track-length` (metres) | 1.6; otherwise the largest position |
 
-If a name is wrong the error lists what the file has. Two-dimensional arenas, circular tracks and recordings without laps are not supported yet (see §10); the tool says so rather than guessing.
+If a name is wrong the error lists what the file has. Two-dimensional arenas from NWB files, circular tracks and recordings without laps are not supported yet (see §10); the tool says so rather than guessing. Open-field grid-cell data from Figshare is supported (next subsection).
 
 **Datasets known by name.** `neurocodes datasets` lists them. A known dataset carries the table names above, a default session, and its true geometry, which the report grades against. To add one, add a `KnownDataset` to `KNOWN` in `src/neurocodes/report/sources.py`; nothing else changes. Registered: DANDI 000044 (track), 000939 and 000056 (head direction, §7a). DANDI's own manifest supplies the dataset's title, citation and licence, which the report prints; the tool does not copy citations by hand.
 

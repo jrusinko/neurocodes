@@ -154,9 +154,22 @@ def select_asset(assets, pattern: str | None, default: str | None, dandiset: str
 
 
 def parse_dataset(text: str) -> tuple[str, str]:
-    """``"dandi:000044"`` -> ``("dandi", "000044")``; a path to an ``.nwb`` file -> ``("file", path)``; ``"simulated"``."""
+    """``"dandi:000044"`` -> ``("dandi", "000044")``; a path to an ``.nwb`` file -> ``("file", path)``; ``"simulated"``.
+
+    Open-field sources: ``"figshare:16764508"`` (alias ``"gardner2022"``) -> ``("figshare", "16764508")``;
+    ``"simulated-torus"`` -> ``("simulated-torus", "")``.
+    """
+    if text == "simulated-torus":
+        return "simulated-torus", ""
     if text == "simulated" or text.startswith("simulated:"):
         return "simulated", ""
+    if text.lower() == "gardner2022":
+        return "figshare", "16764508"
+    if text.startswith("figshare:"):
+        ident = text.split(":", 1)[1].strip()
+        if not ident.isdigit():
+            raise ConfigError(f"dataset {text!r}: a Figshare article identifier is a number such as figshare:16764508")
+        return "figshare", ident
     if text.startswith("dandi:"):
         ident = text.split(":", 1)[1].strip()
         if not ident.isdigit():
@@ -164,7 +177,9 @@ def parse_dataset(text: str) -> tuple[str, str]:
         return "dandi", ident.zfill(6)
     if text.lower().endswith(".nwb"):
         return "file", text
-    raise ConfigError(f"dataset {text!r}: use dandi:<id>, a path to an .nwb file, or simulated")
+    raise ConfigError(
+        f"dataset {text!r}: use dandi:<id>, figshare:<id>, a path to an .nwb file, simulated or simulated-torus"
+    )
 
 
 def spec_for(cfg: ReportConfig) -> KnownDataset | None:

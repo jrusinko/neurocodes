@@ -70,6 +70,28 @@ def plan(cfg: ReportConfig) -> list[str]:
         )
     elif kind == "file":
         lines.append(f"file:      {ident}")
+    elif kind in ("figshare", "simulated-torus"):
+        from .openfield import FIGSHARE_DATASETS
+
+        if kind == "figshare":
+            known = FIGSHARE_DATASETS.get(ident)
+            lines.append(
+                f"figshare:  article {ident}" + (f": {known['summary']}" if known else " (not known to the tool)")
+            )
+            lines.append(f"session:   {cfg.session or (known or {}).get('default_session', '?')}")
+            lines.append(
+                f"data dir:  {cfg.data_dir or f'data/figshare-{ident}'}"
+                + (" (download if missing)" if cfg.download else "")
+            )
+        else:
+            lines.append("source:    simulated grid module on a torus (no download)")
+        lines += [
+            "sections:  shape",
+            f"thresholds: {', '.join(f'{r:g}' for r in cfg.ratios)}; subsets of at most {cfg.max_cells} cells, {cfg.subsets} subset(s)",
+            f"shuffles:  {cfg.shuffles}",
+            f"output:    {cfg.out}/",
+        ]
+        return lines
     else:
         lines.append("source:    simulated linear track (no download)")
     if variable_of(cfg) == "head_direction":
@@ -109,6 +131,8 @@ def run_report(cfg: ReportConfig, argv: list[str] | None = None, progress=print)
     progress(f"loading {cfg.dataset} ...")
     rec = load_recording(cfg, progress)
     runs, warnings = build_runs(rec, cfg)
+    if "shape" in cfg.sections:
+        warnings.append("section 'shape' is for open-field data (figshare:16764508, simulated-torus); skipped here")
     if not runs:
         raise SourceError("no run can be built from this recording: " + "; ".join(warnings))
     for w in warnings:

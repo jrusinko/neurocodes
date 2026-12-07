@@ -1,0 +1,1257 @@
+{
+ "what": "neurocodes report shape section on Gardner et al. 2022 grid modules (rat R day 1, open field), run on Joe's laptop; numbers copied from each report's results.json and report.md as returned by the run",
+ "software": {
+  "commit": "3b0e871cafda16c6fc5b3f445f032644bfc03909",
+  "host": "Joe's laptop, Windows-11-10.0.26200",
+  "python": "3.15.2",
+  "numpy": "2.5.5",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "data": {
+  "figshare_article": 16764508,
+  "version": 6,
+  "doi": "10.6084/m9.figshare.16764508.v6",
+  "file": "Toroidal_topology_grid_cell_data.zip",
+  "md5": "379bfdca61cd54d5f58cab9d3ba477de",
+  "sha256": "56842a7ae8e8f9144e390c9cdd72494d8ea2c48f2ce89cdee4780a49ed495372",
+  "license": "none listed in the Figshare record",
+  "archive_contents": [
+   "rat_q_grid_modules_1_2.npz",
+   "rat_q_sessions.txt",
+   "rat_r_day1_grid_modules_1_2_3.npz",
+   "rat_r_day1_sessions.txt",
+   "rat_r_day2_grid_modules_1_2_3.npz",
+   "rat_r_day2_sessions.txt",
+   "rat_s_grid_modules_1.npz",
+   "rat_s_sessions.txt"
+  ],
+  "archive_folder": "Toroidal_topology_grid_cell_data/"
+ },
+ "verdict_all_runs": "not recovered (Betti (1,0,0) at every r and subset)",
+ "runs": [
+  {
+   "name": "R1-day1",
+   "command": "neurocodes report figshare:16764508 --session R1-day1 --data-dir D --ratios 0.2,0.3,0.4,0.5,0.6 --max-cells 40 --subsets 3 --shuffles 3",
+   "seconds": 3164,
+   "n_cells": 166,
+   "n_bins": 143802,
+   "running_s": 7190.1,
+   "mean_active_per_bin": 27.5,
+   "bin_size": 0.05,
+   "active_fraction": 0.3,
+   "max_cells": 40,
+   "subsets": [
+    [
+     {
+      "r": 0.2,
+      "f_vector": [
+       40,
+       756,
+       8762,
+       66791
+      ],
+      "undetermined": 13604,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.3,
+      "f_vector": [
+       40,
+       729,
+       7860,
+       54132
+      ],
+      "undetermined": 11518,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       40,
+       698,
+       6853,
+       41211
+      ],
+      "undetermined": 8689,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       40,
+       649,
+       5610,
+       28699
+      ],
+      "undetermined": 5862,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.6,
+      "f_vector": [
+       40,
+       608,
+       4624,
+       20002
+      ],
+      "undetermined": 3747,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     {
+      "r": 0.2,
+      "f_vector": [
+       40,
+       753,
+       8689,
+       66694
+      ],
+      "undetermined": 7922,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.3,
+      "f_vector": [
+       40,
+       731,
+       7957,
+       56306
+      ],
+      "undetermined": 6813,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       40,
+       706,
+       7184,
+       46392
+      ],
+      "undetermined": 5514,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       40,
+       672,
+       6261,
+       35943
+      ],
+      "undetermined": 4260,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.6,
+      "f_vector": [
+       40,
+       639,
+       5359,
+       26757
+      ],
+      "undetermined": 2839,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     {
+      "r": 0.2,
+      "f_vector": [
+       40,
+       753,
+       8800,
+       70677
+      ],
+      "undetermined": 4748,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.3,
+      "f_vector": [
+       40,
+       740,
+       8399,
+       64915
+      ],
+      "undetermined": 4661,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       40,
+       731,
+       8039,
+       59227
+      ],
+      "undetermined": 4533,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       40,
+       710,
+       7425,
+       51301
+      ],
+      "undetermined": 3993,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.6,
+      "f_vector": [
+       40,
+       674,
+       6508,
+       41076
+      ],
+      "undetermined": 2944,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   ],
+   "null_torus_count": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "pair_ratio_quantiles": [
+    [
+     0.39,
+     0.64,
+     0.94,
+     1.28,
+     1.87
+    ],
+    [
+     0.42,
+     0.68,
+     0.94,
+     1.29,
+     1.76
+    ],
+    [
+     0.53,
+     0.79,
+     1.02,
+     1.23,
+     1.58
+    ]
+   ],
+   "outside_field_share": [
+    0.45,
+    0.6
+   ]
+  },
+  {
+   "name": "R2-day1-bin100ms",
+   "command": "... --session R2-day1 (as R1-day1) --shuffles 0 --param bin_size=0.1",
+   "seconds": 146,
+   "n_cells": 168,
+   "n_bins": 71607,
+   "running_s": 7160.7,
+   "bin_size": 0.1,
+   "active_fraction": 0.3,
+   "max_cells": 40,
+   "subsets": [
+    [
+     {
+      "r": 0.2,
+      "f_vector": [
+       40,
+       770,
+       9401,
+       80509
+      ],
+      "undetermined": 14768,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.3,
+      "f_vector": [
+       40,
+       746,
+       8590,
+       67961
+      ],
+      "undetermined": 12830,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       40,
+       727,
+       7924,
+       57820
+      ],
+      "undetermined": 11367,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       40,
+       701,
+       7107,
+       46983
+      ],
+      "undetermined": 9625,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.6,
+      "f_vector": [
+       40,
+       658,
+       5994,
+       34817
+      ],
+      "undetermined": 6460,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     {
+      "r": 0.2,
+      "f_vector": [
+       40,
+       771,
+       9480,
+       82498
+      ],
+      "undetermined": 14332,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.3,
+      "f_vector": [
+       40,
+       758,
+       8961,
+       73252
+      ],
+      "undetermined": 13451,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       40,
+       728,
+       7983,
+       58945
+      ],
+      "undetermined": 10525,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       40,
+       695,
+       7014,
+       46456
+      ],
+      "undetermined": 7712,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.6,
+      "f_vector": [
+       40,
+       657,
+       6034,
+       35400
+      ],
+      "undetermined": 5699,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     {
+      "r": 0.2,
+      "f_vector": [
+       40,
+       763,
+       9079,
+       74487
+      ],
+      "undetermined": 15763,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.3,
+      "f_vector": [
+       40,
+       740,
+       8302,
+       62721
+      ],
+      "undetermined": 14006,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       40,
+       705,
+       7214,
+       48123
+      ],
+      "undetermined": 9572,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       40,
+       663,
+       6100,
+       35663
+      ],
+      "undetermined": 6257,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.6,
+      "f_vector": [
+       40,
+       617,
+       5031,
+       25284
+      ],
+      "undetermined": 3962,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   ],
+   "pair_ratio_quantiles": [
+    [
+     0.5,
+     0.73,
+     1.02,
+     1.39,
+     1.95
+    ],
+    [
+     0.48,
+     0.75,
+     1.02,
+     1.36,
+     1.89
+    ],
+    [
+     0.41,
+     0.65,
+     1.0,
+     1.33,
+     2.07
+    ]
+   ],
+   "outside_field_share": [
+    0.39,
+    0.66
+   ]
+  },
+  {
+   "name": "R2-day1-active50",
+   "command": "... --session R2-day1 (as R1-day1) --shuffles 0 --param active_fraction=0.5",
+   "seconds": 36,
+   "n_cells": 168,
+   "n_bins": 143802,
+   "running_s": 7190.1,
+   "bin_size": 0.05,
+   "active_fraction": 0.5,
+   "max_cells": 40,
+   "subsets": [
+    [
+     {
+      "r": 0.2,
+      "f_vector": [
+       40,
+       717,
+       7219,
+       45117
+      ],
+      "undetermined": 22644,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.3,
+      "f_vector": [
+       40,
+       687,
+       6333,
+       34999
+      ],
+      "undetermined": 17028,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       40,
+       639,
+       5301,
+       25956
+      ],
+      "undetermined": 11812,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       40,
+       591,
+       4309,
+       18079
+      ],
+      "undetermined": 7601,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.6,
+      "f_vector": [
+       40,
+       544,
+       3558,
+       13298
+      ],
+      "undetermined": 5361,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     {
+      "r": 0.2,
+      "f_vector": [
+       40,
+       711,
+       7118,
+       44229
+      ],
+      "undetermined": 20989,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.3,
+      "f_vector": [
+       40,
+       671,
+       6124,
+       34026
+      ],
+      "undetermined": 15313,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       40,
+       633,
+       5278,
+       26372
+      ],
+      "undetermined": 11704,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       40,
+       584,
+       4293,
+       18497
+      ],
+      "undetermined": 7811,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.6,
+      "f_vector": [
+       40,
+       540,
+       3513,
+       13074
+      ],
+      "undetermined": 5184,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     {
+      "r": 0.2,
+      "f_vector": [
+       40,
+       683,
+       6311,
+       35266
+      ],
+      "undetermined": 15878,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.3,
+      "f_vector": [
+       40,
+       643,
+       5374,
+       26495
+      ],
+      "undetermined": 11157,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       40,
+       581,
+       4200,
+       17594
+      ],
+      "undetermined": 6581,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       40,
+       537,
+       3467,
+       12816
+      ],
+      "undetermined": 4205,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.6,
+      "f_vector": [
+       40,
+       497,
+       2873,
+       9440
+      ],
+      "undetermined": 2730,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   ],
+   "pair_ratio_quantiles": [
+    [
+     0.25,
+     0.51,
+     0.93,
+     1.57,
+     2.4
+    ],
+    [
+     0.23,
+     0.5,
+     0.93,
+     1.51,
+     2.45
+    ],
+    [
+     0.17,
+     0.4,
+     0.87,
+     1.44,
+     2.6
+    ]
+   ],
+   "outside_field_share": [
+    0.51,
+    0.81
+   ],
+   "note": "field definition stays at 0.3 of peak; proxy not comparable"
+  },
+  {
+   "name": "R2-day1-60cells",
+   "command": "... --session R2-day1 --ratios 0.3,0.4,0.5 --max-cells 60 --subsets 2 --shuffles 0",
+   "seconds": 1082,
+   "n_cells": 168,
+   "n_bins": 143802,
+   "running_s": 7190.1,
+   "bin_size": 0.05,
+   "active_fraction": 0.3,
+   "max_cells": 60,
+   "subsets": [
+    [
+     {
+      "r": 0.3,
+      "f_vector": [
+       60,
+       1690,
+       29117,
+       336945
+      ],
+      "undetermined": 43522,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       60,
+       1598,
+       25137,
+       261725
+      ],
+      "undetermined": 28937,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       60,
+       1518,
+       21775,
+       201857
+      ],
+      "undetermined": 20002,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     {
+      "r": 0.3,
+      "f_vector": [
+       60,
+       1702,
+       29893,
+       357999
+      ],
+      "undetermined": 47372,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       60,
+       1626,
+       26248,
+       281415
+      ],
+      "undetermined": 34434,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       60,
+       1533,
+       22472,
+       214657
+      ],
+      "undetermined": 23551,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   ],
+   "pair_ratio_quantiles": [
+    [
+     0.41,
+     0.68,
+     0.99,
+     1.37,
+     2.01
+    ],
+    [
+     0.44,
+     0.71,
+     1.02,
+     1.33,
+     1.93
+    ]
+   ],
+   "outside_field_share": [
+    0.39,
+    0.61
+   ]
+  },
+  {
+   "name": "R1-day1-60cells",
+   "command": "... --session R1-day1, as R2-day1-60cells",
+   "seconds": 1087,
+   "n_cells": 166,
+   "n_bins": 143802,
+   "running_s": 7190.1,
+   "bin_size": 0.05,
+   "active_fraction": 0.3,
+   "max_cells": 60,
+   "subsets": [
+    [
+     {
+      "r": 0.3,
+      "f_vector": [
+       60,
+       1666,
+       28145,
+       320444
+      ],
+      "undetermined": 27482,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       60,
+       1608,
+       25400,
+       264782
+      ],
+      "undetermined": 21106,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       60,
+       1534,
+       22347,
+       209825
+      ],
+      "undetermined": 16580,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     {
+      "r": 0.3,
+      "f_vector": [
+       60,
+       1646,
+       27369,
+       307281
+      ],
+      "undetermined": 26755,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       60,
+       1588,
+       24785,
+       256158
+      ],
+      "undetermined": 22542,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       60,
+       1524,
+       22166,
+       209060
+      ],
+      "undetermined": 18690,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   ],
+   "pair_ratio_quantiles": [
+    [
+     0.42,
+     0.69,
+     1.0,
+     1.28,
+     1.82
+    ],
+    [
+     0.39,
+     0.69,
+     0.99,
+     1.3,
+     1.82
+    ]
+   ],
+   "outside_field_share": [
+    0.45,
+    0.6
+   ]
+  },
+  {
+   "name": "R3-day1-60cells",
+   "command": "... --session R3-day1, as R2-day1-60cells",
+   "seconds": 1104,
+   "n_cells": 149,
+   "n_bins": 143802,
+   "running_s": 7190.1,
+   "bin_size": 0.05,
+   "active_fraction": 0.3,
+   "max_cells": 60,
+   "subsets": [
+    [
+     {
+      "r": 0.3,
+      "f_vector": [
+       60,
+       1654,
+       27281,
+       296202
+      ],
+      "undetermined": 33836,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       60,
+       1554,
+       22931,
+       216462
+      ],
+      "undetermined": 21701,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       60,
+       1457,
+       19192,
+       157138
+      ],
+      "undetermined": 14039,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ],
+    [
+     {
+      "r": 0.3,
+      "f_vector": [
+       60,
+       1709,
+       30479,
+       377479
+      ],
+      "undetermined": 27654,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.4,
+      "f_vector": [
+       60,
+       1645,
+       27457,
+       312491
+      ],
+      "undetermined": 21672,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "r": 0.5,
+      "f_vector": [
+       60,
+       1573,
+       24244,
+       248728
+      ],
+      "undetermined": 15487,
+      "betti": [
+       1,
+       0,
+       0
+      ]
+     }
+    ]
+   ],
+   "pair_ratio_quantiles": [
+    [
+     0.36,
+     0.6,
+     0.94,
+     1.37,
+     2.02
+    ],
+    [
+     0.48,
+     0.76,
+     1.04,
+     1.37,
+     1.92
+    ]
+   ],
+   "outside_field_share": [
+    0.36,
+    0.6
+   ]
+  }
+ ],
+ "skipped": [
+  "R2-day1 and R3-day1 with 3 shuffles (time budget: R1-day1 with shuffles took 53 min)",
+  "Q1, S1"
+ ]
+}

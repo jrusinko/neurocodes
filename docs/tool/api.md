@@ -750,7 +750,7 @@ The relation tests `--relation-test` accepts; the package default is `neurocodes
 #### `neurocodes.report.SECTIONS`
 
 ```python
-SECTIONS: dict  # ['map', 'relations', 'dimension']
+SECTIONS: dict  # ['map', 'relations', 'dimension', 'shape']
 ```
 
 The report's sections, each with a one-line description (`neurocodes sections` prints them).

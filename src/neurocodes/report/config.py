@@ -20,7 +20,11 @@ SECTIONS = {
     "map": "Shape of the population map: co-firing nerve, barcodes, layout, manifold, reconstruction (neurocodes.topology).",
     "relations": "Receptive-field relations inferred from spikes alone, compared with the measured fields (neurocodes.pipeline).",
     "dimension": "Lower bound on the embedding dimension of convex receptive fields, with held-out confirmation (neurocodes.dimension).",
+    "shape": "Open-field data (grid modules): Betti numbers of the co-firing complex across thresholds, against a torus (neurocodes.report.openfield).",
 }
+
+#: sections run on linear-track data by default; open-field data runs ``shape``
+TRACK_SECTIONS = ("map", "relations", "dimension")
 
 #: values of ``relation_test`` (see ``neurocodes.pipeline.DEFAULTS`` and ``neurocodes.calibrated.relation_tests``)
 RELATION_TESTS = ("poisson", "thinned", "episodes", "shift")
@@ -46,7 +50,9 @@ class ReportConfig:
     """All options of one report run (see the user guide for what each one does)."""
 
     # --- what to analyse ------------------------------------------------------
-    dataset: str = "dandi:000044"  # "dandi:<id>", a path to an .nwb file, or "simulated"
+    dataset: str = (
+        "dandi:000044"  # "dandi:<id>", "figshare:<id>", a path to an .nwb file, "simulated", "simulated-torus"
+    )
     session: str | None = None  # substring of the asset path (dandi) or None for the dataset's default
     sections: tuple = tuple(SECTIONS)
     variable: str | None = None  # "track" or "head_direction"; None = the known dataset's (else "track")
@@ -146,6 +152,8 @@ class ReportConfig:
             raise ConfigError("n_spatial_bins >= 4, min_cells >= 3, dimension_max_size >= 2 and dpi >= 30 are required")
         if not self.ratios or not all(0 < r < 1 for r in self.ratios):
             raise ConfigError("ratios must be numbers strictly between 0 and 1")
+        if self.max_cells < 4 or self.subsets < 1 or self.min_speed < 0:
+            raise ConfigError("max_cells >= 4, subsets >= 1 and min_speed >= 0 are required")
         if self.track_length is not None and self.track_length <= 0:
             raise ConfigError("track_length must be positive")
 
