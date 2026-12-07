@@ -1,0 +1,65 @@
+{
+ "run_id": "20261204T212706Z-tool-ring-report-dandi-000056",
+ "name": "tool-ring-report-dandi-000056",
+ "command": "python -m neurocodes report dandi:000056 --cell-sets sharp,flagged,all --out results/reports/hd_000056 --cache cache_hd/",
+ "git_commit": "fe142e12a354d5e8e937e4b2495c6b320c4294c6",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.1.0"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000056 sub-Mouse28 ses-Mouse28-140312"
+ ],
+ "seed": "0",
+ "started_utc": "20261204T212706Z",
+ "output_patterns": [
+  "results/reports/hd_000056/*",
+  "results/reports/hd_000056/figures/*"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 698.4,
+ "outputs": {
+  "results/reports/hd_000056/config.json": {
+   "sha256": "1206cb821facdfea1fe4ac9626154b49f500055b32c34c026da342bf56c7d6c6",
+   "bytes": 913
+  },
+  "results/reports/hd_000056/provenance.json": {
+   "sha256": "a1faccbecebfcbb7f44214393502f77dd1e93c79fe114ea391cf5d1ef7801418",
+   "bytes": 2090
+  },
+  "results/reports/hd_000056/report.md": {
+   "sha256": "e5464e52c66a745513c738c7d0a244632af8ae7493525ebdda60acf7a89f6e01",
+   "bytes": 12147
+  },
+  "results/reports/hd_000056/results.json": {
+   "sha256": "0df78449d58af09768db46925e44b1e86dd9c1d97177ebda25831b0a2205982b",
+   "bytes": 34518
+  },
+  "results/reports/hd_000056/figures/dimension.png": {
+   "sha256": "aee60c6f5d4f2c8b7878f537ec92f32c4d7a0b2389610a26aa5214ab801229b4",
+   "bytes": 28505
+  },
+  "results/reports/hd_000056/figures/ring_all.png": {
+   "sha256": "d9e3282302d456b39adfc9866dc76df17fe3e51eb6d0bd9591b99b85b3fcfa12",
+   "bytes": 250841
+  },
+  "results/reports/hd_000056/figures/ring_flagged.png": {
+   "sha256": "34bee014b524c383e2aa4cf03afe3ae081c4cacb7aa653af761f79a36eb62f64",
+   "bytes": 217501
+  },
+  "results/reports/hd_000056/figures/ring_sharp.png": {
+   "sha256": "95fb9094a6dca9ab11d58c7ed7d37df6b79d15da6bb298824e9fa92f5395bd4d",
+   "bytes": 208370
+  }
+ },
+ "log_dir": "results/runs/20261204T212706Z-tool-ring-report-dandi-000056"
+}

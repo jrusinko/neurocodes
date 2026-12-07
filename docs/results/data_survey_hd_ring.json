@@ -1,0 +1,11681 @@
+{
+ "rule": "docs: neurocodes.report.ring_report.RING_RULES; sharp = vector length >= 0.6, peak >= 1 Hz",
+ "exploratory_sessions": [
+  "sub-A5801_ses-200924",
+  "Mouse28-140312"
+ ],
+ "shuffles": 10,
+ "seed": 0,
+ "totals": {
+  "000939": {
+   "sharp": {
+    "all": {
+     "n": 31,
+     "recovered": 20,
+     "partly": 11,
+     "not_recovered": 0,
+     "loop_in_complex": 20,
+     "ring_coordinate": 31,
+     "window_open": 0,
+     "good_cover_L1": 21,
+     "null_ring_any": 0,
+     "manifold_error_median_deg": 16.4,
+     "manifold_error_range_deg": [
+      11.8,
+      30.7
+     ],
+     "n_cells_median": 26.0
+    },
+    "held_out": {
+     "n": 30,
+     "recovered": 19,
+     "partly": 11,
+     "not_recovered": 0,
+     "loop_in_complex": 19,
+     "ring_coordinate": 30,
+     "window_open": 0,
+     "good_cover_L1": 20,
+     "null_ring_any": 0,
+     "manifold_error_median_deg": 16.1,
+     "manifold_error_range_deg": [
+      11.8,
+      30.7
+     ],
+     "n_cells_median": 26.5
+    }
+   },
+   "flagged": {
+    "all": {
+     "n": 31,
+     "recovered": 14,
+     "partly": 17,
+     "not_recovered": 0,
+     "loop_in_complex": 14,
+     "ring_coordinate": 31,
+     "window_open": 0,
+     "good_cover_L1": 26,
+     "null_ring_any": 0,
+     "manifold_error_median_deg": 14.8,
+     "manifold_error_range_deg": [
+      10.8,
+      23.4
+     ],
+     "n_cells_median": 39.0
+    },
+    "held_out": {
+     "n": 30,
+     "recovered": 14,
+     "partly": 16,
+     "not_recovered": 0,
+     "loop_in_complex": 14,
+     "ring_coordinate": 30,
+     "window_open": 0,
+     "good_cover_L1": 25,
+     "null_ring_any": 0,
+     "manifold_error_median_deg": 14.7,
+     "manifold_error_range_deg": [
+      10.8,
+      23.4
+     ],
+     "n_cells_median": 39.5
+    }
+   }
+  },
+  "000056": {
+   "sharp": {
+    "all": {
+     "n": 33,
+     "recovered": 5,
+     "partly": 23,
+     "not_recovered": 5,
+     "loop_in_complex": 5,
+     "ring_coordinate": 28,
+     "window_open": 7,
+     "good_cover_L1": 8,
+     "null_ring_any": 3,
+     "manifold_error_median_deg": 25.9,
+     "manifold_error_range_deg": [
+      14.1,
+      54.0
+     ],
+     "n_cells_median": 10.0
+    },
+    "held_out": {
+     "n": 32,
+     "recovered": 4,
+     "partly": 23,
+     "not_recovered": 5,
+     "loop_in_complex": 4,
+     "ring_coordinate": 27,
+     "window_open": 7,
+     "good_cover_L1": 7,
+     "null_ring_any": 3,
+     "manifold_error_median_deg": 26.1,
+     "manifold_error_range_deg": [
+      14.1,
+      54.0
+     ],
+     "n_cells_median": 10.0
+    }
+   },
+   "flagged": {
+    "all": {
+     "n": 33,
+     "recovered": 10,
+     "partly": 19,
+     "not_recovered": 4,
+     "loop_in_complex": 11,
+     "ring_coordinate": 28,
+     "window_open": 1,
+     "good_cover_L1": 11,
+     "null_ring_any": 0,
+     "manifold_error_median_deg": 23.0,
+     "manifold_error_range_deg": [
+      13.3,
+      52.1
+     ],
+     "n_cells_median": 11.0
+    },
+    "held_out": {
+     "n": 32,
+     "recovered": 9,
+     "partly": 19,
+     "not_recovered": 4,
+     "loop_in_complex": 10,
+     "ring_coordinate": 27,
+     "window_open": 1,
+     "good_cover_L1": 10,
+     "null_ring_any": 0,
+     "manifold_error_median_deg": 23.6,
+     "manifold_error_range_deg": [
+      13.3,
+      52.1
+     ],
+     "n_cells_median": 11.0
+    }
+   }
+  }
+ },
+ "sessions": [
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120806_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 62,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 17,
+    "seconds": 2132,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.4
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 21.7,
+    "manifold_ci95_deg": [
+     19.8,
+     24.0
+    ],
+    "manifold_null_min_deg": 75.5,
+    "cell_layout_error_deg": 16.3,
+    "largest_gap_deg": 111.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     1.181,
+     0.037
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.773,
+     0.224
+    ],
+    "median_false_positive": 0.0206,
+    "median_dropout": 0.525,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 19,
+    "seconds": 2132,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 20.8,
+    "manifold_ci95_deg": [
+     18.9,
+     22.9
+    ],
+    "manifold_null_min_deg": 76.7,
+    "cell_layout_error_deg": 16.4,
+    "largest_gap_deg": 95.4,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.074,
+     0.037
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.044,
+     0.224
+    ],
+    "median_false_positive": 0.0211,
+    "median_dropout": 0.527,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 18.2
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120807_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 64,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 12,
+    "seconds": 1990,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.9,
+    "manifold_ci95_deg": [
+     15.5,
+     18.2
+    ],
+    "manifold_null_min_deg": 78.3,
+    "cell_layout_error_deg": 60.4,
+    "largest_gap_deg": 81.8,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.389,
+     0.109
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.702,
+     0.215
+    ],
+    "median_false_positive": 0.0238,
+    "median_dropout": 0.447,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      3,
+      0
+     ],
+     [
+      0.6,
+      3,
+      0
+     ],
+     [
+      0.7,
+      3,
+      0
+     ],
+     [
+      0.8,
+      3,
+      0
+     ],
+     [
+      0.9,
+      3,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 11,
+    "seconds": 1990,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 22.5,
+    "manifold_ci95_deg": [
+     20.6,
+     24.5
+    ],
+    "manifold_null_min_deg": 82.1,
+    "cell_layout_error_deg": 60.4,
+    "largest_gap_deg": 81.8,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.389,
+     0.109
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.702,
+     0.215
+    ],
+    "median_false_positive": 0.0246,
+    "median_dropout": 0.418,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      3,
+      0
+     ],
+     [
+      0.6,
+      3,
+      0
+     ],
+     [
+      0.7,
+      3,
+      0
+     ],
+     [
+      0.8,
+      3,
+      0
+     ],
+     [
+      0.9,
+      3,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 26.6
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120808_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 68,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 12,
+    "seconds": 856,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.7,
+    "manifold_ci95_deg": [
+     15.1,
+     18.3
+    ],
+    "manifold_null_min_deg": 66.6,
+    "cell_layout_error_deg": 36.9,
+    "largest_gap_deg": 101.7,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.139,
+     0.189
+    ],
+    "window_open": true,
+    "t1_interval": [
+     0.286,
+     0.512
+    ],
+    "median_false_positive": 0.0114,
+    "median_dropout": 0.308,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      2,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 11,
+    "seconds": 856,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.4,
+    "manifold_ci95_deg": [
+     15.7,
+     19.3
+    ],
+    "manifold_null_min_deg": 69.0,
+    "cell_layout_error_deg": 38.6,
+    "largest_gap_deg": 101.7,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.139,
+     0.189
+    ],
+    "window_open": true,
+    "t1_interval": [
+     0.286,
+     0.512
+    ],
+    "median_false_positive": 0.0117,
+    "median_dropout": 0.333,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      2,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 22.8
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120809_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 278,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 18,
+    "seconds": 2073,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.1
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 14.1,
+    "manifold_ci95_deg": [
+     13.5,
+     14.8
+    ],
+    "manifold_null_min_deg": 79.1,
+    "cell_layout_error_deg": 42.5,
+    "largest_gap_deg": 78.0,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.236,
+     0.038
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.426,
+     0.406
+    ],
+    "median_false_positive": 0.014,
+    "median_dropout": 0.315,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 13,
+    "seconds": 2073,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.1
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.3,
+    "manifold_ci95_deg": [
+     12.5,
+     14.2
+    ],
+    "manifold_null_min_deg": 80.5,
+    "cell_layout_error_deg": 33.1,
+    "largest_gap_deg": 78.0,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.133,
+     0.038
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.35,
+     0.406
+    ],
+    "median_false_positive": 0.0144,
+    "median_dropout": 0.268,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 54.5
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120810_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 76,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 10,
+    "seconds": 1780,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 25.4,
+    "manifold_ci95_deg": [
+     23.0,
+     28.5
+    ],
+    "manifold_null_min_deg": 74.0,
+    "cell_layout_error_deg": 52.7,
+    "largest_gap_deg": 147.0,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.158,
+     0.045
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.345,
+     0.519
+    ],
+    "median_false_positive": 0.0148,
+    "median_dropout": 0.312,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      2,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 9,
+    "seconds": 1780,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 20.4,
+    "manifold_ci95_deg": [
+     18.3,
+     22.2
+    ],
+    "manifold_null_min_deg": 78.3,
+    "cell_layout_error_deg": 53.9,
+    "largest_gap_deg": 147.0,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.158,
+     0.117
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.345,
+     0.691
+    ],
+    "median_false_positive": 0.0155,
+    "median_dropout": 0.304,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      2,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 23.5
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130125_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 7,
+   "sharp": {
+    "status": "skipped",
+    "reason": "only 2 cells selected (sharply tuned: vector length >= 0.6, peak >= 1.0 Hz); at least 4 are needed"
+   },
+   "flagged": {
+    "status": "skipped",
+    "reason": "only 2 cells selected (authors' flag is_hd_cell); at least 4 are needed"
+   },
+   "status": "ok",
+   "seconds": 4.0
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130128_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 30,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 6,
+    "seconds": 1869,
+    "verdict": "not recovered",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": false,
+    "manifold_error_deg": 52.1,
+    "manifold_ci95_deg": [
+     47.3,
+     56.6
+    ],
+    "manifold_null_min_deg": 78.7,
+    "cell_layout_error_deg": 56.3,
+    "largest_gap_deg": 180.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.914,
+     0.059
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.716,
+     0.391
+    ],
+    "median_false_positive": 0.0174,
+    "median_dropout": 0.576,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 6,
+    "seconds": 1869,
+    "verdict": "not recovered",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": false,
+    "manifold_error_deg": 52.1,
+    "manifold_ci95_deg": [
+     47.3,
+     56.6
+    ],
+    "manifold_null_min_deg": 77.5,
+    "cell_layout_error_deg": 56.3,
+    "largest_gap_deg": 180.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.914,
+     0.059
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.716,
+     0.391
+    ],
+    "median_false_positive": 0.0174,
+    "median_dropout": 0.576,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 14.1
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130129_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 43,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 8,
+    "seconds": 3297,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 31.9,
+    "manifold_ci95_deg": [
+     28.7,
+     34.6
+    ],
+    "manifold_null_min_deg": 80.6,
+    "cell_layout_error_deg": 51.7,
+    "largest_gap_deg": 108.4,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.47,
+     0.162
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.749,
+     0.824
+    ],
+    "median_false_positive": 0.0141,
+    "median_dropout": 0.471,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 11,
+    "seconds": 3297,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.4
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 18.7,
+    "manifold_ci95_deg": [
+     16.8,
+     21.1
+    ],
+    "manifold_null_min_deg": 82.4,
+    "cell_layout_error_deg": 40.2,
+    "largest_gap_deg": 103.1,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     1.411,
+     0.144
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.948,
+     0.248
+    ],
+    "median_false_positive": 0.0154,
+    "median_dropout": 0.483,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 19.3
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130130_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 37,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 11,
+    "seconds": 1935,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 20.7,
+    "manifold_ci95_deg": [
+     18.7,
+     22.4
+    ],
+    "manifold_null_min_deg": 80.0,
+    "cell_layout_error_deg": 48.6,
+    "largest_gap_deg": 97.4,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.122,
+     0.063
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.481,
+     0.23
+    ],
+    "median_false_positive": 0.0163,
+    "median_dropout": 0.53,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 12,
+    "seconds": 1935,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 19.5,
+    "manifold_ci95_deg": [
+     17.6,
+     20.9
+    ],
+    "manifold_null_min_deg": 80.2,
+    "cell_layout_error_deg": 48.6,
+    "largest_gap_deg": 89.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.122,
+     0.052
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.481,
+     0.23
+    ],
+    "median_false_positive": 0.0165,
+    "median_dropout": 0.476,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 19.0
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130131_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 33,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 6,
+    "seconds": 2379,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 26.3,
+    "manifold_ci95_deg": [
+     24.2,
+     28.3
+    ],
+    "manifold_null_min_deg": 79.3,
+    "cell_layout_error_deg": 52.3,
+    "largest_gap_deg": 123.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.004,
+     0.031
+    ],
+    "window_open": true,
+    "t1_interval": [
+     0.317,
+     0.473
+    ],
+    "median_false_positive": 0.0131,
+    "median_dropout": 0.452,
+    "betti_curve": [
+     [
+      0.1,
+      3,
+      0
+     ],
+     [
+      0.2,
+      3,
+      0
+     ],
+     [
+      0.3,
+      3,
+      0
+     ],
+     [
+      0.4,
+      3,
+      0
+     ],
+     [
+      0.5,
+      3,
+      0
+     ],
+     [
+      0.6,
+      3,
+      0
+     ],
+     [
+      0.7,
+      3,
+      0
+     ],
+     [
+      0.8,
+      3,
+      0
+     ],
+     [
+      0.9,
+      3,
+      0
+     ]
+    ],
+    "null_ring_any": true,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 8,
+    "seconds": 2379,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 24.4,
+    "manifold_ci95_deg": [
+     22.6,
+     27.0
+    ],
+    "manifold_null_min_deg": 85.4,
+    "cell_layout_error_deg": 42.4,
+    "largest_gap_deg": 123.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.593,
+     0.031
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.981,
+     0.275
+    ],
+    "median_false_positive": 0.0166,
+    "median_dropout": 0.477,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      3,
+      0
+     ],
+     [
+      0.7,
+      3,
+      0
+     ],
+     [
+      0.8,
+      3,
+      0
+     ],
+     [
+      0.9,
+      3,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 16.9
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130201_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 37,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 5,
+    "seconds": 2013,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 31.7,
+    "manifold_ci95_deg": [
+     28.7,
+     34.5
+    ],
+    "manifold_null_min_deg": 82.9,
+    "cell_layout_error_deg": NaN,
+    "largest_gap_deg": 165.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.418,
+     0.187
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.645,
+     0.771
+    ],
+    "median_false_positive": 0.0124,
+    "median_dropout": 0.449,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      3,
+      0
+     ],
+     [
+      0.4,
+      3,
+      1
+     ],
+     [
+      0.5,
+      3,
+      0
+     ],
+     [
+      0.6,
+      3,
+      0
+     ],
+     [
+      0.7,
+      3,
+      0
+     ],
+     [
+      0.8,
+      3,
+      0
+     ],
+     [
+      0.9,
+      4,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 6,
+    "seconds": 2013,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.2
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 34.0,
+    "manifold_ci95_deg": [
+     31.4,
+     37.3
+    ],
+    "manifold_null_min_deg": 77.0,
+    "cell_layout_error_deg": NaN,
+    "largest_gap_deg": 100.7,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     3,
+     0
+    ],
+    "window": [
+     0.565,
+     0.187
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.704,
+     0.771
+    ],
+    "median_false_positive": 0.0132,
+    "median_dropout": 0.452,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      3,
+      1
+     ],
+     [
+      0.5,
+      3,
+      0
+     ],
+     [
+      0.6,
+      4,
+      0
+     ],
+     [
+      0.7,
+      4,
+      0
+     ],
+     [
+      0.8,
+      4,
+      0
+     ],
+     [
+      0.9,
+      5,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 16.0
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130202_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 39,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 4,
+    "seconds": 1799,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 31.3,
+    "manifold_ci95_deg": [
+     28.9,
+     34.9
+    ],
+    "manifold_null_min_deg": 79.9,
+    "cell_layout_error_deg": NaN,
+    "largest_gap_deg": 153.2,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     3,
+     0
+    ],
+    "window": [
+     0.959,
+     4.733
+    ],
+    "window_open": true,
+    "t1_interval": [
+     0.481,
+     3.412
+    ],
+    "median_false_positive": 0.0225,
+    "median_dropout": 0.515,
+    "betti_curve": [
+     [
+      0.1,
+      2,
+      0
+     ],
+     [
+      0.2,
+      2,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": true,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 5,
+    "seconds": 1799,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 31.1,
+    "manifold_ci95_deg": [
+     28.6,
+     34.7
+    ],
+    "manifold_null_min_deg": 83.0,
+    "cell_layout_error_deg": NaN,
+    "largest_gap_deg": 113.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     3,
+     0
+    ],
+    "window": [
+     0.959,
+     0.942
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.047,
+     0.553
+    ],
+    "median_false_positive": 0.0269,
+    "median_dropout": 0.516,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 15.8
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130203_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 41,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 6,
+    "seconds": 2430,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 26.9,
+    "manifold_ci95_deg": [
+     24.9,
+     29.1
+    ],
+    "manifold_null_min_deg": 78.2,
+    "cell_layout_error_deg": 50.9,
+    "largest_gap_deg": 126.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.382,
+     0.177
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.527,
+     0.317
+    ],
+    "median_false_positive": 0.0179,
+    "median_dropout": 0.511,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 7,
+    "seconds": 2430,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 21.9,
+    "manifold_ci95_deg": [
+     20.3,
+     23.7
+    ],
+    "manifold_null_min_deg": 84.7,
+    "cell_layout_error_deg": 8.9,
+    "largest_gap_deg": 126.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     1.658,
+     0.177
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.982,
+     0.317
+    ],
+    "median_false_positive": 0.018,
+    "median_dropout": 0.534,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 16.9
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130204_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 34,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 5,
+    "seconds": 1836,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 25.9,
+    "manifold_ci95_deg": [
+     23.4,
+     28.5
+    ],
+    "manifold_null_min_deg": 80.1,
+    "cell_layout_error_deg": 79.8,
+    "largest_gap_deg": 114.6,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     3,
+     0
+    ],
+    "window": [
+     0.054,
+     0.903
+    ],
+    "window_open": true,
+    "t1_interval": [
+     0.161,
+     1.486
+    ],
+    "median_false_positive": 0.01,
+    "median_dropout": 0.313,
+    "betti_curve": [
+     [
+      0.1,
+      3,
+      0
+     ],
+     [
+      0.2,
+      3,
+      0
+     ],
+     [
+      0.3,
+      3,
+      0
+     ],
+     [
+      0.4,
+      3,
+      0
+     ],
+     [
+      0.5,
+      3,
+      0
+     ],
+     [
+      0.6,
+      3,
+      0
+     ],
+     [
+      0.7,
+      3,
+      0
+     ],
+     [
+      0.8,
+      3,
+      0
+     ],
+     [
+      0.9,
+      3,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 6,
+    "seconds": 1836,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 25.6,
+    "manifold_ci95_deg": [
+     23.8,
+     27.1
+    ],
+    "manifold_null_min_deg": 82.6,
+    "cell_layout_error_deg": 9.4,
+    "largest_gap_deg": 114.6,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     1.239,
+     0.356
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.02,
+     0.367
+    ],
+    "median_false_positive": 0.0103,
+    "median_dropout": 0.309,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 17.1
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130514_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 8,
+   "sharp": {
+    "status": "skipped",
+    "reason": "only 0 cells selected (sharply tuned: vector length >= 0.6, peak >= 1.0 Hz); at least 4 are needed"
+   },
+   "flagged": {
+    "status": "skipped",
+    "reason": "only 1 cells selected (authors' flag is_hd_cell); at least 4 are needed"
+   },
+   "status": "ok",
+   "seconds": 3.8
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130515_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 9,
+   "sharp": {
+    "status": "skipped",
+    "reason": "only 1 cells selected (sharply tuned: vector length >= 0.6, peak >= 1.0 Hz); at least 4 are needed"
+   },
+   "flagged": {
+    "status": "skipped",
+    "reason": "only 3 cells selected (authors' flag is_hd_cell); at least 4 are needed"
+   },
+   "status": "ok",
+   "seconds": 4.1
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130516_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 10,
+   "sharp": {
+    "status": "skipped",
+    "reason": "only 3 cells selected (sharply tuned: vector length >= 0.6, peak >= 1.0 Hz); at least 4 are needed"
+   },
+   "flagged": {
+    "status": "skipped",
+    "reason": "only 3 cells selected (authors' flag is_hd_cell); at least 4 are needed"
+   },
+   "status": "ok",
+   "seconds": 4.6
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130517_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 18,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 6,
+    "seconds": 1845,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.7,
+    "manifold_ci95_deg": [
+     15.8,
+     19.6
+    ],
+    "manifold_null_min_deg": 81.2,
+    "cell_layout_error_deg": NaN,
+    "largest_gap_deg": 101.2,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.271,
+     0.302
+    ],
+    "window_open": true,
+    "t1_interval": [
+     0.521,
+     0.534
+    ],
+    "median_false_positive": 0.0133,
+    "median_dropout": 0.414,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      2,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      3,
+      0
+     ],
+     [
+      0.5,
+      3,
+      0
+     ],
+     [
+      0.6,
+      3,
+      0
+     ],
+     [
+      0.7,
+      3,
+      0
+     ],
+     [
+      0.8,
+      3,
+      0
+     ],
+     [
+      0.9,
+      3,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 9,
+    "seconds": 1845,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.3
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.5,
+    "manifold_ci95_deg": [
+     15.9,
+     18.7
+    ],
+    "manifold_null_min_deg": 80.7,
+    "cell_layout_error_deg": 32.4,
+    "largest_gap_deg": 101.2,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.644,
+     0.302
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.882,
+     0.173
+    ],
+    "median_false_positive": 0.0137,
+    "median_dropout": 0.449,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 12.0
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130520_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 18,
+   "sharp": {
+    "status": "skipped",
+    "reason": "only 1 cells selected (sharply tuned: vector length >= 0.6, peak >= 1.0 Hz); at least 4 are needed"
+   },
+   "flagged": {
+    "status": "skipped",
+    "reason": "only 1 cells selected (authors' flag is_hd_cell); at least 4 are needed"
+   },
+   "status": "ok",
+   "seconds": 7.5
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse24/sub-Mouse24_ses-Mouse24-131213_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 14,
+   "sharp": {
+    "status": "skipped",
+    "reason": "only 2 cells selected (sharply tuned: vector length >= 0.6, peak >= 1.0 Hz); at least 4 are needed"
+   },
+   "flagged": {
+    "status": "skipped",
+    "reason": "only 3 cells selected (authors' flag is_hd_cell); at least 4 are needed"
+   },
+   "status": "ok",
+   "seconds": 3.9
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse24/sub-Mouse24_ses-Mouse24-131216_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 26,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 7,
+    "seconds": 1591,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.1
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 27.1,
+    "manifold_ci95_deg": [
+     25.0,
+     29.3
+    ],
+    "manifold_null_min_deg": 81.7,
+    "cell_layout_error_deg": 32.6,
+    "largest_gap_deg": 89.8,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     2.522,
+     0.091
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.381,
+     0.959
+    ],
+    "median_false_positive": 0.0221,
+    "median_dropout": 0.577,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      3,
+      0
+     ],
+     [
+      0.6,
+      4,
+      0
+     ],
+     [
+      0.7,
+      4,
+      0
+     ],
+     [
+      0.8,
+      4,
+      0
+     ],
+     [
+      0.9,
+      4,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 10,
+    "seconds": 1591,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 20.0,
+    "manifold_ci95_deg": [
+     18.2,
+     22.8
+    ],
+    "manifold_null_min_deg": 82.5,
+    "cell_layout_error_deg": 36.1,
+    "largest_gap_deg": 89.8,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     2.522,
+     0.091
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.381,
+     0.569
+    ],
+    "median_false_positive": 0.0288,
+    "median_dropout": 0.56,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 16.4
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse24/sub-Mouse24_ses-Mouse24-131217_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 25,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 7,
+    "seconds": 1798,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.2,
+     0.3,
+     0.4
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 25.7,
+    "manifold_ci95_deg": [
+     23.9,
+     28.0
+    ],
+    "manifold_null_min_deg": 80.7,
+    "cell_layout_error_deg": 25.8,
+    "largest_gap_deg": 84.1,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     3,
+     0
+    ],
+    "window": [
+     2.166,
+     0.435
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.182,
+     0.724
+    ],
+    "median_false_positive": 0.0148,
+    "median_dropout": 0.368,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      2
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      3,
+      0
+     ],
+     [
+      0.9,
+      3,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 11,
+    "seconds": 1798,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.5,
+     0.7,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 24.3,
+    "manifold_ci95_deg": [
+     22.4,
+     26.2
+    ],
+    "manifold_null_min_deg": 83.3,
+    "cell_layout_error_deg": 44.4,
+    "largest_gap_deg": 73.0,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     2.166,
+     0.435
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.26,
+     0.291
+    ],
+    "median_false_positive": 0.0174,
+    "median_dropout": 0.434,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 13.1
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse24/sub-Mouse24_ses-Mouse24-131218_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 29,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 7,
+    "seconds": 1641,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 23.3,
+    "manifold_ci95_deg": [
+     21.7,
+     25.4
+    ],
+    "manifold_null_min_deg": 76.2,
+    "cell_layout_error_deg": NaN,
+    "largest_gap_deg": 93.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     3,
+     0
+    ],
+    "window": [
+     0.142,
+     0.402
+    ],
+    "window_open": true,
+    "t1_interval": [
+     0.344,
+     0.693
+    ],
+    "median_false_positive": 0.0109,
+    "median_dropout": 0.439,
+    "betti_curve": [
+     [
+      0.1,
+      2,
+      0
+     ],
+     [
+      0.2,
+      3,
+      0
+     ],
+     [
+      0.3,
+      3,
+      0
+     ],
+     [
+      0.4,
+      3,
+      0
+     ],
+     [
+      0.5,
+      4,
+      0
+     ],
+     [
+      0.6,
+      4,
+      0
+     ],
+     [
+      0.7,
+      4,
+      0
+     ],
+     [
+      0.8,
+      4,
+      0
+     ],
+     [
+      0.9,
+      4,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 11,
+    "seconds": 1641,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.2
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.5,
+    "manifold_ci95_deg": [
+     16.2,
+     19.1
+    ],
+    "manifold_null_min_deg": 77.1,
+    "cell_layout_error_deg": 27.6,
+    "largest_gap_deg": 93.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     1.446,
+     0.402
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.757,
+     0.224
+    ],
+    "median_false_positive": 0.0142,
+    "median_dropout": 0.472,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      1
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 17.0
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140123_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 26,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 10,
+    "seconds": 2107,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.6
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 30.4,
+    "manifold_ci95_deg": [
+     27.2,
+     33.9
+    ],
+    "manifold_null_min_deg": 75.9,
+    "cell_layout_error_deg": 34.2,
+    "largest_gap_deg": 104.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.71,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.865,
+     0.387
+    ],
+    "median_false_positive": 0.0124,
+    "median_dropout": 0.543,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 12,
+    "seconds": 2107,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.4,
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 30.5,
+    "manifold_ci95_deg": [
+     27.4,
+     33.8
+    ],
+    "manifold_null_min_deg": 78.6,
+    "cell_layout_error_deg": 38.8,
+    "largest_gap_deg": 104.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.934,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.197,
+     0.292
+    ],
+    "median_false_positive": 0.0128,
+    "median_dropout": 0.578,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 12.7
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140124_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 22,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 6,
+    "seconds": 1700,
+    "verdict": "not recovered",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.1
+    ],
+    "ring_coordinate": false,
+    "manifold_error_deg": 41.4,
+    "manifold_ci95_deg": [
+     35.2,
+     48.8
+    ],
+    "manifold_null_min_deg": 68.8,
+    "cell_layout_error_deg": 33.9,
+    "largest_gap_deg": 149.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.193,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.681,
+     0.168
+    ],
+    "median_false_positive": 0.0109,
+    "median_dropout": 0.59,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      2,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": true,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 9,
+    "seconds": 1700,
+    "verdict": "not recovered",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": false,
+    "manifold_error_deg": 41.5,
+    "manifold_ci95_deg": [
+     36.4,
+     48.6
+    ],
+    "manifold_null_min_deg": 60.6,
+    "cell_layout_error_deg": 17.7,
+    "largest_gap_deg": 149.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     3.08,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.74,
+     0.168
+    ],
+    "median_false_positive": 0.0146,
+    "median_dropout": 0.629,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      2,
+      1
+     ],
+     [
+      0.7,
+      2,
+      1
+     ],
+     [
+      0.8,
+      2,
+      1
+     ],
+     [
+      0.9,
+      2,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 14.0
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140128_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 19,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 4,
+    "seconds": 1773,
+    "verdict": "not recovered",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": false,
+    "manifold_error_deg": 54.0,
+    "manifold_ci95_deg": [
+     47.9,
+     59.2
+    ],
+    "manifold_null_min_deg": 79.0,
+    "cell_layout_error_deg": NaN,
+    "largest_gap_deg": 152.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     0.357,
+     0.994
+    ],
+    "window_open": true,
+    "t1_interval": [
+     0.616,
+     0.651
+    ],
+    "median_false_positive": 0.0253,
+    "median_dropout": 0.659,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 8,
+    "seconds": 1773,
+    "verdict": "not recovered",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": false,
+    "manifold_error_deg": 46.2,
+    "manifold_ci95_deg": [
+     40.3,
+     50.6
+    ],
+    "manifold_null_min_deg": 83.7,
+    "cell_layout_error_deg": 32.9,
+    "largest_gap_deg": 152.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     1.174,
+     0.4
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.3,
+     0.171
+    ],
+    "median_false_positive": 0.0421,
+    "median_dropout": 0.732,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 13.8
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140129_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 20,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 5,
+    "seconds": 1234,
+    "verdict": "not recovered",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.2
+    ],
+    "ring_coordinate": false,
+    "manifold_error_deg": 49.3,
+    "manifold_ci95_deg": [
+     44.5,
+     53.6
+    ],
+    "manifold_null_min_deg": 75.7,
+    "cell_layout_error_deg": NaN,
+    "largest_gap_deg": 189.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.269,
+     0.108
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.436,
+     0.393
+    ],
+    "median_false_positive": 0.0132,
+    "median_dropout": 0.658,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 8,
+    "seconds": 1234,
+    "verdict": "partly",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": false,
+    "manifold_error_deg": 42.5,
+    "manifold_ci95_deg": [
+     37.5,
+     46.2
+    ],
+    "manifold_null_min_deg": 82.8,
+    "cell_layout_error_deg": 22.0,
+    "largest_gap_deg": 189.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     2.983,
+     0.108
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.31,
+     0.388
+    ],
+    "median_false_positive": 0.0173,
+    "median_dropout": 0.649,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 12.7
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140130_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 25,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 12,
+    "seconds": 1876,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.2
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 23.6,
+    "manifold_ci95_deg": [
+     22.0,
+     25.0
+    ],
+    "manifold_null_min_deg": 81.4,
+    "cell_layout_error_deg": 24.6,
+    "largest_gap_deg": 57.8,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.951,
+     0.04
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.629,
+     0.366
+    ],
+    "median_false_positive": 0.0107,
+    "median_dropout": 0.37,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      2
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 14,
+    "seconds": 1876,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 23.0,
+    "manifold_ci95_deg": [
+     21.1,
+     24.8
+    ],
+    "manifold_null_min_deg": 82.2,
+    "cell_layout_error_deg": 14.4,
+    "largest_gap_deg": 57.8,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.494,
+     0.04
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.839,
+     0.267
+    ],
+    "median_false_positive": 0.0112,
+    "median_dropout": 0.413,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 17.6
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140131_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 26,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 15,
+    "seconds": 1872,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 27.4,
+    "manifold_ci95_deg": [
+     25.4,
+     29.4
+    ],
+    "manifold_null_min_deg": 78.9,
+    "cell_layout_error_deg": 23.6,
+    "largest_gap_deg": 60.2,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.967,
+     0.043
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.216,
+     0.288
+    ],
+    "median_false_positive": 0.0154,
+    "median_dropout": 0.47,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 17,
+    "seconds": 1872,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.5,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 26.8,
+    "manifold_ci95_deg": [
+     25.8,
+     28.3
+    ],
+    "manifold_null_min_deg": 78.9,
+    "cell_layout_error_deg": 21.8,
+    "largest_gap_deg": 55.4,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.967,
+     0.043
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.216,
+     0.288
+    ],
+    "median_false_positive": 0.0166,
+    "median_dropout": 0.498,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 17.2
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140203_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 18,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 10,
+    "seconds": 1899,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 33.2,
+    "manifold_ci95_deg": [
+     30.7,
+     35.0
+    ],
+    "manifold_null_min_deg": 76.4,
+    "cell_layout_error_deg": 43.3,
+    "largest_gap_deg": 135.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.16,
+     0.082
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.481,
+     0.335
+    ],
+    "median_false_positive": 0.0136,
+    "median_dropout": 0.433,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      2,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 12,
+    "seconds": 1899,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 32.2,
+    "manifold_ci95_deg": [
+     29.1,
+     34.1
+    ],
+    "manifold_null_min_deg": 74.0,
+    "cell_layout_error_deg": 51.2,
+    "largest_gap_deg": 135.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.622,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.924,
+     0.276
+    ],
+    "median_false_positive": 0.0168,
+    "median_dropout": 0.5,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 12.9
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140204_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 26,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 13,
+    "seconds": 1780,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 31.3,
+    "manifold_ci95_deg": [
+     29.3,
+     34.5
+    ],
+    "manifold_null_min_deg": 79.1,
+    "cell_layout_error_deg": 42.3,
+    "largest_gap_deg": 122.6,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.803,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.232,
+     0.313
+    ],
+    "median_false_positive": 0.0149,
+    "median_dropout": 0.605,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 16,
+    "seconds": 1780,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.6,
+     0.7
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 26.2,
+    "manifold_ci95_deg": [
+     23.7,
+     28.6
+    ],
+    "manifold_null_min_deg": 81.8,
+    "cell_layout_error_deg": 19.1,
+    "largest_gap_deg": 122.6,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.803,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.232,
+     0.313
+    ],
+    "median_false_positive": 0.0171,
+    "median_dropout": 0.598,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 13.3
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140205_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 24,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 10,
+    "seconds": 1541,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 29.8,
+    "manifold_ci95_deg": [
+     26.9,
+     31.8
+    ],
+    "manifold_null_min_deg": 78.6,
+    "cell_layout_error_deg": 25.7,
+    "largest_gap_deg": 75.1,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     2.244,
+     0.019
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.11,
+     0.311
+    ],
+    "median_false_positive": 0.0129,
+    "median_dropout": 0.458,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 12,
+    "seconds": 1541,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.4,
+     0.5,
+     0.6
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 28.0,
+    "manifold_ci95_deg": [
+     25.5,
+     30.1
+    ],
+    "manifold_null_min_deg": 82.2,
+    "cell_layout_error_deg": 23.7,
+    "largest_gap_deg": 75.1,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     2.244,
+     0.019
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.11,
+     0.245
+    ],
+    "median_false_positive": 0.0135,
+    "median_dropout": 0.558,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      2
+     ],
+     [
+      0.8,
+      1,
+      2
+     ],
+     [
+      0.9,
+      1,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 11.4
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140206_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 15,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 7,
+    "seconds": 1811,
+    "verdict": "not recovered",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": false,
+    "manifold_error_deg": 50.0,
+    "manifold_ci95_deg": [
+     46.2,
+     52.0
+    ],
+    "manifold_null_min_deg": 77.8,
+    "cell_layout_error_deg": 32.2,
+    "largest_gap_deg": 156.8,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.721,
+     0.044
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.94,
+     0.362
+    ],
+    "median_false_positive": 0.013,
+    "median_dropout": 0.362,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 8,
+    "seconds": 1811,
+    "verdict": "not recovered",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": false,
+    "manifold_error_deg": 49.7,
+    "manifold_ci95_deg": [
+     46.1,
+     54.4
+    ],
+    "manifold_null_min_deg": 78.9,
+    "cell_layout_error_deg": 51.3,
+    "largest_gap_deg": 156.8,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.975,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.399,
+     0.303
+    ],
+    "median_false_positive": 0.0133,
+    "median_dropout": 0.412,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 11.2
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140310_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 36,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 13,
+    "seconds": 1239,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 19.6,
+    "manifold_ci95_deg": [
+     17.2,
+     22.5
+    ],
+    "manifold_null_min_deg": 70.6,
+    "cell_layout_error_deg": 29.0,
+    "largest_gap_deg": 87.3,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     2,
+     0
+    ],
+    "window": [
+     1.067,
+     0.421
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.872,
+     0.167
+    ],
+    "median_false_positive": 0.0112,
+    "median_dropout": 0.635,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 19,
+    "seconds": 1239,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 19.8,
+    "manifold_ci95_deg": [
+     17.3,
+     22.3
+    ],
+    "manifold_null_min_deg": 64.5,
+    "cell_layout_error_deg": 42.2,
+    "largest_gap_deg": 79.7,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     2.6,
+     0.126
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.678,
+     0.127
+    ],
+    "median_false_positive": 0.0165,
+    "median_dropout": 0.661,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 16.3
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140311_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 43,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 11,
+    "seconds": 1787,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 23.0,
+    "manifold_ci95_deg": [
+     21.0,
+     25.4
+    ],
+    "manifold_null_min_deg": 77.1,
+    "cell_layout_error_deg": 11.3,
+    "largest_gap_deg": 91.8,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     1.145,
+     0.216
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.07,
+     0.226
+    ],
+    "median_false_positive": 0.0188,
+    "median_dropout": 0.509,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      3
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      2,
+      2
+     ],
+     [
+      0.8,
+      2,
+      2
+     ],
+     [
+      0.9,
+      2,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 19,
+    "seconds": 1787,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.5,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.2,
+    "manifold_ci95_deg": [
+     15.5,
+     19.3
+    ],
+    "manifold_null_min_deg": 76.5,
+    "cell_layout_error_deg": 30.3,
+    "largest_gap_deg": 137.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     1.697,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.1,
+     0.119
+    ],
+    "median_false_positive": 0.04,
+    "median_dropout": 0.555,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 20.8
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140312_behavior+ecephys.nwb",
+   "exploratory": true,
+   "epoch": "open_field wakeEp",
+   "units": 61,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 18,
+    "seconds": 2021,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.4,
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 19.6,
+    "manifold_ci95_deg": [
+     17.5,
+     22.2
+    ],
+    "manifold_null_min_deg": 75.7,
+    "cell_layout_error_deg": 15.8,
+    "largest_gap_deg": 58.5,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.486,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.93,
+     0.177
+    ],
+    "median_false_positive": 0.0155,
+    "median_dropout": 0.574,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      2
+     ],
+     [
+      0.8,
+      1,
+      2
+     ],
+     [
+      0.9,
+      1,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 24,
+    "seconds": 2021,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 21.0,
+    "manifold_ci95_deg": [
+     18.9,
+     22.9
+    ],
+    "manifold_null_min_deg": 80.5,
+    "cell_layout_error_deg": 12.6,
+    "largest_gap_deg": 58.5,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.486,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.455,
+     0.098
+    ],
+    "median_false_positive": 0.0187,
+    "median_dropout": 0.648,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 12.9
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140313_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 62,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 21,
+    "seconds": 2286,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.1,
+    "manifold_ci95_deg": [
+     14.4,
+     18.1
+    ],
+    "manifold_null_min_deg": 77.7,
+    "cell_layout_error_deg": 12.9,
+    "largest_gap_deg": 45.6,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.755,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.94,
+     0.205
+    ],
+    "median_false_positive": 0.0167,
+    "median_dropout": 0.515,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      3
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      3
+     ],
+     [
+      0.6,
+      1,
+      3
+     ],
+     [
+      0.7,
+      1,
+      2
+     ],
+     [
+      0.8,
+      1,
+      2
+     ],
+     [
+      0.9,
+      1,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 26,
+    "seconds": 2286,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.5,
+    "manifold_ci95_deg": [
+     14.1,
+     18.4
+    ],
+    "manifold_null_min_deg": 79.1,
+    "cell_layout_error_deg": 11.5,
+    "largest_gap_deg": 45.6,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.491,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.267,
+     0.153
+    ],
+    "median_false_positive": 0.0195,
+    "median_dropout": 0.539,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      3
+     ],
+     [
+      0.8,
+      1,
+      4
+     ],
+     [
+      0.9,
+      1,
+      4
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 34.5
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140314_behavior+ecephys.nwb",
+   "exploratory": false,
+   "status": "unreadable",
+   "reason": "RingError: no head-direction series found; give its name (1-D series in the file: none)"
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140317_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 43,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 14,
+    "seconds": 1330,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.1
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 23.9,
+    "manifold_ci95_deg": [
+     20.8,
+     29.0
+    ],
+    "manifold_null_min_deg": 68.3,
+    "cell_layout_error_deg": 43.6,
+    "largest_gap_deg": 100.2,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.197,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.506,
+     0.258
+    ],
+    "median_false_positive": 0.0161,
+    "median_dropout": 0.509,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 15,
+    "seconds": 1330,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.2
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 24.1,
+    "manifold_ci95_deg": [
+     21.0,
+     28.5
+    ],
+    "manifold_null_min_deg": 74.2,
+    "cell_layout_error_deg": 16.5,
+    "largest_gap_deg": 100.2,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.39,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.893,
+     0.125
+    ],
+    "median_false_positive": 0.0163,
+    "median_dropout": 0.532,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 21.9
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140318_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "open_field wakeEp",
+   "units": 48,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 14,
+    "seconds": 1857,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.2,
+     0.3
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 23.1,
+    "manifold_ci95_deg": [
+     20.2,
+     26.2
+    ],
+    "manifold_null_min_deg": 71.7,
+    "cell_layout_error_deg": 16.7,
+    "largest_gap_deg": 99.0,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.393,
+     0.04
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.596,
+     0.167
+    ],
+    "median_false_positive": 0.0172,
+    "median_dropout": 0.579,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 14,
+    "seconds": 1857,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 22.5,
+    "manifold_ci95_deg": [
+     20.0,
+     25.6
+    ],
+    "manifold_null_min_deg": 74.9,
+    "cell_layout_error_deg": 14.5,
+    "largest_gap_deg": 55.0,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.393,
+     0.04
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.596,
+     0.167
+    ],
+    "median_false_positive": 0.0172,
+    "median_dropout": 0.602,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 22.3
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse32/sub-Mouse32_ses-Mouse32-140820_behavior+ecephys.nwb",
+   "exploratory": false,
+   "status": "unreadable",
+   "reason": "RingError: no head-direction series found; give its name (1-D series in the file: none)"
+  },
+  {
+   "dandiset": "000056",
+   "session": "sub-Mouse32/sub-Mouse32_ses-Mouse32-140822_behavior+ecephys.nwb",
+   "exploratory": false,
+   "status": "unreadable",
+   "reason": "RingError: no head-direction series found; give its name (1-D series in the file: none)"
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A1808/sub-A1808_ses-190807_behavior+ecephys+ogen.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 101,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 25,
+    "seconds": 906,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.2,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.0,
+    "manifold_ci95_deg": [
+     11.4,
+     14.6
+    ],
+    "manifold_null_min_deg": 71.1,
+    "cell_layout_error_deg": 43.9,
+    "largest_gap_deg": 68.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     2.546,
+     0.062
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.673,
+     0.369
+    ],
+    "median_false_positive": 0.0092,
+    "median_dropout": 0.54,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 29,
+    "seconds": 906,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.4,
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 15.1,
+    "manifold_ci95_deg": [
+     13.5,
+     17.1
+    ],
+    "manifold_null_min_deg": 70.2,
+    "cell_layout_error_deg": 23.6,
+    "largest_gap_deg": 68.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     3.552,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.699,
+     0.201
+    ],
+    "median_false_positive": 0.0168,
+    "median_dropout": 0.568,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      3
+     ],
+     [
+      0.7,
+      1,
+      3
+     ],
+     [
+      0.8,
+      1,
+      3
+     ],
+     [
+      0.9,
+      1,
+      3
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 292.2
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A1813/sub-A1813_ses-190408_behavior+ecephys+ogen.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 70,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 25,
+    "seconds": 1035,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.4,
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 15.6,
+    "manifold_ci95_deg": [
+     13.1,
+     17.8
+    ],
+    "manifold_null_min_deg": 70.0,
+    "cell_layout_error_deg": 13.6,
+    "largest_gap_deg": 68.2,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     2.458,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.387,
+     0.094
+    ],
+    "median_false_positive": 0.0116,
+    "median_dropout": 0.618,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      2
+     ],
+     [
+      0.8,
+      1,
+      2
+     ],
+     [
+      0.9,
+      1,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 30,
+    "seconds": 1035,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.5,
+    "manifold_ci95_deg": [
+     14.7,
+     19.6
+    ],
+    "manifold_null_min_deg": 70.0,
+    "cell_layout_error_deg": 28.8,
+    "largest_gap_deg": 52.6,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.99,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     2.141,
+     0.125
+    ],
+    "median_false_positive": 0.0202,
+    "median_dropout": 0.615,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 297.4
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A1815/sub-A1815_ses-190523_behavior+ecephys+ogen.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 65,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 16,
+    "seconds": 894,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 20.3,
+    "manifold_ci95_deg": [
+     17.9,
+     22.1
+    ],
+    "manifold_null_min_deg": 73.5,
+    "cell_layout_error_deg": 19.4,
+    "largest_gap_deg": 57.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.751,
+     0.172
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.035,
+     0.554
+    ],
+    "median_false_positive": 0.0161,
+    "median_dropout": 0.53,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 33,
+    "seconds": 894,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 15.0,
+    "manifold_ci95_deg": [
+     13.4,
+     17.0
+    ],
+    "manifold_null_min_deg": 66.0,
+    "cell_layout_error_deg": 23.7,
+    "largest_gap_deg": 46.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     4.315,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.717,
+     0.159
+    ],
+    "median_false_positive": 0.0267,
+    "median_dropout": 0.545,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 299.0
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A1821/sub-A1821_ses-190910_behavior+ecephys+ogen.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 74,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 26,
+    "seconds": 2693,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.8,
+    "manifold_ci95_deg": [
+     12.9,
+     15.3
+    ],
+    "manifold_null_min_deg": 81.8,
+    "cell_layout_error_deg": 24.6,
+    "largest_gap_deg": 72.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     2.747,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.201,
+     0.198
+    ],
+    "median_false_positive": 0.0101,
+    "median_dropout": 0.564,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      2
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      3
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 37,
+    "seconds": 2693,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.7,
+    "manifold_ci95_deg": [
+     12.5,
+     14.6
+    ],
+    "manifold_null_min_deg": 80.4,
+    "cell_layout_error_deg": 38.8,
+    "largest_gap_deg": 59.8,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     4.113,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.355,
+     0.109
+    ],
+    "median_false_positive": 0.0172,
+    "median_dropout": 0.591,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      2
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 26.4
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A1824/sub-A1824_ses-190827_behavior+ecephys+ogen.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 70,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 26,
+    "seconds": 1199,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.1
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.3,
+    "manifold_ci95_deg": [
+     15.3,
+     19.7
+    ],
+    "manifold_null_min_deg": 77.4,
+    "cell_layout_error_deg": 17.7,
+    "largest_gap_deg": 63.2,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.971,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.686,
+     0.239
+    ],
+    "median_false_positive": 0.0078,
+    "median_dropout": 0.585,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      4
+     ],
+     [
+      0.4,
+      1,
+      4
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.6,
+      1,
+      3
+     ],
+     [
+      0.7,
+      1,
+      3
+     ],
+     [
+      0.8,
+      1,
+      3
+     ],
+     [
+      0.9,
+      1,
+      3
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 39,
+    "seconds": 1199,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.6,
+     0.7,
+     0.8
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 11.4,
+    "manifold_ci95_deg": [
+     9.9,
+     13.1
+    ],
+    "manifold_null_min_deg": 80.5,
+    "cell_layout_error_deg": 15.1,
+    "largest_gap_deg": 34.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     4.144,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.782,
+     0.078
+    ],
+    "median_false_positive": 0.013,
+    "median_dropout": 0.585,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 18.9
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3701/sub-A3701_ses-191119_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 102,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2531,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.7,
+    "manifold_ci95_deg": [
+     12.5,
+     15.3
+    ],
+    "manifold_null_min_deg": 81.7,
+    "cell_layout_error_deg": 13.0,
+    "largest_gap_deg": 50.8,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.872,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.553,
+     0.194
+    ],
+    "median_false_positive": 0.0086,
+    "median_dropout": 0.689,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      2
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2531,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 14.5,
+    "manifold_ci95_deg": [
+     13.6,
+     15.9
+    ],
+    "manifold_null_min_deg": 80.0,
+    "cell_layout_error_deg": 8.9,
+    "largest_gap_deg": 50.8,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.008,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.893,
+     0.194
+    ],
+    "median_false_positive": 0.0093,
+    "median_dropout": 0.677,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      3
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 29.6
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3702/sub-A3702_ses-191126_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 90,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2543,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.4,
+     0.5,
+     0.6
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 14.4,
+    "manifold_ci95_deg": [
+     13.2,
+     16.0
+    ],
+    "manifold_null_min_deg": 78.7,
+    "cell_layout_error_deg": 11.2,
+    "largest_gap_deg": 61.4,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     2.808,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.721,
+     0.254
+    ],
+    "median_false_positive": 0.0081,
+    "median_dropout": 0.606,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      2
+     ],
+     [
+      0.8,
+      1,
+      2
+     ],
+     [
+      0.9,
+      1,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2543,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 12.2,
+    "manifold_ci95_deg": [
+     11.2,
+     13.4
+    ],
+    "manifold_null_min_deg": 79.6,
+    "cell_layout_error_deg": 7.9,
+    "largest_gap_deg": 30.5,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.927,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.379,
+     0.254
+    ],
+    "median_false_positive": 0.0084,
+    "median_dropout": 0.588,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      3
+     ],
+     [
+      0.5,
+      1,
+      4
+     ],
+     [
+      0.6,
+      1,
+      4
+     ],
+     [
+      0.7,
+      1,
+      6
+     ],
+     [
+      0.8,
+      1,
+      6
+     ],
+     [
+      0.9,
+      1,
+      6
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 33.1
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3703/sub-A3703_ses-191215_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 103,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2409,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 15.9,
+    "manifold_ci95_deg": [
+     13.8,
+     17.6
+    ],
+    "manifold_null_min_deg": 79.5,
+    "cell_layout_error_deg": 18.0,
+    "largest_gap_deg": 41.0,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     6.029,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.524,
+     0.148
+    ],
+    "median_false_positive": 0.0126,
+    "median_dropout": 0.647,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2409,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.3
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 14.2,
+    "manifold_ci95_deg": [
+     12.2,
+     15.9
+    ],
+    "manifold_null_min_deg": 81.2,
+    "cell_layout_error_deg": 11.8,
+    "largest_gap_deg": 37.3,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     6.029,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.524,
+     0.179
+    ],
+    "median_false_positive": 0.0142,
+    "median_dropout": 0.642,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      2
+     ],
+     [
+      0.8,
+      1,
+      2
+     ],
+     [
+      0.9,
+      1,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 38.2
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3705/sub-A3705_ses-200306_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 117,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2627,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.2
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.4,
+    "manifold_ci95_deg": [
+     11.8,
+     14.5
+    ],
+    "manifold_null_min_deg": 79.6,
+    "cell_layout_error_deg": 22.7,
+    "largest_gap_deg": 37.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     2.217,
+     0.022
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.554,
+     0.261
+    ],
+    "median_false_positive": 0.0093,
+    "median_dropout": 0.515,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      3
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.6,
+      1,
+      4
+     ],
+     [
+      0.7,
+      1,
+      3
+     ],
+     [
+      0.8,
+      1,
+      3
+     ],
+     [
+      0.9,
+      1,
+      3
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2627,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.2,
+     0.3,
+     0.4
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.0,
+    "manifold_ci95_deg": [
+     11.7,
+     14.0
+    ],
+    "manifold_null_min_deg": 76.7,
+    "cell_layout_error_deg": 20.0,
+    "largest_gap_deg": 37.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.269,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.867,
+     0.185
+    ],
+    "median_false_positive": 0.0119,
+    "median_dropout": 0.513,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      4
+     ],
+     [
+      0.6,
+      1,
+      4
+     ],
+     [
+      0.7,
+      1,
+      3
+     ],
+     [
+      0.8,
+      1,
+      3
+     ],
+     [
+      0.9,
+      1,
+      3
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 62.2
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3706/sub-A3706_ses-200313_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 126,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2399,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 11.8,
+    "manifold_ci95_deg": [
+     11.0,
+     13.1
+    ],
+    "manifold_null_min_deg": 82.1,
+    "cell_layout_error_deg": 16.7,
+    "largest_gap_deg": 46.1,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.935,
+     0.033
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.594,
+     0.387
+    ],
+    "median_false_positive": 0.0093,
+    "median_dropout": 0.534,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      3
+     ],
+     [
+      0.3,
+      1,
+      3
+     ],
+     [
+      0.4,
+      1,
+      3
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2399,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.2,
+     0.3,
+     0.4
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 12.2,
+    "manifold_ci95_deg": [
+     11.7,
+     13.0
+    ],
+    "manifold_null_min_deg": 80.3,
+    "cell_layout_error_deg": 16.4,
+    "largest_gap_deg": 46.1,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     2.066,
+     0.033
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.594,
+     0.34
+    ],
+    "median_false_positive": 0.0093,
+    "median_dropout": 0.532,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      3
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 52.5
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3707/sub-A3707_ses-200317_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 185,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1803,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 14.6,
+    "manifold_ci95_deg": [
+     12.8,
+     16.4
+    ],
+    "manifold_null_min_deg": 60.0,
+    "cell_layout_error_deg": 16.2,
+    "largest_gap_deg": 34.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.686,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.518,
+     0.185
+    ],
+    "median_false_positive": 0.0059,
+    "median_dropout": 0.663,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      3
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1803,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.8,
+    "manifold_ci95_deg": [
+     11.9,
+     16.2
+    ],
+    "manifold_null_min_deg": 71.5,
+    "cell_layout_error_deg": 21.3,
+    "largest_gap_deg": 34.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.822,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.518,
+     0.185
+    ],
+    "median_false_positive": 0.0064,
+    "median_dropout": 0.646,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      3
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 38.6
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3708/sub-A3708_ses-200317b_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 78,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 34,
+    "seconds": 1899,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 15.5,
+    "manifold_ci95_deg": [
+     14.0,
+     16.9
+    ],
+    "manifold_null_min_deg": 76.6,
+    "cell_layout_error_deg": 12.0,
+    "largest_gap_deg": 40.0,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     2.167,
+     0.023
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.898,
+     0.286
+    ],
+    "median_false_positive": 0.0097,
+    "median_dropout": 0.554,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      3
+     ],
+     [
+      0.6,
+      1,
+      3
+     ],
+     [
+      0.7,
+      1,
+      5
+     ],
+     [
+      0.8,
+      1,
+      6
+     ],
+     [
+      0.9,
+      1,
+      6
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1899,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 14.8,
+    "manifold_ci95_deg": [
+     13.0,
+     16.0
+    ],
+    "manifold_null_min_deg": 78.7,
+    "cell_layout_error_deg": 15.8,
+    "largest_gap_deg": 33.1,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.46,
+     0.023
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.197,
+     0.174
+    ],
+    "median_false_positive": 0.013,
+    "median_dropout": 0.545,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      3
+     ],
+     [
+      0.6,
+      1,
+      3
+     ],
+     [
+      0.7,
+      1,
+      5
+     ],
+     [
+      0.8,
+      1,
+      5
+     ],
+     [
+      0.9,
+      1,
+      5
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 49.8
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3709/sub-A3709_ses-200601_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 64,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 15,
+    "seconds": 1880,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.5,
+     0.6,
+     0.7
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.7,
+    "manifold_ci95_deg": [
+     15.9,
+     17.4
+    ],
+    "manifold_null_min_deg": 78.6,
+    "cell_layout_error_deg": 38.3,
+    "largest_gap_deg": 102.4,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.492,
+     0.053
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.467,
+     0.189
+    ],
+    "median_false_positive": 0.0132,
+    "median_dropout": 0.461,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 21,
+    "seconds": 1880,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.0,
+    "manifold_ci95_deg": [
+     14.6,
+     17.7
+    ],
+    "manifold_null_min_deg": 79.8,
+    "cell_layout_error_deg": 30.2,
+    "largest_gap_deg": 59.3,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     2.649,
+     0.101
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.398,
+     0.188
+    ],
+    "median_false_positive": 0.0441,
+    "median_dropout": 0.498,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 26.2
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3710/sub-A3710_ses-200609_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 107,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2406,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.4,
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 12.8,
+    "manifold_ci95_deg": [
+     11.6,
+     14.2
+    ],
+    "manifold_null_min_deg": 77.5,
+    "cell_layout_error_deg": 13.5,
+    "largest_gap_deg": 51.4,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.571,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.35,
+     0.142
+    ],
+    "median_false_positive": 0.0067,
+    "median_dropout": 0.642,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      2
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2406,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.4
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 11.6,
+    "manifold_ci95_deg": [
+     10.7,
+     12.5
+    ],
+    "manifold_null_min_deg": 81.6,
+    "cell_layout_error_deg": 14.1,
+    "largest_gap_deg": 51.4,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.496,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.35,
+     0.142
+    ],
+    "median_false_positive": 0.0067,
+    "median_dropout": 0.642,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      2
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 41.8
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3711/sub-A3711_ses-200810b_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_triangle",
+   "units": 142,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2449,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.9,
+    "manifold_ci95_deg": [
+     15.4,
+     20.6
+    ],
+    "manifold_null_min_deg": 80.0,
+    "cell_layout_error_deg": 10.3,
+    "largest_gap_deg": 43.5,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.22,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.848,
+     0.161
+    ],
+    "median_false_positive": 0.0163,
+    "median_dropout": 0.595,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      2
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2449,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 18.2,
+    "manifold_ci95_deg": [
+     16.6,
+     20.0
+    ],
+    "manifold_null_min_deg": 81.9,
+    "cell_layout_error_deg": 14.7,
+    "largest_gap_deg": 33.6,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.725,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.848,
+     0.161
+    ],
+    "median_false_positive": 0.0156,
+    "median_dropout": 0.599,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      2
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 56.1
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3712/sub-A3712_ses-200903a_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 126,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1779,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.4,
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 27.4,
+    "manifold_ci95_deg": [
+     23.7,
+     31.1
+    ],
+    "manifold_null_min_deg": 65.4,
+    "cell_layout_error_deg": 9.8,
+    "largest_gap_deg": 54.7,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.298,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.598,
+     0.213
+    ],
+    "median_false_positive": 0.0124,
+    "median_dropout": 0.576,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1779,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.1,
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.8,
+    "manifold_ci95_deg": [
+     15.5,
+     18.8
+    ],
+    "manifold_null_min_deg": 82.0,
+    "cell_layout_error_deg": 10.7,
+    "largest_gap_deg": 54.7,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.298,
+     0.021
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.598,
+     0.213
+    ],
+    "median_false_positive": 0.0129,
+    "median_dropout": 0.561,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      3
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 41.8
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3713/sub-A3713_ses-200909a_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 88,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 20,
+    "seconds": 1810,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 18.0,
+    "manifold_ci95_deg": [
+     16.0,
+     20.7
+    ],
+    "manifold_null_min_deg": 80.0,
+    "cell_layout_error_deg": 18.4,
+    "largest_gap_deg": 47.7,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     1.815,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.886,
+     0.213
+    ],
+    "median_false_positive": 0.0149,
+    "median_dropout": 0.649,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      3
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 25,
+    "seconds": 1810,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.5,
+     0.6,
+     0.7,
+     0.8
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.7,
+    "manifold_ci95_deg": [
+     15.6,
+     19.5
+    ],
+    "manifold_null_min_deg": 78.5,
+    "cell_layout_error_deg": 22.1,
+    "largest_gap_deg": 51.7,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     2.421,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.01,
+     0.155
+    ],
+    "median_false_positive": 0.0264,
+    "median_dropout": 0.609,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 20.9
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3716/sub-A3716_ses-201015b_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 147,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1810,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 14.2,
+    "manifold_ci95_deg": [
+     13.0,
+     15.6
+    ],
+    "manifold_null_min_deg": 77.0,
+    "cell_layout_error_deg": 12.7,
+    "largest_gap_deg": 47.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.365,
+     0.047
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.361,
+     0.304
+    ],
+    "median_false_positive": 0.0115,
+    "median_dropout": 0.544,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1810,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.2,
+    "manifold_ci95_deg": [
+     11.8,
+     14.2
+    ],
+    "manifold_null_min_deg": 81.0,
+    "cell_layout_error_deg": 14.7,
+    "largest_gap_deg": 45.5,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.365,
+     0.047
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.361,
+     0.304
+    ],
+    "median_false_positive": 0.0115,
+    "median_dropout": 0.54,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 55.1
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3717/sub-A3717_ses-201021_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 98,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 35,
+    "seconds": 1803,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.1,
+    "manifold_ci95_deg": [
+     11.4,
+     14.5
+    ],
+    "manifold_null_min_deg": 75.3,
+    "cell_layout_error_deg": 7.6,
+    "largest_gap_deg": 48.6,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.78,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.93,
+     0.255
+    ],
+    "median_false_positive": 0.0113,
+    "median_dropout": 0.523,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1803,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.5,
+     0.6,
+     0.7
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 12.0,
+    "manifold_ci95_deg": [
+     10.6,
+     13.4
+    ],
+    "manifold_null_min_deg": 80.4,
+    "cell_layout_error_deg": 7.5,
+    "largest_gap_deg": 39.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.78,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.93,
+     0.19
+    ],
+    "median_false_positive": 0.0116,
+    "median_dropout": 0.526,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      2
+     ],
+     [
+      0.9,
+      1,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 52.8
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3723/sub-A3723_ses-201115_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_triangle",
+   "units": 68,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 12,
+    "seconds": 2422,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.5,
+     0.6
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 27.6,
+    "manifold_ci95_deg": [
+     24.8,
+     30.1
+    ],
+    "manifold_null_min_deg": 80.7,
+    "cell_layout_error_deg": 19.5,
+    "largest_gap_deg": 103.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.669,
+     0.097
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.53,
+     0.228
+    ],
+    "median_false_positive": 0.0133,
+    "median_dropout": 0.584,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 37,
+    "seconds": 2422,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 15.7,
+    "manifold_ci95_deg": [
+     14.6,
+     17.1
+    ],
+    "manifold_null_min_deg": 84.8,
+    "cell_layout_error_deg": 30.5,
+    "largest_gap_deg": 61.9,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.502,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     2.131,
+     0.047
+    ],
+    "median_false_positive": 0.0545,
+    "median_dropout": 0.649,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 48.4
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3728/sub-A3728_ses-210309b_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_triangle",
+   "units": 42,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 18,
+    "seconds": 1788,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 29.9,
+    "manifold_ci95_deg": [
+     26.5,
+     34.4
+    ],
+    "manifold_null_min_deg": 74.2,
+    "cell_layout_error_deg": 17.7,
+    "largest_gap_deg": 93.8,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     3.532,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.853,
+     0.249
+    ],
+    "median_false_positive": 0.0127,
+    "median_dropout": 0.66,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 27,
+    "seconds": 1788,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 22.7,
+    "manifold_ci95_deg": [
+     19.6,
+     26.8
+    ],
+    "manifold_null_min_deg": 77.5,
+    "cell_layout_error_deg": 14.7,
+    "largest_gap_deg": 83.2,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     5.128,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.969,
+     0.058
+    ],
+    "median_false_positive": 0.0211,
+    "median_dropout": 0.667,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 18.3
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A3730/sub-A3730_ses-210323b_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 77,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 27,
+    "seconds": 2401,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.5,
+    "manifold_ci95_deg": [
+     15.6,
+     19.2
+    ],
+    "manifold_null_min_deg": 80.3,
+    "cell_layout_error_deg": 20.8,
+    "largest_gap_deg": 40.6,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     4.317,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.052,
+     0.215
+    ],
+    "median_false_positive": 0.01,
+    "median_dropout": 0.559,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      3
+     ],
+     [
+      0.6,
+      1,
+      3
+     ],
+     [
+      0.7,
+      1,
+      4
+     ],
+     [
+      0.8,
+      1,
+      4
+     ],
+     [
+      0.9,
+      1,
+      4
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 2401,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.7,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 15.5,
+    "manifold_ci95_deg": [
+     14.3,
+     16.6
+    ],
+    "manifold_null_min_deg": 79.9,
+    "cell_layout_error_deg": 8.2,
+    "largest_gap_deg": 27.3,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     4.317,
+     0.029
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.474,
+     0.132
+    ],
+    "median_false_positive": 0.0191,
+    "median_dropout": 0.575,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 45.7
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A5505/sub-A5505_ses-200831_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 55,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 14,
+    "seconds": 1800,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.6
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.4,
+    "manifold_ci95_deg": [
+     15.7,
+     17.9
+    ],
+    "manifold_null_min_deg": 80.8,
+    "cell_layout_error_deg": 19.2,
+    "largest_gap_deg": 111.1,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     2.319,
+     0.09
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.995,
+     0.263
+    ],
+    "median_false_positive": 0.0143,
+    "median_dropout": 0.585,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 30,
+    "seconds": 1800,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.5,
+    "manifold_ci95_deg": [
+     12.7,
+     15.5
+    ],
+    "manifold_null_min_deg": 79.8,
+    "cell_layout_error_deg": 13.9,
+    "largest_gap_deg": 56.6,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.768,
+     0.06
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.829,
+     0.087
+    ],
+    "median_false_positive": 0.0449,
+    "median_dropout": 0.605,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 24.4
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A5506/sub-A5506_ses-200914a_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 49,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 9,
+    "seconds": 1803,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.1
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 30.7,
+    "manifold_ci95_deg": [
+     27.3,
+     35.1
+    ],
+    "manifold_null_min_deg": 77.3,
+    "cell_layout_error_deg": 24.2,
+    "largest_gap_deg": 110.1,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     0.374,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.738,
+     0.26
+    ],
+    "median_false_positive": 0.0103,
+    "median_dropout": 0.679,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      2,
+      0
+     ],
+     [
+      0.3,
+      2,
+      0
+     ],
+     [
+      0.4,
+      2,
+      0
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 24,
+    "seconds": 1803,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 23.4,
+    "manifold_ci95_deg": [
+     21.3,
+     25.7
+    ],
+    "manifold_null_min_deg": 76.1,
+    "cell_layout_error_deg": 36.0,
+    "largest_gap_deg": 92.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.001,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.709,
+     0.069
+    ],
+    "median_false_positive": 0.0349,
+    "median_dropout": 0.692,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 17.0
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A5507/sub-A5507_ses-200920_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 96,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 30,
+    "seconds": 1815,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.1
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 12.8,
+    "manifold_ci95_deg": [
+     11.8,
+     14.1
+    ],
+    "manifold_null_min_deg": 78.7,
+    "cell_layout_error_deg": 13.2,
+    "largest_gap_deg": 69.5,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     4.297,
+     0.081
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.197,
+     0.265
+    ],
+    "median_false_positive": 0.0099,
+    "median_dropout": 0.586,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1815,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 10.8,
+    "manifold_ci95_deg": [
+     10.2,
+     11.7
+    ],
+    "manifold_null_min_deg": 82.9,
+    "cell_layout_error_deg": 14.8,
+    "largest_gap_deg": 35.7,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     4.297,
+     0.039
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.444,
+     0.119
+    ],
+    "median_false_positive": 0.0171,
+    "median_dropout": 0.605,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 44.3
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A5508/sub-A5508_ses-200930_behavior+ecephys.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 52,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 20,
+    "seconds": 1809,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.2
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.8,
+    "manifold_ci95_deg": [
+     15.5,
+     18.4
+    ],
+    "manifold_null_min_deg": 79.0,
+    "cell_layout_error_deg": 20.8,
+    "largest_gap_deg": 84.2,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     3.618,
+     0.115
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.187,
+     0.315
+    ],
+    "median_false_positive": 0.0103,
+    "median_dropout": 0.578,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      2
+     ],
+     [
+      0.8,
+      1,
+      2
+     ],
+     [
+      0.9,
+      1,
+      2
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 33,
+    "seconds": 1809,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.9,
+    "manifold_ci95_deg": [
+     15.6,
+     18.4
+    ],
+    "manifold_null_min_deg": 82.9,
+    "cell_layout_error_deg": 20.5,
+    "largest_gap_deg": 81.5,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     4.255,
+     0.041
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.377,
+     0.091
+    ],
+    "median_false_positive": 0.0247,
+    "median_dropout": 0.604,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 33.8
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A5801/sub-A5801_ses-200924_behavior+ecephys.nwb",
+   "exploratory": true,
+   "epoch": "wake_square",
+   "units": 46,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 15,
+    "seconds": 2411,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.4,
+    "manifold_ci95_deg": [
+     15.7,
+     19.0
+    ],
+    "manifold_null_min_deg": 81.1,
+    "cell_layout_error_deg": 15.0,
+    "largest_gap_deg": 51.6,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     2.766,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.965,
+     0.349
+    ],
+    "median_false_positive": 0.0096,
+    "median_dropout": 0.691,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      3
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 26,
+    "seconds": 2411,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.3,
+    "manifold_ci95_deg": [
+     15.2,
+     17.6
+    ],
+    "manifold_null_min_deg": 82.6,
+    "cell_layout_error_deg": 29.0,
+    "largest_gap_deg": 37.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     4.38,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.415,
+     0.204
+    ],
+    "median_false_positive": 0.0159,
+    "median_dropout": 0.678,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      5
+     ],
+     [
+      0.6,
+      1,
+      6
+     ],
+     [
+      0.7,
+      1,
+      7
+     ],
+     [
+      0.8,
+      1,
+      7
+     ],
+     [
+      0.9,
+      1,
+      7
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 15.1
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A6211/sub-A6211_ses-210407_behavior+ecephys+ogen.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 61,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 11,
+    "seconds": 1205,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [
+     0.3
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 24.9,
+    "manifold_ci95_deg": [
+     22.0,
+     28.4
+    ],
+    "manifold_null_min_deg": 78.1,
+    "cell_layout_error_deg": 60.1,
+    "largest_gap_deg": 103.7,
+    "good_cover_L1": false,
+    "field_nerve_betti": [
+     3,
+     0
+    ],
+    "window": [
+     0.801,
+     0.04
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.005,
+     0.253
+    ],
+    "median_false_positive": 0.0119,
+    "median_dropout": 0.6,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      1
+     ],
+     [
+      0.4,
+      2,
+      1
+     ],
+     [
+      0.5,
+      2,
+      0
+     ],
+     [
+      0.6,
+      2,
+      0
+     ],
+     [
+      0.7,
+      2,
+      0
+     ],
+     [
+      0.8,
+      2,
+      0
+     ],
+     [
+      0.9,
+      2,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 36,
+    "seconds": 1205,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.5,
+     0.6,
+     0.7,
+     0.8
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.3,
+    "manifold_ci95_deg": [
+     11.7,
+     15.3
+    ],
+    "manifold_null_min_deg": 85.7,
+    "cell_layout_error_deg": 34.2,
+    "largest_gap_deg": 66.4,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     3.818,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.813,
+     0.079
+    ],
+    "median_false_positive": 0.0423,
+    "median_dropout": 0.633,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      1
+     ],
+     [
+      0.7,
+      1,
+      1
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 30.3
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A6215/sub-A6215_ses-210610_behavior+ecephys+ogen.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 56,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 14,
+    "seconds": 967,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.2,
+     0.4,
+     0.5
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 19.2,
+    "manifold_ci95_deg": [
+     16.8,
+     22.2
+    ],
+    "manifold_null_min_deg": 70.1,
+    "cell_layout_error_deg": 23.2,
+    "largest_gap_deg": 60.3,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.521,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.579,
+     0.145
+    ],
+    "median_false_positive": 0.0133,
+    "median_dropout": 0.627,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      1
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      1
+     ],
+     [
+      0.5,
+      1,
+      1
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 29,
+    "seconds": 967,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 16.6,
+    "manifold_ci95_deg": [
+     14.8,
+     19.4
+    ],
+    "manifold_null_min_deg": 76.9,
+    "cell_layout_error_deg": 23.8,
+    "largest_gap_deg": 57.7,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     2.515,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.838,
+     0.057
+    ],
+    "median_false_positive": 0.0228,
+    "median_dropout": 0.663,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 19.5
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A6216/sub-A6216_ses-210623_behavior+ecephys+ogen.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 75,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 20,
+    "seconds": 1203,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 17.8,
+    "manifold_ci95_deg": [
+     16.2,
+     19.5
+    ],
+    "manifold_null_min_deg": 75.5,
+    "cell_layout_error_deg": 34.2,
+    "largest_gap_deg": 79.5,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     0
+    ],
+    "window": [
+     2.369,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.007,
+     0.107
+    ],
+    "median_false_positive": 0.0126,
+    "median_dropout": 0.687,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      2
+     ],
+     [
+      0.5,
+      1,
+      2
+     ],
+     [
+      0.6,
+      1,
+      3
+     ],
+     [
+      0.7,
+      1,
+      3
+     ],
+     [
+      0.8,
+      1,
+      3
+     ],
+     [
+      0.9,
+      1,
+      3
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 40,
+    "seconds": 1203,
+    "verdict": "partly",
+    "loop_in_complex": false,
+    "ring_ratios": [],
+    "ring_coordinate": true,
+    "manifold_error_deg": 15.9,
+    "manifold_ci95_deg": [
+     14.4,
+     17.2
+    ],
+    "manifold_null_min_deg": 81.2,
+    "cell_layout_error_deg": 36.7,
+    "largest_gap_deg": 63.4,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     4.709,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.489,
+     0.08
+    ],
+    "median_false_positive": 0.03,
+    "median_dropout": 0.69,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      0
+     ],
+     [
+      0.9,
+      1,
+      0
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 32.4
+  },
+  {
+   "dandiset": "000939",
+   "session": "sub-A9701/sub-A9701_ses-210805_behavior+ecephys+ogen.nwb",
+   "exploratory": false,
+   "epoch": "wake_square",
+   "units": 61,
+   "sharp": {
+    "status": "ok",
+    "n_cells": 28,
+    "seconds": 1218,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.1,
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 13.3,
+    "manifold_ci95_deg": [
+     11.8,
+     14.9
+    ],
+    "manifold_null_min_deg": 73.4,
+    "cell_layout_error_deg": 6.7,
+    "largest_gap_deg": 56.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     0.975,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     0.883,
+     0.221
+    ],
+    "median_false_positive": 0.008,
+    "median_dropout": 0.571,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      1
+     ],
+     [
+      0.2,
+      1,
+      2
+     ],
+     [
+      0.3,
+      1,
+      2
+     ],
+     [
+      0.4,
+      1,
+      3
+     ],
+     [
+      0.5,
+      1,
+      3
+     ],
+     [
+      0.6,
+      1,
+      2
+     ],
+     [
+      0.7,
+      1,
+      2
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "flagged": {
+    "status": "ok",
+    "n_cells": 38,
+    "seconds": 1218,
+    "verdict": "recovered",
+    "loop_in_complex": true,
+    "ring_ratios": [
+     0.8,
+     0.9
+    ],
+    "ring_coordinate": true,
+    "manifold_error_deg": 11.0,
+    "manifold_ci95_deg": [
+     10.1,
+     11.7
+    ],
+    "manifold_null_min_deg": 84.3,
+    "cell_layout_error_deg": 13.5,
+    "largest_gap_deg": 56.9,
+    "good_cover_L1": true,
+    "field_nerve_betti": [
+     1,
+     1
+    ],
+    "window": [
+     2.647,
+     0.0
+    ],
+    "window_open": false,
+    "t1_interval": [
+     1.476,
+     0.123
+    ],
+    "median_false_positive": 0.0125,
+    "median_dropout": 0.598,
+    "betti_curve": [
+     [
+      0.1,
+      1,
+      0
+     ],
+     [
+      0.2,
+      1,
+      0
+     ],
+     [
+      0.3,
+      1,
+      0
+     ],
+     [
+      0.4,
+      1,
+      0
+     ],
+     [
+      0.5,
+      1,
+      0
+     ],
+     [
+      0.6,
+      1,
+      0
+     ],
+     [
+      0.7,
+      1,
+      0
+     ],
+     [
+      0.8,
+      1,
+      1
+     ],
+     [
+      0.9,
+      1,
+      1
+     ]
+    ],
+    "null_ring_any": false,
+    "dimension": null
+   },
+   "status": "ok",
+   "seconds": 34.3
+  }
+ ]
+}

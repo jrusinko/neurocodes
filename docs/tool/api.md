@@ -734,7 +734,7 @@ Defined in `neurocodes.threshold`.
 #### `neurocodes.report.KNOWN`
 
 ```python
-KNOWN: dict  # ['000044']
+KNOWN: dict  # ['000044', '000939', '000056']
 ```
 
 Datasets the report tool knows by name (`dandi:<id>`), with their geometry and default session.
@@ -772,6 +772,7 @@ class ReportConfig(
     dataset: str = 'dandi:000044',
     session: str | None = None,
     sections: tuple = ('map', 'relations', 'dimension'),
+    variable: str | None = None,
     directions: tuple = ('in', 'out', 'both'),
     cell_column: str | None = None,
     cell_value: str | None = None,
@@ -781,11 +782,11 @@ class ReportConfig(
     track_length: float | None = None,
     n_spatial_bins: int = 32,
     min_cells: int = 4,
-    data_dir: str | None = None,
-    download: bool = False,
-    min_speed: float = 0.025,
-    max_cells: int = 60,
-    subsets: int = 3,
+    cell_sets: tuple = ('sharp', 'flagged'),
+    epoch: str | None = None,
+    angle_series: str | None = None,
+    ring_params: dict = <factory>,
+    ring_ratios: tuple = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9),
     params: dict = <factory>,
     relation_tests: tuple = ('poisson',),
     shuffles: int = 20,
