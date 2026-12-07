@@ -26,7 +26,7 @@ from .config import ConfigError, ReportConfig
 from .figures import dimension_figure, map_figure, relations_figures
 from .provenance import command_line, data_identity, git_info, sha256, software, utc_now
 from .render import nan_to_none, render_report
-from .sources import SourceError, build_runs, load_recording, parse_dataset, resolve_dandi, spec_for
+from .sources import SourceError, build_runs, load_recording, parse_dataset, resolve_dandi, spec_for, variable_of
 from .summary import map_readout
 
 
@@ -72,6 +72,16 @@ def plan(cfg: ReportConfig) -> list[str]:
         lines.append(f"file:      {ident}")
     else:
         lines.append("source:    simulated linear track (no download)")
+    if variable_of(cfg) == "head_direction":
+        return lines + [
+            "variable:  head direction (a circle): ring report",
+            f"cell sets: {', '.join(cfg.cell_sets)} (dimension on the first)",
+            f"epoch:     {cfg.epoch or 'the awake epoch with most tracked samples'}",
+            f"sections:  {', '.join(s for s in cfg.sections if s != 'relations')}",
+            f"shuffles:  map {cfg.shuffles}, dimension {cfg.dimension_shuffles}",
+            f"figures:   {cfg.figures} ({cfg.figure_format})",
+            f"output:    {cfg.out}/",
+        ]
     lines += [
         f"sections:  {', '.join(cfg.sections)}",
         f"runs:      {', '.join(cfg.directions)}",
@@ -86,6 +96,10 @@ def plan(cfg: ReportConfig) -> list[str]:
 
 def run_report(cfg: ReportConfig, argv: list[str] | None = None, progress=print) -> tuple[Path, bool]:
     """Run the analysis and write the report folder.  Returns (folder, all_sections_ok)."""
+    if variable_of(cfg) == "head_direction":
+        from .ring_report import run_ring_report
+
+        return run_ring_report(cfg, argv, progress)
     t_start = time.time()
     missing = missing_extras(cfg)
     if missing:
