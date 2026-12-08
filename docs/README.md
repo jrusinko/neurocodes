@@ -36,6 +36,7 @@ Where every finding of the project lives. Rules for working on the project are i
 | [intrinsic-dimension.md](theory/intrinsic-dimension.md) | MATH | Intrinsic dimension from a noisy code (T2) | `intrinsic_dimension_checks.py` |
 | [dimension-notions.md](theory/dimension-notions.md) | MATH | Every notion of "dimension" (DN1–DN23) with definitions, meaning and what the code computes; relations DR1–DR27 (variety of the neural ideal = union of maximal subcubes); nomenclature review | `dimension_notions_checks.py` |
 | [barcode-band.md](theory/barcode-band.md) | MATH | Which loops in a co-firing barcode are real: a confidence band (T4) | `barcode_band_checks.py` |
+| [persistent-varieties.md](theory/persistent-varieties.md) | MATH | Persistent varieties: the variety of the neural ideal across thresholds, its components, margins and stability | `persistent_varieties_checks.py` |
 | [ring-or-arc.md](theory/ring-or-arc.md) | DATA | Ring or horseshoe: when a code closes its circle (Theorem G) | `ring_or_arc_checks.py` |
 
 ## Results pages (`results/`)
