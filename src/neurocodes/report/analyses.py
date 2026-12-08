@@ -3,9 +3,12 @@
 Each function calls the package's existing methods with the package's own
 defaults (``neurocodes.pipeline.DEFAULTS`` plus the user's overrides) and
 returns a :class:`SectionResult`: numbers for ``results.json``, and the
-objects the figures are drawn from.  Nothing here is a new statistic.
+objects the figures are drawn from.  Nothing here is a new statistic: the
+loop counts implement the definitions of the theory note
+``docs/theory/barcode-band.md`` (T4).
 
-* ``map``       -> :func:`neurocodes.topology.track_topology`
+* ``map``       -> :func:`neurocodes.topology.track_topology`, plus both loop-count options of
+  ``docs/theory/barcode-band.md`` (:func:`neurocodes.report.bands.loop_bands`)
 * ``relations`` -> :func:`neurocodes.pipeline.analyze_place_cells` and ``shuffle_test``
 * ``dimension`` -> :func:`neurocodes.dimension.dimension_lower_bound` as in
   ``examples/embedding_dimension_dandi_000552.py`` (found on one half of the
@@ -28,6 +31,7 @@ from ..dimension import dimension_lower_bound, session_evidence, split_code
 from ..pipeline import analyze_place_cells, select_place_cells, shuffle_test, spike_code
 from ..place import place_fields, rate_maps
 from ..topology import track_topology
+from .bands import loop_bands
 from .config import ReportConfig
 from .sources import Run, TrackRecording
 
@@ -111,7 +115,12 @@ def run_map(rec: TrackRecording, run: Run, cfg: ReportConfig) -> SectionResult:
         axis_length_m=run.length,
         chance_error_m=run.length / 4,  # a random guess of position on an axis of this length
     )
-    return SectionResult("map", run.name, data=data, objects=dict(tt=tt), seconds=time.time() - t0)
+    bands = loop_bands(
+        tt.active, tt.segments, level=cfg.band_level, resamples=cfg.band_resamples, max_cells=cfg.band_max_cells,
+        unit="lap", seed=cfg.seed,
+    )  # fmt: skip
+    data["loop_bands"] = bands.as_dict()
+    return SectionResult("map", run.name, data=data, objects=dict(tt=tt, bands=bands), seconds=time.time() - t0)
 
 
 # --------------------------------------------------------------------------- relations

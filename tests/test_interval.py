@@ -250,3 +250,46 @@ def test_helly_thinned_runs_and_keeps_power_on_independent_bins():
     B = np.where(T, rng.random(T.shape) >= 0.3, rng.random(T.shape) < 0.02)
     h = helly_test_thinned(B, false_positive=0.02, dropout=0.3)
     assert len(h) == 1 and h[0].rejects
+
+
+def _brute_k(sc, k):
+    best = 0.0
+    for mask in itertools.product([0, 1], repeat=len(sc)):
+        nb = sum(1 for t in range(len(sc)) if mask[t] and (t == 0 or not mask[t - 1]))
+        if nb <= k:
+            best = max(best, float(sum(v for v, c in zip(sc, mask) if c)))
+    return best
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_max_k_subarrays_matches_bruteforce(seed):
+    from neurocodes.interval import max_k_subarrays
+
+    rng = np.random.default_rng(seed)
+    for _ in range(150):
+        m, k = int(rng.integers(1, 10)), int(rng.integers(1, 4))
+        sc = rng.integers(-3, 4, m).astype(float)
+        blocks, v = max_k_subarrays(sc, k)
+        assert v == pytest.approx(_brute_k(sc, k))
+        assert len(blocks) <= k
+        assert sum(sc[a:b].sum() for a, b in blocks) == pytest.approx(v)
+        assert all(blocks[i][1] < blocks[i + 1][0] for i in range(len(blocks) - 1))
+        if k == 1:
+            assert v == pytest.approx(max_subarray(sc)[2])
+
+
+def test_fit_k_intervals_two_fields():
+    from neurocodes.interval import fit_k_intervals, fit_piecewise_rate
+
+    B = np.zeros((20, 2), dtype=bool)
+    B[2:6, 0] = B[12:16, 0] = True
+    B[5:9, 1] = True
+    f2 = fit_k_intervals(B, 2)
+    assert f2.blocks == [[(2, 6), (12, 16)], [(5, 9)]]
+    assert f2.flips == 0 and f2.n_components.tolist() == [2, 1]
+    assert (f2.masks(20) == B).all()
+    f1 = fit_k_intervals(B, 1)
+    assert f1.flips == 4 and fit_intervals(B).flips == 4
+    on = B[:, 0].astype(float) * 8 + 1
+    blocks, p_in, p_out = fit_piecewise_rate(on, np.full(20, 10.0), 2)
+    assert blocks == [(2, 6), (12, 16)] and p_in == pytest.approx(0.9) and p_out == pytest.approx(0.1)

@@ -1,0 +1,1494 @@
+{
+ "controls": [
+  {
+   "seed": 0,
+   "kind": "single",
+   "n": 16,
+   "k0": 0,
+   "k1": 16,
+   "k2": 0,
+   "k3": 0
+  },
+  {
+   "seed": 0,
+   "kind": "merged",
+   "n": 8,
+   "k0": 0,
+   "k1": 0,
+   "k2": 8,
+   "k3": 0
+  },
+  {
+   "seed": 1,
+   "kind": "single",
+   "n": 16,
+   "k0": 0,
+   "k1": 16,
+   "k2": 0,
+   "k3": 0
+  },
+  {
+   "seed": 1,
+   "kind": "merged",
+   "n": 8,
+   "k0": 0,
+   "k1": 1,
+   "k2": 7,
+   "k3": 0
+  },
+  {
+   "seed": 2,
+   "kind": "single",
+   "n": 16,
+   "k0": 0,
+   "k1": 16,
+   "k2": 0,
+   "k3": 0
+  },
+  {
+   "seed": 2,
+   "kind": "merged",
+   "n": 8,
+   "k0": 0,
+   "k1": 1,
+   "k2": 7,
+   "k3": 0
+  }
+ ],
+ "runs": [
+  {
+   "session": "sub-Buddy_ses-Buddy-06272013_behavior+ecephys",
+   "direction": "in",
+   "n_laps": 31,
+   "n_cells": 11,
+   "k0": 4,
+   "k1": 7,
+   "k2": 0,
+   "k3": 0,
+   "map_split": 3,
+   "both_multi": 0,
+   "spikes_multi_map_single": 0,
+   "map_multi_spikes_single": 3,
+   "cells": [
+    {
+     "label": 214,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 215,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.9232789375996201
+    },
+    {
+     "label": 217,
+     "map_components": 3,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 219,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 222,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.17630009785580966
+    },
+    {
+     "label": 404,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 514,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.08532046869403255
+    },
+    {
+     "label": 603,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.3888591399660091
+    },
+    {
+     "label": 706,
+     "map_components": 2,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.7190390387187467
+    },
+    {
+     "label": 709,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1002,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    }
+   ]
+  },
+  {
+   "session": "sub-Buddy_ses-Buddy-06272013_behavior+ecephys",
+   "direction": "out",
+   "n_laps": 35,
+   "n_cells": 17,
+   "k0": 4,
+   "k1": 12,
+   "k2": 1,
+   "k3": 0,
+   "map_split": 5,
+   "both_multi": 0,
+   "spikes_multi_map_single": 1,
+   "map_multi_spikes_single": 5,
+   "cells": [
+    {
+     "label": 212,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -2.5406630375675654
+    },
+    {
+     "label": 215,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 218,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 219,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.7695715553067444
+    },
+    {
+     "label": 222,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.623113186233706
+    },
+    {
+     "label": 404,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.6860567469216906
+    },
+    {
+     "label": 407,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 415,
+     "map_components": 2,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.88587505045846
+    },
+    {
+     "label": 416,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.32723848244071135
+    },
+    {
+     "label": 417,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.5012346512415488
+    },
+    {
+     "label": 418,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.7662493440414684
+    },
+    {
+     "label": 602,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 604,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 609,
+     "map_components": 3,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 706,
+     "map_components": 1,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 0.31990270613837085
+    },
+    {
+     "label": 709,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.05804918655926544
+    },
+    {
+     "label": 1314,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    }
+   ]
+  },
+  {
+   "session": "sub-Gatsby_ses-Gatsby-08022013_behavior+ecephys",
+   "direction": "in",
+   "n_laps": 44,
+   "n_cells": 12,
+   "k0": 2,
+   "k1": 7,
+   "k2": 3,
+   "k3": 0,
+   "map_split": 3,
+   "both_multi": 1,
+   "spikes_multi_map_single": 2,
+   "map_multi_spikes_single": 2,
+   "cells": [
+    {
+     "label": 523,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.9962939821253578
+    },
+    {
+     "label": 525,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.627521799005264
+    },
+    {
+     "label": 1203,
+     "map_components": 1,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 0.4779883501627635
+    },
+    {
+     "label": 1207,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.4902860829413927
+    },
+    {
+     "label": 1208,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.740143096502321
+    },
+    {
+     "label": 1214,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1215,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.6833398583969031
+    },
+    {
+     "label": 1314,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1519,
+     "map_components": 1,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 3.4058590517670666
+    },
+    {
+     "label": 1520,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -1.07839577298178
+    },
+    {
+     "label": 1521,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 10.256644094514911
+    },
+    {
+     "label": 1523,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -1.9142420256637678
+    }
+   ]
+  },
+  {
+   "session": "sub-Gatsby_ses-Gatsby-08022013_behavior+ecephys",
+   "direction": "out",
+   "n_laps": 42,
+   "n_cells": 14,
+   "k0": 1,
+   "k1": 12,
+   "k2": 1,
+   "k3": 0,
+   "map_split": 4,
+   "both_multi": 1,
+   "spikes_multi_map_single": 0,
+   "map_multi_spikes_single": 3,
+   "cells": [
+    {
+     "label": 504,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.5447692894135555
+    },
+    {
+     "label": 517,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 1.6790918830978128
+    },
+    {
+     "label": 518,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 523,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 0.6299188734263312
+    },
+    {
+     "label": 524,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 525,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.7719355671702249
+    },
+    {
+     "label": 1207,
+     "map_components": 2,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 1.4720845523305894
+    },
+    {
+     "label": 1312,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.13742664159131768
+    },
+    {
+     "label": 1404,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1412,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.17293479249166022
+    },
+    {
+     "label": 1502,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -1.0802352594397326
+    },
+    {
+     "label": 1518,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -1.1918209413021557
+    },
+    {
+     "label": 1520,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.7603342847702947
+    },
+    {
+     "label": 1521,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    }
+   ]
+  },
+  {
+   "session": "sub-Cicero_ses-Cicero-09172014_behavior+ecephys",
+   "direction": "in",
+   "n_laps": 59,
+   "n_cells": 8,
+   "k0": 3,
+   "k1": 3,
+   "k2": 2,
+   "k3": 0,
+   "map_split": 3,
+   "both_multi": 2,
+   "spikes_multi_map_single": 0,
+   "map_multi_spikes_single": 1,
+   "cells": [
+    {
+     "label": 405,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.08157515462116535
+    },
+    {
+     "label": 604,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 612,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.07123892616818073
+    },
+    {
+     "label": 613,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 1.1365725273871425
+    },
+    {
+     "label": 902,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.27481818804385105
+    },
+    {
+     "label": 916,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 0.6868734736510288
+    },
+    {
+     "label": 1106,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1114,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    }
+   ]
+  },
+  {
+   "session": "sub-Cicero_ses-Cicero-09172014_behavior+ecephys",
+   "direction": "out",
+   "n_laps": 47,
+   "n_cells": 9,
+   "k0": 3,
+   "k1": 6,
+   "k2": 0,
+   "k3": 0,
+   "map_split": 0,
+   "both_multi": 0,
+   "spikes_multi_map_single": 0,
+   "map_multi_spikes_single": 0,
+   "cells": [
+    {
+     "label": 404,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 405,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -1.3884374375235176
+    },
+    {
+     "label": 604,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 3.493710613831862
+    },
+    {
+     "label": 608,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.2304164035233498
+    },
+    {
+     "label": 611,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -1.614416449726658
+    },
+    {
+     "label": 902,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -1.3182098882419782
+    },
+    {
+     "label": 916,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.13709153281036165
+    },
+    {
+     "label": 934,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.010105925729045881
+    },
+    {
+     "label": 1114,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    }
+   ]
+  },
+  {
+   "session": "sub-Achilles_ses-Achilles-10252013_behavior+ecephys",
+   "direction": "in",
+   "n_laps": 49,
+   "n_cells": 46,
+   "k0": 12,
+   "k1": 32,
+   "k2": 2,
+   "k3": 0,
+   "map_split": 11,
+   "both_multi": 2,
+   "spikes_multi_map_single": 0,
+   "map_multi_spikes_single": 9,
+   "cells": [
+    {
+     "label": 110,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 117,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.09082407363300272
+    },
+    {
+     "label": 124,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 128,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 205,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 305,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 412,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.08318629476823464
+    },
+    {
+     "label": 413,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 414,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 418,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 420,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.5306304244350241
+    },
+    {
+     "label": 510,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 516,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -2.3784609163492183
+    },
+    {
+     "label": 522,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 524,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 532,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 533,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 535,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.19700094053620168
+    },
+    {
+     "label": 536,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 603,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 605,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.009733300773615136
+    },
+    {
+     "label": 611,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.3904385132458154
+    },
+    {
+     "label": 615,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 616,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.13023285713250704
+    },
+    {
+     "label": 619,
+     "map_components": 3,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.28360890779783093
+    },
+    {
+     "label": 819,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.005102537754134534
+    },
+    {
+     "label": 825,
+     "map_components": 2,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.04775745699046999
+    },
+    {
+     "label": 830,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 927,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 929,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.26040544579048414
+    },
+    {
+     "label": 931,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 1.4979042679127044
+    },
+    {
+     "label": 935,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1004,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1033,
+     "map_components": 2,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.8505216338217825
+    },
+    {
+     "label": 1034,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1038,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.16988175473401937
+    },
+    {
+     "label": 1039,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1040,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.26044025769658674
+    },
+    {
+     "label": 1102,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.3958556176942683
+    },
+    {
+     "label": 1114,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.03891556442036033
+    },
+    {
+     "label": 1115,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 0.14083250117746698
+    },
+    {
+     "label": 1117,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.208281868333424
+    },
+    {
+     "label": 1119,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0428457837313164
+    },
+    {
+     "label": 1212,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1310,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.18022686957134101
+    },
+    {
+     "label": 1317,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    }
+   ]
+  },
+  {
+   "session": "sub-Achilles_ses-Achilles-10252013_behavior+ecephys",
+   "direction": "out",
+   "n_laps": 43,
+   "n_cells": 55,
+   "k0": 9,
+   "k1": 43,
+   "k2": 3,
+   "k3": 0,
+   "map_split": 23,
+   "both_multi": 2,
+   "spikes_multi_map_single": 1,
+   "map_multi_spikes_single": 21,
+   "cells": [
+    {
+     "label": 108,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.8748289217014803
+    },
+    {
+     "label": 110,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 112,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 1.067571900066651
+    },
+    {
+     "label": 122,
+     "map_components": 2,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.08392917242225278
+    },
+    {
+     "label": 124,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 128,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 205,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 413,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 419,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 420,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.12562054087668206
+    },
+    {
+     "label": 510,
+     "map_components": 1,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 0.6532318510977873
+    },
+    {
+     "label": 514,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.33358242079886524
+    },
+    {
+     "label": 516,
+     "map_components": 3,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 522,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 524,
+     "map_components": 3,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.021200655757414342
+    },
+    {
+     "label": 526,
+     "map_components": 3,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.4872498723290455
+    },
+    {
+     "label": 532,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.03997466980771285
+    },
+    {
+     "label": 533,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.36931969810067233
+    },
+    {
+     "label": 534,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 535,
+     "map_components": 2,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.19238443654083426
+    },
+    {
+     "label": 536,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.4569148513744679
+    },
+    {
+     "label": 538,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 603,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 614,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 615,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 616,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 618,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -1.037588708430946
+    },
+    {
+     "label": 619,
+     "map_components": 3,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.1547297356118305
+    },
+    {
+     "label": 620,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 805,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 819,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 825,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.36016925341963013
+    },
+    {
+     "label": 827,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 923,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.908430914248684
+    },
+    {
+     "label": 925,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 931,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 932,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.49026840130807886
+    },
+    {
+     "label": 934,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1004,
+     "map_components": 2,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.09765576018954895
+    },
+    {
+     "label": 1019,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.6606610415140529
+    },
+    {
+     "label": 1021,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.2052925002633996
+    },
+    {
+     "label": 1022,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1029,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.1468880320233942
+    },
+    {
+     "label": 1033,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1035,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1037,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 0.756428132068153
+    },
+    {
+     "label": 1040,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1102,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.5493713244065838
+    },
+    {
+     "label": 1106,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1115,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1117,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 1119,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.10608966991156216
+    },
+    {
+     "label": 1310,
+     "map_components": 3,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -2.066763904459144
+    },
+    {
+     "label": 1316,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.004086703793584706
+    },
+    {
+     "label": 1317,
+     "map_components": 2,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -1.022160374893252
+    }
+   ]
+  },
+  {
+   "session": "sub-Cicero_ses-Cicero-09012014_behavior+ecephys",
+   "direction": "in",
+   "n_laps": 64,
+   "n_cells": 5,
+   "k0": 1,
+   "k1": 3,
+   "k2": 1,
+   "k3": 0,
+   "map_split": 0,
+   "both_multi": 0,
+   "spikes_multi_map_single": 1,
+   "map_multi_spikes_single": 0,
+   "cells": [
+    {
+     "label": 617,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 619,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": 0.0
+    },
+    {
+     "label": 913,
+     "map_components": 1,
+     "k_hat": 0,
+     "n_blocks": 0,
+     "gain_2v1_per_lap": -0.5412681521041574
+    },
+    {
+     "label": 1011,
+     "map_components": 1,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 2.262860435164882
+    },
+    {
+     "label": 1013,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.5951502438113643
+    }
+   ]
+  },
+  {
+   "session": "sub-Cicero_ses-Cicero-09012014_behavior+ecephys",
+   "direction": "out",
+   "n_laps": 76,
+   "n_cells": 5,
+   "k0": 0,
+   "k1": 3,
+   "k2": 2,
+   "k3": 0,
+   "map_split": 2,
+   "both_multi": 2,
+   "spikes_multi_map_single": 0,
+   "map_multi_spikes_single": 0,
+   "cells": [
+    {
+     "label": 616,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 1.6994004854710618
+    },
+    {
+     "label": 617,
+     "map_components": 2,
+     "k_hat": 2,
+     "n_blocks": 2,
+     "gain_2v1_per_lap": 2.8812443266432965
+    },
+    {
+     "label": 913,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -1.7707313548811887
+    },
+    {
+     "label": 915,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.29703140151658813
+    },
+    {
+     "label": 1011,
+     "map_components": 1,
+     "k_hat": 1,
+     "n_blocks": 1,
+     "gain_2v1_per_lap": -0.6475346159839208
+    }
+   ]
+  }
+ ]
+}

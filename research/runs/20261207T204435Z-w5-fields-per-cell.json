@@ -1,0 +1,36 @@
+{
+ "run_id": "20261207T204435Z-w5-fields-per-cell",
+ "name": "w5-fields-per-cell",
+ "command": "python examples/interval_codes_dandi_000044.py --all --fields",
+ "git_commit": "10c95e20dd80c200d7c24229a0febc57de8b3165",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044 (all 8 sessions)"
+ ],
+ "seed": "0",
+ "started_utc": "20261207T204435Z",
+ "output_patterns": [
+  "docs/results/interval_fields_000044.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 229.7,
+ "outputs": {
+  "docs/results/interval_fields_000044.json": {
+   "sha256": "61850bcd67240b4381ea5af1a05dc1116aefa20a3a8f1b9da114f08cdef242b1",
+   "bytes": 27967
+  }
+ },
+ "log_dir": "results/runs/20261207T204435Z-w5-fields-per-cell"
+}

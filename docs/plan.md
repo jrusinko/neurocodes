@@ -54,7 +54,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W1. Calibrated relation tests (OP1, OP10, T9)
 
-*Status: PR #10 merged (calibrated tests, T10–T14); exact conditional p-values (T15–P16) in review (PR #21); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–16).
+*Status: PRs #10 and #21 merged (calibrated tests, T10–P16); T10–P16 independently reviewed (4 and 8 December 2026); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–16).
 
 - [x] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values (`neurocodes.calibrated.relation_tests`; `relation_test=` option in `analyze_place_cells`).
 - [x] Validity proved: thinning has level at most α for stationary m-dependent activity with the spacing fixed in advance (T11); circular shifts have level at most α for independent, rotation-invariant factor vectors (T12). Both confirmed with these wording fixes by the independent review of 4 December 2026. Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
@@ -63,7 +63,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
 - [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
 - [x] Exact conditional p-values for the thinned test (Fisher's exact test for pairs, a hypergeometric recursion for 3+ cells), now the default: much more power at the same validity (T15). Averaging leave-one-out p-values is invalid; the maximum stays (P16).
-- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; exact conditional test for degree ≥ 3; composite null κ ≥ r'.
+- [x] Independent proof reviews of P13, T14, T15, P16 (8 December 2026): all confirmed with wording fixes, applied in the note ([review record](theory/calibration-review.md)). Hoeffding's comparison (used in T10) checked against a secondary statement only.
+- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; combining the s residue classes of the thinned test; composite null κ ≥ r'; primary-source check of the cited steps (K1)–(K3).
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
@@ -87,7 +88,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: rounds 1–7 merged (PRs #6, #13, #20, #24, #30, #38, #41); robust τ for real data (W6's request) in review (3 Dec 2026); math stays open with C3′ (model check, non-parametric version, two-field cells).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: rounds 1–7 and robust τ merged (PRs #6, #13, #20, #24, #30, #38, #41, #47); round 8 (C3′: mixture fit, two-field cells, model check) in review (8 Dec 2026); open: C3″ (non-parametric version, mixture consistency, CA1 run).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
@@ -98,12 +99,13 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] C3 (round 6): the threshold × time-scale family is a bifiltration only for Gaussian-like fields (Proposition 10), so the summary is the per-scale Type-1 profiles and their vineyard (`scale_profile`), stable in the scale (Theorem 11). For Gaussian fields a change of scale is a per-cell shift in log(−log θ), with the crossing time τᵢ estimable from spike times alone (`pass_time_scales`, `scale_exponents`, `rescale_values`; Proposition 12).
 - [x] C3, round 7: the test-based onsets cannot be made scale-free; their large-sample limit depends on s through spike noise, and calibration does not change the limit (Proposition 14). Instead, the Gaussian pass model estimates θ*_σ and containment thresholds from spike times alone, with no time scale (`gaussian_pass_model`; Proposition 13; bias ≤ 0.02, sd ≤ 0.04 at 40 laps).
 - [x] Robust τ and pass centres for real data with stray spikes (`robust=True`; Section 12.1; W6's CA1 bias +0.34 came from the plain τ).
-- [ ] C3′: a spike-only check of the Gaussian model; a Gaussian-plus-background mixture fit; a non-parametric (deconvolution) version; cells with two fields per pass.
+- [x] C3′, round 8 (Section 13): Gaussian-plus-background mixture fit by EM (`pass_mixture_fit`, `gaussian_pass_model(..., robust="mixture")`; θ* bias ≤ 0.08 up to 2 Hz background, trimming 0.56); cells with two fields per pass (`max_fields=2`, BIC; Lemma 15: θ*_σ = max_t min_i f_i(t)); spike-only model check (`pass_model_check`, PIT and skewness with a parametric bootstrap; false flags about 0.06 at α = 0.05, skewed fields flagged at 100 laps).
+- [ ] C3″: a non-parametric (deconvolution) version of the onset limit (Proposition 14); consistency of the mixture fit with per-pass centres; speed-dependent offsets for two-field cells; run the mixture fit and check on CA1 with W6.
 - **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or put spike-scale maps on the rate-map scale with `rescale_values(values, scale_exponents(pass_time_scales(spikes, laps), s))`, or compare sweeps; report each relation's margin and whether it clears the lap-bootstrap band. W7 (trials play the role of laps): use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: rounds 1–4 merged (PRs #5, #11, #18, #28); rounds 5–6 (pruning of spurious co-firing words, Proposition J; large links and noise-floor estimate) in review (PR #32). Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
+*Status: rounds 1–6 merged (PRs #5, #11, #18, #28, #32, #37); review fixes merged (PR #72); round 7 (Proposition J′, pruning with data-chosen words) in review. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
@@ -117,17 +119,20 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] W1's calibration: relations from `relation_tests(method="thinned")`, per-cell episode lengths from `autocorrelation_times` on the selection half (Proposition I); `certify_convexity` runs the whole chain.
 - [x] Spurious co-firing words in the observed-only denoised code: `supported_words` keeps only words whose atom has a positive noise-corrected lower bound (Proposition J, Section 4.5); on by default in `certify_convexity`, using the selection part only, so certificates stay valid. Check M11.
 - [x] Usable on whole CA1 sessions: no vertex limit for links, oversized links reported as "undetermined", and a per-certificate estimated noise floor (`noise_floor`, `certifiable`) that says when more data cannot help (margin note, Section 5). On CA1 at 50 ms bins it is above useful resolutions (W6, PR #35).
-- [ ] Independent (human) review of the margin note's proofs. A fresh-AI review was done on 4 December 2026 and its fixes applied (Theorem D's "not convex" is about the abstract code; Proposition J proved for a candidate list fixed in advance, gap for the software's data-chosen list; §5 floor formula corrected, check M12; CA1 per-star floors recomputed, run `20261204T160659Z-w4-ca1-noise-floor-noprune`). Still open: a review by a person, and Proposition J for a data-chosen list. **Outputs to:** W8 (denoised code for open-field data).
+- [ ] Independent (human) review of the margin note's proofs. A fresh-AI review was done on 4 December 2026 and its fixes applied (Theorem D's "not convex" is about the abstract code; Proposition J proved for a candidate list fixed in advance, gap for the software's data-chosen list; §5 floor formula corrected, check M12; CA1 per-star floors recomputed, run `20261204T160659Z-w4-ca1-noise-floor-noprune`). Still open: a review by a person. **Outputs to:** W8 (denoised code for open-field data).
+- [x] Proposition J for a data-chosen list (round 7, 8 December 2026): Proposition J′ gives every word a bound at a level fixed in advance by its size (α·ω_s/C(n,s)), so testing the observed words is covered; neighbours at distance 2 come free and double the share of true words kept at δ = 0.1 (check M13: 0.81 vs 0.42 for the round-5 rule). Now the default of `supported_words` and `certify_convexity`; the round-5 rule stays as `family="observed"`, unproved. Independent AI review: confirmed with wording fixes ([record](../research/reviews/2026-12-08-w4-prop-jprime-review.md)).
+- [ ] Pruning power at high dropout: at δ = 0.3 no true word with atom ≥ 0.5% survives (the far term η₃ swamps it), so on CA1 (δ ≈ 0.7) pruning stays vacuous. Next: an upper bound on the far mass from the near words' lower bounds, or distance 3.
 
 ## W5. Noisy interval codes on the track (OP6)
 
-*Status: first results in PRs #9 and #17 ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
+*Status: first results in PRs #9 and #17, two-field cells added 7 December ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
 
 - [x] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes: `neurocodes.interval` (line, open intervals on ℝ, and circle via Tucker's reduction), checked against brute force.
 - [x] OP6: fewest deletions is NP-hard (Known); fewest flips along a fixed order is exact by maximum subarray (P3); plug-in consistency with an explicit bound (T5); the interval threshold θ̂ (P6–P7); consistency of the interval fit along the true order, with a likelihood version for dropout > ½ (T9). Checks in `docs/theory/interval_checks.py` (CI).
 - [x] Applied to DANDI 000044: the measured fields' code is not an interval code in 7 of 10 runs (split fields); with ≥ 15 cells the spike code alone recovers the cells' track order (|ρ| 0.51–0.89 vs null ≈ 0.2, p = 0.01); fails in Gatsby, where cells firing at both track ends glue the ends.
 - [x] Helly-type test (Lemma 11, Theorem H): level α under any dropout < 1, consistent; no false rejections on simulated tracks; on CA1 122 triples rejected in Achilles at block 1 (enriched 2–3× for non-1-D measured fields), none at block 5. With W1's thinning (`helly_test_thinned`) none survive: pairs co-fire in only 5–20 episodes, below the ~15–20 needed; needs pooled sessions (W6).
-- [ ] Next: consistency of the two-step estimator under dropout > ½; "at most two intervals per cell" codes; Conjecture 10 (NP-hardness of fewest flips). For W7: consecutive-ones order of tastes with trials.
+- [x] Cells with more than one field ("at most k intervals per cell", note §3c): recognising such codes is NP-complete for k ≥ 2 (Known, Goldberg et al. 1995); along a fixed order the fewest-flip and likelihood fits are exact by an O(mk) recursion (P12) and consistent along the true order for every k ≥ the true number of fields (T13). On CA1 (DANDI 000044, 182 place cells, held-out laps): 15 cells have two fields that reproduce across laps; 44 of the 54 split map fields are not supported as two fields; 39 cells have no field stable between even and odd laps. Controls: 48/48 single-field and 22/24 merged two-field simulated cells classified right.
+- [ ] Next: consistency of the two-step estimator under dropout > ½; order recovery that tolerates two-field cells (order from one-field cells, then fit the rest); Conjecture 10 (NP-hardness of fewest flips). For W7: consecutive-ones order of tastes with trials.
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 
@@ -158,7 +163,10 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] W2's dropout-aware containment test (merged) on taste, with cross-fitted reference fields (`containment_recovery`): Type-2 recovery ~50× the plain test at the same precision (84%).
 - [x] Single-trial tests switched to W1's calibrated test (thinned, spacing 1: one row per trial). With exact conditional p-values (#21): Type-2 recovery ~30× the Poisson test (1,483 vs 52) at 88% precision; comparable to W2's cross-fitted test.
 - [x] W3 threshold sweep on trial responses (`response_threshold_sweep`, via `containment_sweep`) and the combined W1 + W2 test (`exact_corrected_containments`, P8). Persistent relations are the most precise (W2: 1,282 containments at 91%). Next: a test of the composite null κ̃ ≥ r.
-- [ ] OP8 next: entry error rates for log-odds weights and τ; a dependence-preserving null for pooled tests; mixture and concentration sessions (interval fields on a known 1-D axis).
+- [x] Composite null κ̃ ≥ r (P9, `composite_containments`): valid in simulation, but only slightly more precise than the combined test (persistent 87% vs 79%), 4–9× less recall (results-taste §7).
+- [x] Dependence-preserving column-permutation order tests (P4d–e). The palatability order no longer beats chance (p = 0.18); the best common order NaCl–sucrose–citric–quinine still does, late epoch (p = 0.001) (results-taste §8).
+- [x] Sucrose-concentration (16) and mixture (20) sessions: concentration fields are not intervals beyond chance; mixture fields are, in stimulation trials only (column-permutation p = 0.004–0.005; provisional) (results-taste §8).
+- [ ] OP8 next: why the composite test keeps ~20% false acceptances (truth code vs δ̂; theory note open problem 5); replicate the mixture/stimulation result on held-out trials; dependence-preserving test for the rank profile; entry error rates for log-odds weights and τ.
 
 ## W8. Embedding dimension from noisy codes (OP7)
 
@@ -206,15 +214,16 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## TOOL. One-command report tool
 
-*Status: report tool (PR #62) and packaging (PR #67) merged; release v0.2.0 (4 Dec 2026).* Software. Goal (Joe): other labs can run the pipeline on a DANDI-style dataset with one command and get a report with the map shape, dimension estimates, uncertainty and figures, with options for what to run and what to output. Guide: [tool/user-guide.md](tool/user-guide.md). Code: `neurocodes.report`, `neurocodes.cli`. The tool calls existing methods with the package defaults and adds no statistic; the one pending default (`relation_test`, Q-1 in `research/DECISIONS.md`) is an option.
+*Status: report tool (PR #62) and packaging (PR #67) merged; release v0.2.0 (4 Dec 2026); loop counts with confidence (7 Dec 2026, PR open).* Software. Goal (Joe): other labs can run the pipeline on a DANDI-style dataset with one command and get a report with the map shape, dimension estimates, uncertainty and figures, with options for what to run and what to output. Guide: [tool/user-guide.md](tool/user-guide.md). Code: `neurocodes.report`, `neurocodes.cli`. The tool calls existing methods with the package defaults and adds no statistic; the one pending default (`relation_test`, Q-1 in `research/DECISIONS.md`) is an option.
 
 - [x] `neurocodes report`: sources (DANDI, NWB file, simulation), sections `map`, `relations`, `dimension`, report folder with plain-language summary, technical details, uncertainty table, figures, options and software versions; saved `config.json` repeats a run.
 - [x] User guide with a worked example on DANDI 000044 (committed report in `docs/tool/example-report/`).
 - [x] Installable package for other labs (4 Dec 2026, Joe's rule: an importable package with the command as a thin layer): one version source, extras `data`/`viz`/`report`/`all`/`dev`, an sdist without research files, a documented public API ([tool/api.md](tool/api.md), reference generated from docstrings), [documentation home](tool/README.md), [changelog and versioning policy](tool/CHANGELOG.md), `check_install.py`, and a CI job that installs the built package outside the checkout (Linux and Windows).
 - [x] Release `v0.2.0` (Joe, 4 Dec 2026: tag releases to keep things organized).
 - [ ] PyPI: Joe wants it there once the package is complete, not before.
-- [ ] Second source: head-direction or grid-cell data from DANDI, with a ring or torus as ground truth (Joe's next step for tool development); new `KnownDataset` entries and a `sections` entry for circular position.
-- [ ] Uncertainty beyond shuffle nulls: confidence intervals from resampling laps (needs a decision on the resampling unit), and a loop test that keeps the track's structure.
+- [x] Second source (done by DATA/TOOL, 4–5 Dec 2026): head-direction ring report (DANDI 000939, 000056; user guide §7a) and open-field torus report (Figshare 16764508, `simulated-torus`; §7b).
+- [x] Loop counts with confidence, both options of T4 (`docs/theory/barcode-band.md`) side by side (Joe, 7 Dec 2026: show both until their mathematics is better understood): exact KL box (independent bins) and lap/block bootstrap, certified and possible counts and matched bars, for the ratio filtration of groups ≤ 3 cells; track maps and ring report; figure, table, summary sentence, all labelled provisional (`neurocodes.report.bands`, guide §7c, checked against `barcode_band_checks.py`).
+- [ ] Bands for the lift barcode of the map figure (lap-conditioned estimator; needs MATH) and for the open-field report; a loop test that keeps the track's structure.
 - [ ] Sources and sections for other senses (taste trials instead of laps, W7/W10) once those results are settled; non-sensory tasks last.
 - [ ] A single-file HTML rendering of the report, and a progress bar for long runs.
 
