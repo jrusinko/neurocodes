@@ -17,7 +17,7 @@
 
 ## State of files
 
-- Changed: `docs/theory/calibration.md`, `docs/theory/margin-certificates.md`, `docs/theory/margin_checks.py` (M12), `src/neurocodes/calibrated.py` (docstring only), `examples/ca1_certify_convexity.py` (flags, one extra JSON field), `docs/results-ca1-predictions.md`, `docs/manuscript/{claims.md,article.md}`, `docs/manuscript/textbook/{03-calibration.md,06-convexity-certificates.md,worked_examples.py}`, `docs/plan.md` (W1, W4 items), `research/CONVENTIONS.md`, `research/STATE.md` (ARCH row), `research/runs/20261204T160659Z-w4-ca1-noise-floor-noprune.json`.
+- Changed: `docs/theory/calibration.md`, `docs/theory/margin-certificates.md`, `docs/theory/margin_checks.py` (M12), `src/neurocodes/calibrated.py` (docstring only), `examples/ca1_certify_convexity.py` (flags, one extra JSON field), `docs/results/ca1-predictions.md`, `docs/manuscript/{claims.md,article.md}`, `docs/manuscript/textbook/{03-calibration.md,06-convexity-certificates.md,worked_examples.py}`, `docs/plan.md` (W1, W4 items), `research/CONVENTIONS.md`, `research/STATE.md` (ARCH row), `research/runs/20261204T160659Z-w4-ca1-noise-floor-noprune.json`.
 - Uncommitted or on disk only: `results/ca1_certify_convexity_noprune.json` and its log (run id above; container disk, not kept).
 - Long runs still going: none
 

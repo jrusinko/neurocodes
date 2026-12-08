@@ -1,6 +1,6 @@
 # The persistent canonical form (OP5)
 
-*Research notes, 1 December 2026, workstream W3. These notes answer open problem 5 of the [research update](../research-update-2026-12.md#3-open-problems-that-would-support-the-project): define a canonical form that persists across thresholds and time scales, prove that it is stable, and say which parts can be estimated from spikes. They build on Theorem 8 of [statistical-canonical-form.md](statistical-canonical-form.md) (cited as T8). The software is `neurocodes.threshold`; numerical checks are in [`persistent_checks.py`](persistent_checks.py) (run `python docs/theory/persistent_checks.py`, about 5 seconds; CI runs it).*
+*Research notes, 1 December 2026, workstream W3. These notes answer open problem 5 of the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project): define a canonical form that persists across thresholds and time scales, prove that it is stable, and say which parts can be estimated from spikes. They build on Theorem 8 of [statistical-canonical-form.md](statistical-canonical-form.md) (cited as T8). The software is `neurocodes.threshold`; numerical checks are in [`persistent_checks.py`](persistent_checks.py) (run `python docs/theory/persistent_checks.py`, about 5 seconds; CI runs it).*
 
 **Status labels** are as in the earlier notes: *Proved here* (complete proof below, elementary), *Known* (cited, used as stated), *Checked numerically* (supports, does not prove), *Conjecture* (no proof claimed).
 

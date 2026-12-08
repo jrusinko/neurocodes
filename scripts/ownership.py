@@ -69,10 +69,15 @@ def match(path: str, globs) -> bool:
 
 
 def owner_of(path: str, cfg) -> str | None:
+    """The owner whose matching pattern is most specific (exact path beats glob; longer glob beats shorter)."""
+    best, best_key = None, None
     for ws, d in cfg["workstreams"].items():
-        if match(path, d.get("owns", [])):
-            return ws
-    return None
+        for g in d.get("owns", []):
+            if fnmatch.fnmatch(path, g):
+                key = (not any(c in g for c in "*?["), len(g.replace("*", "")))
+                if best_key is None or key > best_key:
+                    best, best_key = ws, key
+    return best
 
 
 def infer_owner(base: str, cfg) -> str | None:

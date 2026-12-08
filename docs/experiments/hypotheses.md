@@ -9,7 +9,7 @@ The project's mathematics makes concrete, checkable predictions about the *shape
 The list has three parts.
 
 1. **Known-geometry checks (Section 4).** Ring, torus, line, plane, and a 3-dimensional space. Here the answer is known from behaviour, so a failure means the *method* is wrong, not the brain. These come first, because they decide how much to trust the method on taste and smell.
-2. **Taste (Section 5).** The first data test of the taste map (W10, analysis B, [results page](../results-perceptual-betweenness.md), PR #74) looked for a specific sign of "betweenness" in trial-to-trial co-variation and did **not** find it. The likely reason is a shared up-and-down of the whole circuit from trial to trial that hides the signal. That result is the main motivation for cleaner designs: stimuli that move *continuously* through taste space (mixtures, concentrations), many more trials per stimulus, and recordings of the confounds (licking, arousal).
+2. **Taste (Section 5).** The first data test of the taste map (W10, analysis B, [results page](../results/perceptual-betweenness.md), PR #74) looked for a specific sign of "betweenness" in trial-to-trial co-variation and did **not** find it. The likely reason is a shared up-and-down of the whole circuit from trial to trial that hides the signal. That result is the main motivation for cleaner designs: stimuli that move *continuously* through taste space (mixtures, concentrations), many more trials per stimulus, and recordings of the confounds (licking, arousal).
 3. **Smell and beyond (Section 6).** The same recipe, with the warning that a headline such as "mice smell in three dimensions" must say which dimension is meant and must rest on continuously varied stimuli.
 
 Section 7 collects design rules that follow from the theory and apply to every entry; Section 8 is a worked example.
@@ -32,7 +32,7 @@ The terms below are used throughout. Each points to the note that defines it pre
 - **Euclidean (convex) dimension.** The smallest $d$ in which the fields can be drawn as convex sets. A **witness** (empty triangle, chordless cycle, empty tetrahedron) forces a lower bound ([theory/embedding-dimension.md](../theory/embedding-dimension.md)). A ring has intrinsic dimension 1 but Euclidean convex dimension at least 2.
 - **Dropout** $\delta$: the probability that a neuron is silent inside its field. **False positive** $\varepsilon$: activity outside the field. Independent, steady dropout of whole active bins leaves the co-firing ratios unchanged; false positives do not (loop-recovery P3, P3′).
 - **Interval code / hole along a series.** Along stimuli in a known order (track positions, mixture ratios, concentrations), a field is an interval when it has no gaps; a *hole* is a neuron active at both ends of a stretch and silent at a stimulus in between ([theory/perceptual-space.md](../theory/perceptual-space.md), S2).
-- **Noise correlation.** The correlation of two neurons' responses across repeated trials of the *same* stimulus. **Betweenness camps:** around a target taste, the neurons whose fields extend towards its left neighbour and those extending towards its right neighbour ([results-perceptual-betweenness.md](../results-perceptual-betweenness.md)).
+- **Noise correlation.** The correlation of two neurons' responses across repeated trials of the *same* stimulus. **Betweenness camps:** around a target taste, the neurons whose fields extend towards its left neighbour and those extending towards its right neighbour ([results/perceptual-betweenness.md](../results/perceptual-betweenness.md)).
 - **Shared gain.** One latent factor that scales all neurons in the same direction from trial to trial (arousal, licking vigour); it can hide negative noise correlations but cannot create them (perceptual-space S5).
 
 ## 2. Format of an entry
@@ -57,7 +57,7 @@ Each entry gives:
 | G4 | Running both directions of a track: a line or a loop? | Place cells | D13 (computational) | Ambiguous: 000044, 001958 | 4 |
 | G5 | A branching maze gives a tree-shaped map | Place cells | MATH T1 | Yes: DANDI 001958 | 5 |
 | G6 | 3-D navigation gives local dimension 3 | Place cells | MATH T2-m (informal-proof) | Not checked | 6 |
-| T-a | Sucrose lies between NaCl and citric acid (negative noise correlations) | Taste | W10.3–W10.7 (informal-proof, cited, computational) | **Tested: not seen** ([results](../results-perceptual-betweenness.md)) | — |
+| T-a | Sucrose lies between NaCl and citric acid (negative noise correlations) | Taste | W10.3–W10.7 (informal-proof, cited, computational) | **Tested: not seen** ([results](../results/perceptual-betweenness.md)) | — |
 | T-b | No holes along a mixture series | Taste | W10.2 (informal-proof) | Yes: 002009 mixture sessions | 1 |
 | T-c | A 1-D taste map predicts that some NaCl:citric mixture activates sucrose-only cells | Taste | W10.1, T2, T7 (derived here, unreviewed) | No | 2 |
 | T-d | Concentration as gain (up-set fields) or as a map coordinate (bounded intervals) | Taste | W10.2 (informal-proof) | Yes: 002009 sucrose sessions | 1 |
@@ -77,7 +77,7 @@ Each entry gives:
 
 - **Claim and tier.** MATH T1 ([loop-recovery.md](../theory/loop-recovery.md)): under a good cover and a threshold in the window, the estimated complex recovers the loops and hollows of the covered region; informal proof, confirmed by an independent in-project review ([EVIDENCE.md](../../research/EVIDENCE.md), review of 4 December 2026). MATH T2: local dimension equals the space's dimension for closed manifolds; informal proof, awaiting review.
 - **Prediction.** Co-firing complex with Betti numbers $(1,1)$ for a window of thresholds; local dimension 1 with `max_size=4` (a reading of 2 would say "not a ring"). The ring should persist in sleep, when the input is internally generated.
-- **Experiment.** *Existing data:* DANDI 000939 (mouse postsubiculum, 42–185 neurons per session, open field and sleep) and 000056 (anterodorsal thalamus and postsubiculum, up to 278 neurons; wake and sleep). The data survey found preferred directions covering the circle with no gap larger than 39° and 31° in one session each ([data survey](../data-survey-hd-grid.md) §1). *New experiment, if wanted:* the same recordings in darkness and after a cue rotation (DANDI 001699 has cue rotation), to separate a ring set by landmarks from an internal ring.
+- **Experiment.** *Existing data:* DANDI 000939 (mouse postsubiculum, 42–185 neurons per session, open field and sleep) and 000056 (anterodorsal thalamus and postsubiculum, up to 278 neurons; wake and sleep). The data survey found preferred directions covering the circle with no gap larger than 39° and 31° in one session each ([data survey](../surveys/head-direction-grid.md) §1). *New experiment, if wanted:* the same recordings in darkness and after a cue rotation (DANDI 001699 has cue rotation), to separate a ring set by landmarks from an internal ring.
 - **Falsified by.** No persistent loop in sessions where the window conditions can be checked (enough cells with generous overlaps, low false-positive rate), or local dimension 2. A missing loop in a session with few tuned cells or thin overlaps is not a falsification: T1's failure mode (Section 6 of the note) is thin overlaps, which give false loops or break the ring.
 - **Noise and dropout caveats.** Report the false-positive rate per cell; P3′ says dropout acts only by making false positives relatively larger. Spike-level dropout (losing single spikes rather than whole bins) is not covered by P3 and can lose a loop (review R1–R2). Sleep epochs have different firing rates; the dropout rate must be steady within the epoch analysed (review R3).
 
@@ -85,13 +85,13 @@ Each entry gives:
 
 - **Claim and tier.** MATH T1 and T2 as in G1. Example C1 (computational, [loop-recovery.md](../theory/loop-recovery.md) §6): nine fields on a $3\times3$ lattice of the torus are a good cover but their diagonal overlaps are slivers, so at $r=0.3$ the estimator sees ten false loops; sixteen fields on a $4\times4$ lattice recover $(1,2,1)$ in 8 of 8 simulated runs.
 - **Prediction.** For one module: Betti $(1,2,1)$ with `max_size=4` (the hollow needs groups of 4), local dimension 2. Cells from two modules pooled should not give a single torus.
-- **Experiment.** *Existing data:* Gardner et al. 2022 (*Toroidal topology of population activity in grid cells*; Figshare; format and size not checked, unverified). DANDI grid data is thin: 000582 has a median of 4 cells at once, too few ([data survey](../data-survey-hd-grid.md) §1). *New experiment:* high-density recordings of medial entorhinal cortex in an open field, with modules identified by grid spacing, long enough for the co-firing ratios of diagonal neighbours to be certified. The number of cells needed is the open theory question T3 ([framing note](../theory/embeddability-framing.md) §7); C1 says 9 evenly spaced fields can fail and 16 succeed in simulation.
+- **Experiment.** *Existing data:* Gardner et al. 2022 (*Toroidal topology of population activity in grid cells*; Figshare; format and size not checked, unverified). DANDI grid data is thin: 000582 has a median of 4 cells at once, too few ([data survey](../surveys/head-direction-grid.md) §1). *New experiment:* high-density recordings of medial entorhinal cortex in an open field, with modules identified by grid spacing, long enough for the co-firing ratios of diagonal neighbours to be certified. The number of cells needed is the open theory question T3 ([framing note](../theory/embeddability-framing.md) §7); C1 says 9 evenly spaced fields can fail and 16 succeed in simulation.
 - **Falsified by.** Within one well-sampled module, a stable $(1,10,0)$-type grid graph or no $\beta_2$ at any threshold, with the window conditions met. Without the window conditions, such a result says the overlaps are too thin, not that the module is not a torus.
 - **Noise and dropout caveats.** False positives of 0.3% per bin already close the window for the nine-field example (C1). Report how many cells per module, the overlap ratios of nearest and diagonal neighbours, and the estimated false-positive rate.
 
 ### G3. The same place cells: dimension 2 in an open field, 1 on a track
 
-- **Claim and tier.** D12 (computational, [results-embedding-dimension.md](../results-embedding-dimension.md)): DANDI 000552 gives dimension 2 in 3 of 3 open-field sessions with at least 37 single-field cells under Poisson held-out tests, and 1 on tracks; with calibrated tests only one recording confirms 2 on its own (p = 0.012), pooled 0.062. W8.1 (E1, E2: the estimator is consistent; informal-proof in the register, confirmed with a fix by the review of 4 December 2026 in [EVIDENCE.md](../../research/EVIDENCE.md)).
+- **Claim and tier.** D12 (computational, [results/embedding-dimension.md](../results/embedding-dimension.md)): DANDI 000552 gives dimension 2 in 3 of 3 open-field sessions with at least 37 single-field cells under Poisson held-out tests, and 1 on tracks; with calibrated tests only one recording confirms 2 on its own (p = 0.012), pooled 0.062. W8.1 (E1, E2: the estimator is consistent; informal-proof in the register, confirmed with a fix by the review of 4 December 2026 in [EVIDENCE.md](../../research/EVIDENCE.md)).
 - **Prediction.** With enough held-out data, calibrated tests confirm a dimension-2 witness in the open field and none on a linear track, *for the same cells*.
 - **Experiment.** *Existing data:* DANDI 000552 (the result above). *New experiment:* longer open-field sessions with the same cells also run on a track. The results page names the bottleneck: certifying an edge ($\nu>0.3$) from the 300–400 effectively independent bins of a session; it does not give a target duration, so the needed length is an open number (W8's finite-sample face test).
 - **Falsified by.** A calibrated witness of dimension 2 on a linear track in single-field cells, or no witness in a long, cell-rich open-field session.
@@ -99,11 +99,11 @@ Each entry gives:
 
 ### G4. Both running directions of a linear track: a line or a loop?
 
-- **Claim and tier.** D13 (computational, [results-track-topology.md](../results-track-topology.md)): pooling both directions, the map joins smoothly at the far end and only weakly at the near end; the H1 bar is at or barely above its shuffle threshold, so "line or loop" is not settled.
+- **Claim and tier.** D13 (computational, [results/track-topology.md](../results/track-topology.md)): pooling both directions, the map joins smoothly at the far end and only weakly at the near end; the H1 bar is at or barely above its shuffle threshold, so "line or loop" is not settled.
 - **Prediction (two competing).** (a) Folded line: a persistent loop never appears. (b) Loop through a thin bridge: a loop appears at coarse scale and its persistence grows with the number of turn-around events recorded.
 - **Experiment.** *Existing data:* DANDI 001958 (laps of the same cells pooled across a day), with a 1-D-preserving null (the next step listed on the results page). *New experiment:* the same animals on a linear track and on a circular track of the same length. The circular track must give a loop; the comparison shows what a real loop looks like in this pipeline at the same cell count.
 - **Falsified by.** For the method: no loop on the circular track. For hypothesis (b): no loop on the linear track at any scale with many turn-arounds.
-- **Noise and dropout caveats.** Place cells with fields at both ends glue the ends together and mimic a loop ([results-interval-codes.md](../results-interval-codes.md)); report how many such cells there are.
+- **Noise and dropout caveats.** Place cells with fields at both ends glue the ends together and mimic a loop ([results/interval-codes.md](../results/interval-codes.md)); report how many such cells there are.
 
 ### G5. A branching maze gives a tree-shaped map
 
@@ -129,7 +129,7 @@ DANDI 002009 (one-photon calcium imaging of mouse gustatory cortex; 26 four-tast
 
 ### Why the first taste test motivates cleaner designs (the negative result)
 
-The map model predicts that on sucrose trials, neurons whose fields reach from sucrose towards NaCl and those reaching towards citric acid should be *negatively* noise-correlated (W10.3–W10.6). [PR #74](https://github.com/jrusinko/neurocodes/pull/74) tested this, pre-registered, in all 26 sessions ([results-perceptual-betweenness.md](../results-perceptual-betweenness.md)). The cross-camp mean was **+0.030** (95% session-bootstrap interval 0.009 to 0.057), opposite to the prediction; a sucrose-specific component (sucrose trials minus other tastes) was +0.007 (−0.006 to 0.020); the test had power ≈ 1 at the effect size the W10 simulation predicted. The positive correlation before delivery (+0.0527) shows a shared positive component in these recordings, which the theory (S5) says can hide negative correlations. (Numbers copied from that results page, §1 and §3.)
+The map model predicts that on sucrose trials, neurons whose fields reach from sucrose towards NaCl and those reaching towards citric acid should be *negatively* noise-correlated (W10.3–W10.6). [PR #74](https://github.com/jrusinko/neurocodes/pull/74) tested this, pre-registered, in all 26 sessions ([results/perceptual-betweenness.md](../results/perceptual-betweenness.md)). The cross-camp mean was **+0.030** (95% session-bootstrap interval 0.009 to 0.057), opposite to the prediction; a sucrose-specific component (sucrose trials minus other tastes) was +0.007 (−0.006 to 0.020); the test had power ≈ 1 at the effect size the W10 simulation predicted. The positive correlation before delivery (+0.0527) shows a shared positive component in these recordings, which the theory (S5) says can hide negative correlations. (Numbers copied from that results page, §1 and §3.)
 
 What this means for design: a test that relies on the *sign* of trial-to-trial co-variation is fragile when a shared gain is present and not measured, when there are only 24 trials per taste, when the four stimuli are discrete landmarks, and when one-photon imaging can add shared background. The entries below prefer **stimuli that vary continuously** (mixtures, concentrations), where convexity can be tested directly (T-b, T-c, T-d), and, where noise correlations are still used, **recorded confounds and many more trials** (T-a revised, T-f).
 
@@ -167,7 +167,7 @@ What this means for design: a test that relies on the *sign* of trial-to-trial c
 
 ### T-e. All-taste neurons code intensity (no hollow-sphere map)
 
-- **Claim and tier.** W10.8 (informal-proof): on a round-sphere map with the four tastes spread around it, no hemispherically convex field contains all four. W7 found 302 neurons responding to all four tastes ([results-taste.md](../results-taste.md) §1).
+- **Claim and tier.** W10.8 (informal-proof): on a round-sphere map with the four tastes spread around it, no hemispherically convex field contains all four. W7 found 302 neurons responding to all four tastes ([results/taste.md](../results/taste.md) §1).
 - **Prediction.** If the map is sphere-like, the all-taste neurons are not quality fields; one reading is that they code "something is in the mouth", a radial (intensity) coordinate that turns the sphere into a ball. Then their response should scale with concentration for every taste and should be present for water or a tasteless stimulus delivered the same way.
 - **Experiment.** *Partly existing:* the sucrose-concentration sessions show the scaling for sucrose only. *New experiment:* concentration series of all four tastes plus water and artificial saliva, in one session.
 - **Falsified by.** All-taste neurons that do not scale with concentration and do not respond to water: then they are quality fields and the hollow-sphere map is ruled out in its round-sphere form.
@@ -197,7 +197,7 @@ What this means for design: a test that relies on the *sign* of trial-to-trial c
 
 - **Claim and tier.** W10.2 (informal-proof), as T-b.
 - **Prediction.** Along a binary odour mixture series, piriform neurons' fields are intervals, with some mixture-only neurons.
-- **Experiment.** *Existing data (first look):* DANDI 000785 (two-photon piriform cortex, passive odours and a go/no-go task) and 000167 (passive odour presentation), listed in [next-sense-taste.md](../next-sense-taste.md); whether they contain mixture series has not been checked. *New experiment:* binary mixture series at fixed total concentration, interleaved with the pure odours, in one session.
+- **Experiment.** *Existing data (first look):* DANDI 000785 (two-photon piriform cortex, passive odours and a go/no-go task) and 000167 (passive odour presentation), listed in [surveys/taste.md](../surveys/taste.md); whether they contain mixture series has not been checked. *New experiment:* binary mixture series at fixed total concentration, interleaved with the pure odours, in one session.
 - **Falsified by.** Holes beyond dropout (Helly test).
 - **Noise and dropout caveats.** As T-b; odour delivery adds slow concentration transients.
 
@@ -211,7 +211,7 @@ What this means for design: a test that relies on the *sign* of trial-to-trial c
 
 ### Later: non-sensory maps
 
-Mental navigation among landmarks (DANDI 000897 and 001275, no sorted units in the files read) and working-memory datasets are listed in the [data survey](../data-survey-hd-grid.md) §5. Entries can be added here once the sensory cases are settled. A first brainstorm of non-sensory cases (time cells, evidence accumulation, working memory, concepts, task state spaces, sleep) is in [brainstorm-model-space.md](brainstorm-model-space.md) §5.3 and §7.
+Mental navigation among landmarks (DANDI 000897 and 001275, no sorted units in the files read) and working-memory datasets are listed in the [data survey](../surveys/head-direction-grid.md) §5. Entries can be added here once the sensory cases are settled. A first brainstorm of non-sensory cases (time cells, evidence accumulation, working memory, concepts, task state spaces, sleep) is in [brainstorm-model-space.md](brainstorm-model-space.md) §5.3 and §7.
 
 ---
 

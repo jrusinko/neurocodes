@@ -17,7 +17,7 @@ No counterexample to a stated claim. 3-D random box search too slow (killed afte
 
 ## State of files
 
-- Changed: `docs/theory/intrinsic-dimension-review.md` (new), `docs/theory/intrinsic_dimension_review_adversarial.py` (new, not run by CI), `research/EVIDENCE.md` (4 review rows), `research/STATE.md` (MATH row), `research/ownership.json` (MATH owns the two new files; ARCH file)
+- Changed: `research/reviews/2026-12-05-math-intrinsic-dimension-review.md` (new), `docs/theory/intrinsic_dimension_review_adversarial.py` (new, not run by CI), `research/EVIDENCE.md` (4 review rows), `research/STATE.md` (MATH row), `research/ownership.json` (MATH owns the two new files; ARCH file)
 - Uncommitted or on disk only: none
 - Long runs still going: none
 

@@ -1,12 +1,12 @@
 # Do taste fields form intervals along a mixture or a concentration series? (W10 analysis A, DANDI 002009)
 
-*Workstream W10, 8 December 2026. Test of S2 of [theory/perceptual-space.md](theory/perceptual-space.md) (Section 4) along the two known axes of DANDI 002009. Runs `20261208T121437Z-w10-axis-mixture-002009` and `20261208T121439Z-w10-axis-sucrose-002009` (records in `research/runs/`), summary numbers in [results/perceptual_axis_002009.json](results/perceptual_axis_002009.json). Script: `examples/perceptual_axis_002009.py` (the analysis is pre-registered in its docstring); figure and summary JSON: `examples/perceptual_axis_figure.py`.*
+*Workstream W10, 8 December 2026. Test of S2 of [theory/perceptual-space.md](../theory/perceptual-space.md) (Section 4) along the two known axes of DANDI 002009. Runs `20261208T121437Z-w10-axis-mixture-002009` and `20261208T121439Z-w10-axis-sucrose-002009` (records in `research/runs/`), summary numbers in [results/perceptual_axis_002009.json](perceptual_axis_002009.json). Script: `examples/perceptual_axis_002009.py` (the analysis is pre-registered in its docstring); figure and summary JSON: `examples/perceptual_axis_figure.py`.*
 
 ## Summary
 
 **Plain-language version.** If tastes sit on a continuous map and a 65:35 sucrose–salt mixture lies between a 90:10 and a 35:65 mixture, then a neuron that responds to both of those should also respond to the 65:35 mixture. A neuron that responds at both ends of a series but skips a middle step has a *hole*. We counted holes in 20 mixture sessions and 16 sucrose-concentration sessions. There are fewer holes than random response patterns would give, but far more than zero, and the delivered order is not the order that fits the responses best: in both series, swapping two neighbouring stimuli fits slightly better. Neurons tuned to a middle step only (*peaks*) or skipping a middle step in their graded response (*dips*) are rare, and almost all come from one to three sessions. So these data neither show taste behaving like a line along these axes nor rule it out. With 4 stimuli and 24 trials per stimulus, the single-trial detection noise is too large for the hole count alone to decide. The next step is to separate real holes from detection noise.
 
-**Relation to W7.** The W7 thread ran an overlapping interval count on the same sessions overnight ([results-taste.md](results-taste.md) §8, run `20261208T012228Z-w7-taste-graded-axis`), split by stimulation condition and epoch. Where the two pipelines do the same thing they agree exactly: control trials, late window, mixture series, 1,385 responsive neurons, 287 holes against 287.5 expected, in both. W7's column-permutation test keeps the dependence between neurons and is the better test of whether the delivered order is special; it finds the mixture order special in LC-stimulation trials only. This page adds the all-trials pooling, the graded peak and dip test, the interior-only comparison with its null, and mouse-level intervals. It does not replace W7's order conclusions.
+**Relation to W7.** The W7 thread ran an overlapping interval count on the same sessions overnight ([results/taste.md](taste.md) §8, run `20261208T012228Z-w7-taste-graded-axis`), split by stimulation condition and epoch. Where the two pipelines do the same thing they agree exactly: control trials, late window, mixture series, 1,385 responsive neurons, 287 holes against 287.5 expected, in both. W7's column-permutation test keeps the dependence between neurons and is the better test of whether the delivered order is special; it finds the mixture order special in LC-stimulation trials only. This page adds the all-trials pooling, the graded peak and dip test, the interior-only comparison with its null, and mouse-level intervals. It does not replace W7's order conclusions.
 
 | Claim | Status |
 |---|---|
@@ -53,7 +53,7 @@ S2 says that if the fields are convex sets in a map and each concentration lies 
 
 ## Results
 
-![Non-interval fields for every order of the four stimuli](figures/perceptual/axis_002009.png)
+![Non-interval fields for every order of the four stimuli](../figures/perceptual/axis_002009.png)
 
 *Each bar is one order of the four stimuli (one of each order/reverse pair). Its height is the number of responsive neurons, pooled over sessions, whose field is not an interval of that order. Blue: the delivered order. Dashed: the expected count if fields were random sets of the same sizes. All trials.*
 

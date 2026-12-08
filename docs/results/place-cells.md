@@ -2,7 +2,7 @@
 
 *First results, December 2026. To reproduce: `python examples/place_cells_dandi_000044.py --all` (simulation numbers: the snippet at the end).*
 
-![Place fields and pairwise relations, rat Buddy, outbound laps](figures/buddy_out_fields.png)
+![Place fields and pairwise relations, rat Buddy, outbound laps](../figures/buddy_out_fields.png)
 
 *Left: each CA1 place cell's rate map (blue) and place field (orange bar). On a line the fields are the receptive-field realisation, the 1-D Venn diagram. Right: for each pair of cells, whether the fields are disjoint and whether the pipeline inferred that from spikes alone.*
 

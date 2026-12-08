@@ -26,7 +26,7 @@
 
 ## Next bounded action
 
-Second source with a known geometry (head-direction ring from DANDI 000939 or 000056, per `docs/data-survey-hd-grid.md`). Success: `neurocodes report dandi:<id>` grades the map against the ring; failure: the loader cannot find the angle series and cell labels, which is itself the finding.
+Second source with a known geometry (head-direction ring from DANDI 000939 or 000056, per `docs/surveys/head-direction-grid.md`). Success: `neurocodes report dandi:<id>` grades the map against the ring; failure: the loader cannot find the angle series and cell labels, which is itself the finding.
 
 ## Open questions for Joe
 

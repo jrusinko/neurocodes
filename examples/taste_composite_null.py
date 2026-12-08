@@ -9,7 +9,7 @@ Usage::
 stimulation trials, this runs :func:`neurocodes.taste.response_threshold_sweep`
 with the combined W1 + W2 test (null: independence) next to the composite-null
 test (null: κ̃ >= r, plug-in δ and lower-bound δ), at the same thresholds,
-α = 1e-3 and r = 0.3 as ``taste_threshold_sweep.py``.  ``docs/results-taste.md``
+α = 1e-3 and r = 0.3 as ``taste_threshold_sweep.py``.  ``docs/results/taste.md``
 section 7 summarises the output.
 """
 

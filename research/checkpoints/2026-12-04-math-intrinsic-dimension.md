@@ -2,7 +2,7 @@
 
 - **Thread / PR:** [Math] Prove intrinsic dimension from codes; branch `claude/project-thread-ecaj68` (see the PR)
 - **Commit at checkpoint:** based on `198a4a5` (main); see the PR for the commit
-- **Goal of this session:** (1) apply the wording fixes of `docs/theory/loop-recovery-review.md` §4 without changing conclusions; (2) T2 of the framing note: read intrinsic dimension (ring vs annulus) from the code, with conditions, proofs, a check script that can fail, status labels, a plain-language summary for Joe.
+- **Goal of this session:** (1) apply the wording fixes of `research/reviews/2026-12-04-math-loop-recovery-review.md` §4 without changing conclusions; (2) T2 of the framing note: read intrinsic dimension (ring vs annulus) from the code, with conditions, proofs, a check script that can fail, status labels, a plain-language summary for Joe.
 
 ## Outcome
 

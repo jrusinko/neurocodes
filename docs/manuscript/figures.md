@@ -20,7 +20,7 @@
 | Figure | From | Goes in | Status |
 |---|---|---|---|
 | Open field against track: the estimated complex and its witnesses (chordless cycles) | Visualisation work, or W8 | Article §5.5; chapter 7 | Not started |
-| Recall against traversals on DANDI 001958 (16 runs) | W6 | Article §5.2; chapter 8 | Not started (numbers are in `results-ca1-predictions.md`) |
+| Recall against traversals on DANDI 001958 (16 runs) | W6 | Article §5.2; chapter 8 | Not started (numbers are in `results/ca1-predictions.md`) |
 | Taste: the interval order NaCl–sucrose–citric–quinine and the rank-2 split | W7 | Article §5.7; chapter 9 | Not started |
 | Noise floor against per-bin dropout for the CA1 certificates | W4 / W6 | Article §5.6; chapter 6 | Not started |
 

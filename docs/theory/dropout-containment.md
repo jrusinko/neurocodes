@@ -1,6 +1,6 @@
 # Containment relations under dropout
 
-*Research notes, workstream W2, 1 December 2026. These notes address open problems 2 and 3 of the [research update](../research-update-2026-12.md#3-open-problems-that-would-support-the-project). Notation and the noise model M1 are those of [statistical-canonical-form.md](statistical-canonical-form.md) (Section 0). Numerical checks: [`checks_dropout.py`](checks_dropout.py) (about 2 seconds, run by CI). Software: `neurocodes.dropout`, `neurocodes.pipeline.dropout_containment`.*
+*Research notes, workstream W2, 1 December 2026. These notes address open problems 2 and 3 of the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project). Notation and the noise model M1 are those of [statistical-canonical-form.md](statistical-canonical-form.md) (Section 0). Numerical checks: [`checks_dropout.py`](checks_dropout.py) (about 2 seconds, run by CI). Software: `neurocodes.dropout`, `neurocodes.pipeline.dropout_containment`.*
 
 **Status labels** as in the main note: *Proved here*, *Known*, *Checked numerically*, *Conjecture*.
 

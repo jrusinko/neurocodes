@@ -1,6 +1,6 @@
 # Data survey: other senses, unusual senses, and cross-lab copies of our models (7–8 December 2026)
 
-Workstream DATA. This note extends `docs/data-survey-hd-grid.md` (head direction and grid cells) to every other sense we could find public single-neuron data for, and lists second and third labs' recordings of the models we already study (place, grid, head direction, taste) so that results can be compared across labs. It does not repeat the head-direction and grid tables of that note.
+Workstream DATA. This note extends `docs/surveys/head-direction-grid.md` (head direction and grid cells) to every other sense we could find public single-neuron data for, and lists second and third labs' recordings of the models we already study (place, grid, head direction, taste) so that results can be compared across labs. It does not repeat the head-direction and grid tables of that note.
 
 Sources of every number below: script `examples/data_survey_other_senses.py`; run records `research/runs/20261207T204546Z-data-survey-other-senses-index.json` (DANDI metadata screen), `20261207T204554Z-data-survey-other-senses-crcns.json` (CRCNS archive listing), `20261207T204602Z-data-survey-other-senses-open.json` (one NWB file opened per dandiset) and `20261208T012111Z-data-survey-other-senses-recheck.json` (up to three more files where the first held no neurons). Compact results: `docs/results/data_survey_other_senses.json`. Datasets outside DANDI and CRCNS come from a web search made in this thread (by a helper session using a smaller model; its labels are kept below) and were **not** opened.
 
@@ -21,7 +21,7 @@ What we found:
 - **Dataset.** One published collection with a persistent identifier: a dandiset number (e.g. 000986), a CRCNS code (e.g. `pcx-1`), or a DOI.
 - **Unit.** One neuron isolated by spike sorting from an extracellular recording; in an NWB file, one row of the `units` table.
 - **ROI (region of interest).** One cell (or one glomerulus or neuropil region) segmented from an imaging movie; in an NWB file, one row of a `PlaneSegmentation` table. ROIs give fluorescence, not spikes, so they need the calcium handling already used for taste (W7).
-- **Simultaneously recorded neurons, n.** Units or ROIs in one file (one session). A map can be read only from neurons recorded together; our torus simulations needed about 60 cells or more (`docs/data-survey-grid-torus.md`).
+- **Simultaneously recorded neurons, n.** Units or ROIs in one file (one session). A map can be read only from neurons recorded together; our torus simulations needed about 60 cells or more (`docs/surveys/grid-torus.md`).
 - **Stimulus (or behaviour) variable.** A quantity written in the file for each trial or time point: tone frequency, grating orientation, odour identity, bump direction, position. Without it we can still compute the shape of the co-firing pattern but cannot check it against the world.
 - **Interval table.** An NWB table of time intervals (`trials`, `*_presentations`, `epochs`) whose columns hold the stimulus variables of each interval.
 - **Candidate map space.** The space we would expect the neurons to tile if the project's idea holds: a line for tone frequency, a circle for orientation or direction, a product such as frequency × loudness, or a set of points with no known geometry (odours). This is a hypothesis to test, not a finding.
@@ -172,7 +172,7 @@ Counts come from one opened file per dandiset (column "Opened": file size; units
 | C | DANDI 000115, 001942 (Frank lab rat replay, multi-TB), 000405 (Gonzalez & Giocomo, non-standard tables) | | 0 units in the opened files (raw voltage or tables in `acquisition`) | |
 | B | CRCNS `hc-3` (7,736 cells over 11 rats, stated in its description), `hc-11` (CA1 novelty; its session names, e.g. Achilles_10252013, match DANDI 000044, so probably the same recordings rather than a second lab), `hc-6`, `hc-13`, `hc-19`, `hc-28` (rat CA1/CA3/MEC/PFC), `hc-16` (mouse CA1, ring, rotating circular arena), `hc-17` (mouse DG), `hc-18` (rat CA1 on a model train), `hc-22`, `hc-30` (mouse CA1 tetrodes and calcium), `hc-12`, `hc-21` (macaque hippocampus, virtual navigation) | | listed | |
 
-### 5.2 Grid cells (beyond `docs/data-survey-hd-grid.md` and the Gardner torus)
+### 5.2 Grid cells (beyond `docs/surveys/head-direction-grid.md` and the Gardner torus)
 
 - CRCNS `hc-27` (rat MEC along the dorsoventral axis) and `hc-20` (rat MEC, stable and rotating arena): listed; `hc-3` also holds entorhinal cells.
 - NTNU Kavli grid-cell data (Hafting 2005, Sargolini 2006, Brun 2008, Hafting 2008; DOIs 10.11582/2017.00017, .00019, .00020, 2018.00015): web, read-directly by the helper; MATLAB files; Sargolini 2006 is also DANDI 000582, which has few cells at once.

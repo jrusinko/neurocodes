@@ -23,7 +23,7 @@ Reviewer A read lines 26–109 (§1–§4.1). Reviewer B read lines 26–95 as b
 
 Not reviewed: W4.7 (computational; check M10 reproduced the stated m₀ = 0.047, m̄ = 0.035 in this run), the code in `convexity.py`, the sample-size arithmetic beyond one spot check (≈17,700 bins vs the stated 18,000), the CA1 numbers, cited Curto et al. 2017 link argument (used as stated).
 
-Downstream: `docs/results-ca1-predictions.md` (W6, line 61) repeats "q ≈ δμ … about δμ/(1−δ) … about 2.3μ". Its main CA1 conclusion there rests on the earlier obstacle (bounds vacuous at δ ≈ 0.7 before the floor), which this review does not touch.
+Downstream: `docs/results/ca1-predictions.md` (W6, line 61) repeats "q ≈ δμ … about δμ/(1−δ) … about 2.3μ". Its main CA1 conclusion there rests on the earlier obstacle (bounds vacuous at δ ≈ 0.7 before the floor), which this review does not touch.
 
 ## W1: `docs/theory/calibration.md`
 
@@ -40,7 +40,7 @@ Not reviewed: T12's stationary non-cyclic case (numerical), T14 (facet baseline)
 ## Follow-ups (proposals; owners decide)
 
 - W4: fix Prop. J (fix K in advance, or prove the random-K union bound); correct the §5 floor derivation and recompute the CA1 floor statement from q̂/κ; wording fixes to Thm D, F/F′, G, I as listed.
-- W6: line 61 of `results-ca1-predictions.md` copies the refuted formula.
+- W6: line 61 of `results/ca1-predictions.md` copies the refuted formula.
 - W1: "exactly level α" → "level ≤ α" for T11/T12; "every degree" → "every degree, product baseline" for T10.
 - MS: W4.1, W4.2, W4.4 can move to proof-reviewed. W4.8's formula should not be quoted. No other label changes.
 - Citation check (`nc-citation-verify`) of Hoeffding's binomial comparison and the Grace–Walsh–Szegő step in T10.

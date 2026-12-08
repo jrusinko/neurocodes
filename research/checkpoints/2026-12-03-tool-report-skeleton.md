@@ -8,7 +8,7 @@
 
 - `neurocodes report DATASET` (`neurocodes.cli`, `neurocodes.report`): sources DANDI (S3 manifest, streamed tables), local NWB file, simulation; sections `map`, `relations`, `dimension`; writes `report.md` (plain-language summary first), `results.json`, `config.json`, `provenance.json`, `figures/`. Computational; no new statistic, no default changed.
 - The relation test is an option (`--relation-test poisson,thinned`); the default stays the package's `poisson` (Q-1 in `research/DECISIONS.md` is still open). The report says so.
-- Worked example, run `20261203T235539Z-tool-example-dandi-000044` (clean tree): DANDI 000044 Achilles 2013-10-25, inbound laps; numbers equal the Achilles "in" row of `docs/results-track-topology.md` (46 cells, 9 cm, |ρ| 0.86 vs 0.13, H1 0.73 vs 0.58). New numbers from the tool: confirmed dimension bound 1 (unconfirmed 2); relation recall 20% (poisson) and 3% (thinned) against 5% and 0% for shuffles.
+- Worked example, run `20261203T235539Z-tool-example-dandi-000044` (clean tree): DANDI 000044 Achilles 2013-10-25, inbound laps; numbers equal the Achilles "in" row of `docs/results/track-topology.md` (46 cells, 9 cm, |ρ| 0.86 vs 0.13, H1 0.73 vs 0.58). New numbers from the tool: confirmed dimension bound 1 (unconfirmed 2); relation recall 20% (poisson) and 3% (thinned) against 5% and 0% for shuffles.
 - Tests: `tests/test_report.py`, 25 offline tests.
 - Found: DANDI's own metadata names 000044 as Grosmark and Buzsáki, while the docstring of `examples/place_cells_dandi_000044.py` says "Huszár et al." (the authors of 000552). The tool prints DANDI's citation and leaves those files to W6.
 

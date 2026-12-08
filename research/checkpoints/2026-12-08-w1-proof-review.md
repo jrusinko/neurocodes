@@ -6,7 +6,7 @@
 
 ## Outcome
 
-- W1.4–W1.7 (P13, T14, T15, P16): three fresh opus reviewers, all *confirmed with fixes*; wording fixes applied in `docs/theory/calibration.md`; record `docs/theory/calibration-review.md`; rows in `research/EVIDENCE.md`. Tier change (to proof-reviewed) is for the manuscript thread.
+- W1.4–W1.7 (P13, T14, T15, P16): three fresh opus reviewers, all *confirmed with fixes*; wording fixes applied in `docs/theory/calibration.md`; record `research/reviews/2026-12-08-w1-calibration-review.md`; rows in `research/EVIDENCE.md`. Tier change (to proof-reviewed) is for the manuscript thread.
 - P16's example is valid for the exact hypergeometric p_c (code default, what check 6 runs), not the Poisson-bound p_c; the note now says so.
 - Hoeffding (K3): matches a secondary statement (Pitman 1997 §2, 0 ≤ p_i ≤ 1 allowed); primary paper not read (bot protection). (K1), (K2) unchecked.
 - `scripts/verify.sh theory calibration_checks`: pass (short run); `tests/test_calibrated.py`: 17 pass.
@@ -17,7 +17,7 @@ Project Euclid and the NCSU repository block automated fetches; the 1956 paper n
 
 ## State of files
 
-- Changed: `docs/theory/calibration.md`, `docs/theory/calibration-review.md` (new, added to W1 in `research/ownership.json`), `docs/plan.md` (W1 section), `research/STATE.md` (W1 row), `research/EVIDENCE.md` (4 review rows, ARCH-owned append-only table).
+- Changed: `docs/theory/calibration.md`, `research/reviews/2026-12-08-w1-calibration-review.md` (new, added to W1 in `research/ownership.json`), `docs/plan.md` (W1 section), `research/STATE.md` (W1 row), `research/EVIDENCE.md` (4 review rows, ARCH-owned append-only table).
 - Uncommitted or on disk only: none.
 - Long runs still going: none.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each version of the `neurocodes` package, for people who use it. Research results are recorded elsewhere (`docs/results-*.md`, the claim register); this file lists changes to what the package does and how it is called.
+What changed in each version of the `neurocodes` package, for people who use it. Research results are recorded elsewhere (`docs/results/*.md`, the claim register); this file lists changes to what the package does and how it is called.
 
 ## Versioning policy
 

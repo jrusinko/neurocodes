@@ -7,7 +7,7 @@ Usage::
 Pre-registered (written before any gain-corrected number was computed; theory: S5b of
 docs/theory/perceptual-space.md; plan W10 item B2)
 -------------------------------------------------------------------------------------
-Analysis B (docs/results-perceptual-betweenness.md) found cross-camp noise correlations of +0.030 on
+Analysis B (docs/results/perceptual-betweenness.md) found cross-camp noise correlations of +0.030 on
 sucrose trials where the map model predicts < 0, and S5 says a shared gain can hide a negative sign.
 B2 repeats B with the gain removed:
 

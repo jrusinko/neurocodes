@@ -1,6 +1,6 @@
 # Noisy interval codes (open problem OP6, workstream W5)
 
-*Research notes, 1 December 2026. Code: [`neurocodes.interval`](../../src/neurocodes/interval.py). Numerical checks: [`interval_checks.py`](interval_checks.py) (run `python docs/theory/interval_checks.py`, about 15 seconds; CI runs it). CA1 results: [`results-interval-codes.md`](../results-interval-codes.md).*
+*Research notes, 1 December 2026. Code: [`neurocodes.interval`](../../src/neurocodes/interval.py). Numerical checks: [`interval_checks.py`](interval_checks.py) (run `python docs/theory/interval_checks.py`, about 15 seconds; CI runs it). CA1 results: [`results/interval-codes.md`](../results/interval-codes.md).*
 
 **Status labels** are as in [`statistical-canonical-form.md`](statistical-canonical-form.md): *Proved here* (complete proof below, elementary), *Known* (cited and used as stated in the source; "source checked" means the statement was read in the source for this note), *Checked numerically*, *Conjecture*.
 
@@ -188,7 +188,7 @@ So two fields, $\{2,3\}$ and $\{6,7\}$ or $\{7\}$, explain this cell with one fl
 
 ## 4. What the CA1 data say
 
-See [`results-interval-codes.md`](../results-interval-codes.md). In short: the measured place fields themselves are usually *not* an interval code at the 30% threshold (in 7 of 10 runs the field code fails the exact test, and 8 of 10 have a two-component field), so "is the code 1-D?" has answer "no" already for the truth, and the useful questions are how much of the track order the spike code determines and how far it is from 1-D compared with chance. With 15 or more place cells (Buddy "out", both Achilles runs) the order of cells along the recovered line matches their place-field order (|ρ| 0.51–0.89, shuffle p = 0.01) from spikes alone; with fewer cells it does not. Counting fields from spikes along the track (§3c, held-out laps), only 15 of 182 place cells have two fields that reproduce across laps, while 54 have a split map field; so much of the "not 1-D" verdict for the measured fields comes from thresholding noisy maps.
+See [`results/interval-codes.md`](../results/interval-codes.md). In short: the measured place fields themselves are usually *not* an interval code at the 30% threshold (in 7 of 10 runs the field code fails the exact test, and 8 of 10 have a two-component field), so "is the code 1-D?" has answer "no" already for the truth, and the useful questions are how much of the track order the spike code determines and how far it is from 1-D compared with chance. With 15 or more place cells (Buddy "out", both Achilles runs) the order of cells along the recovered line matches their place-field order (|ρ| 0.51–0.89, shuffle p = 0.01) from spikes alone; with fewer cells it does not. Counting fields from spikes along the track (§3c, held-out laps), only 15 of 182 place cells have two fields that reproduce across laps, while 54 have a split map field; so much of the "not 1-D" verdict for the measured fields comes from thresholding noisy maps.
 
 ## 5. Next questions (W5 stays open)
 

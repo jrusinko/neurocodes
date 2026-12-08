@@ -1,6 +1,6 @@
 # Taste codes in gustatory cortex (DANDI 002009): first results
 
-*Workstream W7, December 2026. Single-trial relations now use W1's calibrated test (`relation_tests`, method "thinned") and W2's dropout-aware containment test. **Still provisional:** the pooled p-values of sections 2–3 assume neurons are independent (see the theory note, open problem 2). Re-run with `examples/taste_dandi_002009.py`. Theory: [theory/taste-boolean-structure.md](theory/taste-boolean-structure.md).*
+*Workstream W7, December 2026. Single-trial relations now use W1's calibrated test (`relation_tests`, method "thinned") and W2's dropout-aware containment test. **Still provisional:** the pooled p-values of sections 2–3 assume neurons are independent (see the theory note, open problem 2). Re-run with `examples/taste_dandi_002009.py`. Theory: [theory/taste-boolean-structure.md](../theory/taste-boolean-structure.md).*
 
 ## Data and method
 

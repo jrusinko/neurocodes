@@ -17,7 +17,7 @@ No counterexample to any stated claim. The plain-language sentence "each cell sk
 
 ## State of files
 
-- Changed: `docs/theory/loop-recovery-review.md` (new), `docs/theory/loop_review_adversarial.py` (new, not run by CI), `docs/theory/loop-recovery.md` (header status line only), `docs/theory/loop_recovery_checks.py` (docstring run time), `research/EVIDENCE.md` (4 review rows), `research/STATE.md` (MATH row)
+- Changed: `research/reviews/2026-12-04-math-loop-recovery-review.md` (new), `docs/theory/loop_review_adversarial.py` (new, not run by CI), `docs/theory/loop-recovery.md` (header status line only), `docs/theory/loop_recovery_checks.py` (docstring run time), `research/EVIDENCE.md` (4 review rows), `research/STATE.md` (MATH row)
 - Uncommitted or on disk only: none
 - Long runs still going: none
 
