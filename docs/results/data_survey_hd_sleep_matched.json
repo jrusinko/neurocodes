@@ -1,0 +1,1822 @@
+{
+ "what": "SWS cut to the number of REM bins; loop = (1,1) at >= 2 neighbouring r where no shuffle is",
+ "sessions": 31,
+ "loop": 8,
+ "loop_without_null": 8,
+ "rows": [
+  {
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120806_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 17,
+   "seconds": 1006,
+   "n_bins": 10064,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120807_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 12,
+   "seconds": 1215,
+   "n_bins": 12151,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     2
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120808_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 12,
+   "seconds": 1190,
+   "n_bins": 11896,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120809_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 18,
+   "seconds": 1776,
+   "n_bins": 17755,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse12/sub-Mouse12_ses-Mouse12-120810_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 10,
+   "seconds": 1439,
+   "n_bins": 14393,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     1
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     2,
+     0
+    ],
+    [
+     0.5,
+     2,
+     0
+    ],
+    [
+     0.6,
+     2,
+     0
+    ],
+    [
+     0.7,
+     2,
+     0
+    ],
+    [
+     0.8,
+     2,
+     0
+    ],
+    [
+     0.9,
+     2,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130125_behavior+ecephys.nwb",
+   "status": "skipped"
+  },
+  {
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130128_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 6,
+   "seconds": 1654,
+   "n_bins": 16540,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     1
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130129_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 8,
+   "seconds": 1699,
+   "n_bins": 16990,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130130_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 11,
+   "seconds": 1767,
+   "n_bins": 17670,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     2,
+     0
+    ],
+    [
+     0.8,
+     2,
+     0
+    ],
+    [
+     0.9,
+     2,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130131_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 6,
+   "seconds": 1553,
+   "n_bins": 15531,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     3,
+     0
+    ],
+    [
+     0.5,
+     3,
+     0
+    ],
+    [
+     0.6,
+     3,
+     0
+    ],
+    [
+     0.7,
+     3,
+     0
+    ],
+    [
+     0.8,
+     3,
+     0
+    ],
+    [
+     0.9,
+     3,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130201_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 5,
+   "seconds": 1535,
+   "n_bins": 15350,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     1
+    ],
+    [
+     0.6,
+     1,
+     1
+    ],
+    [
+     0.7,
+     2,
+     0
+    ],
+    [
+     0.8,
+     2,
+     0
+    ],
+    [
+     0.9,
+     2,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": true,
+   "loop_without_null": true
+  },
+  {
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130202_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 4,
+   "seconds": 1492,
+   "n_bins": 14920,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130203_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 6,
+   "seconds": 1553,
+   "n_bins": 15530,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse17/sub-Mouse17_ses-Mouse17-130204_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 5,
+   "seconds": 1877,
+   "n_bins": 18770,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     2,
+     0
+    ],
+    [
+     0.5,
+     3,
+     0
+    ],
+    [
+     0.6,
+     3,
+     0
+    ],
+    [
+     0.7,
+     3,
+     0
+    ],
+    [
+     0.8,
+     3,
+     0
+    ],
+    [
+     0.9,
+     3,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130514_behavior+ecephys.nwb",
+   "status": "skipped"
+  },
+  {
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130515_behavior+ecephys.nwb",
+   "status": "skipped"
+  },
+  {
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130516_behavior+ecephys.nwb",
+   "status": "skipped"
+  },
+  {
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130517_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 6,
+   "seconds": 2152,
+   "n_bins": 21520,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     1
+    ],
+    [
+     0.6,
+     1,
+     1
+    ],
+    [
+     0.7,
+     2,
+     0
+    ],
+    [
+     0.8,
+     2,
+     0
+    ],
+    [
+     0.9,
+     2,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": true,
+   "loop_without_null": true
+  },
+  {
+   "session": "sub-Mouse20/sub-Mouse20_ses-Mouse20-130520_behavior+ecephys.nwb",
+   "status": "skipped"
+  },
+  {
+   "session": "sub-Mouse24/sub-Mouse24_ses-Mouse24-131213_behavior+ecephys.nwb",
+   "status": "skipped"
+  },
+  {
+   "session": "sub-Mouse24/sub-Mouse24_ses-Mouse24-131216_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 7,
+   "seconds": 1914,
+   "n_bins": 19140,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     1
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     2,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse24/sub-Mouse24_ses-Mouse24-131217_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 7,
+   "seconds": 1724,
+   "n_bins": 17240,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     1
+    ],
+    [
+     0.7,
+     1,
+     1
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": true,
+   "loop_without_null": true
+  },
+  {
+   "session": "sub-Mouse24/sub-Mouse24_ses-Mouse24-131218_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 7,
+   "seconds": 1616,
+   "n_bins": 16160,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     2,
+     0
+    ],
+    [
+     0.7,
+     3,
+     0
+    ],
+    [
+     0.8,
+     3,
+     0
+    ],
+    [
+     0.9,
+     3,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140123_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 10,
+   "seconds": 1501,
+   "n_bins": 15010,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140124_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 6,
+   "seconds": 1398,
+   "n_bins": 13980,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140128_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 4,
+   "seconds": 1510,
+   "n_bins": 15100,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140129_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 5,
+   "seconds": 1575,
+   "n_bins": 15750,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140130_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 12,
+   "seconds": 1468,
+   "n_bins": 14680,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     1
+    ],
+    [
+     0.6,
+     1,
+     1
+    ],
+    [
+     0.7,
+     1,
+     1
+    ],
+    [
+     0.8,
+     1,
+     1
+    ],
+    [
+     0.9,
+     1,
+     1
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": true,
+   "loop_without_null": true
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140131_behavior+ecephys.nwb",
+   "status": "skipped"
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140203_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 10,
+   "seconds": 1168,
+   "n_bins": 11680,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     1
+    ],
+    [
+     0.9,
+     1,
+     1
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": true,
+   "loop_without_null": true
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140204_behavior+ecephys.nwb",
+   "status": "skipped"
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140205_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 10,
+   "seconds": 1113,
+   "n_bins": 11130,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     1
+    ],
+    [
+     0.7,
+     1,
+     1
+    ],
+    [
+     0.8,
+     1,
+     1
+    ],
+    [
+     0.9,
+     1,
+     1
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": true,
+   "loop_without_null": true
+  },
+  {
+   "session": "sub-Mouse25/sub-Mouse25_ses-Mouse25-140206_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 7,
+   "seconds": 1168,
+   "n_bins": 11680,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     2,
+     0
+    ],
+    [
+     0.7,
+     2,
+     0
+    ],
+    [
+     0.8,
+     2,
+     0
+    ],
+    [
+     0.9,
+     2,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140310_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 13,
+   "seconds": 1056,
+   "n_bins": 10560,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140311_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 11,
+   "seconds": 543,
+   "n_bins": 5430,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     1
+    ],
+    [
+     0.5,
+     1,
+     1
+    ],
+    [
+     0.6,
+     1,
+     1
+    ],
+    [
+     0.7,
+     1,
+     1
+    ],
+    [
+     0.8,
+     1,
+     1
+    ],
+    [
+     0.9,
+     1,
+     1
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": true,
+   "loop_without_null": true
+  },
+  {
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140312_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 18,
+   "seconds": 1138,
+   "n_bins": 11380,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140313_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 21,
+   "seconds": 1389,
+   "n_bins": 13890,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140314_behavior+ecephys.nwb",
+   "status": "unreadable",
+   "reason": "no head-direction series found; give its name (1-D series in the file: none)"
+  },
+  {
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140317_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 14,
+   "seconds": 350,
+   "n_bins": 3500,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     0
+    ],
+    [
+     0.6,
+     1,
+     0
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": false,
+   "loop_without_null": false
+  },
+  {
+   "session": "sub-Mouse28/sub-Mouse28_ses-Mouse28-140318_behavior+ecephys.nwb",
+   "status": "ok",
+   "n_cells": 14,
+   "seconds": 815,
+   "n_bins": 8150,
+   "betti": [
+    [
+     0.1,
+     1,
+     0
+    ],
+    [
+     0.2,
+     1,
+     0
+    ],
+    [
+     0.3,
+     1,
+     0
+    ],
+    [
+     0.4,
+     1,
+     0
+    ],
+    [
+     0.5,
+     1,
+     1
+    ],
+    [
+     0.6,
+     1,
+     1
+    ],
+    [
+     0.7,
+     1,
+     0
+    ],
+    [
+     0.8,
+     1,
+     0
+    ],
+    [
+     0.9,
+     1,
+     0
+    ]
+   ],
+   "null_ring_at": [],
+   "loop": true,
+   "loop_without_null": true
+  },
+  {
+   "session": "sub-Mouse32/sub-Mouse32_ses-Mouse32-140820_behavior+ecephys.nwb",
+   "status": "unreadable",
+   "reason": "no head-direction series found; give its name (1-D series in the file: none)"
+  },
+  {
+   "session": "sub-Mouse32/sub-Mouse32_ses-Mouse32-140822_behavior+ecephys.nwb",
+   "status": "unreadable",
+   "reason": "no head-direction series found; give its name (1-D series in the file: none)"
+  }
+ ]
+}

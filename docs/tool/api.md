@@ -440,6 +440,7 @@ track_topology(
     k_bins: int = 15,
     n_points: int = 2000,
     seed: int = 0,
+    floor: float = 0.0,
     **params,
 ) -> TrackTopology
 ```
@@ -475,6 +476,7 @@ class TrackTopology(
     manifold_track: np.ndarray,
     profile: OverlapProfile,
     stats: dict = <factory>,
+    floor: float = 0.0,
 )
 ```
 
@@ -798,6 +800,7 @@ class LoopBands(
     prior: float = 0.0,
     prior_gap: float = nan,
     lap_max: int = 0,
+    never_cofire_above_floor: int = 0,
 )
 ```
 
@@ -843,6 +846,7 @@ class ReportConfig(
     band_level: float = 0.95,
     band_resamples: int = 400,
     band_max_cells: int = 60,
+    barcode_floor: float = 0.2,
     seed: int = 0,
     out: str = 'report',
     figures: str = 'all',
@@ -874,6 +878,7 @@ lift_bands(
     active: np.ndarray,
     units: np.ndarray,
     prior: float = 1.0,
+    bar_floor: float = 1.0,
     level: float = 0.95,
     resamples: int = 400,
     max_cells: int = 60,
