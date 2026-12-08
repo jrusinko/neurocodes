@@ -183,6 +183,10 @@ def run_report(cfg: ReportConfig, argv: list[str] | None = None, progress=print)
                             res.objects.get("bands"), f"{rec.name}, {run.label}", cfg, out,
                             f"figures/loops_{run.name}.{cfg.figure_format}",
                         )  # fmt: skip
+                        figures[("loops_lift", run.name)] = loop_bands_figure(
+                            res.objects.get("lift_bands"), f"{rec.name}, {run.label}", cfg, out,
+                            f"figures/loops_lift_{run.name}.{cfg.figure_format}",
+                        )  # fmt: skip
                 elif res.section == "relations" and cfg.figures == "all":
                     figures[("relations", run.name, res.key)] = relations_figures(res, run, cfg, out)
                 elif res.section == "dimension":

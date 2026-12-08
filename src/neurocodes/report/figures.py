@@ -101,7 +101,8 @@ def _count(c, p) -> str:
 
 
 def loop_bands_figure(bands, title: str, cfg: ReportConfig, out: Path, rel: str) -> str | None:
-    """H1 barcode of the co-firing ratio filtration with both loop-count options of the theory note (T4).
+    """H1 barcode with both loop-count options of the theory note (T4): the co-firing ratio filtration, or for
+    ``bands.score == "lift"`` the map's own barcode (flag complex of the lap-conditioned lift, down to lift 1).
 
     Each bar runs from its birth to its death as the ratio falls. The two scale bars at the top have length
     ``2 eta`` for each option: a bar longer than that is matched to a bar of the population barcode (Corollary B1').
@@ -115,11 +116,13 @@ def loop_bands_figure(bands, title: str, cfg: ReportConfig, out: Path, rel: str)
     examined = {(round(r["birth"], 9), round(r["death"], 9)): r for r in bands.intervals}
     rows = max(len(show), 1)
     fig, ax = plt.subplots(figsize=(8.6, 2.3 + 0.36 * rows))
-    lo_lim, hi_lim = np.log(bands.floor), np.log(bands.cap)
+    lift = getattr(bands, "score", "ratio") == "lift"
+    lo_lim, hi_lim = np.log(getattr(bands, "bar_floor", bands.floor)), np.log(bands.cap)
     span = hi_lim - lo_lim
     for k, (eta, col, name) in enumerate(
         ((bands.boot_eta, viz.BLUE, f"{bands.unit} bootstrap, approximate"),
-         (bands.kl_eta, viz.ORANGE, "exact, if bins were independent"))
+         (bands.kl_eta, viz.ORANGE, f"exact {bands.unit} box, valid but needs ~10^4 {bands.unit}s" if lift
+          else "exact, if bins were independent"))
     ):  # fmt: skip
         y = -1.6 + 0.55 * k
         width = min(2 * eta, span)
@@ -140,16 +143,19 @@ def loop_bands_figure(bands, title: str, cfg: ReportConfig, out: Path, rel: str)
             )  # fmt: skip
     if not show:
         ax.text((hi_lim + lo_lim) / 2, 0, "no loop (H1 bar) in the estimated barcode", ha="center", va="center")
-    ticks = [r for r in (0.2, 0.5, 1, 2, 5, 10, 20) if bands.floor <= r <= bands.cap]
+    ticks = [r for r in (0.2, 0.5, 1, 2, 5, 10, 20) if np.exp(lo_lim) <= r <= bands.cap]
     ax.set_xticks(np.log(ticks))
     ax.set_xticklabels([f"{t:g}" for t in ticks])
     ax.set_xlim(hi_lim + 0.1, lo_lim - 0.05)  # the ratio falls from left to right, as in the map's barcode
     ax.set_ylim(rows - 0.3, -2.1)
     ax.set_yticks([])
-    ax.set_xlabel("co-firing ratio ν (log scale, falls →); ν = 1 is independence")
+    ax.set_xlabel("lap-conditioned lift λ (log scale, falls →); the map's barcode stops at λ = 1" if lift
+                  else "co-firing ratio ν (log scale, falls →); ν = 1 is independence")
+    what = ("Bars: the map figure's barcode (flag complex of the lift, prior-free, down to lift 1)." if lift
+            else "Bars: ratio filtration of groups of up to 3 cells (not the lift barcode of the map figure).")
     ax.set_title(
         f"{title}: loops (H1) with {bands.level:.0%} confidence, both options. PROVISIONAL (theory note T4; proofs not "
-        "yet reviewed).\nBars: ratio filtration of groups of up to 3 cells (not the lift barcode of the map figure). "
+        f"yet reviewed).\n{what} "
         "Yellow: levels s → t where loops are counted;\n≥ certified, ≤ possible ('?' = no upper bound). 'matched': the bar is "
         "longer than 2η, so a real bar of the population barcode exists.",
         loc="left", fontsize=8, color=viz.INK,
