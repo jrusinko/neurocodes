@@ -14,6 +14,11 @@ Usage::
 
     python examples/dropout_containment.py --sim            # about a minute
     python examples/dropout_containment.py --dandi          # streams 5 sessions
+    python examples/dropout_containment.py --calibration    # exact paired test, about 3 minutes
+
+3. ``--calibration``: type-I error of the exact lap-paired test
+   (``paired_exact_test``, note Section 8.5) for a true containment when *j*'s
+   within-lap dropout varies smoothly inside each zone, with CA1-like profiles.
 """
 
 from __future__ import annotations
@@ -106,10 +111,47 @@ def dandi() -> list[dict]:
     return rows
 
 
+def calibration(n_rep: int = 200, alpha: float = 0.05) -> list[dict]:
+    """Rejection rate of a true containment by ``paired_exact_test`` (zone-stratified) at level ``alpha``.
+
+    1 cm bins on a 200 cm track; *j*'s field is 50 cm long with within-lap
+    dropout ``eta0 + (eta1 - eta0) u^2`` (u = distance from the centre / 25 cm),
+    plus independent lap dropout 0.5; *i* is a 10 cm field inside it, at *j*'s
+    edge (worst case) or centre.  Zones of ``zone_cm`` cm.
+    """
+    from neurocodes.dropout import paired_exact_test, simulate_passes
+
+    G, c, L, m = 200, 100, 25, 10
+    xs = np.arange(G)
+    u = np.abs(xs + 0.5 - c) / L
+    fj = u <= 1
+    rows = []
+    for eta0, eta1 in ((0.2, 0.55), (0.1, 0.8)):
+        dl = np.zeros((2, G))
+        dl[1] = np.where(fj, eta0 + (eta1 - eta0) * u**2, 0)
+        for zone_cm in (2, 5, 10):
+            for laps in (30, 60, 120):
+                for place, lo in (("edge", c + L - m), ("centre", c - m // 2)):
+                    fi = (xs >= lo) & (xs < lo + m)
+                    z = np.tile(xs // zone_cm, laps)
+                    rej = 0
+                    for seed in range(n_rep):
+                        a, r, g = simulate_passes(
+                            np.array([fi, fj]), n_passes=laps, delta=dl, lap_dropout=0.5, seed=seed
+                        )
+                        rej += bool(paired_exact_test(a, r, g, alpha=alpha, zones=z).violated()[0, 1])
+                    row = dict(eta0=eta0, eta1=eta1, zone_cm=zone_cm, laps=laps, place=place,
+                               alpha=alpha, n_rep=n_rep, reject_rate=rej / n_rep)
+                    rows.append(row)
+                    print(row)
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sim", action="store_true")
     ap.add_argument("--dandi", action="store_true")
+    ap.add_argument("--calibration", action="store_true")
     ap.add_argument("--out", default="results/dropout")
     a = ap.parse_args()
     out = Path(a.out)
@@ -118,6 +160,8 @@ def main():
         (out / "simulations.json").write_text(json.dumps(simulations(), indent=1))
     if a.dandi:
         (out / "dandi_000044.json").write_text(json.dumps(dandi(), indent=1))
+    if a.calibration:
+        (out / "paired_calibration.json").write_text(json.dumps(calibration(), indent=1))
 
 
 if __name__ == "__main__":
