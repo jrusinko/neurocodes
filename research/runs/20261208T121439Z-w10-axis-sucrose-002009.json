@@ -1,0 +1,33 @@
+{
+ "run_id": "20261208T121439Z-w10-axis-sucrose-002009",
+ "name": "w10-axis-sucrose-002009",
+ "command": "python examples/perceptual_axis_002009.py cache/taste002009_suc sucrose results/w10/axis_sucrose_002009.json --perm 1000 --shuffles 100",
+ "git_commit": "f4be84e594b3b52905f23205803edbc97f4d431b",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "h5py": "3.16.0",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 002009, 16 phasic-sucrose sessions"
+ ],
+ "seed": "20261207",
+ "started_utc": "20261208T121439Z",
+ "output_patterns": [
+  "results/w10/axis_sucrose_002009.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 452.3,
+ "outputs": {
+  "results/w10/axis_sucrose_002009.json": {
+   "sha256": "2bb8ebdc38782800e28c9c3ba4a8fa8275958a75c16a66be7359740d7bafc7e6",
+   "bytes": 40789
+  }
+ },
+ "log_dir": "results/runs/20261208T121439Z-w10-axis-sucrose-002009"
+}
