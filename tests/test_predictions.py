@@ -147,3 +147,45 @@ def test_threshold_free_comparison_scale_correction():
     assert np.isnan(a["tau"]).all() and np.isfinite(b["tau"]).any()
     # raising normalised maps to powers 1/kappa <= 1 can only raise each pair's critical threshold
     assert np.all(np.asarray(b["pairs"]["theta_star"]) >= np.asarray(a["pairs"]["theta_star"]) - 1e-12)
+
+
+def _band_track(laps: int, seed: int = 0):
+    length, v, b = 1.6, 0.4, 0.05
+    edges = [np.linspace(0, length, 33)]
+    tt = np.arange(0, length / v, b) + b / 2
+    pos = np.concatenate([v * tt if k % 2 == 0 else length - v * tt for k in range(laps)])
+    seg = np.repeat(np.arange(laps), len(tt))
+    cc, ww, pk = np.array([0.3, 0.8, 1.3]), np.array([0.08, 0.1, 0.09]), np.array([20.0, 3.0, 10.0])
+    lam = pk * np.exp(-0.5 * ((pos[:, None] - cc) / ww) ** 2) + 0.3
+    lam[:, 2] += 10.0 * np.exp(-0.5 * ((pos - 0.5) / 0.08) ** 2)  # cell 2: two fields of equal height
+    counts = np.random.default_rng(seed).poisson(lam * b)
+    return counts, pos, b, edges, seg
+
+
+def test_cell_bands_per_cell_widths():
+    from neurocodes.predictions import cell_bands
+    from neurocodes.threshold import bootstrap_band
+
+    args = _band_track(60)
+    rel = cell_bands(*args, n_boot=60, seed=1)
+    glob = bootstrap_band(*args, n_boot=60, seed=1, method="relative")
+    assert rel.eps.shape == (3,) and np.isfinite(rel.eps).all()
+    assert rel.eps[0] < rel.eps[1]  # the 20 Hz cell is pinned down better than the 3 Hz cell
+    assert rel.eps[0] < glob.eps  # and better than the common band, set by the noisiest cell
+    hyb = cell_bands(*args, n_boot=60, seed=1, method="hybrid")
+    assert hyb.single_peak[0] and not hyb.single_peak[2]  # the tied cell is caught by the peak check
+    assert hyb.use_normalized[0] and not hyb.use_normalized[2]
+    assert hyb.eps[0] < rel.eps[0]
+    pm = PseudoMonomial((0, 1), ())
+    assert rel.relation_eps(pm) == max(rel.eps[0], rel.eps[1])
+
+
+def test_certify_relation_three_way():
+    from neurocodes.predictions import certify_relation
+
+    x = np.linspace(0, 1, 200)
+    V = np.stack([np.exp(-0.5 * ((x - c) / 0.05) ** 2) for c in (0.2, 0.8, 0.21)], axis=1)
+    thetas = np.arange(0.05, 0.951, 0.025)
+    assert certify_relation(V, PseudoMonomial((0, 1), ()), 0.1, thetas)[0] == "in"  # far apart: disjoint
+    assert certify_relation(V, PseudoMonomial((0, 1), ()), 0.6, thetas)[0] == "undetermined"
+    assert certify_relation(V, PseudoMonomial((0, 2), ()), 0.02, thetas)[0] == "out"  # same field
