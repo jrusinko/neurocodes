@@ -15,6 +15,21 @@ One line per object, with the note that defines it exactly. When a note and this
 | interval code | Realisable by intervals on a line (consecutive-ones property); circle version via Tucker | `docs/theory/interval-codes.md` P1 |
 | co-activity complex, Leray number | Simplicial complex of co-active sets with a facet baseline; $d$-Leray bounds the embedding dimension | `docs/theory/embedding-dimension.md` |
 
+## Notions of dimension
+
+Never write a bare "dimension" where two notions could be meant; use one of these names (full table DN1–DN23, relations DR1–DR27, worked examples: `docs/theory/dimension-notions.md`).
+
+| Name | Meaning | Defined in |
+|---|---|---|
+| number of neurons $n$ | ambient dimension of $\{0,1\}^n$ | `dimension-notions.md` DN1 |
+| simplicial dimension | $\dim\Delta(\mathcal C)$ = largest codeword size − 1 (`EstimatedComplex.dimension`) | same, DN3 |
+| variety dimension; irreducible / connected components | of $V_K(J_{\mathcal C})$: 0 and $\lvert\mathcal C\rvert$ points over $\mathbb F_2$; over $\mathbb R,\mathbb C$ the largest subcube in $\mathcal C$, the maximal subcubes, the Hamming-graph components (Proposition V) | same, DN4–DN7 |
+| Boolean independence number (VC dimension); Boolean rank (channel count); linear rank | most Boolean-independent fields; fewest generators whose unions give every codeword; rank of codewords as vectors | same, DN8–DN10 |
+| convex embedding dimension $\mathrm{odim}$ ("embedding dimension") | least $d$ with convex open fields in $\mathbb R^d$; always this, never the intrinsic dimension | same, DN13; framing note §1 |
+| Leray number $L(\Delta)$ (Curto–Vera's "Leray dimension"); witness bound | lower bound for $\mathrm{odim}$; its noisy, held-out-confirmed estimate (the report's "dimension bound") | same, DN14, DN20 |
+| intrinsic dimension; local dimension | dimension of the covered stimulus region as a manifold; largest Leray number of a vertex link, which estimates it (T2) | `intrinsic-dimension.md` §1 |
+| map dimension; population-state dimension; projective dimension | intrinsic dimension of a perceptual space (W10); dimension of the cloud of population vectors; length of a free resolution (W9, not a space) | `dimension-notions.md` DN21–DN23 |
+
 ## Noise model and test statistics
 
 | Symbol / term | Meaning | Defined in |
