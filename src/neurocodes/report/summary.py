@@ -126,13 +126,16 @@ def _dimension_text(rec: TrackRecording, run: Run, res: SectionResult) -> list[s
     if d.get("null_calibrated_consensus"):
         top = max(d["null_calibrated_consensus"])
         line += f" On shuffled spikes the confirmed bound never exceeds {top} in {d['n_shuffles']} shuffles."
-    if rec.dimension is not None:
-        if b <= rec.dimension:
-            line += f" This is consistent with the known geometry (dimension {rec.dimension})."
+    if rec.convex_dimension is not None:
+        if b <= rec.convex_dimension:
+            line += (
+                f" This is consistent with the known geometry, which needs {rec.convex_dimension} dimension"
+                f"{'s' if rec.convex_dimension != 1 else ''} for convex fields."
+            )
         else:
             line += (
-                f" This is *above* the known dimension ({rec.dimension}); check for cells with several fields, "
-                "noise or too short a session before reading anything into it."
+                f" This is *above* what the known geometry needs for convex fields ({rec.convex_dimension}); "
+                "check for cells with several fields, noise or too short a session before reading anything into it."
             )
     return [line]
 
