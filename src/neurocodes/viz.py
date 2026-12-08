@@ -507,9 +507,6 @@ def _stacked_barcodes(ax, bars_by_theta, n_windows, title, colors=None):
     ax.set_yticks(ticks, labels, fontsize=7)
     ax.set_xlabel("lap window")
     ax.set_title(title, loc="left", fontsize=9)
-    for d, c in colors.items():
-        ax.plot([], [], color=c, lw=3, label=f"H{d}")
-    ax.legend(frameon=False, fontsize=7, loc="lower right")
 
 
 def plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, suptitle=None):
@@ -523,7 +520,7 @@ def plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, sup
     """
     plt = _plt()
     fig = plt.figure(figsize=(13, 7.5))
-    gs = fig.add_gridspec(2, 4, wspace=0.35, hspace=0.45)
+    gs = fig.add_gridspec(2, 4, wspace=0.6, hspace=0.45)
     V0, V1 = tp.values[0], tp.values[-1]
     x = np.arange(V0.shape[0]) if centres is None else np.asarray(centres)
     present = (np.nan_to_num(V0).max(axis=0) > 0) & (np.nan_to_num(V1).max(axis=0) > 0)
@@ -555,8 +552,8 @@ def plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, sup
         ax.set_title(f"(d) drift curve: slope p = {drift.p_value:.3f}", loc="left", fontsize=9)
         ax.legend(frameon=False, fontsize=7)
     T = tp.n_windows
-    _stacked_barcodes(fig.add_subplot(gs[1, 0]), tp.zigzag, T, "(e) time zigzag (union) at each θ")
-    _stacked_barcodes(fig.add_subplot(gs[1, 1]), tp.cumulative, T, "(f) learning filtration at each θ")
+    _stacked_barcodes(fig.add_subplot(gs[1, 0]), tp.zigzag, T, "(e) time zigzag at each θ (H0 blue, H1 orange)")
+    _stacked_barcodes(fig.add_subplot(gs[1, 1]), tp.cumulative, T, "(f) learning filtration (H0 blue, H1 orange)")
     ax = fig.add_subplot(gs[1, 2:])
     runs = tp.edge_runs[theta]
     edges = sorted(runs, key=lambda e: (runs[e][0][0] if runs[e] else T, -sum(b - a + 1 for a, b in runs[e])))
