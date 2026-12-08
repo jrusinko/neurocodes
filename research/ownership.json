@@ -29,7 +29,7 @@
     "W6": {"name": "CA1 predictions", "claims": "Data: place cells",
       "owns": ["examples/ca1_*.py", "examples/place_cells_dandi_000044.py", "src/neurocodes/predictions.py", "tests/test_predictions.py", "src/neurocodes/data/trajectories.py", "tests/test_trajectories.py", "docs/results-ca1-predictions.md", "docs/results-place-cells.md", "docs/figures/ca1_*.png", "docs/figures/buddy_*.png"]},
     "W7": {"name": "Taste and Boolean-matrix structure", "claims": "Data: taste",
-      "owns": ["docs/theory/taste-boolean-structure.md", "docs/theory/checks_taste.py", "src/neurocodes/taste.py", "src/neurocodes/boolean.py", "src/neurocodes/data/taste.py", "tests/test_taste.py", "examples/taste_*.py", "docs/results-taste.md", "docs/next-sense-taste.md"]},
+      "owns": ["docs/theory/taste-boolean-structure.md", "docs/theory/checks_taste.py", "src/neurocodes/taste.py", "src/neurocodes/boolean.py", "src/neurocodes/data/taste.py", "tests/test_taste.py", "examples/taste_*.py", "docs/results-taste.md", "docs/next-sense-taste.md", "research/runs/*-w7-*.json"]},
     "W8": {"name": "Embedding dimension", "claims": "W8",
       "owns": ["docs/theory/embedding-dimension.md", "docs/theory/dimension_checks.py", "docs/theory/dimension_search.py", "src/neurocodes/dimension.py", "tests/test_dimension.py", "examples/embedding_dimension_dandi_000552.py", "docs/results-embedding-dimension.md", "docs/results/embedding_dimension_*.json"]},
     "W9": {"name": "Polarized neural ideals", "claims": "W9",

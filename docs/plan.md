@@ -161,7 +161,10 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] W2's dropout-aware containment test (merged) on taste, with cross-fitted reference fields (`containment_recovery`): Type-2 recovery ~50× the plain test at the same precision (84%).
 - [x] Single-trial tests switched to W1's calibrated test (thinned, spacing 1: one row per trial). With exact conditional p-values (#21): Type-2 recovery ~30× the Poisson test (1,483 vs 52) at 88% precision; comparable to W2's cross-fitted test.
 - [x] W3 threshold sweep on trial responses (`response_threshold_sweep`, via `containment_sweep`) and the combined W1 + W2 test (`exact_corrected_containments`, P8). Persistent relations are the most precise (W2: 1,282 containments at 91%). Next: a test of the composite null κ̃ ≥ r.
-- [ ] OP8 next: entry error rates for log-odds weights and τ; a dependence-preserving null for pooled tests; mixture and concentration sessions (interval fields on a known 1-D axis).
+- [x] Composite null κ̃ ≥ r (P9, `composite_containments`): valid in simulation, but only slightly more precise than the combined test (persistent 87% vs 79%), 4–9× less recall (results-taste §7).
+- [x] Dependence-preserving column-permutation order tests (P4d–e). The palatability order no longer beats chance (p = 0.18); the best common order NaCl–sucrose–citric–quinine still does, late epoch (p = 0.001) (results-taste §8).
+- [x] Sucrose-concentration (16) and mixture (20) sessions: concentration fields are not intervals beyond chance; mixture fields are, in stimulation trials only (column-permutation p = 0.004–0.005; provisional) (results-taste §8).
+- [ ] OP8 next: why the composite test keeps ~20% false acceptances (truth code vs δ̂; theory note open problem 5); replicate the mixture/stimulation result on held-out trials; dependence-preserving test for the rank profile; entry error rates for log-odds weights and τ.
 
 ## W8. Embedding dimension from noisy codes (OP7)
 

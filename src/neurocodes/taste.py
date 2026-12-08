@@ -465,6 +465,154 @@ def exact_corrected_containments(
     )
 
 
+def _fnch_lower_tail(v: int, T: int, K: int, m: int, omega: float, lf: np.ndarray) -> float:
+    """P(V <= v) for Fisher's noncentral hypergeometric: P(V = k) ∝ C(K, k) C(T - K, m - k) ω^k."""
+    if omega <= 0:
+        return 1.0
+    if not np.isfinite(omega):
+        return 1.0 if v >= min(K, m) else 0.0
+    ks = np.arange(max(0, m + K - T), min(K, m) + 1)
+    logw = (lf[K] - lf[ks] - lf[K - ks]) + (lf[T - K] - lf[m - ks] - lf[T - K - m + ks]) + ks * np.log(omega)
+    w = np.exp(logw - logw.max())
+    return float(min(1.0, w[ks <= v].sum() / w.sum()))
+
+
+def boundary_odds(p_i: float, p_j: float, delta: float, r: float) -> float:
+    r"""Odds ratio ω of the cell (i on, j off) on the boundary κ̃ = r, for margins p_i, p_j and dropout δ.
+
+    The boundary is ``π10 = p_i (δ + r (1 - p_j - δ))``; with the margins fixed the
+    other cells follow, and ``ω = π10 π01 / (π11 π00)``.  ω increases with π10, so
+    ``κ̃ >= r`` is the same as ``ω >= boundary_odds(...)`` (theory note, Proposition 9).
+    Returns 0 when the boundary is at or below the smallest feasible π10 (the null
+    then contains every table) and ``inf`` when it is at or above the largest.
+    """
+    b = p_i * (delta + r * (1.0 - p_j - delta))
+    lo, hi = max(0.0, p_i - p_j), min(p_i, 1.0 - p_j)
+    if b <= lo:
+        return 0.0
+    if b >= hi:
+        return float("inf")
+    p11 = p_i - b
+    p01 = p_j - p11
+    p00 = 1.0 - p_i - p01
+    return float(b * p01 / (p11 * p00))
+
+
+def _clopper_pearson_lower(k: int, n: int, level: float) -> float:
+    """One-sided lower Clopper-Pearson bound for a binomial proportion (bisection, no scipy)."""
+    if k == 0:
+        return 0.0
+    lf = _log_factorials(n)
+
+    def upper_tail(q):  # P(Bin(n, q) >= k)
+        js = np.arange(k, n + 1)
+        with np.errstate(divide="ignore"):
+            lp = lf[n] - lf[js] - lf[n - js] + js * np.log(q) + (n - js) * np.log1p(-q)
+        return float(np.exp(lp).sum())
+
+    a, b = 0.0, k / n
+    for _ in range(60):
+        mid = (a + b) / 2
+        if upper_tail(mid) < level:
+            a = mid
+        else:
+            b = mid
+    return a
+
+
+def _log_factorials(n: int) -> np.ndarray:
+    return np.concatenate([[0.0], np.cumsum(np.log(np.arange(1, n + 1)))])
+
+
+@dataclass
+class CompositeContainments:
+    """All pairwise containments tested against the composite null κ̃ >= r (theory note, P9)."""
+
+    p_value: np.ndarray  # (n, n) noncentral-hypergeometric lower tail at the boundary κ̃ = r
+    omega0: np.ndarray  # (n, n) boundary odds ratio used for each pair
+    kappa: np.ndarray  # (n, n) dropout-corrected ratio κ̃ (point estimate, plug-in δ)
+    delta: np.ndarray  # (n,) δ used in the boundary (plug-in or lower confidence bound)
+    accepted: np.ndarray  # (n, n) p <= alpha (and enough data)
+    params: dict
+
+    def relations(self) -> list[PseudoMonomial]:
+        return [PseudoMonomial((int(i),), (int(j),)) for i, j in zip(*np.nonzero(self.accepted))]
+
+
+def composite_containments(
+    active,
+    reference,
+    r: float = 0.3,
+    alpha: float = 1e-3,
+    min_on: int = 4,
+    min_ref: int = 4,
+    delta_bound: str = "plugin",
+    delta_level: float | None = None,
+) -> CompositeContainments:
+    r"""Test every pair (i, j) against the composite null "κ̃_ij >= r" rather than independence.
+
+    Rows of ``active`` are independent trials.  Given the margins, the count
+    ``V = #{i on, j off}`` has Fisher's noncentral hypergeometric law with odds
+    ratio ω; the null κ̃ >= r is ω >= ω_r, where ω_r = :func:`boundary_odds`
+    at the observed margins and dropout δ_j.  The p-value is the lower tail of
+    V at ω_r, the largest lower tail over the null (the family has monotone
+    likelihood ratio in ω).  A pair is accepted when ``p <= alpha``: there is
+    evidence that j's field contains i's up to a share r of i's trials, after
+    j's dropout is discounted.
+
+    ``delta_bound="plugin"`` uses δ̂_j from the reference trials;
+    ``"lower"`` uses a one-sided lower Clopper-Pearson bound at level
+    ``delta_level`` (default ``alpha``), which makes the test valid at level
+    ``alpha + delta_level`` when the reference trials are independent of the
+    tested ones (P9c).  With ``r = 1`` and δ = 0 this is Fisher's test of
+    independence, and for r < 1 every acceptance is also an acceptance of the
+    independence test at the same α (P9b).
+    """
+    A = np.asarray(active, dtype=bool)
+    R = np.asarray(reference, dtype=bool)
+    T, n = A.shape
+    on = A.sum(axis=0)
+    off = T - on
+    V = A.T.astype(int) @ (~A).astype(int)
+    n_ref = R.sum(axis=0)
+    k_off = (R & ~A).sum(axis=0)
+    delta_hat = np.where(n_ref > 0, k_off / np.maximum(n_ref, 1), np.nan)
+    if delta_bound == "plugin":
+        delta = delta_hat
+    elif delta_bound == "lower":
+        lvl = alpha if delta_level is None else delta_level
+        delta = np.array(
+            [_clopper_pearson_lower(int(k), int(m), lvl) if m > 0 else np.nan for k, m in zip(k_off, n_ref)]
+        )
+    else:
+        raise ValueError("delta_bound must be 'plugin' or 'lower'")
+    lf = _log_factorials(T)
+    P = np.full((n, n), np.nan)
+    W = np.full((n, n), np.nan)
+    p = on / T
+    with np.errstate(invalid="ignore", divide="ignore"):
+        den = p[:, None] * (1 - p[None, :] - delta_hat[None, :])
+        kappa = (V / T - p[:, None] * delta_hat[None, :]) / den
+    ok = (on[:, None] >= min_on) & (n_ref[None, :] >= min_ref) & ~np.eye(n, dtype=bool)
+    for i, j in zip(*np.nonzero(ok)):
+        d = delta[j]
+        if not np.isfinite(d) or 1 - p[j] - d <= 0:
+            ok[i, j] = False
+            continue
+        w = boundary_odds(p[i], p[j], d, r)
+        W[i, j] = w
+        P[i, j] = _fnch_lower_tail(int(V[i, j]), T, int(off[j]), int(on[i]), w, lf)
+    accepted = ok & (np.nan_to_num(P, nan=1.0) <= alpha)
+    return CompositeContainments(
+        P,
+        W,
+        kappa,
+        delta,
+        accepted,
+        dict(r=r, alpha=alpha, min_on=min_on, min_ref=min_ref, delta_bound=delta_bound, T=T),
+    )
+
+
 # ------------------------------------------------------------ threshold sweep
 def response_threshold_sweep(
     session,
@@ -476,6 +624,8 @@ def response_threshold_sweep(
     max_ratio: float = 0.3,
     q: float = 0.05,
     n_boot: int = 200,
+    tests=("W1", "W2", "W1+W2"),
+    composite_r: float | None = None,
 ) -> dict:
     """Single-trial relation recovery across activity thresholds (W3), with three tests.
 
@@ -489,6 +639,11 @@ def response_threshold_sweep(
     Returns, per test, the accepted relation sets at each threshold and
     recall / precision against the truth code, plus the same for relations
     accepted at a majority of thresholds ("persistent").
+
+    ``tests`` picks the tests to run; ``"composite"`` adds
+    :func:`composite_containments` (null κ̃ >= ``composite_r``, default
+    ``max_ratio``, plug-in δ) and ``"composite-lower"`` the same with a lower
+    confidence bound on δ.
     """
     from .calibrated import relation_tests
     from .threshold import containment_sweep
@@ -505,20 +660,38 @@ def response_threshold_sweep(
     rates = np.maximum(trial_responses(session, window, baseline)[cond][:, resp], 0.0)
     ref = crossfit_reference(session, window, baseline, stim, resp)[cond]
     thetas = np.asarray(thetas, dtype=float)
-    sweep = containment_sweep(
-        rates, thetas, ref, groups=np.arange(len(rates)), max_ratio=max_ratio, alpha=alpha, n_boot=n_boot
-    )
+    if "W2" in tests:
+        sweep = containment_sweep(
+            rates, thetas, ref, groups=np.arange(len(rates)), max_ratio=max_ratio, alpha=alpha, n_boot=n_boot
+        )
     from .binarize import binarize_rates
 
-    sets = {"W1": [], "W2": [], "W1+W2": []}
+    cr = max_ratio if composite_r is None else composite_r
+    sets = {name: [] for name in tests}
     for k, th in enumerate(thetas):
         A = binarize_rates(rates, th)
-        cal = relation_tests(
-            A, max_degree=2, alpha=alpha, max_ratio=max_ratio, method="thinned", spacing=1, segments=np.arange(len(A))
-        )
-        sets["W1"].append({r.pm for r in cal})
-        sets["W2"].append({PseudoMonomial((int(i),), (int(j),)) for i, j in zip(*np.nonzero(sweep.accepted[..., k]))})
-        sets["W1+W2"].append(set(exact_corrected_containments(A, ref, alpha, max_ratio).relations()))
+        if "W1" in tests:
+            cal = relation_tests(
+                A,
+                max_degree=2,
+                alpha=alpha,
+                max_ratio=max_ratio,
+                method="thinned",
+                spacing=1,
+                segments=np.arange(len(A)),
+            )
+            sets["W1"].append({r.pm for r in cal})
+        if "W2" in tests:
+            acc = sweep.accepted[..., k]
+            sets["W2"].append({PseudoMonomial((int(i),), (int(j),)) for i, j in zip(*np.nonzero(acc))})
+        if "W1+W2" in tests:
+            sets["W1+W2"].append(set(exact_corrected_containments(A, ref, alpha, max_ratio).relations()))
+        if "composite" in tests:
+            sets["composite"].append(set(composite_containments(A, ref, cr, alpha).relations()))
+        if "composite-lower" in tests:
+            sets["composite-lower"].append(
+                set(composite_containments(A, ref, cr, alpha, delta_bound="lower").relations())
+            )
     out = dict(thetas=thetas.tolist(), n_type1=len(t1), n_type2=len(t2), tests={})
     half = len(thetas) / 2
     for name, ss in sets.items():
