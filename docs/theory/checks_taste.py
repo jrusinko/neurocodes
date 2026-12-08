@@ -209,4 +209,63 @@ check(
     f"combined {wins}/100, plain ratio <= r in {plain_wins}/100",
 )
 
+# --- Check 8: Proposition 9, composite null kappa >= r: level at the boundary, power at containment ---
+from neurocodes.taste import boundary_odds, composite_containments  # noqa: E402
+
+rng9 = np.random.default_rng(9)
+
+
+def _boundary_trials(T, pi, qj, d, kap):
+    """Latent pair with latent ratio kap (= dropout-corrected ratio), j observed with dropout d."""
+    a = kap * pi * (1 - qj)
+    c = pi - a
+    e = qj - c
+    z = rng9.choice(4, size=T, p=[a, c, e, 1 - pi - e])
+    Li, Lj = z <= 1, (z == 1) | (z == 2)
+    A = np.column_stack([Li, Lj & (rng9.random(T) > d)])
+    R = np.column_stack([np.ones(T, bool), Lj])
+    return A, R
+
+
+reps, alpha9 = 300, 0.05
+worst = 0.0
+for T, pi, qj, d in ((80, 0.2, 0.5, 0.3), (160, 0.3, 0.6, 0.5), (160, 0.15, 0.3, 0.0)):
+    rej = sum(
+        composite_containments(*_boundary_trials(T, pi, qj, d, 0.3), r=0.3, alpha=alpha9).accepted[0, 1]
+        for _ in range(reps)
+    )
+    worst = max(worst, rej / reps)
+check(
+    "Prop 9d: plug-in composite test at the boundary kappa = r rejects at most alpha (+ 2 MC sd)",
+    worst <= alpha9 + 2 * np.sqrt(alpha9 * (1 - alpha9) / reps),
+    f"worst rate {worst:.3f} at alpha {alpha9}",
+)
+pw = np.mean(
+    [
+        composite_containments(*_boundary_trials(160, 0.3, 0.6, 0.0, 0.0), r=0.3, alpha=alpha9).accepted[0, 1]
+        for _ in range(100)
+    ]
+)
+w = [boundary_odds(0.3, 0.5, 0.2, r) for r in (0.2, 0.5, 0.8, 0.99)]
+check(
+    "Prop 9b-c: boundary odds increase with r and stay below 1 for r < 1; power at containment (T = 160)",
+    all(x < y for x, y in zip(w, w[1:])) and w[-1] < 1 and pw >= 0.9,
+    f"omega_r {np.round(w, 3).tolist()}, power {pw:.2f}",
+)
+
+# --- Check 9: P4d, column-permutation test is exact under relabelling and keeps dependent rows ----
+from neurocodes.boolean import order_permutation_null  # noqa: E402
+
+hits, sims = 0, 400
+base = [rng9.random((12, 4)) < 0.5 for _ in range(4)]
+base = [np.vstack([M, M[:4]]) for M in base]  # duplicated rows: strongly dependent neurons
+for _ in range(sims):
+    Ms = [M[:, rng9.permutation(4)] for M in base]
+    hits += order_permutation_null(Ms, [[0, 1, 2, 3]] * 4)["p_value"] <= 0.1
+check(
+    "P4d: under random column relabelling P(p <= 0.1) <= 0.1 (+ 2 MC sd), dependent rows",
+    hits / sims <= 0.1 + 2 * np.sqrt(0.09 / sims),
+    f"rate {hits / sims:.3f}",
+)
+
 print("ALL PASS" if all(results) else "SOME FAILED")
