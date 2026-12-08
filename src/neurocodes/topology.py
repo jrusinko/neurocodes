@@ -497,6 +497,7 @@ class TrackTopology:
     manifold_track: np.ndarray  # the same on the track's scale (to_track)
     profile: OverlapProfile
     stats: dict = field(default_factory=dict)
+    floor: float = 0.0  # the barcodes run down to this log-lift (0 = independence)
 
 
 def _spearman(a, b) -> float:
@@ -518,6 +519,7 @@ def track_topology(
     k_bins: int = 15,
     n_points: int = 2000,
     seed: int = 0,
+    floor: float = 0.0,
     **params,
 ) -> TrackTopology:
     """Run the topology analysis on one set of laps of a 1-D track.
@@ -527,6 +529,13 @@ def track_topology(
     bins, 0.2 s smoothing, 30%-of-peak activity, 30% field threshold);
     ``params`` are passed on to it.  Everything in the topology except the
     grading uses spikes only.
+
+    ``floor`` is the log-lift down to which the co-firing barcodes (data and
+    shuffles) are computed: 0 (the default) stops at independence; a negative
+    value such as ``log 0.2`` lets pairs that co-fire less than chance enter,
+    which the barcode-band note needs when true overlaps have lift below 1
+    (``docs/theory/barcode-band.md``, Section 10.3).  The shuffle threshold
+    ``tau`` and the counts at it are unchanged.
     """
     from .binarize import bin_centers, interval_bins, sample_at, smoothed_rates
     from .pipeline import DEFAULTS, analyze_place_cells, spike_code
@@ -545,12 +554,12 @@ def track_topology(
     peaks = centers[rates.argmax(axis=1)] if len(cells) else np.empty(0)
     fields = r.fields.reshape(len(cells), -1)
 
-    L, _, _ = lap_lift(active, seg)
+    L, Nij, _ = lap_lift(active, seg)
     L_all, _, _ = lap_lift(active, seg, present_only=False)
     null = shuffle_lift(active, seg, n_shuffles=n_shuffles, seed=seed)
     tau = max(null_threshold(null, null_quantile), 0.0)
-    spike_bars = nerve_persistence(L, 0.0)
-    null_bars = [nerve_persistence(S, 0.0) for S in null]
+    spike_bars = nerve_persistence(L, floor)
+    null_bars = [nerve_persistence(S, floor) for S in null]
     field_bars = field_nerve(rates)
     lay = cell_layout(L)
     dec_raw = decode_coordinate(active, lay.coordinate)
@@ -597,6 +606,8 @@ def track_topology(
         auc_jaccard=auc(jaccard(active)[iu], over[iu]),
         components_beyond_chance=betti_at(spike_bars, tau, 0),
         loops_beyond_chance=betti_at(spike_bars, tau, 1),
+        barcode_floor=float(floor),
+        never_cofire_above_floor=int(((Nij[iu] == 0) & (L[iu] > floor)).sum()),
         h1_longest=h1_max(spike_bars),
         h1_longest_null_95=float(np.percentile([h1_max(b) for b in null_bars], 95)) if null_bars else float("nan"),
         field_loops_at_0_3=betti_at(field_bars, 0.3, 1),
@@ -638,5 +649,6 @@ def track_topology(
         manifold_coordinate=man_coord,
         manifold_track=man_track,
         profile=prof,
+        floor=float(floor),
         stats=stats,
     )

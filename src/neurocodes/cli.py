@@ -144,6 +144,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=S,
         help="compute loop counts only for runs with at most this many cells (default 60; cost grows as cells^3)",
     )
+    g.add_argument(
+        "--barcode-floor",
+        type=float,
+        default=S,
+        help="the map's co-firing barcode runs down to this lift (co-firing ratio); 1 stops at independence "
+        "(default 0.2)",
+    )
     g.add_argument("--seed", type=int, default=S, help="random seed (default 0)")
     g.add_argument(
         "--param",

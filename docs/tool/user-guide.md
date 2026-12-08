@@ -123,6 +123,7 @@ or run another session of the same dandiset with `--session Buddy`. `neurocodes 
 | Different dimension thresholds | `--ratios 0.2,0.3,0.4`, `--dimension-max-size 3`, `--all-cells` |
 | Change a pipeline parameter | `--param max_degree=2 --param alpha=0.01` (anything in `neurocodes.pipeline.DEFAULTS`); changed values are marked in the report |
 | Loop counts with confidence (§7c) | `--band-level 0.9` (default 0.95), `--band-resamples 400`, `--band-max-cells 60` |
+| Where the map's barcode stops | `--barcode-floor 0.2` (default; a co-firing ratio between 0.2 and 1; 1 = stop at independence, as before 8 December 2026) |
 | Fewer shuffles for a quick look | `--quick` (5 everywhere); or `--shuffles`, `--relation-shuffles`, `--dimension-shuffles`; `--seed` |
 
 **The relation test is an option because its default is not settled.** The package default is `poisson`, the bin-level Poisson test, which treats time bins as independent and can accept too many relations when activity comes in bursts. W1's calibrated test is `thinned` (`docs/theory/calibration.md`). Which one should be the default is open (`research/DECISIONS.md`, Q-1). The tool leaves the default as the package has it and says so in the report; run both to see the difference on your data.
@@ -309,13 +310,13 @@ The bands above are for the ratio filtration of the theory note. The barcode dra
 **Terms.**
 
 - **Lap-conditioned lift** $\hat\lambda_{ij}$ (note, Definition 10.1). For each pair of cells, keep only the laps (or blocks) on which *both* cells fired at least once; on those, $\hat\lambda_{ij} = N_{ij}\,n / (N_i N_j)$, where $N_{ij}$ counts bins with both cells active, $N_i$ and $N_j$ bins with each one active, and $n$ the bins of those laps. $\hat\lambda = 1$ is chance co-firing. The report's score is $\log\big((N_{ij}+1)/(E_{ij}+1)\big)$ with $E_{ij} = N_iN_j/n$, which differs from $\log\hat\lambda_{ij}$ by at most $1/\min(N_{ij}, E_{ij})$ (Lemma of 10.4). The bands are computed for $\hat\lambda$ and the report states this largest difference.
-- **Flag complex.** A group of cells enters when **all its pairs** have entered: its entry level is the smallest lift among its pairs. This is how the map figure's barcode is built (`neurocodes.topology.nerve_persistence`). The barcode stops at lift 1 (log-lift 0), the report's floor.
+- **Flag complex.** A group of cells enters when **all its pairs** have entered: its entry level is the smallest lift among its pairs. This is how the map figure's barcode is built (`neurocodes.topology.nerve_persistence`). The barcode stops at the **barcode floor**, `--barcode-floor` (default lift 0.2, log-lift −1.61; until 8 December 2026 it stopped at lift 1, independence). The floor applies to the data's barcode and to the shuffled barcodes alike; the shuffle threshold (dashed line) and the counts of pieces and loops at it do not change.
 - **Exact lap box** (Theorem B6). For every pair, four per-lap sums (co-firing bins, each cell's bins, lap length, all counted on laps where both fired) divided by the longest lap lie in $[0, 1]$. A Kullback–Leibler (Hoeffding) interval for each mean at level $\alpha/(4P)$, for $P$ pairs, gives a box for every pair's lift at once. It is valid for independent laps, but **it cannot certify anything until there are of order $10^4$ laps** (Proposition L). The reason is pairs that never co-fire: no valid method can bound their lift below the floor from fewer laps. So its column reads *not certified (valid, but needs of order 10^4 laps)* rather than a number that looks like a failure.
 - **Lap bootstrap for the lift** (Proposition B7). Resample laps (or blocks) with replacement, recompute every pair's lift from the four sums, and take the 95th percentile of the largest change on the log scale as the half-width $\eta$. Only pairs enter, so it is much narrower than the ratio band. On a simulated ring with 444 laps its coverage was 0.865–0.900 at nominal 0.90, and it pinned the loop in every run.
 
 **Two conditions.** A loop counted on this barcode is a loop of the space only under Theorem B4-F, and the report labels both conditions:
 
-1. *The floor.* The barcode stops at lift 1, so every pair of truly overlapping fields must co-fire above chance. Fields that overlap only a little can have lift below 1. Then the complex above the floor is not the nerve of the fields; its loop may still be the right one, but no theorem says so.
+1. *The floor.* Theorem B4-F needs a level inside the pair window: above every pair of fields that do not overlap and below every pair that do. Fields that overlap only a little can have lift below 1 (0.61 for second neighbours on the note's simulated ring), so a barcode that stops at lift 1 can miss the window altogether. That is why the default floor is 0.2 (Joe, 8 December 2026): weak overlaps can now enter. The price is more short bars near the floor, and the shuffled barcodes' longest loop is longer too, so compare like with like. The report prints the floor and says when the prior lifts a pair that never co-fires above it.
 2. *The flag complex can fill a real loop.* Three arcs of 150° centred 120° apart (worked example 1 above) overlap in pairs, with $\nu_{ij} = 0.48$, and cover the circle with no common point. The ratio filtration has the triple's own entry level 0, so the triangle stays hollow and the loop survives from 0.48 to the floor. The flag complex gives the triple the level of its weakest pair, 0.48, so the triangle is filled the moment its edges appear, and **no loop is ever seen** (Lemma F). Arcs that never cover the circle in this way are safe (Corollary F1). `test_flag_complex_fills_three_arcs` checks this.
 
 **Worked example 3 (by hand; the note's worked example 3): what the lift measures.** Laps of 10 bins come in two equally likely kinds. Kind 1 crosses both fields: cell $i$ fires in 3 bins, cell $j$ in 3, both together in 2. Kind 2 crosses only $i$'s field: $i$ fires in 1 bin and $j$ in none.
@@ -326,7 +327,7 @@ The bands above are for the ratio filtration of the theory note. The barcode dra
 
 So the lift equals the per-bin lift when every lap crosses every field, as on a track or with long blocks on a ring. Otherwise it is its own quantity (P6(b)).
 
-**Worked example 4 (the tool, same simulation as example 2).** Runs 20261208T123357Z-tool-lift-bands-ring-600 and 20261208T123405Z-tool-lift-bands-ring-1800 (`--out results/tool-lift-bands/ring600`, `ring1800`; otherwise the commands of example 2):
+**Worked example 4 (the tool, same simulation as example 2; the ring report's barcode still stops at lift 1).** Runs 20261208T123357Z-tool-lift-bands-ring-600 and 20261208T123405Z-tool-lift-bands-ring-1800 (`--out results/tool-lift-bands/ring600`, `ring1800`; otherwise the commands of example 2):
 
 | | 10 minutes (10 blocks) | 30 minutes (30 blocks) |
 |---|---|---|
@@ -374,7 +375,7 @@ Troubleshooting: `no session ... contains ...` — list the sessions with `neuro
 What the tool does **not** do yet (also listed in `docs/plan.md`, section TOOL):
 
 - **Geometry.** One-dimensional tracks, head direction (a ring, §7a) and open-field grid modules through the `shape` section (a torus, §7b); then senses without a known geometry (taste, smell); non-sensory tasks last.
-- **Uncertainty.** Every number is compared with shuffled spikes. Loop counts with confidence (§7c) are provisional and computed for the ratio filtration, not for the lift barcode of the map figure; there is no loop test yet that keeps the track's structure.
+- **Uncertainty.** Every number is compared with shuffled spikes. Loop counts with confidence (§7c) are provisional, for both the ratio filtration and the map figure's lift barcode; there is no loop test yet that keeps the track's structure.
 - **Output.** Markdown, JSON and images. A single-file HTML report is planned.
 - **Scale.** One session per run. Pooling sessions (as `examples/embedding_dimension_dandi_000552.py` does with Fisher's method) is not in the tool.
 
