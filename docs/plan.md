@@ -204,15 +204,16 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## TOOL. One-command report tool
 
-*Status: report tool (PR #62) and packaging (PR #67) merged; release v0.2.0 (4 Dec 2026).* Software. Goal (Joe): other labs can run the pipeline on a DANDI-style dataset with one command and get a report with the map shape, dimension estimates, uncertainty and figures, with options for what to run and what to output. Guide: [tool/user-guide.md](tool/user-guide.md). Code: `neurocodes.report`, `neurocodes.cli`. The tool calls existing methods with the package defaults and adds no statistic; the one pending default (`relation_test`, Q-1 in `research/DECISIONS.md`) is an option.
+*Status: report tool (PR #62) and packaging (PR #67) merged; release v0.2.0 (4 Dec 2026); loop counts with confidence (7 Dec 2026, PR open).* Software. Goal (Joe): other labs can run the pipeline on a DANDI-style dataset with one command and get a report with the map shape, dimension estimates, uncertainty and figures, with options for what to run and what to output. Guide: [tool/user-guide.md](tool/user-guide.md). Code: `neurocodes.report`, `neurocodes.cli`. The tool calls existing methods with the package defaults and adds no statistic; the one pending default (`relation_test`, Q-1 in `research/DECISIONS.md`) is an option.
 
 - [x] `neurocodes report`: sources (DANDI, NWB file, simulation), sections `map`, `relations`, `dimension`, report folder with plain-language summary, technical details, uncertainty table, figures, options and software versions; saved `config.json` repeats a run.
 - [x] User guide with a worked example on DANDI 000044 (committed report in `docs/tool/example-report/`).
 - [x] Installable package for other labs (4 Dec 2026, Joe's rule: an importable package with the command as a thin layer): one version source, extras `data`/`viz`/`report`/`all`/`dev`, an sdist without research files, a documented public API ([tool/api.md](tool/api.md), reference generated from docstrings), [documentation home](tool/README.md), [changelog and versioning policy](tool/CHANGELOG.md), `check_install.py`, and a CI job that installs the built package outside the checkout (Linux and Windows).
 - [x] Release `v0.2.0` (Joe, 4 Dec 2026: tag releases to keep things organized).
 - [ ] PyPI: Joe wants it there once the package is complete, not before.
-- [ ] Second source: head-direction or grid-cell data from DANDI, with a ring or torus as ground truth (Joe's next step for tool development); new `KnownDataset` entries and a `sections` entry for circular position.
-- [ ] Uncertainty beyond shuffle nulls: confidence intervals from resampling laps (needs a decision on the resampling unit), and a loop test that keeps the track's structure.
+- [x] Second source (done by DATA/TOOL, 4–5 Dec 2026): head-direction ring report (DANDI 000939, 000056; user guide §7a) and open-field torus report (Figshare 16764508, `simulated-torus`; §7b).
+- [x] Loop counts with confidence, both options of T4 (`docs/theory/barcode-band.md`) side by side (Joe, 7 Dec 2026: show both until their mathematics is better understood): exact KL box (independent bins) and lap/block bootstrap, certified and possible counts and matched bars, for the ratio filtration of groups ≤ 3 cells; track maps and ring report; figure, table, summary sentence, all labelled provisional (`neurocodes.report.bands`, guide §7c, checked against `barcode_band_checks.py`).
+- [ ] Bands for the lift barcode of the map figure (lap-conditioned estimator; needs MATH) and for the open-field report; a loop test that keeps the track's structure.
 - [ ] Sources and sections for other senses (taste trials instead of laps, W7/W10) once those results are settled; non-sensory tasks last.
 - [ ] A single-file HTML rendering of the report, and a progress bar for long runs.
 
