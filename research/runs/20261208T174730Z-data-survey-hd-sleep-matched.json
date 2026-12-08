@@ -1,0 +1,36 @@
+{
+ "run_id": "20261208T174730Z-data-survey-hd-sleep-matched",
+ "name": "data-survey-hd-sleep-matched",
+ "command": "python examples/data_survey_hd_sleep_matched.py --cache cache_hd/ --workers 4",
+ "git_commit": "4cecd52cd5b9b413937440894b036603d65e2f4b",
+ "git_dirty": true,
+ "diff_sha256": "0b86aaf219e82c7266cd158c1047372b7dccf0ed60b7f54440d25311a963aadd",
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000056"
+ ],
+ "seed": "0",
+ "started_utc": "20261208T174730Z",
+ "output_patterns": [
+  "docs/results/data_survey_hd_sleep_matched.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 11.3,
+ "outputs": {
+  "docs/results/data_survey_hd_sleep_matched.json": {
+   "sha256": "d391141a3bb5a3058374bf7faec7823c533f859b33bac5d4c59fcf79326177f5",
+   "bytes": 20237
+  }
+ },
+ "log_dir": "results/runs/20261208T174730Z-data-survey-hd-sleep-matched"
+}

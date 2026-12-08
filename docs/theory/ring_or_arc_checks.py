@@ -16,6 +16,8 @@ G4  Proposition A: open intervals of a line (an arc code, a helix) never give a 
 G5  control: with arcs longer than 1/2 (L1 fails) Theorem G's "if" direction fails on some cover
 G6  the transition on simulated cells (ring_gap.simulate_gap): ring and small gap keep the loop, gap wider
     than every field and arc code lose it
+G7  the bridge in simulated stimulus gaps is made by the cells that prefer directions inside the gap (Theorem
+    G's straddlers): with them the loop survives gaps wider than the 30%-level fields; without them it does not
 """
 
 import sys
@@ -146,11 +148,24 @@ p = dict(RING_DEFAULTS)
 want = {("ring", 0): True, ("stimulus_gap", 20): True, ("stimulus_gap", 180): False, ("neural_arc", 30): False,
         ("helix", 0): False}  # fmt: skip
 got = {}
-for (model, gap), expect in want.items():
+for model, gap in want:
     rec = simulate_gap(model, gap, n_cells=20, duration=900.0, seed=3)
     A = ring_code(rec, p).active
     got[(model, gap)] = loop_detected(betti_curve(A[:, A.any(axis=0)], RING_RATIOS))
 report("G6 simulated transition", got == want, ", ".join(f"{m} {g}°: loop={v}" for (m, g), v in got.items()))
+
+# ------------------------------------------------------------------ G7 who bridges a stimulus gap
+with_gap_cells, without = [], []
+for kappa, gap in ((4.0, 120), (8.0, 90)):
+    for seed in (0, 1):
+        rec = simulate_gap("stimulus_gap", gap, n_cells=20, duration=1800.0, kappa=kappa, seed=seed)
+        A = ring_code(rec, p).active
+        inside = np.array(rec.meta["preferred"]) > 2 * np.pi - np.radians(gap)
+        with_gap_cells.append(loop_detected(betti_curve(A[:, A.any(axis=0)], RING_RATIOS)))
+        B = A[:, ~inside]
+        without.append(loop_detected(betti_curve(B[:, B.any(axis=0)], RING_RATIOS)))
+report("G7 gap-preferring cells make the bridge", all(with_gap_cells) and not any(without),
+       f"loop with them {sum(with_gap_cells)}/4, without them {sum(without)}/4 (k=4 120°, k=8 90°)")  # fmt: skip
 
 print("ALL PASS" if ok else "SOME FAILED")
 sys.exit(0 if ok else 1)

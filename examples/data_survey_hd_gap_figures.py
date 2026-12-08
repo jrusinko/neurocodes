@@ -65,7 +65,7 @@ def simulations_figure(sim: dict, path: Path) -> None:
     fig.savefig(path, dpi=150, bbox_inches="tight")
 
 
-def data_figure(survey: dict, path: Path) -> None:
+def data_figure(survey: dict, path: Path, sham: dict | None = None) -> None:
     from neurocodes import viz
 
     plt = viz._plt()
@@ -83,6 +83,10 @@ def data_figure(survey: dict, path: Path) -> None:
         sw = tot["gap_sweep_margin"]
         pred = [sw[str(w)]["predicted_given_baseline"] / max(sw[str(w)]["cases_given_baseline"], 1) for w in widths]
         ax.plot(widths, pred, "s:", color=viz.ORANGE, lw=1.5, ms=5, label="Theorem G from measured arcs")
+        if sham and sham.get("dandiset") == ds:
+            sh = [sham["totals"][str(w)]["loop_given_baseline"] / sham["totals"][str(w)]["cases_given_baseline"]
+                  for w in widths]  # fmt: skip
+            ax.plot(widths, sh, "^-", color=viz.INK_2, lw=1, ms=5, label="sham: same time deleted, any direction")
         n_base = tot["loop_without_gap"]
         ax.set_title(f"{'ab'[ds == '000056']}. DANDI {ds}: {n_base} of {tot['sessions']} sessions with the loop",
                      fontsize=9, loc="left")  # fmt: skip
@@ -113,13 +117,15 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--survey", default="docs/results/data_survey_hd_gap.json")
     ap.add_argument("--simulations", default="docs/results/data_survey_hd_gap_simulations.json")
+    ap.add_argument("--sham", default="docs/results/data_survey_hd_gap_sham.json")
     ap.add_argument("--out", default="docs/figures/head_direction")
     a = ap.parse_args()
     out = Path(a.out)
     if Path(a.simulations).exists():
         simulations_figure(json.loads(Path(a.simulations).read_text()), out / "ring_or_arc_simulations.png")
     if Path(a.survey).exists():
-        data_figure(json.loads(Path(a.survey).read_text()), out / "ring_or_arc_data.png")
+        sham = json.loads(Path(a.sham).read_text()) if Path(a.sham).exists() else None
+        data_figure(json.loads(Path(a.survey).read_text()), out / "ring_or_arc_data.png", sham)
 
 
 if __name__ == "__main__":
