@@ -54,7 +54,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W1. Calibrated relation tests (OP1, OP10, T9)
 
-*Status: PR #10 merged (calibrated tests, T10–T14); exact conditional p-values (T15–P16) in review (PR #21); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–16).
+*Status: PRs #10 and #21 merged (calibrated tests, T10–P16); T10–P16 independently reviewed (4 and 8 December 2026); math stays open with the questions below.* Software and math. **Priority: highest; W6 and W7 depend on it.** Note: [`theory/calibration.md`](theory/calibration.md) (Theorems 10–16).
 
 - [x] Episode-based and thinned-bin versions of the relation test; per-relation circular-shift p-values (`neurocodes.calibrated.relation_tests`; `relation_test=` option in `analyze_place_cells`).
 - [x] Validity proved: thinning has level at most α for stationary m-dependent activity with the spacing fixed in advance (T11); circular shifts have level at most α for independent, rotation-invariant factor vectors (T12). Both confirmed with these wording fixes by the independent review of 4 December 2026. Power compared on a simulated track: thinned ≈ episodes ≫ shift (P13 explains why).
@@ -63,7 +63,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
 - [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
 - [x] Exact conditional p-values for the thinned test (Fisher's exact test for pairs, a hypergeometric recursion for 3+ cells), now the default: much more power at the same validity (T15). Averaging leave-one-out p-values is invalid; the maximum stays (P16).
-- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; exact conditional test for degree ≥ 3; composite null κ ≥ r'.
+- [x] Independent proof reviews of P13, T14, T15, P16 (8 December 2026): all confirmed with wording fixes, applied in the note ([review record](theory/calibration-review.md)). Hoeffding's comparison (used in T10) checked against a secondary statement only.
+- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; combining the s residue classes of the thinned test; composite null κ ≥ r'; primary-source check of the cited steps (K1)–(K3).
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
