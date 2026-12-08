@@ -370,6 +370,311 @@ def check_free_neuron_family(nmax=5):
     return True
 
 
+# ----------------------------------------------------------------------------------------
+# Section 6: the polar complex Gamma(C) (ideal P(J_C) + B) under one-word changes.
+
+
+def polar_gens(code, n):
+    """Minimal generators of I_Gamma(C) = P(J_C) + <x_i y_i> (Prop. S1)."""
+    return polarized_gens(code, n) + [(1 << i) | (1 << (n + i)) for i in range(n)]
+
+
+def polar_reg(code, n):
+    b = betti_table(polar_gens(code, n), 2 * n)
+    return max(j - i for i, j in b)
+
+
+def check_polar_reg_bound(n, exhaustive_classes=True, samples=150, seed=5):
+    """Prop S7: reg I_Gamma(C + w) <= reg I_Gamma(C) + 1 for every code C and word w.
+
+    Also records the change distribution and that the reverse bound fails by 2 at n = 4
+    (C = {0000, 1100, 1010, 1001}, w = 1000, neurons read left to right)."""
+    N = 2 ** n
+    if exhaustive_classes:
+        G = group(n)
+        codes = sorted({canon(tuple(w for w in range(N) if m >> w & 1), G) for m in range(1, 2 ** N - 1)})
+        pairs = [(frozenset(c), w) for c in codes for w in range(N) if w not in c]
+    else:
+        rng = random.Random(seed)
+        pairs = []
+        while len(pairs) < samples:
+            C = frozenset(w for w in range(N) if rng.random() < rng.choice([0.15, 0.3, 0.5, 0.7, 0.85]))
+            if C and len(C) < N:
+                pairs.append((C, rng.choice([u for u in range(N) if u not in C])))
+    ch = Counter()
+    cache = {}
+
+    def r(C):
+        if C not in cache:
+            cache[C] = polar_reg(C, n)
+        return cache[C]
+
+    for C, w in pairs:
+        ch[r(C | {w}) - r(C)] += 1
+    ok = max(ch) <= 1
+    kind = "all classes" if exhaustive_classes else f"{samples} random pairs"
+    print(f"Prop S7 (reg I_Gamma rises by <= 1 when a word is added), n={n}, {kind}: "
+          f"{'PASS' if ok else 'FAIL'}; changes {dict(sorted(ch.items()))}")
+    if n == 4:
+        C = frozenset({0, 3, 5, 9})  # bit i = neuron i: {}, {0,1}, {0,2}, {0,3}
+        drop = r(C) - r(C | {1})
+        print(f"  reverse direction: adding {{0}} to the star code {{0,01,02,03}} lowers reg I_Gamma "
+              f"from {r(C)} to {r(C | {1})} (drop {drop})")
+        ok &= drop == 2
+    return ok
+
+
+# ----------------------------------------------------------------------------------------
+# Section 7: restriction to a neuron set and the restricted (certified) Betti table.
+
+
+def project(code, n, U):
+    """Projection C|_U as ints over len(U) bits (bit k = neuron U[k])."""
+    return frozenset(sum(((c >> u) & 1) << k for k, u in enumerate(U)) for c in code)
+
+
+def lift_mask(W, U, n):
+    """A vertex mask over the 2|U| local variables -> the mask over the 2n global variables."""
+    k = len(U)
+    out = 0
+    for j, u in enumerate(U):
+        if W >> j & 1:
+            out |= 1 << u
+        if W >> (k + j) & 1:
+            out |= 1 << (n + u)
+    return out
+
+
+def support(W, k):
+    """Neuron set touched by a vertex mask over 2k variables, as a k-bit mask."""
+    return (W | (W >> k)) & ((1 << k) - 1)
+
+
+_LOCAL = {}
+
+
+def local_betti(code, k):
+    """Multigraded Betti numbers {(i, W): beta} of P(J_code) on k neurons (cached).
+
+    Empty dict when the code is the full cube (ideal 0)."""
+    key = (k, code)
+    if key not in _LOCAL:
+        _LOCAL[key] = {} if len(code) == 2 ** k else dict(multigraded_betti(polarized_gens(code, k), 2 * k))
+    return _LOCAL[key]
+
+
+def gens_inside(code, k, W):
+    """Minimal generators of P(J_code) that divide x_W (= minimal non-faces of Delta_W)."""
+    return frozenset(g for g in polarized_gens(code, k) if (g & W) == g)
+
+
+def certified_multidegrees(present, ambiguous, k):
+    """Multidegrees W of full support (every neuron of the k used) whose induced complex is
+    the same for every code between `present` and `present | ambiguous` (Def. R2)."""
+    lo, hi = frozenset(present), frozenset(present) | frozenset(ambiguous)
+    full = (1 << k) - 1
+    out = []
+    for W in range(1, 1 << 2 * k):
+        if support(W, k) != full:
+            continue
+        if not ambiguous or gens_inside(lo, k, W) == gens_inside(hi, k, W):
+            out.append(W)
+    return out
+
+
+def restricted_table(present, ambiguous, k):
+    """(certified W list, {(i, W): beta} on them, (pdim, reg) over them or None)."""
+    cert = certified_multidegrees(present, ambiguous, k)
+    if not present:
+        return cert, {}, None
+    b = local_betti(frozenset(present), k)
+    cs = set(cert)
+    sub = {(i, W): v for (i, W), v in b.items() if W in cs and v}
+    if not sub:
+        return cert, sub, None
+    pd = max(i for i, _ in sub)
+    rg = max(bin(W).count("1") - i for i, W in sub)
+    return cert, sub, (pd, rg)
+
+
+def check_restriction(n, samples=60, seed=7):
+    """Prop R1: beta_{i,W}(P(J_C)) = beta_{i,W}(P(J_{C|U})) whenever W uses only neurons in U."""
+    rng = random.Random(seed)
+    N = 2 ** n
+    tested = 0
+    for _ in range(samples):
+        C = frozenset(w for w in range(N) if rng.random() < rng.choice([0.2, 0.5, 0.8]))
+        if not C or len(C) == N:
+            continue
+        bg = multigraded_betti(polarized_gens(C, n), 2 * n)
+        k = rng.choice(range(1, n))
+        U = sorted(rng.sample(range(n), k))
+        bl = local_betti(project(C, n, U), k)
+        for W in range(1, 1 << 2 * k):
+            G = lift_mask(W, U, n)
+            for i in range(2 * k):
+                tested += 1
+                if bg.get((i, G), 0) != bl.get((i, W), 0):
+                    print(f"Prop R1 fails: C={sorted(C)}, U={U}, W={W:b}")
+                    return False
+    print(f"Prop R1 (restriction to a neuron set) on {samples} random (C, U), n={n}: PASS ({tested} entries)")
+    return True
+
+
+def check_sandwich(k, samples=300, seed=8):
+    """Thm R3: on certified multidegrees every code between Pr and Pr + Amb has the same Betti numbers."""
+    rng = random.Random(seed)
+    N = 2 ** k
+    nonvac = 0
+    for _ in range(samples):
+        words = list(range(N))
+        rng.shuffle(words)
+        a, b = sorted(rng.sample(range(1, N), 2))
+        Pr, Amb = frozenset(words[:a]), frozenset(words[a:b])
+        cert, sub, _ = restricted_table(Pr, Amb, k)
+        mid = Pr | frozenset(u for u in Amb if rng.random() < 0.5)
+        bm = local_betti(mid, k)
+        bp = local_betti(Pr, k)
+        for W in cert:
+            for i in range(2 * k):
+                if bm.get((i, W), 0) != bp.get((i, W), 0):
+                    print(f"Thm R3 fails: Pr={sorted(Pr)}, Amb={sorted(Amb)}, W={W:b}")
+                    return False
+        full = [W for W in range(1, 1 << 2 * k) if support(W, k) == N - 1]
+        nonvac += any(any(bm.get((i, W), 0) != bp.get((i, W), 0) for i in range(2 * k)) for W in full)
+    print(f"Thm R3 (sandwich) on {samples} random (Pr, Amb), k={k}: PASS "
+          f"({nonvac} cases where an uncertified multidegree did change)")
+    return True
+
+
+def noisy_interval_bins(n, T, eps, delta, rng, min_len=0.15):
+    """T time bins from n random interval fields on [0, 1] (uniform position), M1 noise:
+    each cell fires falsely w.p. eps outside its field and drops out w.p. delta inside.
+    Returns (true code, list of observed words, field intervals)."""
+    ends = []
+    for _ in range(n):
+        a = rng.random() * (1 - min_len)
+        b = min(1.0, a + min_len + rng.random() * 0.35)
+        ends.append((a, b))
+    true = interval_code_from(ends)
+    obs = []
+    for _ in range(T):
+        x = rng.random()
+        w = 0
+        for i, (a, b) in enumerate(ends):
+            inside = a <= x < b
+            if (inside and rng.random() >= delta) or (not inside and rng.random() < eps):
+                w |= 1 << i
+        obs.append(w)
+    return true, obs, ends
+
+
+def interval_code_from(ends):
+    pts = sorted({0.0, 1.0} | {e for ab in ends for e in ab})
+    return frozenset(sum(1 << i for i, (a, b) in enumerate(ends) if a <= (lo + hi) / 2 < b)
+                     for lo, hi in zip(pts, pts[1:]))
+
+
+def local_word_probs(ends, U, eps, delta):
+    """Exact probability of each projected word on U per bin (uniform position, M1 noise)."""
+    pts = sorted({0.0, 1.0} | {e for ab in ends for e in ab})
+    k = len(U)
+    pr = [0.0] * (2 ** k)
+    for lo, hi in zip(pts, pts[1:]):
+        x = (lo + hi) / 2
+        on = [ends[u][0] <= x < ends[u][1] for u in U]
+        for v in range(2 ** k):
+            q = hi - lo
+            for j in range(k):
+                p1 = (1 - delta) if on[j] else eps
+                q *= p1 if v >> j & 1 else 1 - p1
+            pr[v] += q
+    return pr
+
+
+def call_words(counts, T, m0, alpha, block=1):
+    """Present / absent / ambiguous calls for the 2^k local words from their bin counts.
+
+    present: Chernoff lower bound > m0; absent: upper bound < m0; ambiguous otherwise.
+    Bounds as in neurocodes.convexity.binomial_lower/upper (block = dependence length)."""
+    from neurocodes.convexity import binomial_lower, binomial_upper
+
+    pr, ab, am = set(), set(), set()
+    for u, c in enumerate(counts):
+        if binomial_lower(c, T, alpha, block) > m0:
+            pr.add(u)
+        elif binomial_upper(c, T, alpha, block) < m0:
+            ab.add(u)
+        else:
+            am.add(u)
+    return frozenset(pr), frozenset(ab), frozenset(am)
+
+
+def simulate_restricted(n=8, k=3, sessions=20, T=4000, eps=0.02, delta=0.15, m0=0.012, alpha=0.05, seed=11,
+                        verbose=True):
+    """Calibration of the certified local Betti table on simulated noisy place codes.
+
+    Ground truth is the noise-free interval code. For every neuron set U of size k:
+    raw = observed projected code (every word seen at least once), certified = Def. R2.
+    Reports the error rate of raw and certified multidegrees against the truth."""
+    rng = random.Random(seed)
+    tot = dict(W=0, cert=0, cert_wrong=0, raw_wrong=0, U=0, U_full=0, reg_wrong_raw=0, reg_wrong_cert=0,
+               U_margin=0, cert_margin=0, cert_wrong_margin=0, cert_wrong_res=0)
+    for _s in range(sessions):
+        true, obs, ends = noisy_interval_bins(n, T, eps, delta, rng)
+        for U in itertools.combinations(range(n), k):
+            proj_true = project(true, n, U)
+            # local margin condition (Thm R5): true words have probability > m0, false ones < m0
+            probs = local_word_probs(ends, U, eps, delta)
+            margin = all((probs[v] > m0) == (v in proj_true) for v in range(2 ** k))
+            tot["U_margin"] += margin
+            res = frozenset(v for v in range(2 ** k) if probs[v] > m0)  # the code at resolution m0
+            bres = local_betti(res, k) if res else {}
+            counts = [0] * (2 ** k)
+            for w in obs:
+                counts[sum(((w >> u) & 1) << j for j, u in enumerate(U))] += 1
+            raw = frozenset(u for u, c in enumerate(counts) if c)
+            a = alpha / (2 ** k * len(list(itertools.combinations(range(n), k))))  # Bonferroni per session
+            pr, _ab, am = call_words(counts, T, m0, a)
+            # truth at resolution m0: the margin condition says this equals proj_true
+            bt, br = local_betti(proj_true, k), local_betti(raw, k)
+            cert, sub, _ = restricted_table(pr, am, k)
+            full = [W for W in range(1, 1 << 2 * k) if support(W, k) == (1 << k) - 1]
+            tot["U"] += 1
+            tot["U_full"] += len(cert) == len(full)
+            for W in full:
+                tot["W"] += 1
+                wrong_raw = any(bt.get((i, W), 0) != br.get((i, W), 0) for i in range(2 * k))
+                tot["raw_wrong"] += wrong_raw
+            bp = local_betti(pr, k) if pr else {}
+            for W in cert:
+                bad = any(bt.get((i, W), 0) != bp.get((i, W), 0) for i in range(2 * k))
+                tot["cert"] += 1
+                tot["cert_wrong"] += bad
+                tot["cert_margin"] += margin
+                tot["cert_wrong_margin"] += margin and bad
+                tot["cert_wrong_res"] += any(bres.get((i, W), 0) != bp.get((i, W), 0) for i in range(2 * k))
+
+            def reg_of(b):
+                return max((bin(W).count("1") - i for (i, W), v in b.items() if v), default=None)
+
+            tot["reg_wrong_raw"] += reg_of(br) != reg_of(bt)
+            tot["reg_wrong_cert"] += len(cert) == len(full) and reg_of(bp) != reg_of(bt)
+    if verbose:
+        print(f"Simulated place codes (n={n}, k={k}, {sessions} sessions x {T} bins, eps={eps}, delta={delta}, "
+              f"m0={m0}):")
+        print(f"  multidegrees of full support: {tot['W']}; raw observed code wrong at "
+              f"{tot['raw_wrong'] / tot['W']:.1%}")
+        print(f"  certified: {tot['cert'] / tot['W']:.1%} of multidegrees, wrong at {tot['cert_wrong']} of them; "
+              f"fully certified neuron sets {tot['U_full']}/{tot['U']}")
+        print(f"  certified multidegrees that disagree with the code at resolution m0: {tot['cert_wrong_res']}")
+        print(f"  neuron sets meeting the local margin condition: {tot['U_margin']}/{tot['U']}; certified "
+              f"multidegrees there {tot['cert_margin']}, wrong {tot['cert_wrong_margin']}")
+        print(f"  local reg wrong: raw {tot['reg_wrong_raw']}/{tot['U']}, "
+              f"certified (fully certified sets) {tot['reg_wrong_cert']}/{tot['U_full']}")
+    return tot
+
+
 if __name__ == "__main__":
     ok = True
     for n in (3, 4):
@@ -381,7 +686,13 @@ if __name__ == "__main__":
     ok &= check_free_neuron_family(4)
     for n in (3, 4):
         exhaustive(n)
+    ok &= check_polar_reg_bound(3) and check_polar_reg_bound(4)
+    ok &= check_restriction(4) and check_sandwich(2) and check_sandwich(3)
+    sim = simulate_restricted(sessions=4)
+    ok &= sim["cert_wrong_margin"] == 0 and sim["cert_wrong_res"] == 0 and sim["cert_margin"] > 0
     if "--n5" in sys.argv:
+        check_polar_reg_bound(5, exhaustive_classes=False)
+        simulate_restricted(sessions=20)
         check_known(5)
         data_like(5, trials=150)
     print("ALL CHECKS PASS" if ok else "SOME CHECK FAILED")
