@@ -1,0 +1,39 @@
+{
+ "run_id": "20261208T011949Z-w2-dropout-h6-paired",
+ "name": "w2-dropout-h6-paired",
+ "command": "python examples/dropout_containment.py --sim --dandi --out results/dropout5",
+ "git_commit": "16e7a6eb7ae6903c0fad5dcddd3f968993f74b24",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044"
+ ],
+ "seed": null,
+ "started_utc": "20261208T011949Z",
+ "output_patterns": [
+  "results/dropout5/*"
+ ],
+ "notes": "W2: auto with H6, edge with H6, paired exact tests",
+ "exit_code": 0,
+ "seconds": 306.4,
+ "outputs": {
+  "results/dropout5/dandi_000044.json": {
+   "sha256": "05640b2f9bc258bfb0b50996d1af9a5087f7792f42953d7f047179d1f1209e53",
+   "bytes": 39733
+  },
+  "results/dropout5/simulations.json": {
+   "sha256": "27809335b32db78d175356b586145ae04b7cde25c818ea24dae4e484d1aae3ab",
+   "bytes": 23215
+  }
+ },
+ "log_dir": "results/runs/20261208T011949Z-w2-dropout-h6-paired"
+}

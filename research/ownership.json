@@ -19,7 +19,7 @@
     "W1": {"name": "Calibrated relation tests", "claims": "W1",
       "owns": ["docs/theory/calibration.md", "docs/theory/calibration_checks.py", "src/neurocodes/calibrated.py", "tests/test_calibrated.py"]},
     "W2": {"name": "Dropout-aware containment", "claims": "W2",
-      "owns": ["docs/theory/dropout-containment.md", "docs/theory/checks_dropout.py", "src/neurocodes/dropout.py", "tests/test_dropout.py", "examples/dropout_containment.py"]},
+      "owns": ["docs/theory/dropout-containment.md", "docs/theory/checks_dropout.py", "src/neurocodes/dropout.py", "tests/test_dropout.py", "examples/dropout_containment.py", "research/runs/*-w2-*.json"]},
     "W3": {"name": "Threshold sweep and persistent canonical form", "claims": "W3",
       "owns": ["docs/theory/persistent-canonical-form.md", "docs/theory/persistent_checks.py", "src/neurocodes/threshold.py", "tests/test_threshold.py", "examples/threshold_sweep_simulated.py"]},
     "W4": {"name": "Certified convexity obstructions", "claims": "W4",
