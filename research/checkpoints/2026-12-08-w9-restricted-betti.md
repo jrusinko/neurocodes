@@ -1,6 +1,6 @@
 # W9: polar-complex reg bound proved; restricted Betti tables defined, calibrated, and empty on current data (2026-12-08)
 
-- **Thread / PR:** Advance W9 open plan items, PR (open), branch `claude/project-thread-49cvqy`
+- **Thread / PR:** Advance W9 open plan items, PR #91 (open), branch `claude/project-thread-49cvqy`
 - **Commit at checkpoint:** see the PR head
 - **Goal of this session:** make progress on W9's two open plan items (conjecture C5; restricted Betti table on CA1 and taste).
 
