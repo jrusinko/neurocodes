@@ -4,6 +4,7 @@ Three steps, each reading only public metadata and file headers (no spike trains
 
     python examples/data_survey_other_senses.py index  --out results/data_survey_senses
     python examples/data_survey_other_senses.py open   --out results/data_survey_senses
+    python examples/data_survey_other_senses.py recheck --out results/data_survey_senses   # after open
     python examples/data_survey_other_senses.py crcns  --out results/data_survey_senses
 
 ``index``  reads the metadata of every dandiset from the DANDI S3 bucket and sorts them into sense
@@ -12,6 +13,7 @@ Three steps, each reading only public metadata and file headers (no spike trains
 ``open``   opens one NWB file per hand-picked dandiset (the median-size ``.nwb`` asset) and records: sorted
            units, imaging ROIs, the interval tables (trials, stimulus epochs) and their columns, stimulus
            series, behaviour series, species and whether raw voltage is present.
+``recheck`` re-opens up to three other files of each dandiset whose first file held no units and no ROIs.
 ``crcns``  lists the CRCNS archive mirror on AWS (bucket ``crcnsarchive``, readable without an account)
            and extracts the title line of each data set's description document.
 
@@ -238,6 +240,44 @@ def survey_dandiset(ds: str) -> dict:
     return row
 
 
+def recheck_dandiset(ds: str, first: str) -> dict:
+    """Open up to three more files of a dandiset whose first file held no units and no ROIs.
+
+    Prefers session-level files over per-probe or per-image files (names without ``probe-`` or ``image``),
+    taken at even spacing in size order.  Returns the best counts seen and the file they came from.
+    """
+    nwb = sorted((a for a in dandi.list_assets(ds) if a.path.endswith(".nwb") and a.path != first), key=lambda a: a.size)
+    pref = [a for a in nwb if not re.search(r"probe-|image", a.path)] or nwb
+    picks = [pref[int(i)] for i in sorted({round(x * (len(pref) - 1) / 2) for x in range(3)})] if pref else []
+    best: dict = {"rechecked": [a.path for a in picks]}
+    for a in picks:
+        try:
+            r = open_file(a.url)
+        except Exception as e:  # noqa: BLE001
+            best.setdefault("recheck_errors", []).append(repr(e)[:120])
+            continue
+        score = r.get("n_units", 0) + sum(r.get("roi_counts", []))
+        if score > best.get("score", 0):
+            best |= {"score": score, "from": a.path, "n_units": r.get("n_units", 0), "roi_counts": r.get("roi_counts")}
+            best |= {"intervals": r.get("intervals"), "acquisition": r.get("acquisition")}
+    return best
+
+
+def run_recheck(out: Path, workers: int = 12) -> dict:
+    rows = json.loads((out / "open_rows.json").read_text())
+    todo = [
+        ds
+        for ds, r in rows.items()
+        if "error" not in r and not r.get("n_units") and not sum(r.get("roi_counts") or [])
+    ]
+    with ThreadPoolExecutor(workers) as ex:
+        res = dict(zip(todo, ex.map(lambda d: recheck_dandiset(d, rows[d]["opened"]), todo)))
+    (out / "recheck_rows.json").write_text(json.dumps(res, indent=1))
+    for ds, r in res.items():
+        print(ds, "units", r.get("n_units", 0), "rois", r.get("roi_counts"), "from", r.get("from"), flush=True)
+    return res
+
+
 def run_open(out: Path, workers: int = 12) -> dict:
     with ThreadPoolExecutor(workers) as ex:
         rows = dict(zip(TARGETS, ex.map(survey_dandiset, TARGETS)))
@@ -313,12 +353,12 @@ def run_crcns(out: Path) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=["index", "open", "crcns"])
+    ap.add_argument("step", choices=["index", "open", "recheck", "crcns"])
     ap.add_argument("--out", default="results/data_survey_senses")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    res = {"index": run_index, "open": run_open, "crcns": run_crcns}[a.step](out)
+    res = {"index": run_index, "open": run_open, "recheck": run_recheck, "crcns": run_crcns}[a.step](out)
     cur = json.loads(SUMMARY.read_text()) if SUMMARY.exists() else {}
     cur[a.step] = res
     SUMMARY.parent.mkdir(parents=True, exist_ok=True)
