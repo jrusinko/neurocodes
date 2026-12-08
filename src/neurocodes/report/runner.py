@@ -23,7 +23,7 @@ from pathlib import Path
 
 from .analyses import SectionResult, run_dimension, run_map, run_relations
 from .config import ConfigError, ReportConfig
-from .figures import dimension_figure, map_figure, relations_figures
+from .figures import dimension_figure, loop_bands_figure, map_figure, relations_figures
 from .provenance import command_line, data_identity, git_info, sha256, software, utc_now
 from .render import nan_to_none, render_report
 from .sources import SourceError, build_runs, load_recording, parse_dataset, resolve_dandi, spec_for, variable_of
@@ -178,6 +178,11 @@ def run_report(cfg: ReportConfig, argv: list[str] | None = None, progress=print)
                     continue
                 if res.section == "map":
                     figures[("map", run.name)] = map_figure(res, rec, run, cfg, out)
+                    if res.status == "ok":
+                        figures[("loops", run.name)] = loop_bands_figure(
+                            res.objects.get("bands"), f"{rec.name}, {run.label}", cfg, out,
+                            f"figures/loops_{run.name}.{cfg.figure_format}",
+                        )  # fmt: skip
                 elif res.section == "relations" and cfg.figures == "all":
                     figures[("relations", run.name, res.key)] = relations_figures(res, run, cfg, out)
                 elif res.section == "dimension":

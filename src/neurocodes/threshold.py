@@ -1131,15 +1131,56 @@ class GaussianPassModel:
     normalised tuning curve along a pass is ``exp(-(t - centers[i])^2 / 2 tau[i]^2)``,
     so the whole threshold sweep at the rate-map scale (``s = 0``) follows in
     closed form (Proposition 13 of the notes), with no time scale involved.
+
+    ``extra`` (optional, from ``gaussian_pass_model(..., max_fields=2)``) maps a
+    cell with a second field to ``(offset, tau2, height)``: the second field's
+    centre is ``centers[i] + offset`` and its peak is ``height`` times the first
+    field's.  Such a cell's curve is the normalised sum of its two Gaussians, and
+    thresholds involving it are computed on a fine time grid
+    (``theta*_sigma = max_t min_i f_i(t)``; Section 13).
     """
 
     centers: np.ndarray
     tau: np.ndarray
     n_passes: np.ndarray  # passes in which each cell fired at least once
+    extra: dict = field(default_factory=dict)
+
+    def _grid(self, cells, n_points: int = 4001, pad: float = 4.0) -> np.ndarray:
+        lo, hi = np.inf, -np.inf
+        for i in cells:
+            lo, hi = min(lo, self.centers[i] - pad * self.tau[i]), max(hi, self.centers[i] + pad * self.tau[i])
+            if i in self.extra:
+                off, t2, _ = self.extra[i]
+                lo = min(lo, self.centers[i] + off - pad * t2)
+                hi = max(hi, self.centers[i] + off + pad * t2)
+        return np.linspace(lo, hi, n_points)
+
+    def curve(self, i: int, t: np.ndarray) -> np.ndarray:
+        """Cell ``i``'s normalised tuning curve at times ``t`` (pass time, same origin as ``centers``)."""
+        f = np.exp(-0.5 * ((t - self.centers[i]) / self.tau[i]) ** 2)
+        if i in self.extra:
+            off, t2, h = self.extra[i]
+            f = f + h * np.exp(-0.5 * ((t - self.centers[i] - off) / t2) ** 2)
+            peak = float(np.max(self.curve_peak_grid(i)))
+            f = f / peak
+        return f
+
+    def curve_peak_grid(self, i: int) -> np.ndarray:
+        off, t2, h = self.extra[i]
+        g = self._grid([i])
+        return np.exp(-0.5 * ((g - self.centers[i]) / self.tau[i]) ** 2) + h * np.exp(
+            -0.5 * ((g - self.centers[i] - off) / t2) ** 2
+        )
 
     def type1_critical(self, sigma) -> float:
-        """``theta*_sigma = min over pairs of exp(-(t_i - t_j)^2 / 2 (tau_i + tau_j)^2)`` (1 for a single cell)."""
+        """``theta*_sigma = min over pairs of exp(-(t_i - t_j)^2 / 2 (tau_i + tau_j)^2)`` (1 for a single cell).
+
+        With a two-field cell in ``sigma``: ``max_t min_{i in sigma} f_i(t)`` on a fine grid.
+        """
         s = sorted(sigma)
+        if any(i in self.extra for i in s):
+            t = self._grid(s)
+            return float(np.min([self.curve(i, t) for i in s], axis=0).max())
         out = 1.0
         for i, j in combinations(s, 2):
             d = self.centers[j] - self.centers[i]
@@ -1149,8 +1190,19 @@ class GaussianPassModel:
     def containment_threshold(self, i: int, j: int) -> float:
         """Largest threshold at which ``U_i`` is inside ``U_j`` (it is for all lower ones); 0 if never.
 
-        ``exp(-(t_i - t_j)^2 / 2 (tau_j - tau_i)^2)`` when ``tau_j > tau_i``.
+        ``exp(-(t_i - t_j)^2 / 2 (tau_j - tau_i)^2)`` when ``tau_j > tau_i``; on a
+        grid of thresholds (step 0.005) when either cell has two fields.
         """
+        if i in self.extra or j in self.extra:
+            t = self._grid([i, j])
+            fi, fj = self.curve(i, t), self.curve(j, t)
+            best = 0.0
+            for th in np.arange(0.005, 1.0, 0.005):
+                if np.all(fj[fi >= th] >= th):
+                    best = float(th)
+                else:
+                    break
+            return best
         if self.tau[j] <= self.tau[i]:
             return 0.0
         d = self.centers[j] - self.centers[i]
@@ -1158,18 +1210,17 @@ class GaussianPassModel:
 
     def values(self, n_points: int = 2001, pad: float = 4.0) -> np.ndarray:
         """Model curves on a uniform time grid covering every field to ``pad`` widths (points x cells)."""
-        lo = float(np.min(self.centers - pad * self.tau))
-        hi = float(np.max(self.centers + pad * self.tau))
-        t = np.linspace(lo, hi, n_points)
-        return np.exp(-0.5 * ((t[:, None] - self.centers[None, :]) / self.tau[None, :]) ** 2)
+        t = self._grid(range(len(self.centers)), n_points, pad)
+        return np.stack([self.curve(i, t) for i in range(len(self.centers))], axis=1)
 
 
 def gaussian_pass_model(
     spike_times: Sequence[np.ndarray],
     intervals: Sequence[tuple[float, float]],
     n_iter: int = 100,
-    robust: bool = False,
+    robust: bool | str = False,
     trim: float = _TRIM_K,
+    max_fields: int = 1,
 ) -> GaussianPassModel:
     """Fit :class:`GaussianPassModel` from spike times and passes (e.g. laps).
 
@@ -1184,20 +1235,40 @@ def gaussian_pass_model(
     for the pass centres, the mean of the spikes within ``trim * tau`` of the
     pass median.  Use it on real data, where spikes outside the field give heavy
     tails.
+
+    ``robust="mixture"`` fits each cell as Gaussian field(s) plus a uniform
+    background by EM (:func:`pass_mixture_fit`, Section 13 of the notes); it
+    has no trimming trade-off.  With it, ``max_fields=2`` lets a cell have two
+    fields per pass (kept when the BIC prefers it), stored in ``extra``.
     """
     n = len(spike_times)
-    tau = pass_time_scales(spike_times, intervals, robust=robust, trim=trim)
     P = len(intervals)
     m = np.full((n, P), np.nan)
     cnt = np.zeros((n, P))
-    for i, st in enumerate(spike_times):
-        st = np.asarray(st, dtype=float)
-        for L, (lo, hi) in enumerate(intervals):
-            t = st[(st >= lo) & (st < hi)]
-            if robust and len(t) and np.isfinite(tau[i]):
-                t = _trimmed_centre(t, float(tau[i]), trim)
-            if len(t):
-                m[i, L], cnt[i, L] = t.mean(), len(t)
+    extra = {}
+    if robust == "mixture":
+        fits = pass_mixture_fit(spike_times, intervals, max_fields=max_fields, trim=trim)
+        tau = np.full(n, np.nan)
+        for i, f in enumerate(fits):
+            if f is None:
+                continue
+            tau[i] = f.tau[0]
+            ok = np.isfinite(f.mu) & (f.field_counts > 0)
+            m[i, ok], cnt[i, ok] = f.mu[ok], f.field_counts[ok]
+            if f.n_fields == 2:
+                extra[i] = (float(f.delta[1]), float(f.tau[1]), float(f.heights()[1] / f.heights()[0]))
+    elif max_fields != 1:
+        raise ValueError('max_fields > 1 needs robust="mixture"')
+    else:
+        tau = pass_time_scales(spike_times, intervals, robust=robust, trim=trim)
+        for i, st in enumerate(spike_times):
+            st = np.asarray(st, dtype=float)
+            for L, (lo, hi) in enumerate(intervals):
+                t = st[(st >= lo) & (st < hi)]
+                if robust and len(t) and np.isfinite(tau[i]):
+                    t = _trimmed_centre(t, float(tau[i]), trim)
+                if len(t):
+                    m[i, L], cnt[i, L] = t.mean(), len(t)
     tau_safe = np.where(np.isfinite(tau) & (tau > 0), tau, np.nanmedian(tau))
     W = np.where(cnt > 0, cnt / tau_safe[:, None] ** 2, 0.0)
     M = np.nan_to_num(m)
@@ -1211,4 +1282,296 @@ def gaussian_pass_model(
         t = t - np.nanmean(t)
         t = np.nan_to_num(t)
     t[W.sum(axis=1) == 0] = np.nan
-    return GaussianPassModel(t, tau, (cnt > 0).sum(axis=1))
+    return GaussianPassModel(t, tau, (cnt > 0).sum(axis=1), extra)
+
+
+# ------------------------------------- mixture fit, model check, two-field cells
+_SQ2PI = float(np.sqrt(2 * np.pi))
+
+
+@dataclass
+class PassMixtureFit:
+    """One cell's fit of ``lam_L(t) = sum_k A_k N(t; mu_L + delta_k, tau_k^2) + b`` within passes.
+
+    ``A[k]`` is the expected number of spikes per pass from field ``k``,
+    ``tau[k]`` its crossing time (seconds), ``delta[k]`` its offset from field 0
+    (``delta[0] = 0``, field 0 is the earliest), ``b`` the background rate (Hz),
+    ``mu[L]`` the time of field 0's centre in pass ``L`` (``nan`` where unknown).
+    ``loglik`` is the Poisson-process log likelihood and ``bic`` its Bayesian
+    information criterion (``-2 loglik + p log n``).  ``n_fields`` is ``len(A)``.
+    """
+
+    A: np.ndarray
+    tau: np.ndarray
+    delta: np.ndarray
+    b: float
+    mu: np.ndarray
+    loglik: float
+    bic: float
+    n_spikes: int
+    field_counts: np.ndarray = field(default_factory=lambda: np.zeros(0))  # expected field spikes in each pass
+
+    @property
+    def n_fields(self) -> int:
+        return len(self.A)
+
+    def heights(self) -> np.ndarray:
+        """Peak rates ``A_k / (sqrt(2 pi) tau_k)`` of the fields, divided by the largest."""
+        h = self.A / (_SQ2PI * self.tau)
+        return h / h.max()
+
+
+def _mix_density(t, mu, A, tau, delta, b):
+    """Field densities (n x K) and total intensity (n) at spike times ``t`` with pass centres ``mu`` (n)."""
+    z = (t[:, None] - mu[:, None] - delta[None, :]) / tau[None, :]
+    f = A[None, :] * np.exp(-0.5 * z * z) / (_SQ2PI * tau[None, :])
+    return f, f.sum(axis=1) + b
+
+
+def _em_cell(t, L, lens, mu, A, tau, delta, b, n_iter=200, tol=1e-7, min_tau=1e-3):
+    # min_tau keeps a field from collapsing onto single spikes (the likelihood is unbounded there)
+    """EM for one cell (spike times ``t`` with pass labels ``L``); returns fitted parameters and log likelihood."""
+    P, K = len(lens), len(A)
+    A, tau, delta, mu = A.astype(float).copy(), tau.astype(float).copy(), delta.astype(float).copy(), mu.copy()
+    total_len = float(np.sum(lens))
+    has = np.bincount(L, minlength=P) > 0
+    prev = -np.inf
+    for _ in range(n_iter):
+        f, lam = _mix_density(t, mu[L], A, tau, delta, b)
+        ll = float(np.log(lam).sum() - P * A.sum() - b * total_len)
+        r = f / lam[:, None]
+        A = r.sum(axis=0) / P
+        b = max(float((b / lam).sum()) / total_len, 1e-12)
+        w = r / tau[None, :] ** 2
+        num = np.bincount(L, (w * (t[:, None] - delta[None, :])).sum(axis=1), minlength=P)
+        den = np.bincount(L, w.sum(axis=1), minlength=P)
+        mu = np.where(den > 1e-12, num / np.where(den > 1e-12, den, 1.0), mu)
+        res = t - mu[L]
+        for k in range(1, K):
+            if r[:, k].sum() > 1e-9:
+                delta[k] = float((r[:, k] * res).sum() / r[:, k].sum())
+        # one degree of freedom per pass is spent on mu_L, shared out over the fields by responsibility
+        # the leverage of the weighted pass centre: E sum r (t - mu_hat)^2 ~ tau^2 (R_L - sum r^2 / R_L)
+        rt = r.sum(axis=1)
+        RLtot = np.bincount(L, rt, minlength=P)
+        lev = np.bincount(L, rt**2, minlength=P) / np.where(RLtot > 0, RLtot, 1.0)
+        use = RLtot > 1e-9
+        for k in range(K):
+            ss = float((r[:, k] * (res - delta[k]) ** 2)[use[L]].sum())
+            RLk = np.bincount(L, r[:, k], minlength=P)
+            dof = float((RLk[use] * (1 - lev[use] / RLtot[use])).sum())
+            if dof > 0.5 and ss > 0:
+                tau[k] = max(np.sqrt(ss / dof), min_tau)
+        if ll - prev < tol * max(1.0, abs(ll)):
+            break
+        prev = ll
+    f, lam = _mix_density(t, mu[L], A, tau, delta, b)
+    ll = float(np.log(lam).sum() - P * A.sum() - b * total_len)
+    mu = np.where(has, mu, np.nan)
+    RL = np.bincount(L, (f / lam[:, None]).sum(axis=1), minlength=P)
+    return A, tau, delta, b, mu, ll, RL
+
+
+def _fit_cell(st, intervals, max_fields, robust_tau, trim):
+    lens = np.array([hi - lo for lo, hi in intervals], dtype=float)
+    P = len(intervals)
+    passes = _pass_spikes(st, intervals)
+    t = np.concatenate(passes) if passes else np.zeros(0)
+    L = np.concatenate([np.full(len(p), k, dtype=int) for k, p in enumerate(passes)]) if passes else np.zeros(0, int)
+    n = len(t)
+    if n < 3 or not np.isfinite(robust_tau):
+        return None
+    tau0 = float(robust_tau)
+    mu0 = np.zeros(P)
+    for k, p in enumerate(passes):
+        if len(p):
+            u = _trimmed_centre(p, tau0, trim)
+            mu0[k] = float(u.mean()) if len(u) else float(np.median(p))
+    near = np.abs(t - mu0[L]) <= trim * tau0
+    A0 = max(near.sum() / P, 1e-3)
+    b0 = max((n - near.sum()) / lens.sum(), 1e-3 / lens.mean())
+    floor = 0.2 * tau0  # no field narrower than a fifth of the robust start
+    one = _em_cell(t, L, lens, mu0, np.array([A0]), np.array([tau0]), np.zeros(1), b0, min_tau=floor)
+    fits = [(one, 1)]
+    if max_fields >= 2:
+        A1, tau1, _, b1, mu1, _, _ = one
+        mu1f = np.where(np.isfinite(mu1), mu1, mu0)
+        # two equal fields straddling the single fit, at several separations
+        inits = [
+            (mu1f - d / 2, np.array([A1[0] / 2, A1[0] / 2]), np.array([sd, sd]), np.array([0.0, d]))
+            for d in np.array([1.0, 1.5, 2.0, 3.0, 4.0]) * tau0
+            for sd in (tau0 / 2, tau0)
+        ]
+        # a second field where the background-heavy spikes cluster, relative to the first
+        f, lam = _mix_density(t, mu1f[L], A1, tau1, np.zeros(1), b1)
+        bg = (b1 / lam) > 0.5
+        if bg.sum() >= 3:
+            off = float(np.median(t[bg] - mu1f[L][bg]))
+            sd = float(np.median(np.abs(t[bg] - mu1f[L][bg] - off))) / 0.6745 + 1e-3
+            inits.append(
+                (mu1f, np.array([A1[0], bg.sum() / P]), np.array([tau1[0], max(sd, tau1[0] / 2)]), np.array([0.0, off]))
+            )
+        for mu_i, A_i, tau_i, d_i in inits:
+            fits.append((_em_cell(t, L, lens, mu_i, A_i, np.maximum(tau_i, floor), d_i, b1, min_tau=floor), 2))
+    out = []
+    for (A, tau, delta, b, mu, ll, RL), K in fits:
+        if K == 2:  # field 0 is the earlier one
+            if delta[1] < 0:
+                mu, delta, A, tau = mu + delta[1], np.array([0.0, -delta[1]]), A[::-1].copy(), tau[::-1].copy()
+            # a second field must carry real mass and sit apart from the first
+            if min(A) < 0.1 * max(A) or delta[1] < tau.max() or min(tau) <= floor * 1.0001:
+                continue
+        p = 3 * K - 1 + 1 + int(np.sum(np.isfinite(mu)))  # A, tau per field, offsets, background, pass centres
+        out.append(PassMixtureFit(A, tau, delta, float(b), mu, ll, -2 * ll + p * np.log(max(n, 2)), n, RL))
+    one_fit = out[0]
+    two = [f for f in out[1:]]
+    if not two:
+        return one_fit
+    best2 = min(two, key=lambda f: f.bic)
+    return best2 if best2.bic < one_fit.bic else one_fit
+
+
+def pass_mixture_fit(
+    spike_times: Sequence[np.ndarray],
+    intervals: Sequence[tuple[float, float]],
+    max_fields: int = 1,
+    trim: float = _TRIM_K,
+) -> list[PassMixtureFit | None]:
+    """Fit each cell's spikes in each pass as Gaussian field(s) plus a uniform background (EM).
+
+    The intensity in pass ``L`` is ``sum_k A_k N(t; mu_L + delta_k, tau_k^2) + b``:
+    ``A_k`` spikes per pass from field ``k``, a background rate ``b`` (Hz), a
+    free centre ``mu_L`` per pass.  This replaces the trimming of
+    ``robust=True`` (no trade-off between stray spikes and few spikes per pass;
+    Section 13 of the notes).  It starts from the robust ``tau`` of
+    :func:`pass_time_scales`.  ``max_fields=2`` also fits two fields per pass
+    at a fixed time offset and keeps that fit when its BIC is lower (cells with
+    two fields on the path).  Cells with fewer than 3 spikes get ``None``.
+    """
+    tau_r = pass_time_scales(spike_times, intervals, robust=True, trim=trim)
+    return [_fit_cell(np.asarray(st, float), intervals, max_fields, tau_r[i], trim) for i, st in enumerate(spike_times)]
+
+
+def _simulate_fit(fit: PassMixtureFit, intervals, rng) -> np.ndarray:
+    """Spike times drawn from a fitted cell (same passes and pass centres)."""
+    out = []
+    mu = np.where(np.isfinite(fit.mu), fit.mu, [0.5 * (lo + hi) for lo, hi in intervals])
+    for L, (lo, hi) in enumerate(intervals):
+        parts = [rng.uniform(lo, hi, rng.poisson(fit.b * (hi - lo)))]
+        for A, tau, d in zip(fit.A, fit.tau, fit.delta):
+            parts.append(rng.normal(mu[L] + d, tau, rng.poisson(A)))
+        t = np.concatenate(parts)
+        out.append(t[(t >= lo) & (t < hi)])
+    return np.sort(np.concatenate(out))
+
+
+def _fit_stats(fit: PassMixtureFit, st: np.ndarray, intervals) -> tuple[float, float]:
+    """(Cramer-von Mises statistic of the within-pass PIT values, field-weighted skewness of residuals)."""
+    from math import erf
+
+    erf_v = np.vectorize(erf)
+    us, zs, ws = [], [], []
+    for L, (lo, hi) in enumerate(intervals):
+        t = st[(st >= lo) & (st < hi)]
+        if len(t) == 0 or not np.isfinite(fit.mu[L]):
+            continue
+        num = fit.b * (t - lo)
+        tot = fit.b * (hi - lo)
+        dens0 = None
+        for k, (A, tau, d) in enumerate(zip(fit.A, fit.tau, fit.delta)):
+            c, s2 = fit.mu[L] + d, tau * np.sqrt(2)
+            Phi_t, Phi_lo, Phi_hi = (0.5 * (1 + erf_v((x - c) / s2)) for x in (t, lo, hi))
+            num = num + A * (Phi_t - Phi_lo)
+            tot = tot + A * (Phi_hi - Phi_lo)
+            dk = A * np.exp(-0.5 * ((t - c) / tau) ** 2) / (_SQ2PI * tau)
+            if k == 0:
+                dens0, lam = dk, dk.copy()
+            else:
+                lam = lam + dk
+        us.append(num / tot)
+        zs.append((t - fit.mu[L]) / fit.tau[0])
+        ws.append(dens0 / (lam + fit.b))
+    if not us:
+        return float("nan"), float("nan")
+    u = np.sort(np.concatenate(us))
+    n = len(u)
+    cvm = float(1 / (12 * n) + ((u - (2 * np.arange(1, n + 1) - 1) / (2 * n)) ** 2).sum())
+    z, w = np.concatenate(zs), np.concatenate(ws)
+    skew = float((w * z**3).sum() / max(w.sum(), 1e-12))
+    return cvm, skew
+
+
+@dataclass
+class PassModelCheck:
+    """Spike-only goodness of fit of the pass model, one entry per cell (Section 13 of the notes).
+
+    ``p_value``: parametric-bootstrap p-value of the Cramer-von Mises statistic
+    of the within-pass probability integral transforms (any misfit).
+    ``skewness``: field-weighted third moment of the standardised residuals
+    ``(t - mu_L) / tau`` (0 for a Gaussian field; negative when the field
+    trails behind its centre), with its own bootstrap p-value ``p_skew``.
+    ``n_fields`` is the number of fields in the fit that was checked.
+    """
+
+    p_value: np.ndarray
+    p_skew: np.ndarray
+    skewness: np.ndarray
+    n_fields: np.ndarray
+
+    def flagged(self, alpha: float = 0.05) -> np.ndarray:
+        """Cells where either p-value, Bonferroni-corrected for the two, is below ``alpha``."""
+        p = np.fmin(self.p_value, self.p_skew)
+        return np.where(np.isfinite(p), 2 * p < alpha, False)
+
+
+def pass_model_check(
+    spike_times: Sequence[np.ndarray],
+    intervals: Sequence[tuple[float, float]],
+    fits: Sequence[PassMixtureFit | None] | None = None,
+    max_fields: int = 1,
+    n_boot: int = 99,
+    seed: int = 0,
+) -> PassModelCheck:
+    """Check, from spike times alone, whether each cell's pass model fits.
+
+    ``fits`` defaults to ``pass_mixture_fit(spike_times, intervals, max_fields)``.
+    Each cell is refitted to ``n_boot`` data sets simulated from its fit (same
+    number of fields, same passes), so the p-values account for the fitted
+    pass centres.  Use it before reading ``gaussian_pass_model(...,
+    robust="mixture")`` thresholds: a flagged cell's field is not Gaussian along
+    the path (skewed, or a second field) and its thresholds carry model bias.
+    The smallest p-value is ``1 / (n_boot + 1)``, so ``flagged(alpha)`` needs
+    ``n_boot >= 2 / alpha`` (39 at ``alpha = 0.05``).
+    """
+    if fits is None:
+        fits = pass_mixture_fit(spike_times, intervals, max_fields=max_fields)
+    rng = np.random.default_rng(seed)
+    n = len(spike_times)
+    pv, ps, sk, nf = (np.full(n, np.nan) for _ in range(4))
+    lens = np.array([hi - lo for lo, hi in intervals], dtype=float)
+    for i, (st, f) in enumerate(zip(spike_times, fits)):
+        if f is None:
+            continue
+        st = np.asarray(st, float)
+        cvm, skew = _fit_stats(f, st, intervals)
+        sk[i], nf[i] = skew, f.n_fields
+        bc, bs = [], []
+        for _ in range(n_boot):
+            sim = _simulate_fit(f, intervals, rng)
+            passes = _pass_spikes(sim, intervals)
+            t = np.concatenate(passes)
+            L = np.concatenate([np.full(len(p), k, dtype=int) for k, p in enumerate(passes)])
+            if len(t) < 3:
+                continue
+            mu0 = np.where(np.isfinite(f.mu), f.mu, 0.0)
+            A, tau, delta, b, mu, ll, RL = _em_cell(
+                t, L, lens, mu0, f.A, f.tau, f.delta, max(f.b, 1e-6), min_tau=0.2 * float(f.tau.min())
+            )
+            g = PassMixtureFit(A, tau, delta, b, mu, ll, 0.0, len(t), RL)
+            c2, s2 = _fit_stats(g, sim, intervals)
+            bc.append(c2)
+            bs.append(s2)
+        bc, bs = np.array(bc), np.array(bs)
+        pv[i] = (1 + np.sum(bc >= cvm)) / (1 + len(bc))
+        ps[i] = (1 + np.sum(np.abs(bs - np.median(bs)) >= abs(skew - np.median(bs)))) / (1 + len(bs))
+    return PassModelCheck(pv, ps, sk, nf.astype(float))

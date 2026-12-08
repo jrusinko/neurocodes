@@ -1,0 +1,5376 @@
+{
+ "index": {
+  "n_dandisets_listed": 1304,
+  "n_with_metadata": 1028,
+  "categories": {
+   "vision": {
+    "n": 94,
+    "ids": [
+     "000020",
+     "000030",
+     "000036",
+     "000037",
+     "000039",
+     "000042",
+     "000045",
+     "000048",
+     "000049",
+     "000050",
+     "000166",
+     "000168",
+     "000206",
+     "000210",
+     "000226",
+     "000231",
+     "000232",
+     "000248",
+     "000253",
+     "000301",
+     "000336",
+     "000347",
+     "000348",
+     "000362",
+     "000402",
+     "000458",
+     "000480",
+     "000481",
+     "000482",
+     "000488",
+     "000491",
+     "000530",
+     "000535",
+     "000563",
+     "000576",
+     "000579",
+     "000617",
+     "000628",
+     "000687",
+     "000690",
+     "000711",
+     "000716",
+     "000718",
+     "000720",
+     "000728",
+     "000774",
+     "000790",
+     "000791",
+     "000870",
+     "000957",
+     "001051",
+     "001063",
+     "001064",
+     "001172",
+     "001191",
+     "001195",
+     "001196",
+     "001345",
+     "001364",
+     "001417",
+     "001421",
+     "001429",
+     "001431",
+     "001439",
+     "001441",
+     "001453",
+     "001455",
+     "001461",
+     "001532",
+     "001550",
+     "001568",
+     "001637",
+     "001677",
+     "001685",
+     "001778",
+     "001780",
+     "001794",
+     "001838",
+     "001844",
+     "001876",
+     "001882",
+     "001883",
+     "001928",
+     "001948",
+     "001955",
+     "001958",
+     "001961",
+     "002015",
+     "002021",
+     "002028",
+     "002029",
+     "002040",
+     "002043",
+     "002133"
+    ]
+   },
+   "audition": {
+    "n": 44,
+    "ids": [
+     "000114",
+     "000122",
+     "000249",
+     "000561",
+     "000640",
+     "000678",
+     "000691",
+     "000946",
+     "000956",
+     "000986",
+     "001046",
+     "001197",
+     "001245",
+     "001256",
+     "001259",
+     "001260",
+     "001262",
+     "001344",
+     "001345",
+     "001346",
+     "001353",
+     "001419",
+     "001420",
+     "001421",
+     "001550",
+     "001558",
+     "001563",
+     "001605",
+     "001613",
+     "001638",
+     "001640",
+     "001641",
+     "001834",
+     "001841",
+     "001867",
+     "001931",
+     "001959",
+     "002035",
+     "002037",
+     "002045",
+     "002050",
+     "002052",
+     "002058",
+     "002134"
+    ]
+   },
+   "olfaction": {
+    "n": 32,
+    "ids": [
+     "000167",
+     "000217",
+     "000467",
+     "000555",
+     "000560",
+     "000624",
+     "000773",
+     "000785",
+     "000876",
+     "000930",
+     "000931",
+     "000951",
+     "001170",
+     "001252",
+     "001335",
+     "001369",
+     "001470",
+     "001514",
+     "001539",
+     "001544",
+     "001565",
+     "001606",
+     "001609",
+     "001695",
+     "001789",
+     "001863",
+     "001871",
+     "001968",
+     "002012",
+     "002017",
+     "002093",
+     "002133"
+    ]
+   },
+   "touch_whisker": {
+    "n": 57,
+    "ids": [
+     "000005",
+     "000009",
+     "000013",
+     "000024",
+     "000060",
+     "000127",
+     "000173",
+     "000226",
+     "000231",
+     "000232",
+     "000239",
+     "000301",
+     "000339",
+     "000359",
+     "000398",
+     "000401",
+     "000444",
+     "000463",
+     "000465",
+     "000530",
+     "000540",
+     "000554",
+     "000557",
+     "000637",
+     "000691",
+     "000696",
+     "000722",
+     "000732",
+     "000880",
+     "000935",
+     "000945",
+     "000946",
+     "000955",
+     "000988",
+     "001091",
+     "001171",
+     "001199",
+     "001200",
+     "001202",
+     "001341",
+     "001349",
+     "001363",
+     "001442",
+     "001443",
+     "001530",
+     "001558",
+     "001559",
+     "001687",
+     "001788",
+     "001868",
+     "001874",
+     "001875",
+     "001877",
+     "001946",
+     "001960",
+     "002045",
+     "002049"
+    ]
+   },
+   "vestibular_selfmotion": {
+    "n": 8,
+    "ids": [
+     "000226",
+     "000301",
+     "000530",
+     "000582",
+     "000727",
+     "001330",
+     "001453",
+     "001850"
+    ]
+   },
+   "pain_temperature": {
+    "n": 16,
+    "ids": [
+     "000235",
+     "000236",
+     "000237",
+     "000238",
+     "000615",
+     "000949",
+     "001327",
+     "001337",
+     "001339",
+     "001430",
+     "001609",
+     "001708",
+     "001839",
+     "001875",
+     "001946",
+     "002017"
+    ]
+   },
+   "proprioception": {
+    "n": 3,
+    "ids": [
+     "000127",
+     "000226",
+     "001946"
+    ]
+   },
+   "taste": {
+    "n": 2,
+    "ids": [
+     "001451",
+     "002009"
+    ]
+   },
+   "interoception": {
+    "n": 9,
+    "ids": [
+     "000004",
+     "000540",
+     "000956",
+     "001087",
+     "001194",
+     "001252",
+     "001433",
+     "002022",
+     "002023"
+    ]
+   },
+   "place": {
+    "n": 105,
+    "ids": [
+     "000003",
+     "000030",
+     "000044",
+     "000054",
+     "000059",
+     "000061",
+     "000065",
+     "000115",
+     "000165",
+     "000207",
+     "000213",
+     "000218",
+     "000219",
+     "000222",
+     "000233",
+     "000405",
+     "000410",
+     "000447",
+     "000451",
+     "000457",
+     "000462",
+     "000469",
+     "000480",
+     "000481",
+     "000482",
+     "000551",
+     "000552",
+     "000568",
+     "000574",
+     "000623",
+     "000625",
+     "000629",
+     "000638",
+     "000673",
+     "000682",
+     "000687",
+     "000690",
+     "000696",
+     "000718",
+     "000728",
+     "000774",
+     "000877",
+     "000937",
+     "000940",
+     "000978",
+     "001030",
+     "001031",
+     "001032",
+     "001033",
+     "001034",
+     "001035",
+     "001054",
+     "001069",
+     "001079",
+     "001132",
+     "001184",
+     "001185",
+     "001187",
+     "001266",
+     "001269",
+     "001270",
+     "001273",
+     "001274",
+     "001280",
+     "001328",
+     "001335",
+     "001354",
+     "001360",
+     "001361",
+     "001371",
+     "001373",
+     "001375",
+     "001428",
+     "001446",
+     "001447",
+     "001448",
+     "001470",
+     "001509",
+     "001510",
+     "001514",
+     "001539",
+     "001540",
+     "001545",
+     "001566",
+     "001607",
+     "001622",
+     "001631",
+     "001634",
+     "001695",
+     "001701",
+     "001702",
+     "001704",
+     "001710",
+     "001754",
+     "001775",
+     "001836",
+     "001880",
+     "001942",
+     "001958",
+     "002030",
+     "002047",
+     "002092",
+     "002096",
+     "002100",
+     "002101"
+    ]
+   },
+   "grid_hd": {
+    "n": 19,
+    "ids": [
+     "000053",
+     "000056",
+     "000574",
+     "000582",
+     "000638",
+     "000690",
+     "000897",
+     "000939",
+     "000943",
+     "000987",
+     "001275",
+     "001676",
+     "001684",
+     "001699",
+     "001701",
+     "001703",
+     "001754",
+     "001968",
+     "002030"
+    ]
+   },
+   "non_mammal": {
+    "n": 51,
+    "ids": [
+     "000212",
+     "000227",
+     "000235",
+     "000236",
+     "000237",
+     "000238",
+     "000247",
+     "000250",
+     "000289",
+     "000296",
+     "000350",
+     "000449",
+     "000467",
+     "000472",
+     "000485",
+     "000486",
+     "000541",
+     "000560",
+     "000565",
+     "000676",
+     "000680",
+     "000692",
+     "000715",
+     "000727",
+     "000776",
+     "000888",
+     "000889",
+     "000951",
+     "000981",
+     "001046",
+     "001063",
+     "001064",
+     "001075",
+     "001076",
+     "001205",
+     "001245",
+     "001291",
+     "001426",
+     "001453",
+     "001542",
+     "001553",
+     "001569",
+     "001609",
+     "001623",
+     "001840",
+     "001871",
+     "002012",
+     "002017",
+     "002019",
+     "002027",
+     "002133"
+    ]
+   }
+  }
+ },
+ "crcns": {
+  "n_datasets": 147,
+  "datasets": {
+   "aa-1": {
+    "n_files": 11,
+    "size_gb": 0.01,
+    "doc": "aa-1/docs/crcns-aa1-readme.pdf",
+    "title": "CRCNS.org, crcns-aa1-readme.pdf Version 1.0, Feb 15, 2008. Welcome to the Theunissen lab data directory. written February 15, 2008. This readme file was **************************** CONTENTS: 1) Text description of the d"
+   },
+   "aa-2": {
+    "n_files": 7,
+    "size_gb": 0.03
+   },
+   "aa-3": {
+    "n_files": 10,
+    "size_gb": 9.39,
+    "doc": "aa-3/live/docs/crcns_aa-3_data_description.pdf",
+    "title": "Behavioral and electrophysiological studies of the avian thalamic song nucleus Uvaeformis including multiunit recordings in awake, behaving birds and song recordings from adult birds pre- and post-lesion of Uva"
+   },
+   "aa-4": {
+    "n_files": 15,
+    "size_gb": 6.92,
+    "doc": "aa-4/live/docs/crcns_aa-4_data_description.pdf",
+    "title": "Simultaneous extracellular recordings of avian auditory neurons in zebra finches presented with all the repertoire of vocalizations used by this species for vocal communication. Julie Elie and Frederic Theunissen"
+   },
+   "aa-5": {
+    "n_files": 63,
+    "size_gb": 163.78,
+    "doc": "aa-5/live/docs/crcns_aa-5_data_description.pdf",
+    "title": "Simultaneous extracellular recordings of avian auditory neurons in freely behaving zebra finches presented with all the repertoire of vocalizations used by this species for vocal communication. Hermina Robotka, Manfred Gahr, Frederic Theunissen"
+   },
+   "ac-1": {
+    "n_files": 6,
+    "size_gb": 4.19
+   },
+   "ac-2": {
+    "n_files": 5,
+    "size_gb": 0.27
+   },
+   "ac-3": {
+    "n_files": 10,
+    "size_gb": 0.77,
+    "doc": "ac-3/live/docs/crcns_ac-3_data_description.pdf",
+    "title": "High-density extracellular recordings from the primary auditory cortex in anesthetized rats listening to dynamic broadband stimuli Jermyn Z. See, Craig A. Atencio, Christoph E. Schreiner"
+   },
+   "ac-4": {
+    "n_files": 8,
+    "size_gb": 1.64,
+    "doc": "ac-4/live/docs/crcns_ac-4_data_description.pdf",
+    "title": "Electrocorticography recordings from patients during a passive listening task of degraded and intact English speech Holdgraf, C.R.H., de Heer, W., Pasley, B., Rieger, J., Crone, N., Lin, J.J., Knight, R.T., Theunissen, F.E."
+   },
+   "ac-5": {
+    "n_files": 11,
+    "size_gb": 7.8,
+    "doc": "ac-5/live/docs/crcns_ac-5_data_description.pdf",
+    "title": "In vivo whole-cell recordings to complex sounds in the mouse auditory cortex Kyunghee X. Kim, Craig A. Atencio, Christoph E. Schreiner"
+   },
+   "ac-7": {
+    "n_files": 21,
+    "size_gb": 47.58,
+    "doc": "ac-7/live/docs/crcns_ac-7_data_description.pdf",
+    "title": "Recordings and simulations of ECoG responses from rat auditory cortex during presentation of pure tone pips Baratham, Vyassa L.; Dougherty, Maximilian E.; Ledochowitsch, Peter; Maharbiz, Michel M.; Bouchard, Kristofer E"
+   },
+   "alm-1": {
+    "n_files": 270,
+    "size_gb": 802.92,
+    "doc": "alm-1/live/README.txt",
+    "title": "See file docs/crcns_alm-1_data_description.pdf for details about the data set and file formats. The following information is included in the above file, but given again here for convenience. Contents of directories are:"
+   },
+   "alm-2": {
+    "n_files": 53,
+    "size_gb": 197.42,
+    "doc": "alm-2/live/docs/crcns_alm-2_data_description.pdf",
+    "title": "CRCNS.org alm-2 data description Version 0.6 (Jan 11, 2016) Summary These dataset contains calcium imaging data from the anterior motor cortex (ALM) in mice performing a tactile delay-response task. The raw data consists"
+   },
+   "alm-3": {
+    "n_files": 224,
+    "size_gb": 583.89,
+    "doc": "alm-3/live/docs/crcns_alm-3_data_description.pdf",
+    "title": "CRCNS.org alm-3 data description Version 0.71 (April 19, 2018) Summary These experiments measure neuronal responses after transiently silencing parts of mouse premotor cortex (anterior lateral motor cortex, ALM). The dat"
+   },
+   "alm-4": {
+    "n_files": 18,
+    "size_gb": 25.01,
+    "doc": "alm-4/live/docs/crcns_alm-4_data_description.pdf",
+    "title": "Extracellular recordings from anterior lateral motor cortex (ALM) and cerebellar nucleus neurons of adult mice performing a tactile decision behavior Nuo Li"
+   },
+   "am-1": {
+    "n_files": 37,
+    "size_gb": 65.13,
+    "doc": "am-1/README.txt",
+    "title": "Notes on Day-Nick tetrode data. These data examine the development of a circuit essential for vocal learning and production. Juveniles, who sing plastic song, are compared to adults, who sing stable song. These data have"
+   },
+   "am-2": {
+    "n_files": 19,
+    "size_gb": 49.6,
+    "doc": "am-2/docs/Crandall-NickDescription.txt",
+    "title": "Notes on Crandall-Nick singing data hosted at CRCNS.org. These data examine the development of a circuit essential for vocal learning and production. Juveniles, who sing plastic song, are compared to adults, who sing sta"
+   },
+   "am-3": {
+    "n_files": 47,
+    "size_gb": 45.71,
+    "doc": "am-3/live/docs/crcns_am-3_data_description.pdf",
+    "title": "Single-unit extracellular recordings of projection neurons in the premotor cortical area HVC of juvenile male zebra finches during singing."
+   },
+   "am-4": {
+    "n_files": 9,
+    "size_gb": 18.01,
+    "doc": "am-4/live/docs/crcns_am-4_data_description.pdf",
+    "title": "Single unit electrophysiological recordings in Nucleus Interface in juvenile birds singing and listening to a tutor, including HVC-projectors Mackevicius EL, Happ MTL, Fee MS."
+   },
+   "apl-1": {
+    "n_files": 20,
+    "size_gb": 7.84,
+    "doc": "apl-1/live/docs/crcns_apl-1_data_description.pdf",
+    "title": "Voltage sensitive dye recording of multiple bouts of escape locomotion in the pedal ganglion of Aplysia californica."
+   },
+   "bf-1": {
+    "n_files": 8,
+    "size_gb": 0.02,
+    "doc": "bf-1/live/docs/crcns_bf-1_data_description.pdf",
+    "title": "Basal forebrain LFP recordings from rats in home cage and during arena exploration"
+   },
+   "bf-2": {
+    "n_files": 34,
+    "size_gb": 50.47,
+    "doc": "bf-2/live/docs/crcns_bf-2_data_description.pdf",
+    "title": "Basal forebrain extracellular recordings of anesthetized mice with somatostatin positive neurons optogenetically inhibited. Espinosa N, Alonso A, Lara-Vasquez A, Fuentealba P"
+   },
+   "bf-3": {
+    "n_files": 8,
+    "size_gb": 0.06,
+    "doc": "bf-3/live/docs/crcns_bf-3_data_description.pdf",
+    "title": "Recordings from ventral pallidum neurons in male rats undergoing fear discrimination Mahsa Moaddab and Michael A. McDannald"
+   },
+   "bst-1": {
+    "n_files": 33,
+    "size_gb": 0.9,
+    "doc": "bst-1/live/docs/crcns_bst-1_data_description.pdf",
+    "title": "CRCNS.org bst-1 (brainstem 1) data description Version 0.8, January 20, 2016 Activity of multiple neurons in the brain stem (Inferior colliculus and Pontine Nucleus) of anesthetized rats during auditory white noise stimu"
+   },
+   "bst-2": {
+    "n_files": 10,
+    "size_gb": 5.34,
+    "doc": "bst-2/live/docs/crcns_bst-2_data_description.pdf",
+    "title": "Multi-site neural recordings in the auditory midbrain of unanesthetized rabbits listening natural sounds and sound correlation auditory models. Mina Sadeghi, Xiu Zhai, Ian H. Stevenson, Monty A. Escabi"
+   },
+   "bst-3": {
+    "n_files": 8,
+    "size_gb": 0.37,
+    "doc": "bst-3/live/docs/crcns_bst-3_data_description.pdf",
+    "title": "Neuropixels recordings from 21 brainstem regions in rats during fear discrimina7on Jasmin Strickland and Michael McDannald"
+   },
+   "cai-1": {
+    "n_files": 35,
+    "size_gb": 78.63,
+    "doc": "cai-1/docs/crcns_cai-1_data_description.pdf",
+    "title": "CRCNS.org cai-1 data description Version 0.6 (May 13, 2015) This data set contains hard won calibration data for in vivo imaging data using a variety of genetically encoded calcium indicators. Spikes were recorded indepe"
+   },
+   "cai-2": {
+    "n_files": 16,
+    "size_gb": 2.43,
+    "doc": "cai-2/live/docs/crcns_cai-2_data_description.pdf",
+    "title": "jRGECO1a and jRCaMP1a characterization in the intact mouse visual cortex, using AAV-based gene transfer, 2-photon imaging and loose-seal cell attached recordings, as described in Dana et al 2016."
+   },
+   "cai-3": {
+    "n_files": 8,
+    "size_gb": 0.04,
+    "doc": "cai-3/live/docs/crcns_cai-3_data_description.pdf",
+    "title": "Simultaneous two-photon imaging and electrophysiological recordings from neurons in the mouse retina and primary visual cortex using OGB and GCamp6 Berens, P., Theis, L., Froudarakis, E., Reimer, J., Ros\u00f3n, M. R., Baden, T., Euler T., Tolias, A.S. & Bethge, M."
+   },
+   "cb-1": {
+    "n_files": 9,
+    "size_gb": 0.31,
+    "doc": "cb-1/live/docs/crcns_cb-1_data_description.pdf",
+    "title": "Eyelid behavior and spike activity of cerebellar interpositus nucleus neurons during eyeblink conditioning in awake behaving mice"
+   },
+   "ch-epfl-2009": {
+    "n_files": 8,
+    "size_gb": 0.05
+   },
+   "dream": {
+    "n_files": 288,
+    "size_gb": 13.03,
+    "doc": "dream/data_sets/Vahdat_2011/Scans/readme.txt",
+    "title": "\ufeffFor the imaging parameters and procedure details, please see: Vahdat S, Darainy M, Milner TE, Ostry DJ (2011) Functionally specific changes in resting-state sensorimotor networks after motor learning. J Neurosci. 31:169"
+   },
+   "ear-1": {
+    "n_files": 20,
+    "size_gb": 0.2,
+    "doc": "ear-1/live/docs/crcns_ear-1_data_description.pdf",
+    "title": "Data collection curated with an application ontology describes the methods and results upon performing an ex-vivo voltage-clamp assay on outer hair cells of the mammalian cochlea Brenda Farrell and Jason Bengtson"
+   },
+   "evi-1": {
+    "n_files": 28,
+    "size_gb": 10.25,
+    "doc": "evi-1/live/docs/crcns_evi-1_data_description.pdf",
+    "title": "CRCNS.org evi-1 data description Version 0.6 (Oct 11, 2018) Extracellular recordings using a dense electrode array allowing direct comparison of the same neural signal measured with low and high impedance electrodes Joan"
+   },
+   "eye-1": {
+    "n_files": 14,
+    "size_gb": 6.59,
+    "doc": "eye-1/docs/crcns-eye1-readme.txt",
+    "title": "============================================================================== CRCNS Data Sharing: Human eye-movements under natural free viewing PI: Laurent Itti, University of Southern California ======================"
+   },
+   "fcx-1": {
+    "n_files": 40,
+    "size_gb": 88.89,
+    "doc": "fcx-1/live/docs/crcns_fcx-1_data_description.pdf",
+    "title": "CRCNS.org fcx-1 (frontal cortex number 1) data description Version 0.7 (July 26, 2016) Summary Data was recorded using silicon probe electrodes in the frontal cortices of male Long Evans rats between 4-7 months of age. T"
+   },
+   "fcx-2": {
+    "n_files": 27,
+    "size_gb": 12.41,
+    "doc": "fcx-2/live/docs/crcns_fcx-2_data_description.pdf",
+    "title": "Intracranial EEG recordings of medial temporal, lateral frontal, and orbitofrontal regions in 10 human adults performing a visuospatial working memory task. Elizabeth Johnson"
+   },
+   "fcx-3": {
+    "n_files": 18,
+    "size_gb": 11.76,
+    "doc": "fcx-3/live/docs/crcns_fcx-3_data_description.pdf",
+    "title": "Intracranial EEG recordings of lateral frontal and parietal regions in 7 human adults performing a visuospatial working memory task Elizabeth Johnson"
+   },
+   "fly-1": {
+    "n_files": 314,
+    "size_gb": 1035.72,
+    "doc": "fly-1/live/docs/crcns_fly-1_data_description.pdf",
+    "title": "Whole-brain recordings of adult Drosophila using light field microscopy along with corresponding behavior or stimuli data Sophie Aimon, Takeo Katsuki, Tongqiu Jia, Logan Grosenick, Michael Broxton, Karl Deisseroth, Terrence J. Sejnowski, Ralph J Greenspan"
+   },
+   "hc-1": {
+    "n_files": 59,
+    "size_gb": 14.56,
+    "doc": "hc-1/live/README.txt",
+    "title": "- Added information about errors in IntraExtra.xls file and script which calculates the correct values."
+   },
+   "hc-10": {
+    "n_files": 10,
+    "size_gb": 0.03,
+    "doc": "hc-10/live/docs/crcns_hc-10_data_description.pdf",
+    "title": "Intracellular, in vitro somatic membrane potential recordings from whole cell patch clamped rodent hippocampal CA1 neurons"
+   },
+   "hc-11": {
+    "n_files": 42,
+    "size_gb": 153.15,
+    "doc": "hc-11/live/docs/Sessions_Recordings_Summary.pdf",
+    "title": "HC-11 Novelty Session Recording Summary: Session Maze Type PRE Epoch Duration MAZE Epoch Duration POST Epoch Duration Put. Pyramidal Cells Put. Interneurons Buddy_06272013 Gatsby_08022013 Gatsby_08282013 Achilles_1025201"
+   },
+   "hc-12": {
+    "n_files": 12,
+    "size_gb": 3.8,
+    "doc": "hc-12/live/docs/crcns_hc-12_data_description.pdf",
+    "title": "Extracellular recordings from monkey hippocampus performing a virtual navigation task"
+   },
+   "hc-13": {
+    "n_files": 13,
+    "size_gb": 8.72,
+    "doc": "hc-13/live/docs/crcns_hc-13_data_description.pdf",
+    "title": "Simultaneous extracellular recordings from hippocampal area CA1 (dorsal) and dorsal medial prefrontal cortex from rats performing a foraging task. Jai Yu, Daniel Liu, Irene Grossrubatscher and Loren Frank, UCSF"
+   },
+   "hc-14": {
+    "n_files": 353,
+    "size_gb": 1776.42,
+    "doc": "hc-14/live/docs/crcns_hc-14_data_description.pdf",
+    "title": "Simultaneous large-scale recordings in dorsal hippocampus, basolateral amygdala and neighbouring deep nuclei and structures in rats performing a spatial aversive task and sleeping G. Girardeau, I. Inema, G. Buzsaki"
+   },
+   "hc-15": {
+    "n_files": 37,
+    "size_gb": 15.35,
+    "doc": "hc-15/live/docs/crcns_hc-15_data_description.pdf",
+    "title": "Extracellular voltage recordings of spontaneous action potentials from cultured mouse hippocampal neurons showing action potential propagation in single neurons"
+   },
+   "hc-16": {
+    "n_files": 8,
+    "size_gb": 0.52,
+    "doc": "hc-16/live/docs/crcns_hc-16_data_description.pdf",
+    "title": "Extracellular CA1 spike trains recorded from Fmr1-null and wild-type mice during free exploration in a variety of environments that include a small and a large box, a ring, and a circular open field that is either stationary or rotating"
+   },
+   "hc-17": {
+    "n_files": 8,
+    "size_gb": 0.44,
+    "doc": "hc-17/live/docs/crcns_hc-17_data_description.pdf",
+    "title": "Extracellular DG spike trains recorded from wild-type mice during free exploration in a variety of environments that include a circle and a large box, and a circular rotating open field during an active place avoidance task with changing shock zone locations"
+   },
+   "hc-18": {
+    "n_files": 14,
+    "size_gb": 47.24,
+    "doc": "hc-18/live/docs/crcns_hc-18_data_description.pdf",
+    "title": "Bilateral recordings from dorsal hippocampal area CA1 from rats transported on a model train and sleeping C. Drieu, Todorova R. and M. Zugaro"
+   },
+   "hc-19": {
+    "n_files": 21,
+    "size_gb": 56.5,
+    "doc": "hc-19/live/docs/crcns_hc-19_data_description.pdf",
+    "title": "Extracellular recordings from rat hippocampal area CA1 during rest and exploration of a 3-arm maze along with results of real-time and offline detection of hippocampal replay content Davide Ciliberti, Fr\u00e9d\u00e9ric Michon, Fabian Kloosterman"
+   },
+   "hc-2": {
+    "n_files": 123,
+    "size_gb": 141.77,
+    "doc": "hc-2/docs/crcns-hc2-data-description.pdf",
+    "title": "crcns.org hc2 data description version 1.2 (Jan 18, 2012) Animals and surgery Three male Long-Evans rats (rat ID; ec13, ec14, ec16, 250-400 g) were implanted with a 4-shank or 8-shank silicon probe in layer CA1 of the ri"
+   },
+   "hc-20": {
+    "n_files": 8,
+    "size_gb": 0.15,
+    "doc": "hc-20/live/docs/crcns_hc-20_data_description.pdf",
+    "title": "Extracellular single unit action potential spike trains recorded from the medial entorhinal cortex of freely-behaving rats performing place avoidance tasks in both a stable and continuously rotating arena Eun Hye Park and Andr\u00e9 A. Fenton"
+   },
+   "hc-21": {
+    "n_files": 11,
+    "size_gb": 2.3,
+    "doc": "hc-21/live/docs/crcns_hc-21_data_description.pdf",
+    "title": "Extracellular recordings from macaque hippocampus while navigating via a joystick a familiar and unfamiliar virtual maze projected in stereo, and binocular eye movements. Wirth S, Barraduc P, Plant\u00e9 P, Spin\u00e8de S, Duhamel JR"
+   },
+   "hc-22": {
+    "n_files": 18,
+    "size_gb": 1.47,
+    "doc": "hc-22/live/docs/crcns_hc-22_data_description.pdf",
+    "title": "Hippocampal CA1 neurons recording from mice foraging in three different environments over 10 days Jercog PE, Abbott LF, Kandel ER"
+   },
+   "hc-24": {
+    "n_files": 8,
+    "size_gb": 0.11,
+    "doc": "hc-24/live/docs/crcns_hc-24_data_description.pdf",
+    "title": "Simultaneous extracellular recordings from midline thalamic nuclei, medial prefrontal cortex and CA1 from rats cycling through bouts of sleep and wakefulness Carmen Varela, Matthew A. Wilson"
+   },
+   "hc-26": {
+    "n_files": 30,
+    "size_gb": 108.4,
+    "doc": "hc-26/live/docs/crcns_hc-26_data_description.pdf",
+    "title": "Longitudinal LFP recordings from female apoE3-KI and apoE4-KI mice at rest and subsequent spatial memory performance. Emily A. Jones, Anna K. Gillespie, Seo Yeon Yoon, Loren M. Frank, and Yadong Huang"
+   },
+   "hc-27": {
+    "n_files": 12,
+    "size_gb": 0.09,
+    "doc": "hc-27/live/docs/crcns_hc-27_data_description.pdf",
+    "title": "CRCNS.org hc-27 data description Version 0.6 (February 13, 2020) Extracellular recordings from across the dorsoventral axis of the medial entorhinal cortex of the rat Hern\u00e1ndez-P\u00e9rez J.J., Cooper K.W., Newman E.L. We are"
+   },
+   "hc-28": {
+    "n_files": 17,
+    "size_gb": 8.32,
+    "doc": "hc-28/live/docs/crcns_hc-28_data_description.pdf",
+    "title": "Simultaneous extracellular recordings from hippocampal area CA1 and medial prefrontal cortex from rats learning a W-track alternation task Contributed by Shantanu Jadhav, Brandeis University and Loren Frank, UCSF"
+   },
+   "hc-29": {
+    "n_files": 12,
+    "size_gb": 2.28,
+    "doc": "hc-29/live/docs/crcns_hc-29_data_description.pdf",
+    "title": "Tetrode recordings of hippocampus CA1 and dorsal lateral septum in rat Hannah S Wirtshafter and Matthew A Wilson"
+   },
+   "hc-3": {
+    "n_files": 692,
+    "size_gb": 431.44,
+    "doc": "hc-3/docs/crcns-hc3-data-description.pdf",
+    "title": "CRCNS.org hc3 data description Version 0.9 (Aug 20, 2013) Overview. The CRCNS.org hc3 data set contains multiunit recordings from different rat hippocampal regions while the animals were performing multiple behavioral ta"
+   },
+   "hc-30": {
+    "n_files": 8,
+    "size_gb": 0.14,
+    "doc": "hc-30/live/docs/crcns_hc-30_data_description.pdf",
+    "title": "Functional calcium imaging recordings of hippocampal area CA1 from mice performing a linear track task Pablo Jercog and Mark Schnitze"
+   },
+   "hc-31": {
+    "n_files": 14,
+    "size_gb": 8.98,
+    "doc": "hc-31/live/data/resSave_readme.txt",
+    "title": "data are organised as animal sessions as the top level of the structure resSave not all elements are filled with data (this is to keep comaptibility with previous processing steps) the animal sessions used for the paper"
+   },
+   "hc-4": {
+    "n_files": 55,
+    "size_gb": 131.68,
+    "doc": "hc-4/docs/crcns-hc4-data-description.pdf",
+    "title_error": "URLError(ConnectionResetError(104, 'Connection reset by peer'))"
+   },
+   "hc-5": {
+    "n_files": 19,
+    "size_gb": 130.47,
+    "doc": "hc-5/docs/crcns-hc5-data-description.pdf",
+    "title": "CRCNS.org hc-5 data description Version 0.6 (Jan 15, 2015) Summary The CRCNS.org hc-5 data set contains recordings made using a silicon probe from three areas from a single rat that was performing different behavioral ta"
+   },
+   "hc-6": {
+    "n_files": 1205,
+    "size_gb": 28.54,
+    "doc": "hc-6/live/docs/crcns_hc-6_data_description.pdf",
+    "title": "Simultaneous extracellular recordings from hippocampal areas CA1 and CA3 (or MEC and CA1) from rats performing an alternation task in two W-shaped tracks that are geometrically identically but visually distinct. Contributed by Loren Frank, UCSF"
+   },
+   "hc-7": {
+    "n_files": 8,
+    "size_gb": 0.24,
+    "doc": "hc-7/live/docs/crcns_hc-7_data_description.pdf",
+    "title": "Temporal properties of mouse hippocampal CA3 area PV and CCK inhibitory neuron transmission measured by physiologically relevant action potential sequences Zsolt Kohus, Attila I Guly\u00e1s"
+   },
+   "hc-8": {
+    "n_files": 10,
+    "size_gb": 0.89,
+    "doc": "hc-8/live/docs/crcns_hc-8_data_description.pdf",
+    "title": "Spontaneous spiking activity of thousands of neurons in rat hippocampal dissociated cultures Nicholas M. Timme, Najja Marshall, Nicholas Bennett, Monica Ripp, Edward Lautzenhiser, and John M. Beggs"
+   },
+   "hc-9": {
+    "n_files": 11,
+    "size_gb": 0.01,
+    "doc": "hc-9/live/docs/crcns_hc-9_data_description.pdf",
+    "title": "Firing pattern of O-LM cells in mouse hippocampal CA1"
+   },
+   "hdf5": {
+    "n_files": 9,
+    "size_gb": 0.41
+   },
+   "hdr-1": {
+    "n_files": 31,
+    "size_gb": 203.0,
+    "doc": "hdr-1/live/docs/crcns_hdr-1_data_description.pdf",
+    "title": "Extracellular recordings using an ultra-high density array from many brain areas of anesthetized rat Joana P Neto, George Dimitriadis, Gon\u00e7alo Lopes, Joana Nogueira, Adam R Kampff"
+   },
+   "ia-1": {
+    "n_files": 7,
+    "size_gb": 0.05,
+    "doc": "ia-1/docs/crcns-ia1-README.txt",
+    "title": "================================================== Locusta Migratoria auditory receptor cell data set ================================================== :Author: Ariel Rokem :Contact: arokem@berkeley.edu :Date: 2009-04-1"
+   },
+   "ieeg-1": {
+    "n_files": 35,
+    "size_gb": 92.78,
+    "doc": "ieeg-1/live/docs/crcns_ieeg-1_data_description.pdf",
+    "title": "High frequency oscillations detected in the intracranial EEG of epilepsy patients during interictal sleep, patients\u2019 electrode location and outcome of epilepsy surgery Fedele T, Burnos S, Boran E, Krayenb\u00fchl N, Hilfiker P, Grunwald T, Sarnthein J"
+   },
+   "infe-1": {
+    "n_files": 8,
+    "size_gb": 0.01,
+    "doc": "infe-1/docs/crcns_infe-1_description.pdf",
+    "title": "CRCNS.org infe-1 description Version 0.7 (March 20, 2015) This package contains some MatLab tools for estimating linear Fisher information from population data. Also included are two datasets (one synthetic, including th"
+   },
+   "ix1p-1": {
+    "n_files": 25,
+    "size_gb": 64.4,
+    "doc": "ix1p-1/live/docs/crcns_ix1p-1_data_description.pdf",
+    "title": "CRCNS.org ix1p-1 data description Version 0.5 (Dec 11, 2018) Inscopix Annotated One-photon Calcium Imaging Datasets Michael J. Schachter1, Boyd Fowler1, Lucas Wang1, Srishti Gulati1, David Cheng1, Shanna L. Resendez1, Ch"
+   },
+   "jbair": {
+    "n_files": 40,
+    "size_gb": 29.19
+   },
+   "lgn-1": {
+    "n_files": 8,
+    "size_gb": 0.0,
+    "doc": "lgn-1/docs/crcns_lgn-1_data_description.pdf",
+    "title": "CRCNS.org, crcns_lgn-1_data_description.pdf Version 1.0 (2013-10-15) Mouse LGN Orientation Selectivity These files contain the spiking responses of LGN neurons in the mouse to drifting gratings. Each file contains the sp"
+   },
+   "mc-1": {
+    "n_files": 8,
+    "size_gb": 5.52,
+    "doc": "mc-1/live/docs/crcns_mc-1_data_description.pdf",
+    "title": "ECoG Recorded from rhesus macaque monkey\u2019s brain (motor cortex, dorsolateral prefrontal cortex, ventrolateral prefrontal cortex) during ipsilateral, contralateral, and bilateral movements. Contributed by Farrokhi B and Erfanian A."
+   },
+   "mgsm-1": {
+    "n_files": 8,
+    "size_gb": 0.0,
+    "doc": "mgsm-1/live/docs/crcns_mgsm-1_description.pdf",
+    "title": "Matlab tools for building Mixture of Gaussian Scale Mixture (MGSM) models, and perform inference and learning Ruben Coen-Cagli , Peter Dayan, Odelia Schwartz"
+   },
+   "mt-1": {
+    "n_files": 8,
+    "size_gb": 0.44,
+    "doc": "mt-1/docs/crcns-mt1-data-description.pdf",
+    "title": "CRCNS.org mt1 data description Version 1.0 (Jan 2, 2014) Summary These experiments were performed to study the stimulus tuning of single neurons in area MT to complex motion stimuli. These data represent extracellular re"
+   },
+   "mt-2": {
+    "n_files": 54,
+    "size_gb": 17.01,
+    "doc": "mt-2/live/docs/crcns_mt-2_data_description.pdf",
+    "title": "Extracellular recordings from area MT of awake macaques in response to naturalistic movies"
+   },
+   "mt-3": {
+    "n_files": 9,
+    "size_gb": 0.01,
+    "doc": "mt-3/live/docs/crcns_mt-3_data_description.pdf",
+    "title": "The pre-, peri-, and post-saccadic responses of MT neurons in response to random probe stimuli flashed on screen Kaiser Niknam, Amir Akbarian, Kelsey Clark, Yasin Zamani, Behrad Noudoost, Neda Nategh"
+   },
+   "nac-1": {
+    "n_files": 8,
+    "size_gb": 0.03,
+    "doc": "nac-1/live/docs/crcns_nac-1_data_description.pdf",
+    "title": "Recordings from nucleus accumbens core neurons in female rats undergoing fear discrimination Madelyn H. Ray, Mahsa Moaddab, and Michael A. McDannald"
+   },
+   "nwb-1": {
+    "n_files": 25,
+    "size_gb": 2.68,
+    "doc": "nwb-1/example_script_data/0_README.txt",
+    "title": "The file source_data_2.tar.gz contains data that is used by by scripts in the examples/scripts directory of the NWB Python API software. source_data.tar.gz has data use for earlier versions of the API software."
+   },
+   "nwb-p": {
+    "n_files": 44,
+    "size_gb": 13.26,
+    "doc": "nwb-p/buzsaki/readme.txt",
+    "title": "Notes for this dataset: The data sets ec013.156 and ec013.157 were imported into the Borg (neurodata) format. Please see the file borg_conversion_diagram.pdf for a high-level mapping of the source klustakwik files to the"
+   },
+   "ofc-1": {
+    "n_files": 8,
+    "size_gb": 0.04,
+    "doc": "ofc-1/live/docs/crcns_ofc-1_data_description.pdf",
+    "title": "Single-neuron spike train recordings from rat orbitofrontal cortex during an odor discrimination task."
+   },
+   "ofc-2": {
+    "n_files": 8,
+    "size_gb": 0.08,
+    "doc": "ofc-2/live/docs/crcns_ofc-2_data_description.pdf",
+    "title": "Single-neuron spike train recordings from rat orbitofrontal cortex during an odor classification task."
+   },
+   "ofc-3": {
+    "n_files": 13,
+    "size_gb": 0.82,
+    "doc": "ofc-3/live/docs/crcns_ofc-3_data_description.pdf",
+    "title": "High-frequency activity of human orbitofrontal sites during decision-making play"
+   },
+   "ofc-4": {
+    "n_files": 8,
+    "size_gb": 0.14,
+    "doc": "ofc-4/live/docs/crcns_ofc-4_data_description.pdf",
+    "title": "fMRI time series in orbitofrontal cortex during face-house state-space task. Schuck, Nicolas W., Ming Bo Cai, Robert C. Wilson, and Yael Niv"
+   },
+   "pag-1": {
+    "n_files": 8,
+    "size_gb": 0.08,
+    "doc": "pag-1/live/docs/crcns_pag-1_data_description.pdf",
+    "title": "Ventrolateral periaqueductal gray single-single unit activity during multi-cue fear discrimination in rats Wright KM and McDannald MA"
+   },
+   "pag-2": {
+    "n_files": 8,
+    "size_gb": 0.09,
+    "doc": "pag-2/live/docs/crcns_pag-2_data_description.pdf",
+    "title": "Recordings from periaqueductal gray/dorsal raphe in adult female rats that underwent early adolescent adversity Moaddab M and McDannald MA"
+   },
+   "pcx-1": {
+    "n_files": 135,
+    "size_gb": 436.68,
+    "doc": "pcx-1/live/docs/crcns_pcx-1_data_description.pdf",
+    "title": "Simultaneous extracellular recordings from mice olfactory bulb (OB) and piriform cortex (PCx) and respiration data in response to odor stimuli and optogenetic stimulation of OB Kevin A. Bolding and Kevin M. Franks"
+   },
+   "pfc-1": {
+    "n_files": 7,
+    "size_gb": 0.34,
+    "doc": "pfc-1/docs/crcns_pfc-1_data_description.pdf",
+    "title": "CRCNS.org pfc-1 data description Version 0.9 (May 25, 2014) Introduction We trained rats to perform a stimulus selection task and recorded the activity of single neurons in medial prefrontal cortex and auditory cortex du"
+   },
+   "pfc-2": {
+    "n_files": 172,
+    "size_gb": 331.82,
+    "doc": "pfc-2/live/docs/crcns_pfc-2_data_description.pdf",
+    "title": "CRCNS.org pfc-2 (prefrontal cortex number 2) data description Version 0.7 (July 14, 2021) Simultaneous electrophysiological recordings of ensembles of isolated neurons in rat medial prefrontal cortex and intermediate CA1"
+   },
+   "pfc-3": {
+    "n_files": 10,
+    "size_gb": 0.22,
+    "doc": "pfc-3/live/docs/crcns_pfc-3_data_description.pdf",
+    "title": "Single-neuron spike train recordings from macaque prefrontal cortex during a visual working memory task before and after training."
+   },
+   "pfc-4": {
+    "n_files": 8,
+    "size_gb": 0.07,
+    "doc": "pfc-4/live/docs/crcns_pfc-4_data_description.pdf",
+    "title": "Single-neuron spike train recordings from macaque prefrontal cortex during a somatosensory working memory task."
+   },
+   "pfc-5": {
+    "n_files": 84,
+    "size_gb": 20.47,
+    "doc": "pfc-5/live/docs/crcns_pfc-5_data_description.pdf",
+    "title": "64-channel human scalp EEG from 14 unilateral PFC patients and 20 healthy controls performing a lateralized visuospatial working memory task"
+   },
+   "pfc-6": {
+    "n_files": 9,
+    "size_gb": 0.3,
+    "doc": "pfc-6/live/docs/crcns_pfc-6_data_description.pdf",
+    "title": "Activity of neurons in rat medial prefrontal cortex during learning and sleep"
+   },
+   "pfc-7": {
+    "n_files": 83,
+    "size_gb": 70.7,
+    "doc": "pfc-7/live/docs/README.pdf",
+    "title": "MATLAB Data files and analysis scripts for: Triple dissociation of attention and decision computations across prefrontal cortex Laurence T. Hunt*, W.M. Nishantha Malalasekera*, Archy O. de Berker, Bruno Miranda, Simon F."
+   },
+   "pmd-1": {
+    "n_files": 8,
+    "size_gb": 0.4,
+    "doc": "pmd-1/live/docs/crcns_pmd-1_data_description.pdf",
+    "title": "Extracellular neural recordings from macaque primary and dorsal premotor motor cortex during a sequential reaching task Matthew G. Perich, Patrick N. Lawlor, Konrad P. Kording, Lee E. Miller"
+   },
+   "ppc-1": {
+    "n_files": 9,
+    "size_gb": 4.39,
+    "doc": "ppc-1/live/docs/crcns_ppc-1_data_description.pdf",
+    "title": "Multimodal spike data recorded from posterior parietal cortex of non-human primates performing a reaction-time task involving combined eye and arm movements while in a virtual reality environment"
+   },
+   "pvc-1": {
+    "n_files": 16,
+    "size_gb": 2.14,
+    "doc": "pvc-1/docs/crcns-pvc1-readme.pdf",
+    "title": "Data Collection: The data presented here represent the responses of V1 populations of neurons to natural image sequences. Visual stimulation was performed as described in below. A description of surgical procedures, anes"
+   },
+   "pvc-10": {
+    "n_files": 221,
+    "size_gb": 256.35,
+    "doc": "pvc-10/live/docs/crcns_pvc-10_data_description.pdf",
+    "title": "Disparity selectivity in mouse V1 measured using two-photon calcium imaging Scholl, Pattadkal, Dilly, Priebe and Zemelman"
+   },
+   "pvc-11": {
+    "n_files": 8,
+    "size_gb": 0.19,
+    "doc": "pvc-11/live/docs/crcns_pvc-11_data_description.pdf",
+    "title": "Utah array extracellular recordings of spontaneous and visually evoked activity from anesthetized macaque primary visual cortex (V1)."
+   },
+   "pvc-12": {
+    "n_files": 8,
+    "size_gb": 0.18,
+    "doc": "pvc-12/live/docs/crcns_pvc-12_data_description.pdf",
+    "title": "Single-neuron extracellular recordings from area V1 of awake behaving rhesus monkeys viewing brightness illusions based on Victor Vasarely\u2019s artworks"
+   },
+   "pvc-13": {
+    "n_files": 16,
+    "size_gb": 16.06,
+    "doc": "pvc-13/live/docs/crcns_pvc-13_data_description.pdf",
+    "title": "Near-simultaneous 2- and 3-photon images from mouse visual cortex Kevin T. Takasaki, Dmitri Tsyboulski and Jack Waters"
+   },
+   "pvc-2": {
+    "n_files": 6,
+    "size_gb": 0.08,
+    "doc": "pvc-2/crcns-pvc2-readme.pdf",
+    "title": "Example data from Yang Dan Lab Date: July 17, 2008 General description of data The data were obtained with extra-cellular recordings from the primary visual cortex of anesthetized adult cats. The visual stimuli were one-"
+   },
+   "pvc-3": {
+    "n_files": 8,
+    "size_gb": 0.04,
+    "doc": "pvc-3/docs/crcns-pvc3-summary.pdf",
+    "title": "CRCNS Data Sharing Large\u2010scale neuronal recordings in primary visual cortex INTRODUCTION Tim Blanche, University of California, Berkeley"
+   },
+   "pvc-4": {
+    "n_files": 5,
+    "size_gb": 1.72,
+    "doc": "pvc-4/crcns-pvc4-readme.txt",
+    "title": "This data consists of single electrode recordings from V1 in awake behaving macaque monkeys who fixated at a central point on the screen, while stimuli were presented to the cell's receptive field. Each cell has a unique"
+   },
+   "pvc-5": {
+    "n_files": 5,
+    "size_gb": 0.17,
+    "doc": "pvc-5/crcns-pvc5-data-description.pdf",
+    "title": "CRCNS.org pvc-5 data description Version 1.0 (March 6, 2014) Summary The data was recorded from primary visual cortex (V1) of the macaque monkey with multi-array. We measured both the spontaneous synchrony and tuning cor"
+   },
+   "pvc-6": {
+    "n_files": 8,
+    "size_gb": 2.55,
+    "doc": "pvc-6/allen_inst_ephys_summary.pdf",
+    "title": "CRCNS.org pvc-6 data description Version 1.1 (Oct 15, 2014) Background The Allen Institute is embarking in a multi-year program to understand the diversity in neuronal cell classes in both human and mouse and ultimately"
+   },
+   "pvc-7": {
+    "n_files": 15,
+    "size_gb": 151.27,
+    "doc": "pvc-7/docs/allen_inst_ophys_summary.pdf",
+    "title": "Experiment Description: This mouse received an injection of AAV1.Syn.Flex.GCaMP6s.WPRE lot CS0215 designed by the GENIE Project, Janelia Farms, and produced by the University of Pennsylvania Vector Core on postnatal day"
+   },
+   "pvc-8": {
+    "n_files": 24,
+    "size_gb": 0.63,
+    "doc": "pvc-8/live/docs/crcns_pvc-8_data_description.pdf",
+    "title": "CRCNS.org pvc-8 (primary visual cortex, number 8) data description Version 0.8, Nov 23, 2015 This data consist of multi-electrode recordings from V1 in anesthetized macaque monkeys, while natural images and gratings were"
+   },
+   "pvc-9": {
+    "n_files": 11,
+    "size_gb": 1.11,
+    "doc": "pvc-9/live/docs/crcns_pvc-9_data_description.pdf",
+    "title": "Patch-clamp recordings from layer 4 pyramidal cells in guinea pig V1 acute slices showing synaptic plasticity induced by paired extracellular stimulation and spiking under both normal conditions and pharmacological GABAA blockage."
+   },
+   "ret-1": {
+    "n_files": 7,
+    "size_gb": 0.07,
+    "doc": "ret-1/docs/crcns_ret-1_data_description.pdf",
+    "title": "CRCNS.org ret-1 data description Version 0.8 (September 2, 2014) The CRCNS.org ret-1 dataset contains neuronal responses of retinal ganglion cells to various visual stimuli recorded in the isolated retina from lab mice ("
+   },
+   "rrf-1": {
+    "n_files": 8,
+    "size_gb": 0.08,
+    "doc": "rrf-1/live/docs/crcns_rrf-1_data_description.pdf",
+    "title": "Recordings from retrorubral field neurons in male rats undergoing fear discrimination Mahsa Moaddab and Michael A. McDannald"
+   },
+   "sim-1": {
+    "n_files": 844,
+    "size_gb": 15.06,
+    "doc": "sim-1/live/docs/crcns_sim-1_data_description.pdf",
+    "title": "Simulation Results for the CA1 Network Model from Bezaire et al. (2016a) Marianne Bezaire October 27, 2016 Abstract This entry in the CRCNS repository includes the results from all simulations included in the publication"
+   },
+   "sim-2": {
+    "n_files": 9,
+    "size_gb": 0.07,
+    "doc": "sim-2/live/docs/crcns_sim-2_data_description.pdf",
+    "title": "CRCNS.org sim-2 data description Version 0.6 (Dec 21, 2020) Simulated extracellular neural recordings, with white noise of physiologically relevant variance, and firing rates in the range of 0-100 Hz, generated using the"
+   },
+   "snr-1": {
+    "n_files": 8,
+    "size_gb": 2.59,
+    "doc": "snr-1/live/docs/crcns_snr-1_data_description.pdf",
+    "title": "Slice patch clamp recordings from GABAergic neurons in the Substantia Nigra pars reticulata (SNr) of Thy1-ChR2 mice during proximal and full-field optogenetic stimulation Lior Tiroshi and Joshua A Goldberg"
+   },
+   "spe-1": {
+    "n_files": 53,
+    "size_gb": 296.13,
+    "doc": "spe-1/live/docs/crcns_spe-1_data_description.pdf",
+    "title": "CRCNS.org spe-1 data description Version 0.6 (Aug 21, 2018) Simultaneous patch-clamp and dense CMOS probe extracellular recordings from the same cortical neuron in anaesthetized rats Andr\u00e9 Marques-Smith, Joana P. Neto, G"
+   },
+   "spe-2": {
+    "n_files": 45,
+    "size_gb": 80.01,
+    "doc": "spe-2/live/docs/crcns_spe-2_data_description.pdf",
+    "title": "Polytrode extracellular recordings with paired juxtacellular recordings Joana P. Neto, Gon\u00e7alo Lopes, Jo\u00e3o Fraz\u00e3o, Joana Nogueira, Pedro Lacerda, Pedro Bai\u00e3o, Arno Aarts, Alexandru Andrei, Silke Musa, Elvira Fortunato, Pedro Barquinha, and Adam R. Kampff"
+   },
+   "ssc-1": {
+    "n_files": 158,
+    "size_gb": 164.86,
+    "doc": "ssc-1/docs/crcns_ssc-1_data_description.pdf",
+    "title": "CRCNS.org ssc-1 (somatosensory cortex 1) data description Version 0.8 (Sept. 9, 2014) Summary This dataset comprises calcium imaging data from vibrissal S1 in mice performing a pole localization task {Guo, 2014 #7600}. B"
+   },
+   "ssc-10": {
+    "n_files": 9,
+    "size_gb": 4.75,
+    "doc": "ssc-10/live/docs/crcns_ssc-10_data_description.pdf",
+    "title": "2-photon calcium imaging in S1 of enriched and normally housed mice during individual deflection of 9 whiskers Amy M. LeMessurier, Daniel E. Feldman"
+   },
+   "ssc-11": {
+    "n_files": 24,
+    "size_gb": 120.85,
+    "doc": "ssc-11/live/docs/crcns_ssc-11_data_description.pdf",
+    "title": "CRCNS.org ssc-11 data description Version 0.6 (Feb 20, 2020) Volumetric calcium imaging of mouse somatosensory cortex during vibrissal object localization before and after multiphoton ablation of a small subset of L2/3 n"
+   },
+   "ssc-2": {
+    "n_files": 575,
+    "size_gb": 344.26,
+    "doc": "ssc-2/live/docs/crcns_ssc-2_data_description.pdf",
+    "title": "CRCNS.org ssc-2 (somatosensory cortex, data set 2) description Version 0.51 (July 27, 2017) Summary This dataset is comprises calcium imaging data from vibrissal S1 in mice performing a pole localization task [Guo, 2014]"
+   },
+   "ssc-3": {
+    "n_files": 8,
+    "size_gb": 0.19,
+    "doc": "ssc-3/live/docs/crcns_ssc-3_data_description.pdf",
+    "title": "CRCNS.org ssc-3 data description Version 0.8 (May 13, 2016) Summary These data contain a record of neuron spiking activity in mouse somatosensory cortex. The recordings were performed in organotypic slice cultures after"
+   },
+   "ssc-4": {
+    "n_files": 8,
+    "size_gb": 0.1,
+    "doc": "ssc-4/live/docs/crcns_ssc-4_data_description.pdf",
+    "title": "CRCNS.org ssc-4 data description Version 0.7 (July 25, 2016) Summary The data set described in this document was collected from extracellular spike recordings in whisker primary somatosensory cortex (S1) of rats performi"
+   },
+   "ssc-5": {
+    "n_files": 16,
+    "size_gb": 5.12,
+    "doc": "ssc-5/live/docs/crcns_ssc-5_data_description.pdf",
+    "title": "Juxtacellular recordings from primary somatosensory cortex (vS1) neurons of adult mice performing whisker-mediated object localization"
+   },
+   "ssc-6": {
+    "n_files": 8,
+    "size_gb": 8.06,
+    "doc": "ssc-6/live/docs/crcns_ssc-6_data_description.pdf",
+    "title": "Interspersed Distribution of Selectivity to Kinematic Stimulus Features in Supragranular Layers of Mouse Barrel Cortex Contributed by: Francisco J. Martini, Manuel Molano-Maz\u00f3n and Miguel Maravall"
+   },
+   "ssc-7": {
+    "n_files": 13,
+    "size_gb": 6.21,
+    "doc": "ssc-7/live/docs/crcns_ssc-7_data_description.pdf",
+    "title": "Data related to: Layer 4 fast-spiking interneurons filter thalamocortical signals during active somatosensation. Yu, Gutnisky, Hires, Svoboda, Nature Neurosci. 2016."
+   },
+   "ssc-8": {
+    "n_files": 9,
+    "size_gb": 4.21,
+    "doc": "ssc-8/live/docs/crcns_ssc-8_data_description.pdf",
+    "title": "Two photon calcium imaging recordings of spontaneous activity from mouse somatosensory cortex in wild-type and Fmr1 knock-out mice from three developmental age groups Gon\u00e7alves, J.T, O\u2019Donnell, C., Sejnowski, T.J., Portera-Cailliau, C."
+   },
+   "ssc-9": {
+    "n_files": 8,
+    "size_gb": 0.17,
+    "doc": "ssc-9/live/docs/crcns_ssc-9_data_description.pdf",
+    "title": "Extracellular recordings in mouse barrel cortex during single- and 2-whisker stimulation Keven J. Laboy-Ju\u00e1rez, Tomer Langberg, Seoiyoung Ahn, and Daniel E. Feldman"
+   },
+   "stc-1": {
+    "n_files": 12,
+    "size_gb": 0.0,
+    "doc": "stc-1/live/docs/crcns_stc-1_data_description.pdf",
+    "title": "Extracellular recordings from areas MSTd and VIP of macaque monkeys during a heading discrimination task Yong Gu, Aihua Chen, Sheng Liu, Christopher Fetsch, Yang Y, Adhira Sunkara, Kaushik J Lakshminarasimhan, Xaq Pitkow, Gregory DeAngelis, Dora Angelaki"
+   },
+   "tds-1": {
+    "n_files": 16,
+    "size_gb": 0.0,
+    "doc": "tds-1/00-readme.txt",
+    "title": "This is a test data set, for testing the CRCNS.org file management and download software."
+   },
+   "tes-1": {
+    "n_files": 26,
+    "size_gb": 0.2,
+    "doc": "tes-1/live/docs/crcns_tes-1_data_description.pdf",
+    "title": "Recordings of electrical potentials in the in vivo human brain induced by transcranial electrical stimulation"
+   },
+   "test-dataset": {
+    "n_files": 4,
+    "size_gb": 0.21
+   },
+   "th-1-new": {
+    "n_files": 6,
+    "size_gb": 0.05
+   },
+   "th-1": {
+    "n_files": 88,
+    "size_gb": 508.48,
+    "doc": "th-1/live/docs/crcns_th-1_data_description.pdf",
+    "title": "CRCNS.org th-1 data description Version 0.71 (Dec 5, 2019) The data set contains recordings made from multiple anterior thalamic nuclei, mainly the anterodorsal (AD) nucleus, and subicular areas, mainly the post-subiculu"
+   },
+   "tools": {
+    "n_files": 97,
+    "size_gb": 0.0,
+    "doc": "tools/00-README.txt",
+    "title": "This directory contains software tools which support using CRCNS.org. Contents are: download - scripts for batch download and verifying downloaded data files. (so far, that is the only set of tools)."
+   },
+   "v1v2-1": {
+    "n_files": 9,
+    "size_gb": 0.15,
+    "doc": "v1v2-1/live/docs/crcns_v1v2-1_data_description.pdf",
+    "title": "Simultaneous V1-V2 neuronal population recordings in anesthetized macaque monkeys Amin Zandvakili and Adam Kohn"
+   },
+   "v2-1": {
+    "n_files": 27,
+    "size_gb": 31.81,
+    "doc": "v2-1/crcns-v2-1-readme.txt",
+    "title": "File: crcns-v2-1-readme.txt Documentation file for crcns.org v2-1 dataset. The paper describing this V2 data can be found at: http://www.ncbi.nlm.nih.gov/pubmed/20147538 Data is stored in multiple zip files and tar.gz fi"
+   },
+   "v4-2": {
+    "n_files": 8,
+    "size_gb": 0.0,
+    "doc": "v4-2/live/docs/crcns_v4-2_data_description.pdf",
+    "title": "Simultaneous extracellular recordings from visual areas V1 and V4 from macaque monkeys viewing crowded displays Christopher A. Henry, Adam Kohn"
+   },
+   "vim-1": {
+    "n_files": 97,
+    "size_gb": 12.18,
+    "doc": "vim-1/docs/crcns-vim-1-readme.pdf",
+    "title": "File: crcns-vim-1-readme. Version 1.2 (4/9/2013) --- READ ME for Gallant Lab Corel Image Data Set --This data set contains BOLD fMRI responses to a set of natural images. The data was originally published in Kay et al, 2"
+   },
+   "vim-2": {
+    "n_files": 22,
+    "size_gb": 21.88,
+    "doc": "vim-2/docs/crcns-vim-2-data-description.pdf",
+    "title": "CRCNS.org vim-2 data description Version 0.61 (Feb 17, 2015) This document describes the Gallant Lab Natural Movie 4T fMRI Data set (data set \u201cvim-2\u201d at CRCNS.org). The data set contains BOLD fMRI responses to a set of n"
+   },
+   "vim-3": {
+    "n_files": 7,
+    "size_gb": 2.35,
+    "doc": "vim-3/docs/crcns_vim-3_data_description.pdf",
+    "title": "CRCNS.org vim-3 data description Version 0.5 (June 12, 2015) This is the raw data archive for the study: Sensitivity to the visual field origin of natural image patches in human low-level visual cortex\" by Damien J. Mann"
+   },
+   "vim-4": {
+    "n_files": 53,
+    "size_gb": 23.65,
+    "doc": "vim-4/live/Mappers/old/README.txt",
+    "title": "The files in this directory are three of the mapper files that were originally in the data set. The original mapper files, S1-S6 were replaced on Sept 25, 2023 with the new versions that are in the parent directory to th"
+   },
+   "vta-1": {
+    "n_files": 8,
+    "size_gb": 0.01,
+    "doc": "vta-1/live/docs/crcns_vta-1_data_description.pdf",
+    "title": "Spiking activity of dopaminergic neurons in mouse ventral tegmental area (VTA) during chemogenetic suppression of the mPFC, during two classical conditioning tasks Clara Kwon Starkweather, Samuel J. Gershman, Naoshige Uchida (2018);"
+   },
+   "vta-2": {
+    "n_files": 8,
+    "size_gb": 0.03,
+    "doc": "vta-2/live/docs/crcns_vta-2_data_description.pdf",
+    "title": "Spiking activity of dopaminergic cells in VTA-l during multitude of tasks and conditions. Ali Mohebi, Josh Berke"
+   }
+  }
+ },
+ "open": {
+  "000253": {
+   "category": "vision",
+   "label": "Allen OpenScope global/local oddball, mouse Neuropixels",
+   "n_assets": 98,
+   "n_nwb": 98,
+   "size_gb": 679.8,
+   "opened": "sub-621890/sub-621890_ses-1186358749_probe-1_ecephys.nwb",
+   "opened_mb": 7610.7,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "probe_1_lfp:LFP",
+    "probe_1_lfp_data:ElectricalSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": true,
+   "species": "Mus musculus",
+   "session_description": "LFP data and associated info for one probe"
+  },
+  "000690": {
+   "category": "vision",
+   "label": "Allen OpenScope Vision2Hippocampus, mouse Neuropixels",
+   "n_assets": 156,
+   "n_nwb": 156,
+   "size_gb": 600.2,
+   "opened": "sub-717439/sub-717439_ses-1332563048_probe-2_ecephys.nwb",
+   "opened_mb": 1972.2,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "probe_2_lfp:LFP",
+    "probe_2_lfp_data:ElectricalSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": true,
+   "species": "Mus musculus",
+   "session_description": "LFP data and associated info for one probe"
+  },
+  "001568": {
+   "category": "vision",
+   "label": "Allen OpenScope cross-species V2, mouse Neuropixels",
+   "n_assets": 8,
+   "n_nwb": 8,
+   "size_gb": 74.9,
+   "opened": "sub-816308/sub-816308_ses-ecephys-816308-2025-08-20-15-24-06_ecephys.nwb",
+   "opened_mb": 9350.3,
+   "n_units": 2512,
+   "unit_columns": [
+    "amplitude",
+    "amplitude_cutoff",
+    "amplitude_cv_median",
+    "amplitude_cv_range",
+    "amplitude_median",
+    "d_prime",
+    "decoder_label",
+    "decoder_probability",
+    "default_qc",
+    "depth",
+    "device_name",
+    "drift_mad",
+    "drift_ptp",
+    "drift_std",
+    "electrodes",
+    "estimated_x",
+    "estimated_y",
+    "estimated_z",
+    "exp_decay",
+    "firing_range",
+    "firing_rate",
+    "half_width",
+    "id",
+    "isi_violations_count",
+    "isi_violations_ratio"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "drifting_gratings_field_block_presentations": {
+     "n": 1500,
+     "columns": [
+      "contrast",
+      "orientation",
+      "spatial_frequency",
+      "start_time",
+      "stim_block",
+      "stim_name",
+      "stim_type",
+      "stop_time",
+      "temporal_frequency",
+      "timeseries"
+     ]
+    },
+    "flash_field_block_presentations": {
+     "n": 300,
+     "columns": [
+      "contrast",
+      "orientation",
+      "spatial_frequency",
+      "start_time",
+      "stim_block",
+      "stim_name",
+      "stim_type",
+      "stop_time",
+      "temporal_frequency",
+      "timeseries"
+     ]
+    },
+    "receptive_field_block_presentations": {
+     "n": 4860,
+     "columns": [
+      "contrast",
+      "orientation",
+      "spatial_frequency",
+      "start_time",
+      "stim_block",
+      "stim_name",
+      "stim_type",
+      "stop_time",
+      "temporal_frequency",
+      "timeseries",
+      "x_position",
+      "y_position"
+     ]
+    },
+    "spontaneous_presentations": {
+     "n": 2,
+     "columns": [
+      "start_time",
+      "stim_name",
+      "stop_time",
+      "timeseries"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "raw_running_wheel_rotation:TimeSeries",
+    "running_wheel_signal_voltage:TimeSeries",
+    "running_wheel_supply_voltage:TimeSeries"
+   ],
+   "processing": {
+    "ecephys": [
+     "LFP"
+    ],
+    "eye_tracking": [
+     "corneal_reflection",
+     "ellipse",
+     "likely_blink_times",
+     "pupil"
+    ],
+    "running": [
+     "running_speed",
+     "running_wheel_rotation"
+    ],
+    "stimulus": [
+     "timestamps"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Base NWB file generated with subject metadata"
+  },
+  "001637": {
+   "category": "vision",
+   "label": "Allen OpenScope predictive processing, mouse Neuropixels",
+   "n_assets": 60,
+   "n_nwb": 60,
+   "size_gb": 770.3,
+   "opened": "sub-830846/sub-830846_ses-ecephys-830846-2026-03-11-10-19-32_ecephys.nwb",
+   "opened_mb": 13096.0,
+   "n_units": 3355,
+   "unit_columns": [
+    "amplitude",
+    "amplitude_cutoff",
+    "amplitude_cv_median",
+    "amplitude_cv_range",
+    "amplitude_median",
+    "d_prime",
+    "decoder_label",
+    "decoder_probability",
+    "default_qc",
+    "depth",
+    "device_name",
+    "drift_mad",
+    "drift_ptp",
+    "drift_std",
+    "electrodes",
+    "estimated_x",
+    "estimated_y",
+    "estimated_z",
+    "exp_decay",
+    "firing_range",
+    "firing_rate",
+    "half_width",
+    "id",
+    "isi_violations_count",
+    "isi_violations_ratio"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "40 hz pulse train_presentations": {
+     "n": 150,
+     "columns": [
+      "condition",
+      "condition_num",
+      "duration",
+      "level",
+      "name",
+      "start_time",
+      "stop_time",
+      "timeseries"
+     ]
+    },
+    "5 hz pulse train_presentations": {
+     "n": 150,
+     "columns": [
+      "condition",
+      "condition_num",
+      "duration",
+      "level",
+      "name",
+      "start_time",
+      "stop_time",
+      "timeseries"
+     ]
+    },
+    "Control block 1_presentations": {
+     "n": 1088,
+     "columns": [
+      "BlockLabel",
+      "BlockNumber",
+      "BlockType",
+      "Delay",
+      "DiameterX",
+      "DiameterY",
+      "Duration",
+      "Orientation",
+      "SequenceNumber",
+      "SpatialFrequency",
+      "TemporalFrequency",
+      "TrialInSequence",
+      "TrialNumber",
+      "TrialType",
+      "X",
+      "Y",
+      "contrast",
+      "phase",
+      "start_time",
+      "stim_block"
+     ]
+    },
+    "Control block 2_presentations": {
+     "n": 1120,
+     "columns": [
+      "BlockLabel",
+      "BlockNumber",
+      "BlockType",
+      "Delay",
+      "DiameterX",
+      "DiameterY",
+      "Duration",
+      "Orientation",
+      "SequenceNumber",
+      "SpatialFrequency",
+      "TemporalFrequency",
+      "TrialInSequence",
+      "TrialNumber",
+      "TrialType",
+      "X",
+      "Y",
+      "contrast",
+      "phase",
+      "start_time",
+      "stim_block"
+     ]
+    },
+    "Control block 3_presentations": {
+     "n": 368,
+     "columns": [
+      "BlockLabel",
+      "BlockNumber",
+      "BlockType",
+      "Delay",
+      "DiameterX",
+      "DiameterY",
+      "Duration",
+      "Orientation",
+      "SequenceNumber",
+      "SpatialFrequency",
+      "TemporalFrequency",
+      "TrialInSequence",
+      "TrialNumber",
+      "TrialType",
+      "X",
+      "Y",
+      "contrast",
+      "phase",
+      "start_time",
+      "stim_block"
+     ]
+    },
+    "Control block 4_presentations": {
+     "n": 11520,
+     "columns": [
+      "BlockLabel",
+      "BlockNumber",
+      "BlockType",
+      "Delay",
+      "DiameterX",
+      "DiameterY",
+      "Duration",
+      "Orientation",
+      "SequenceNumber",
+      "SpatialFrequency",
+      "TemporalFrequency",
+      "TrialInSequence",
+      "TrialNumber",
+      "TrialType",
+      "X",
+      "Y",
+      "contrast",
+      "phase",
+      "start_time",
+      "stim_block"
+     ]
+    },
+    "RF mapping_presentations": {
+     "n": 1215,
+     "columns": [
+      "BlockLabel",
+      "BlockNumber",
+      "BlockType",
+      "Delay",
+      "DiameterX",
+      "DiameterY",
+      "Duration",
+      "Orientation",
+      "SequenceNumber",
+      "SpatialFrequency",
+      "TemporalFrequency",
+      "TrialInSequence",
+      "TrialNumber",
+      "TrialType",
+      "X",
+      "Y",
+      "contrast",
+      "phase",
+      "start_time",
+      "stim_block"
+     ]
+    },
+    "Standard mismatch block_presentations": {
+     "n": 2274,
+     "columns": [
+      "BlockLabel",
+      "BlockNumber",
+      "BlockType",
+      "Delay",
+      "DiameterX",
+      "DiameterY",
+      "Duration",
+      "Orientation",
+      "SequenceNumber",
+      "SpatialFrequency",
+      "TemporalFrequency",
+      "TrialInSequence",
+      "TrialNumber",
+      "TrialType",
+      "X",
+      "Y",
+      "contrast",
+      "phase",
+      "start_time",
+      "stim_block"
+     ]
+    },
+    "Zebra_presentations": {
+     "n": 18000,
+     "columns": [
+      "BlockLabel",
+      "BlockNumber",
+      "BlockType",
+      "Delay",
+      "DiameterX",
+      "DiameterY",
+      "Duration",
+      "Orientation",
+      "SequenceNumber",
+      "SpatialFrequency",
+      "TemporalFrequency",
+      "TrialInSequence",
+      "TrialNumber",
+      "TrialType",
+      "X",
+      "Y",
+      "contrast",
+      "phase",
+      "start_time",
+      "stim_block"
+     ]
+    },
+    "raised_cosine_presentations": {
+     "n": 150,
+     "columns": [
+      "condition",
+      "condition_num",
+      "duration",
+      "level",
+      "name",
+      "start_time",
+      "stop_time",
+      "timeseries"
+     ]
+    },
+    "spontaneous_presentations": {
+     "n": 5,
+     "columns": [
+      "start_time",
+      "stim_name",
+      "stop_time",
+      "timeseries"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "raw_running_wheel_rotation:TimeSeries",
+    "running_wheel_signal_voltage:TimeSeries",
+    "running_wheel_supply_voltage:TimeSeries"
+   ],
+   "processing": {
+    "ecephys": [
+     "LFP"
+    ],
+    "eye_tracking": [
+     "corneal_reflection",
+     "ellipse",
+     "likely_blink_times",
+     "pupil"
+    ],
+    "running": [
+     "running_speed",
+     "running_wheel_rotation"
+    ],
+    "stimulus": [
+     "timestamps"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Base NWB file generated with subject metadata"
+  },
+  "000231": {
+   "category": "vision",
+   "label": "mouse object recognition, behaviour + units",
+   "n_assets": 4228,
+   "n_nwb": 115,
+   "size_gb": 1996.5,
+   "opened": "sub-234CR/sub-234CR_ses-20190904T122648_behavior+image.nwb",
+   "opened_mb": 794.9,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 306,
+     "columns": [
+      "choice",
+      "choice_time",
+      "direct_delivery",
+      "ignore_trial",
+      "optogenetic",
+      "outcome",
+      "response_window_open_time",
+      "rewarded_side",
+      "servo_position",
+      "start_time",
+      "stim_is_random",
+      "stimulus",
+      "stop_time",
+      "trial"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "behavioral video:ImageSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "contacts_by_whisker_C0",
+     "contacts_by_whisker_C1",
+     "contacts_by_whisker_C2",
+     "contacts_by_whisker_C3",
+     "licks",
+     "processed_position_whisker_C0",
+     "processed_position_whisker_C1",
+     "processed_position_whisker_C2",
+     "processed_position_whisker_C3",
+     "raw_position_whisker_C0",
+     "raw_position_whisker_C1",
+     "raw_position_whisker_C2"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "session from mouse 234CR on 2019-09-04"
+  },
+  "001431": {
+   "category": "vision",
+   "label": "same neurons across days, stimulus-evoked spikes",
+   "n_assets": 5,
+   "n_nwb": 5,
+   "size_gb": 12.6,
+   "opened": "sub-sub1/sub-sub1_ses-ses1_tsrfg.nwb",
+   "opened_mb": 2466.8,
+   "n_units": 43885800,
+   "unit_columns": [
+    "id",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "myMatrix:TimeSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Spking storage example"
+  },
+  "001838": {
+   "category": "vision",
+   "label": "macaque global/local oddball, multi-area",
+   "n_assets": 20,
+   "n_nwb": 20,
+   "size_gb": 642.0,
+   "opened": "sub-C31/sub-C31_ses-sub-C31-ses-221214_behavior+ecephys.nwb",
+   "opened_mb": 28811.7,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {
+    "passive_glo": {
+     "n": 12468,
+     "columns": [
+      "b_col",
+      "background_color_blue",
+      "background_color_green",
+      "background_color_red",
+      "codes",
+      "contrast",
+      "correct",
+      "distance_to_screen",
+      "donut_size",
+      "drift_rate",
+      "event_code_type",
+      "fixation_window",
+      "g_col",
+      "gabor",
+      "gloexp",
+      "go_gloexp",
+      "go_rndctl",
+      "go_seq",
+      "go_seqctl",
+      "igo_rndctl"
+     ]
+    },
+    "photodiode_1_detected_changes": {
+     "n": 15842,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "eye_1_tracking:EyeTracking",
+    "photodiode_1_tracking:BehavioralTimeSeries",
+    "probe_0_muae:LFP",
+    "probe_1_muae:LFP",
+    "probe_2_muae:LFP",
+    "pupil_1_tracking:PupilTracking"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_9548",
+   "session_description": "Passive global/local oddball electrophysiology session"
+  },
+  "000628": {
+   "category": "vision",
+   "label": "macaque ventral stream, natural image free viewing",
+   "n_assets": 2037,
+   "n_nwb": 2037,
+   "size_gb": 52.7,
+   "opened": "sub-Na/sub-Na_ses-20220903T080722.nwb",
+   "opened_mb": 5.9,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "ecephys": [
+     "rasters",
+     "unit_names"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Macaca mulatta",
+   "session_description": "rasters for session Na-220903-080722"
+  },
+  "000716": {
+   "category": "vision",
+   "label": "macaque IT PSTHs",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "002028": {
+   "category": "vision",
+   "label": "anaesthetised LGN, natural and noise stimuli",
+   "n_assets": 33,
+   "n_nwb": 33,
+   "size_gb": 0.3,
+   "opened": "sub-Expt3/sub-Expt3_ses-e12_ecephys.nwb",
+   "opened_mb": 5.2,
+   "n_units": 12,
+   "unit_columns": [
+    "LGN_layer",
+    "cell_number",
+    "electrode_group",
+    "electrode_number",
+    "electrodes",
+    "id",
+    "possible_duplicate_of",
+    "quality_by_trial",
+    "quality_mean",
+    "response_quality",
+    "response_quality_note",
+    "shared_input_with",
+    "spike_times",
+    "subletter",
+    "unit_name",
+    "unit_notes",
+    "xy_class",
+    "xy_class_log_f2f1",
+    "xy_class_notes",
+    "xy_class_source",
+    "xy_type_lab",
+    "xy_type_ph"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "repetitions": {
+     "n": 128,
+     "columns": [
+      "contrast",
+      "invalid_units",
+      "rep_duration",
+      "rep_start_rel",
+      "start_time",
+      "stop_time",
+      "trial_key"
+     ]
+    },
+    "trials": {
+     "n": 10,
+     "columns": [
+      "accepted_assumptions",
+      "block",
+      "block_triggers",
+      "code",
+      "contrast",
+      "contrast_notes",
+      "contrast_rms",
+      "contrast_segments",
+      "coverage",
+      "derived",
+      "dt",
+      "duration_s",
+      "file_letter",
+      "frames_start_time",
+      "frames_stop_time",
+      "modality",
+      "n_frame_times",
+      "n_reps",
+      "n_spikes_per_unit",
+      "notes"
+     ]
+    }
+   },
+   "stimulus": [
+    "e12_wntrio_HC",
+    "e12_wntrio_LC",
+    "e12_wntrio_XC",
+    "e12awn",
+    "e12cwn",
+    "e12fwn",
+    "e12hph",
+    "e12isf",
+    "e12jsf"
+   ],
+   "acquisition": [],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_9685",
+   "session_description": "Extracellular recordings from the lateral geniculate nucleus with a 7-electrode array: penetration e12 of Expt3 (10 stimulus recordings, 12 sorted units). Each row of the `trials` table is one stimulu"
+  },
+  "001677": {
+   "category": "vision",
+   "label": "rat retinal ganglion cells, MEA",
+   "n_assets": 6,
+   "n_nwb": 6,
+   "size_gb": 0.3,
+   "opened": "sub-R2313/sub-R2313_ses-202311170.nwb",
+   "opened_mb": 54.3,
+   "n_units": 222,
+   "unit_columns": [
+    "id",
+    "spike_times",
+    "unit_id"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 299,
+     "columns": [
+      "start_time",
+      "stimulus_condition",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Rattus norvegicus",
+   "session_description": "MEA recording with optogenetic stimulation, spike sorted"
+  },
+  "000870": {
+   "category": "vision",
+   "label": "rat retina, white light, MEA",
+   "n_assets": 1,
+   "n_nwb": 1,
+   "size_gb": 0.1,
+   "opened": "sub-rat1/sub-rat1_ecephys.nwb",
+   "opened_mb": 134.0,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "ElectricalSeries:ElectricalSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": true,
+   "species": "Rattus norvegicus",
+   "session_description": "Auto-generated by neuroconv"
+  },
+  "000296": {
+   "category": "vision",
+   "label": "Drosophila visual neurons, stochastic stimuli",
+   "n_assets": 1278,
+   "n_nwb": 1278,
+   "size_gb": 745.3,
+   "opened": "sub-16586992454684995276/sub-16586992454684995276_ses-20191015T164754_ophys.nwb",
+   "opened_mb": 583.1,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "TwoPhotonSeries:TwoPhotonSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Drosophila melanogaster",
+   "session_description": "2 Photon Imaging"
+  },
+  "001205": {
+   "category": "vision",
+   "label": "Drosophila visual sparsity adaptation",
+   "n_assets": 282,
+   "n_nwb": 282,
+   "size_gb": 138.9,
+   "opened": "sub-9948181754223865400/sub-9948181754223865400_ses-20211025T160059_ophys.nwb",
+   "opened_mb": 492.3,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "TwoPhotonSeries:TwoPhotonSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Drosophila melanogaster",
+   "session_description": "2 Photon Imaging"
+  },
+  "001453": {
+   "category": "vision",
+   "label": "zebrafish / Danionella visuomotor",
+   "n_assets": 37,
+   "n_nwb": 37,
+   "size_gb": 3.8,
+   "opened": "sub-5/sub-5_ses-20230620T112123_behavior.nwb",
+   "opened_mb": 33.9,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "behavior": [
+     "BehavioralTimeSeries"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Danio rerio",
+   "session_description": "freely swimming behavior dataset"
+  },
+  "000402": {
+   "category": "vision",
+   "label": "MICrONS two-photon functional imaging",
+   "n_assets": 19,
+   "n_nwb": 19,
+   "size_gb": 1347.7,
+   "opened": "sub-17797/sub-17797_ses-5-scan-7_behavior+image+ophys.nwb",
+   "opened_mb": 70604.5,
+   "n_units": 0,
+   "roi_counts": [
+    1304,
+    1318,
+    1445,
+    1399,
+    1101,
+    960,
+    762,
+    573
+   ],
+   "intervals": {
+    "Clip": {
+     "n": 384,
+     "columns": [
+      "condition_hash",
+      "duration",
+      "movie_name",
+      "short_movie_name",
+      "start_time",
+      "stimulus_type",
+      "stop_time"
+     ]
+    },
+    "Monet2": {
+     "n": 40,
+     "columns": [
+      "blue_green_saturation",
+      "condition_hash",
+      "duration",
+      "num_directions",
+      "ori_coherence",
+      "ori_fraction",
+      "ori_mix",
+      "pattern_aspect",
+      "pattern_width",
+      "rng_seed",
+      "start_time",
+      "stimulus_type",
+      "stop_time",
+      "temp_bandwidth",
+      "temp_kernel"
+     ]
+    },
+    "Trippy": {
+     "n": 40,
+     "columns": [
+      "condition_hash",
+      "duration",
+      "rng_seed",
+      "spatial_freq",
+      "start_time",
+      "stimulus_type",
+      "stop_time",
+      "temp_freq",
+      "temp_kernel_length",
+      "texture_height",
+      "texture_width",
+      "up_factor",
+      "xnodes",
+      "ynodes"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "EyeTracking:EyeTracking",
+    "PupilTracking:PupilTracking",
+    "TwoPhotonSeries1:TwoPhotonSeries",
+    "TwoPhotonSeries2:TwoPhotonSeries",
+    "TwoPhotonSeries3:TwoPhotonSeries",
+    "TwoPhotonSeries4:TwoPhotonSeries",
+    "TwoPhotonSeries5:TwoPhotonSeries",
+    "TwoPhotonSeries6:TwoPhotonSeries",
+    "TwoPhotonSeries7:TwoPhotonSeries",
+    "TwoPhotonSeries8:TwoPhotonSeries",
+    "Video: stimulus_17797_5_7_v4:ImageSeries",
+    "treadmill_velocity:TimeSeries"
+   ],
+   "processing": {
+    "ophys": [
+     "Fluorescence",
+     "ImageSegmentation",
+     "SegmentationImages1",
+     "SegmentationImages2",
+     "SegmentationImages3",
+     "SegmentationImages4",
+     "SegmentationImages5",
+     "SegmentationImages6",
+     "SegmentationImages7",
+     "SegmentationImages8"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Contains calcium imaging recorded from multiple cortical visual areas and behavioral measurements while a mouse viewed natural movies and parametric stimuli. The structural ids are added as plane segm"
+  },
+  "001532": {
+   "category": "vision",
+   "label": "mouse visual cortex gratings + natural movies, 2p",
+   "n_assets": 8,
+   "n_nwb": 0,
+   "size_gb": 3.6,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "000986": {
+   "category": "audition",
+   "label": "mouse auditory cortex Neuropixels, pure tones",
+   "n_assets": 15,
+   "n_nwb": 15,
+   "size_gb": 3.9,
+   "opened": "sub-LA11/sub-LA11_ses-3_behavior.nwb",
+   "opened_mb": 263.8,
+   "n_units": 107,
+   "unit_columns": [
+    "id",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "spontaneous_blocks": {
+     "n": 5,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "trials": {
+     "n": 7448,
+     "columns": [
+      "start_time",
+      "stim_amplitude",
+      "stim_duration",
+      "stim_frequency",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "behavior": [
+     "PupilTracking",
+     "running_speed"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Recordings from mouse auditory cortex during passive exposure to sounds"
+  },
+  "001197": {
+   "category": "audition",
+   "label": "gerbil auditory nerve fibres, young vs aging",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "001419": {
+   "category": "audition",
+   "label": "mouse auditory cortex linear probe",
+   "n_assets": 94,
+   "n_nwb": 94,
+   "size_gb": 1.4,
+   "opened": "sub-AK221130/sub-AK221130_ses-clicks1_ecephys+image.nwb",
+   "opened_mb": 12.2,
+   "n_units": 336,
+   "unit_columns": [
+    "electrodes",
+    "id",
+    "quality",
+    "spike_times",
+    "waveforms"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 201,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [
+    "StimulusEvent"
+   ],
+   "acquisition": [
+    "ISI_rec_site:ImageSeries"
+   ],
+   "processing": {
+    "CSDAnalysis": [
+     "CSDtrace"
+    ],
+    "LFPAnalysis": [
+     "LFPtrace"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "clicks"
+  },
+  "001420": {
+   "category": "audition",
+   "label": "mouse inferior colliculus linear probe",
+   "n_assets": 13,
+   "n_nwb": 13,
+   "size_gb": 0.9,
+   "opened": "sub-HK230827/sub-HK230827_ses-clicks1_ecephys+image.nwb",
+   "opened_mb": 77.5,
+   "n_units": 152,
+   "unit_columns": [
+    "electrodes",
+    "id",
+    "quality",
+    "spike_times",
+    "waveforms"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 212,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "Histology_slice_1:ImageSeries",
+    "Histology_slice_2:ImageSeries",
+    "Histology_slice_3:ImageSeries",
+    "Histology_slice_4:ImageSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "clicks"
+  },
+  "001421": {
+   "category": "audition",
+   "label": "mouse MGN linear probe",
+   "n_assets": 26,
+   "n_nwb": 26,
+   "size_gb": 0.5,
+   "opened": "sub-KO210802/sub-KO210802_ecephys+image.nwb",
+   "opened_mb": 13.3,
+   "n_units": 77,
+   "unit_columns": [
+    "electrodes",
+    "id",
+    "quality",
+    "spike_times",
+    "waveforms"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 202,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "Histology_MGN_merge:ImageSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "clicks"
+  },
+  "001867": {
+   "category": "audition",
+   "label": "basal forebrain PV, auditory detection",
+   "n_assets": 18,
+   "n_nwb": 18,
+   "size_gb": 0.0,
+   "opened": "sub-n040/sub-n040_ses-121024a.nwb",
+   "opened_mb": 1.1,
+   "n_units": 1,
+   "unit_columns": [
+    "functional_class",
+    "id",
+    "opto_tagged",
+    "spike_times",
+    "unit_name"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 966,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "trial_FirstLick",
+      "trial_FirstLick_global",
+      "trial_FirstLick_rel",
+      "trial_ForeperiodStart",
+      "trial_ForeperiodStart_global",
+      "trial_ForeperiodStart_rel",
+      "trial_NeutralUsOn",
+      "trial_NeutralUsOn_global",
+      "trial_NeutralUsOn_rel",
+      "trial_Outcome_time_global",
+      "trial_Outcome_time_rel",
+      "trial_PunishOn",
+      "trial_PunishOn_global",
+      "trial_PunishOn_rel",
+      "trial_RewardOn",
+      "trial_RewardOn_global",
+      "trial_RewardOn_rel",
+      "trial_StimulusOff"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Single-unit neuronal activity recorded during a auditory detection task session."
+  },
+  "000249": {
+   "category": "audition",
+   "label": "auditory cortex, maternal behaviour (pup calls)",
+   "n_assets": 777,
+   "n_nwb": 777,
+   "size_gb": 98.0,
+   "opened": "sub-OXTHALO-10/sub-OXTHALO-10_ses-20191212T191322_ophys.nwb",
+   "opened_mb": 125.2,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "TwoPhotonSeries:TwoPhotonSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "plus24hrs_r3_pc1_71b_j6a_61f_004"
+  },
+  "000167": {
+   "category": "olfaction",
+   "label": "mouse piriform 2p, passive odours",
+   "n_assets": 6,
+   "n_nwb": 5,
+   "size_gb": 1.2,
+   "opened": "sub-164/sub-164_ses-20200124T161514_image+ophys.nwb",
+   "opened_mb": 201.4,
+   "n_units": 0,
+   "roi_counts": [
+    531
+   ],
+   "intervals": {
+    "trials": {
+     "n": 80,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [
+    "odor"
+   ],
+   "acquisition": [
+    "ExternalVideoFiles:ImageSeries",
+    "flow:TimeSeries",
+    "wheel:TimeSeries"
+   ],
+   "processing": {
+    "ophys": [
+     "Backgrounds_0",
+     "Backgrounds_1",
+     "Backgrounds_2",
+     "Deconvolved",
+     "Fluorescence",
+     "ImageSegmentation",
+     "Neuropil"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "2P-PCx-passive-odor"
+  },
+  "000785": {
+   "category": "olfaction",
+   "label": "olfactory cortex projection-specific routing",
+   "n_assets": 61,
+   "n_nwb": 61,
+   "size_gb": 7.0,
+   "opened": "sub-2456/sub-2456_ses-20230824T130452_ophys.nwb",
+   "opened_mb": 89.4,
+   "n_units": 0,
+   "roi_counts": [
+    482
+   ],
+   "intervals": {
+    "trials": {
+     "n": 100,
+     "columns": [
+      "has_reward",
+      "is_bad_arcontrol_trial",
+      "is_bad_scope_trial",
+      "is_bad_trial",
+      "lick_duration",
+      "lick_offset",
+      "lick_offset_timestamp",
+      "lick_onset",
+      "lick_onset_timestamp",
+      "mineral_oil_onset",
+      "mineral_oil_onset_timestamp",
+      "odor_raw_id",
+      "outcome",
+      "outcome_onset",
+      "outcome_onset_timestamp",
+      "reward_onset",
+      "reward_onset_timestamp",
+      "scope_stop_timestamp",
+      "start_time",
+      "stim_annotation"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "odor_table:OdorMetaData"
+   ],
+   "processing": {
+    "cell_tag": [
+     "is_redcell"
+    ],
+    "ophys": [
+     "Backgrounds_0",
+     "Backgrounds_1",
+     "Backgrounds_2",
+     "Deconvolved",
+     "Fluorescence",
+     "Fluorescence_chan2",
+     "ImageSegmentation",
+     "Neuropil",
+     "Neuropil_chan2"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "GNG_2023b_dataset_gonogo_day002"
+  },
+  "000930": {
+   "category": "olfaction",
+   "label": "olfactory cortex mechanosensory feedback",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "001170": {
+   "category": "olfaction",
+   "label": "mouse olfactory bulb mesoscale 2p",
+   "n_assets": 12,
+   "n_nwb": 12,
+   "size_gb": 352.6,
+   "opened": "sub-141/sub-141_ses-1_ophys.nwb",
+   "opened_mb": 34075.3,
+   "n_units": 0,
+   "roi_counts": [
+    56,
+    102,
+    52
+   ],
+   "intervals": {
+    "odor_valve_openings": {
+     "n": 500,
+     "columns": [
+      "concentration",
+      "odorant",
+      "solution_date",
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "trials": {
+     "n": 100,
+     "columns": [
+      "HED",
+      "concentration",
+      "num_valve_openings",
+      "odorant",
+      "solution_date",
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "photoionization_detector:TimeSeries",
+    "treadmill_position:TimeSeries",
+    "two_photon_series_FOV1_channel1:TwoPhotonSeries",
+    "two_photon_series_FOV2_channel1:TwoPhotonSeries",
+    "two_photon_series_FOV3_channel1:TwoPhotonSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "treadmill_velocity"
+    ],
+    "ophys": [
+     "average_images",
+     "correlation_images",
+     "df_over_f",
+     "fluorescence",
+     "image_segmentation"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Odor responses of olfactory bulb glomeruli recorded with the block protocol of Moss et al. (2026). Methyl salicylate, allyl sulfide, acetophenone and eugenol, diluted to 10% by volume in mineral oil a"
+  },
+  "000560": {
+   "category": "olfaction",
+   "label": "Drosophila mushroom body odour imaging",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "000773": {
+   "category": "olfaction",
+   "label": "ant antennal lobe odour imaging, age",
+   "n_assets": 15246,
+   "n_nwb": 15246,
+   "size_gb": 1282.0,
+   "opened": "sub-ant3-m1-d17-y2023/sub-ant3-m1-d17-y2023_ses-m1-d17-y2023-ant3-0-03x-ethanol-40-t200-z0um_ophys.nwb",
+   "opened_mb": 84.1,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "TwoPhotonSeries1:TwoPhotonSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_2015173",
+   "session_description": "5s odor stimulation at 33 z depths"
+  },
+  "000467": {
+   "category": "olfaction",
+   "label": "ant alarm pheromone glomerulus",
+   "n_assets": 14685,
+   "n_nwb": 14685,
+   "size_gb": 1262.5,
+   "opened": "sub-ant3-m4-d21-y2022/sub-ant3-m4-d21-y2022_ses-m4-d21-y2022-ant3-0-48x-4-methyl-3-hexanol-40-t151-z135um_ophys.nwb",
+   "opened_mb": 84.1,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "TwoPhotonSeries1:TwoPhotonSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_2015173",
+   "session_description": "5s odor stimulation at 33 z depths"
+  },
+  "001252": {
+   "category": "olfaction",
+   "label": "olfactory bulb, breathing and place",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "002133": {
+   "category": "olfaction",
+   "label": "honeybee mushroom body output, odour + visual",
+   "n_assets": 45,
+   "n_nwb": 45,
+   "size_gb": 0.2,
+   "opened": "sub-bee038/sub-bee038_ses-20250527_ecephys.nwb",
+   "opened_mb": 3.4,
+   "n_units": 4,
+   "unit_columns": [
+    "electrode_group",
+    "exclusion_reason",
+    "id",
+    "included_in_analysis",
+    "obs_intervals",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 80,
+     "columns": [
+      "absolute_trial_number",
+      "conditioning_combo",
+      "modality",
+      "stage",
+      "start_time",
+      "stimulus_code",
+      "stimulus_name",
+      "stimulus_offset",
+      "stimulus_onset",
+      "stop_time",
+      "trial_number"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "ecephys": [
+     "firing_rate_time_axis",
+     "trial_firing_rates"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_7460",
+   "session_description": "Extracellular tetrode recording from the mushroom body vertical lobe of honeybee bee038: single-unit responses to light, odour and compound (light+odour) stimuli in the pre-conditioning stage (80 tria"
+  },
+  "000555": {
+   "category": "olfaction",
+   "label": "conserved olfactory dynamics across species",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "001470": {
+   "category": "olfaction",
+   "label": "hippocampus, odour sequences",
+   "n_assets": 89,
+   "n_nwb": 89,
+   "size_gb": 6904.6,
+   "opened": "sourcedata/sub-M489/ses-2024+08+05/sub-M489_ses-2024-08-05_ecephys.nwb",
+   "opened_mb": 68619.2,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "ElectricalSeriesAP:ElectricalSeries",
+    "EventsNIDQDigitalChannelXD0:LabeledEvents",
+    "EventsNIDQDigitalChannelXD2:LabeledEvents",
+    "EventsNIDQDigitalChannelXD3:LabeledEvents",
+    "TimeSeriesImec0Sync:TimeSeries",
+    "TimeSeriesNIDQ:TimeSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": true,
+   "species": "Mus musculus",
+   "session_description": "AllNovel"
+  },
+  "000013": {
+   "category": "touch_whisker",
+   "label": "layer 4 barrel cortex, active touch",
+   "n_assets": 52,
+   "n_nwb": 52,
+   "size_gb": 11.4,
+   "opened": "sub-anm134333/sub-anm134333_ses-20110601_behavior+icephys.nwb",
+   "opened_mb": 201.2,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 101,
+     "columns": [
+      "first_lick_time",
+      "pole_in_time",
+      "pole_out_time",
+      "pole_position",
+      "response",
+      "start_time",
+      "stim_present",
+      "stop_time",
+      "type"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "CurrentClampSeries:CurrentClampSeries",
+    "SpikeTrain:PatchClampSeries",
+    "behavior:BehavioralTimeSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "mus musculus",
+   "session_description": ""
+  },
+  "000005": {
+   "category": "touch_whisker",
+   "label": "thalamic and cortical neurons, somatosensation",
+   "n_assets": 148,
+   "n_nwb": 148,
+   "size_gb": 46.4,
+   "opened": "sub-anm260070/sub-anm260070_ses-20150222_behavior+icephys+ogen.nwb",
+   "opened_mb": 284.6,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 85,
+     "columns": [
+      "first_lick_time",
+      "first_touch_time",
+      "photo_stim_mode",
+      "photo_stim_power",
+      "pole_in_time",
+      "pole_out_time",
+      "pole_pos_time",
+      "pole_position",
+      "response",
+      "start_time",
+      "stim_present",
+      "stop_time",
+      "type"
+     ]
+    }
+   },
+   "stimulus": [
+    "CurrentClampStimulus",
+    "photostimulation_site_ 1",
+    "photostimulation_site_ 2"
+   ],
+   "acquisition": [
+    "CurrentClampSeries:CurrentClampSeries",
+    "lick_trace:BehavioralTimeSeries",
+    "principal_whisker_C1:BehavioralTimeSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "L4 single-cell recording; Whole-cell or cell-attached recordings from L4 in mouse barrel cortex during active touch;juxtacellular, acute"
+  },
+  "000226": {
+   "category": "touch_whisker",
+   "label": "Merkel-cell afferents, active touch + self-motion",
+   "n_assets": 60,
+   "n_nwb": 60,
+   "size_gb": 13.7,
+   "opened": "sub-KSt140/sub-KSt140_ses-20161205T120000_obj-ofsdfk_behavior.nwb",
+   "opened_mb": 140.2,
+   "n_units": 1,
+   "unit_columns": [
+    "id",
+    "obs_intervals",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 450,
+     "columns": [
+      "MOI",
+      "barAzim",
+      "barCoor",
+      "barRadii",
+      "cuttingGroup",
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "behavior": [
+     "BehavioralTimeSeries_Mi",
+     "BehavioralTimeSeries_acceleration",
+     "BehavioralTimeSeries_amplitude",
+     "BehavioralTimeSeries_contact",
+     "BehavioralTimeSeries_dMi",
+     "BehavioralTimeSeries_deltaKappa",
+     "BehavioralTimeSeries_follicleCoordsX",
+     "BehavioralTimeSeries_follicleCoordsY",
+     "BehavioralTimeSeries_frequency",
+     "BehavioralTimeSeries_jerk",
+     "BehavioralTimeSeries_phase",
+     "BehavioralTimeSeries_position"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "KS0321A"
+  },
+  "001341": {
+   "category": "touch_whisker",
+   "label": "barrel cortex, tactile VR navigation",
+   "n_assets": 2,
+   "n_nwb": 2,
+   "size_gb": 0.7,
+   "opened": "sub-503/sub-503_ses-20220902.nwb",
+   "opened_mb": 372.9,
+   "n_units": 43,
+   "unit_columns": [
+    "PT_ratio",
+    "amplitude_cutoff",
+    "amplitude_waveform",
+    "cumulative_drift",
+    "d_prime",
+    "depth",
+    "duration",
+    "epoch_name_quality_metrics",
+    "epoch_name_waveform_metrics",
+    "firing_rate",
+    "id",
+    "isi_viol",
+    "isolation_distance",
+    "l_ratio",
+    "layer",
+    "max_drift",
+    "nn_hit_rate",
+    "nn_miss_rate",
+    "peak_channel",
+    "presence_ratio",
+    "recovery_slope",
+    "repolarization_slope",
+    "snr",
+    "spike_times",
+    "spread"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 1027,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "trial_type"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "distance_for:TimeSeries",
+    "distance_lat:TimeSeries",
+    "speed_for_smooth:TimeSeries",
+    "speed_lat_smooth:TimeSeries",
+    "trial:TimeSeries",
+    "ts_local:TimeSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "503"
+  },
+  "000301": {
+   "category": "touch_whisker",
+   "label": "superior colliculus, whisker-guided VR navigation",
+   "n_assets": 14,
+   "n_nwb": 14,
+   "size_gb": 29.7,
+   "opened": "sub-M45/sub-M45_ses-20201209T141009_behavior+ecephys.nwb",
+   "opened_mb": 2142.8,
+   "n_units": 68,
+   "unit_columns": [
+    "channel_number",
+    "id",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 226,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "surface_excursion_start_time",
+      "surface_excursion_stop_time",
+      "surface_location",
+      "surface_return_start_time",
+      "surface_return_stop_time"
+     ]
+    }
+   },
+   "stimulus": [
+    "surface motor encoder output: ticks and direction ",
+    "surface_location"
+   ],
+   "acquisition": [],
+   "processing": {
+    "behavior": [
+     "Curvature W1",
+     "Phase_angle L1",
+     "Phase_angle L2",
+     "Phase_angle L3",
+     "Phase_angle L4",
+     "Phase_angle L5",
+     "Whisker_angle L1",
+     "Whisker_angle L2",
+     "Whisker_angle L3",
+     "Whisker_angle L4",
+     "Whisker_angle L5",
+     "Whisker_label 1"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "mouse in whisker guided virtual navigation task"
+  },
+  "001091": {
+   "category": "touch_whisker",
+   "label": "tactile coding in Cntnap2-/- mice",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "000880": {
+   "category": "touch_whisker",
+   "label": "forepaw S1, vibrotactile",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "001788": {
+   "category": "touch_whisker",
+   "label": "Abeta mechanoreceptor synchrony to S1",
+   "n_assets": 38,
+   "n_nwb": 38,
+   "size_gb": 343.0,
+   "opened": "sub-BQD3/sub-BQD3_ses-250914-BQD3-day2_ecephys.nwb",
+   "opened_mb": 10642.0,
+   "n_units": 152,
+   "unit_columns": [
+    "id",
+    "quality",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 300,
+     "columns": [
+      "cond",
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "ElectricalSeries:ElectricalSeries"
+   ],
+   "processing": {
+    "ecephys": [
+     "LFP"
+    ]
+   },
+   "has_raw_voltage": true,
+   "species": "Mus musculus",
+   "session_description": "laser_LTMR_TrkC"
+  },
+  "001530": {
+   "category": "touch_whisker",
+   "label": "whisker responses gated by frontal cortex",
+   "n_assets": 196,
+   "n_nwb": 161,
+   "size_gb": 2595.5,
+   "opened": "Optogenetics/PG063-nwb/sub-PG063_ses-20211202T000000-opto-behavior.nwb",
+   "opened_mb": 0.5,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 857,
+     "columns": [
+      "auditory_stim_amplitude",
+      "auditory_stim_duration",
+      "auditory_stim_frequency",
+      "auditory_stim_time",
+      "context",
+      "early_lick",
+      "lick_flag",
+      "lick_time",
+      "opto_area",
+      "opto_duration",
+      "opto_stim",
+      "opto_stim_amplitude",
+      "opto_stim_frequency",
+      "opto_stim_start_time",
+      "opto_stim_stop_time",
+      "opto_window",
+      "start_time",
+      "stop_time",
+      "trial_type",
+      "whisker_stim"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Mice were prepared for photoinhibition using skull thinning over region of interest. position of wS1, wS2, fpS1 and A1 are identified using IOS Imaging. For the other regions, stereotaxic coordinates "
+  },
+  "001687": {
+   "category": "touch_whisker",
+   "label": "peri-head distance coding, mouse brainstem",
+   "n_assets": 191,
+   "n_nwb": 134,
+   "size_gb": 2077.0,
+   "opened": "sub-Ephys3/sub-Ephys3_ses-20230202-sp-session-3_ecephys+image.nwb",
+   "opened_mb": 3236.0,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {
+    "wall_pass_epochs": {
+     "n": 180,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "AuxiliaryAnalogSeries:TimeSeries",
+    "BehaviorVideo:ImageSeries",
+    "DigitalInputEvents:TimeSeries",
+    "ElectricalSeriesRaw:ElectricalSeries"
+   ],
+   "processing": {
+    "ecephys": [
+     "LFP"
+    ]
+   },
+   "has_raw_voltage": true,
+   "species": "Mus musculus",
+   "session_description": "WP_fwd1:15. Electrode: pPrV. Whiskers: full array. Notes: great session, need to analyze the electorde locations, most anterior slide. Raw electrophysiology and behavior video."
+  },
+  "000401": {
+   "category": "touch_whisker",
+   "label": "human S1, tactile stimuli on arm and finger",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "000127": {
+   "category": "proprioception",
+   "label": "macaque area 2 during reaching with bumps",
+   "n_assets": 2,
+   "n_nwb": 2,
+   "size_gb": 1.8,
+   "opened": "sub-Han/sub-Han_desc-train_behavior+ecephys.nwb",
+   "opened_mb": 1822.9,
+   "n_units": 65,
+   "unit_columns": [
+    "electrodes",
+    "heldout",
+    "id",
+    "obs_intervals",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 826,
+     "columns": [
+      "bump_dir",
+      "bump_time",
+      "cond_dir",
+      "ctr_hold",
+      "ctr_hold_bump",
+      "go_cue_time",
+      "move_onset_time",
+      "result",
+      "split",
+      "start_time",
+      "stop_time",
+      "target_dir",
+      "target_on_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "behavior": [
+     "force",
+     "hand_pos",
+     "hand_vel",
+     "joint_ang",
+     "joint_vel",
+     "muscle_len",
+     "muscle_vel"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Macaca mulatta",
+   "session_description": "Data from monkey Han performing center-out active-passive task. This file contains several continuous segments of the full session on 2017-12-07 that can be used for training models for the Neural Lat"
+  },
+  "001337": {
+   "category": "pain_temperature",
+   "label": "hot/cold stimuli, medulla",
+   "n_assets": 223,
+   "n_nwb": 223,
+   "size_gb": 28.8,
+   "opened": "sub-240814-Fish73-GCaMP-vglut-HB-6dpf-FlowExperiment-warner-temp-stim-trial3-Z-7-0/sub-240814-Fish73-GCaMP-vglut-HB-6dpf-FlowExperiment-warner-temp-stim-trial3-Z-7-0_ses-20240917T091907_ophys.nwb",
+   "opened_mb": 128.7,
+   "n_units": 0,
+   "roi_counts": [
+    2506
+   ],
+   "intervals": {},
+   "stimulus": [
+    "240814_Fish73_GCaMP_vglut_HB_6dpf_FlowExperiment_warner_temp_stim_trial3_Z_7_0"
+   ],
+   "acquisition": [
+    "240814_Fish73_GCaMP_vglut_HB_6dpf_FlowExperiment_warner_temp_stim_trial3_Z_7_0.tif:TwoPhotonSeries"
+   ],
+   "processing": {
+    "ophys": [
+     "Backgrounds_0",
+     "Deconvolved",
+     "Fluorescence",
+     "ImageSegmentation",
+     "Neuropil"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_7955",
+   "session_description": "suite2p_proc"
+  },
+  "001339": {
+   "category": "pain_temperature",
+   "label": "hot/cold stimuli, trigeminal ganglion",
+   "n_assets": 82,
+   "n_nwb": 82,
+   "size_gb": 4.5,
+   "opened": "sub-240910-Fish79-GCaMP-vglut-TG-5dpf-FlowExperiment-warner-temp-stim-Z-2-0/sub-240910-Fish79-GCaMP-vglut-TG-5dpf-FlowExperiment-warner-temp-stim-Z-2-0_ses-20250204T173956_ophys.nwb",
+   "opened_mb": 55.2,
+   "n_units": 0,
+   "roi_counts": [
+    65
+   ],
+   "intervals": {},
+   "stimulus": [
+    "240910_Fish79_GCaMP_vglut_TG_5dpf_FlowExperiment_warner_temp_stim_Z_2_0"
+   ],
+   "acquisition": [
+    "240910_Fish79_GCaMP_vglut_TG_5dpf_FlowExperiment_warner_temp_stim_Z_2_0.tif:TwoPhotonSeries"
+   ],
+   "processing": {
+    "ophys": [
+     "Backgrounds_0",
+     "Deconvolved",
+     "Fluorescence",
+     "ImageSegmentation",
+     "Neuropil"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_7955",
+   "session_description": "suite2p_proc"
+  },
+  "001708": {
+   "category": "pain_temperature",
+   "label": "rat RVM ON/OFF cells, noxious stimuli",
+   "n_assets": 101,
+   "n_nwb": 101,
+   "size_gb": 0.1,
+   "opened": "sub-rat-51/sub-rat-51_ses-1.nwb",
+   "opened_mb": 0.7,
+   "n_units": 1,
+   "unit_columns": [
+    "_name",
+    "block",
+    "id",
+    "obs_intervals",
+    "segment",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [
+    "heat"
+   ],
+   "acquisition": [
+    "EKG:AnnotationSeries",
+    "paw_withdrawal:AnnotationSeries"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Rattus norvegicus",
+   "session_description": "Lightly anesthetized rat recordings with         approximately 5 minute spaced hindpaw heat stimulation. No difference in experimental setup  to the evoked protocol,             but the (Neutral) Cell"
+  },
+  "001946": {
+   "category": "pain_temperature",
+   "label": "peripheral neuron types and pain in the brain",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "000235": {
+   "category": "pain_temperature",
+   "label": "zebrafish thermoregulatory responses, forebrain",
+   "n_assets": 8,
+   "n_nwb": 8,
+   "size_gb": 30.6,
+   "opened": "sub-Fish47-GCaMP-vlgut-FBd-7dpf-RandomWave/sub-Fish47-GCaMP-vlgut-FBd-7dpf-RandomWave_ses-20211124T174401_behavior+ophys.nwb",
+   "opened_mb": 3897.9,
+   "n_units": 0,
+   "roi_counts": [
+    689,
+    712,
+    771,
+    886,
+    807,
+    914,
+    788,
+    990,
+    902,
+    859,
+    850,
+    968,
+    667,
+    1128,
+    1070,
+    914,
+    1041,
+    826,
+    928,
+    825,
+    815,
+    836,
+    707,
+    642,
+    712,
+    692,
+    718,
+    720,
+    689,
+    758
+   ],
+   "intervals": {},
+   "stimulus": [
+    "Temperature_Z0",
+    "Temperature_Z1",
+    "Temperature_Z10",
+    "Temperature_Z11",
+    "Temperature_Z12",
+    "Temperature_Z13",
+    "Temperature_Z14",
+    "Temperature_Z15",
+    "Temperature_Z16",
+    "Temperature_Z17",
+    "Temperature_Z18",
+    "Temperature_Z19",
+    "Temperature_Z2",
+    "Temperature_Z20",
+    "Temperature_Z21"
+   ],
+   "acquisition": [
+    "Z0_0:TwoPhotonSeries",
+    "Z0_1:TwoPhotonSeries",
+    "Z10_0:TwoPhotonSeries",
+    "Z10_1:TwoPhotonSeries",
+    "Z11_0:TwoPhotonSeries",
+    "Z11_1:TwoPhotonSeries",
+    "Z12_0:TwoPhotonSeries",
+    "Z12_1:TwoPhotonSeries",
+    "Z13_0:TwoPhotonSeries",
+    "Z13_1:TwoPhotonSeries",
+    "Z14_0:TwoPhotonSeries",
+    "Z14_1:TwoPhotonSeries",
+    "Z15_0:TwoPhotonSeries",
+    "Z15_1:TwoPhotonSeries",
+    "Z16_0:TwoPhotonSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "Cumulative Tail Angle",
+     "Raw Tail Behavior Data"
+    ],
+    "ophys": [
+     "CaUnitRespones_Z0",
+     "CaUnitRespones_Z1",
+     "CaUnitRespones_Z10",
+     "CaUnitRespones_Z11",
+     "CaUnitRespones_Z12",
+     "CaUnitRespones_Z13",
+     "CaUnitRespones_Z14",
+     "CaUnitRespones_Z15",
+     "CaUnitRespones_Z16",
+     "CaUnitRespones_Z17",
+     "CaUnitRespones_Z18",
+     "CaUnitRespones_Z19"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_7955",
+   "session_description": "vglut RandomWave"
+  },
+  "000486": {
+   "category": "pain_temperature",
+   "label": "zebrafish thermal plaid replay",
+   "n_assets": 36,
+   "n_nwb": 36,
+   "size_gb": 1.3,
+   "opened": "sub-Replay-Plaid-warm-25-nachet/sub-Replay-Plaid-warm-25-nachet_ses-20230327T165300_behavior.nwb",
+   "opened_mb": 35.2,
+   "error": "open: _PermanentHTTPError('Error getting file length: 404 Not Found')"
+  },
+  "000981": {
+   "category": "non_mammal",
+   "label": "C. elegans whole-brain chemosensory responses",
+   "n_assets": 47,
+   "n_nwb": 47,
+   "size_gb": 82.3,
+   "opened": "sub-20220427-h11/sub-20220427-h11_ses-20220427_ophys.nwb",
+   "opened_mb": 1762.6,
+   "n_units": 0,
+   "roi_counts": [
+    192,
+    941441
+   ],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "CalciumImageSeries:MultiChannelVolumeSeries",
+    "NeuroPALImageRaw:MultiChannelVolume"
+   ],
+   "processing": {
+    "CalciumActivity": [
+     "ActivityTraces",
+     "StimulusInfo",
+     "TrackedNeurons"
+    ],
+    "NeuroPAL": [
+     "NeuroPALSegmentation",
+     "NeuroPAL_ID",
+     "TrackedNeurons"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_6239",
+   "session_description": ""
+  },
+  "000776": {
+   "category": "non_mammal",
+   "label": "C. elegans brain-wide behaviour",
+   "n_assets": 38,
+   "n_nwb": 38,
+   "size_gb": 1011.7,
+   "opened": "sub-2023-01-16-22-SWF702/sub-2023-01-16-22-SWF702_ses-20230116_behavior+image+ophys.nwb",
+   "opened_mb": 26647.1,
+   "n_units": 0,
+   "roi_counts": [
+    135,
+    93,
+    1
+   ],
+   "intervals": {
+    "heat_stimulus": {
+     "n": 1,
+     "columns": [
+      "start_time",
+      "stimulus",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "CalciumImageSeries:MultiChannelVolumeSeries",
+    "NeuroPALImageRaw:MultiChannelVolume"
+   ],
+   "processing": {
+    "BF_NIR": [
+     "BrightFieldNIR"
+    ],
+    "Behavior": [
+     "angular_velocity",
+     "body_curvature",
+     "dorsalness",
+     "feedingness",
+     "forwardness",
+     "head_curvature",
+     "pumping",
+     "reversal_events",
+     "velocity"
+    ],
+    "CalciumActivity": [
+     "CalciumSeriesSegmentation",
+     "NeuronIDs",
+     "SignalCalciumImResponseSeries",
+     "SignalRawFluor"
+    ],
+    "NeuroPAL": [
+     "NeuroPALSegmentation"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "http://purl.obolibrary.org/obo/NCBITaxon_6239",
+   "session_description": "Ventral cord at the bottom when head faces left; one row of mature eggs\nHeat stim at t~801\nHigh pumping variance pre-stim, almost no pumping post-stim\nLots of long reversals post-stim\nt=1 and t=1615 a"
+  },
+  "001542": {
+   "category": "non_mammal",
+   "label": "Drosophila LC15 distance estimation",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "000289": {
+   "category": "non_mammal",
+   "label": "Drosophila EPG compass, cue reliability",
+   "n_assets": 221,
+   "n_nwb": 221,
+   "size_gb": 761.2,
+   "opened": "sub-40/sub-40_ses-20211122T151452_behavior+ophys.nwb",
+   "opened_mb": 2169.2,
+   "n_units": 0,
+   "roi_counts": [
+    20
+   ],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "TwoPhotonSeries:TwoPhotonSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "Position"
+    ],
+    "ophys": [
+     "Fluorescence",
+     "ImageSegmentation"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Drosophila melanogaster",
+   "session_description": "fly presented with a final block of a closed-loop wind cue"
+  },
+  "000727": {
+   "category": "non_mammal",
+   "label": "Drosophila brain-wide locomotion",
+   "n_assets": 18,
+   "n_nwb": 9,
+   "size_gb": 609.6,
+   "opened": "sub-fly-105/sub-fly-105_ses-20200704142706_behavior+image+ophys.nwb",
+   "opened_mb": 67255.9,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "TwoPhotonSeriesAnatomicalGreen:TwoPhotonSeries",
+    "TwoPhotonSeriesAnatomicalRed:TwoPhotonSeries",
+    "TwoPhotonSeriesFunctionalGreen:TwoPhotonSeries",
+    "TwoPhotonSeriesFunctionalRed:TwoPhotonSeries",
+    "Video: fictrac-20200704_142706-raw:ImageSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "FicTrac"
+    ],
+    "ophys": [
+     "TwoPhotonSeriesFunctionalGreenProcessed"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Drosophila melanogaster",
+   "session_description": "We use volumetric two-photon imaging to map neural activity associated with walking across the entire brain of Drosophila. We detect locomotor signals in approximately 40% of the brain, identify a glo"
+  },
+  "001619": {
+   "category": "interoception",
+   "label": "brainstem map of orofacial rhythms",
+   "n_assets": 335,
+   "n_nwb": 335,
+   "size_gb": 130.1,
+   "opened": "sub-DL025/sub-DL025_ses-20210623-20210623-182148-s4-p1_behavior+core.nwb",
+   "opened_mb": 409.8,
+   "n_units": 356,
+   "unit_columns": [
+    "histology",
+    "id",
+    "spike_times",
+    "unit and trial pairs",
+    "unit_info",
+    "waveform_mean"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 353,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "trial_duration"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "3D_tracking": [
+     "insertion_key",
+     "jaw_side",
+     "lickport_bottom",
+     "session_key",
+     "tongue_bottom",
+     "tracking_info"
+    ],
+    "DLC_tracking": [
+     "bottom-facing_camera",
+     "insertion_key",
+     "session_key",
+     "side-facing_camera",
+     "tracking_info"
+    ],
+    "processing module": [
+     "breathing_behavior"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "[b'Mus musculus']",
+   "session_description": "'Animal `DL025` on Session `20210623_20210623_182148_s4_p1'"
+  },
+  "001527": {
+   "category": "taste",
+   "label": "orosensory-motor cortex 3D tuning, feeding and drinking",
+   "n_assets": 0,
+   "n_nwb": 0,
+   "size_gb": 0.0,
+   "error": "no .nwb assets in the S3 manifest"
+  },
+  "001754": {
+   "category": "place",
+   "label": "hippocampus 3D selectivity in space flight",
+   "n_assets": 8,
+   "n_nwb": 8,
+   "size_gb": 0.0,
+   "opened": "sub-Rat3/sub-Rat3_ses-19980414T134900_ecephys.nwb",
+   "opened_mb": 3.5,
+   "n_units": 48,
+   "unit_columns": [
+    "cluster_id",
+    "electrodes",
+    "id",
+    "obs_intervals",
+    "source_files",
+    "spike_times",
+    "tetrode"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "epochs": {
+     "n": 2,
+     "columns": [
+      "epoch_name",
+      "session_type",
+      "session_type_description",
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "ecephys": [
+     "rate_maps"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Rattus norvegicus",
+   "session_description": "Preflight ground recording \u2014 Rat 3. Recorded 3 days before launch at Kennedy Space Center."
+  },
+  "000054": {
+   "category": "place",
+   "label": "Plitt & Giocomo 2021 CA1 2p VR",
+   "n_assets": 126,
+   "n_nwb": 126,
+   "size_gb": 112.0,
+   "opened": "sub-FD4/sub-FD4_ses-training-day1_behavior+ophys.nwb",
+   "opened_mb": 860.1,
+   "n_units": 0,
+   "roi_counts": [
+    1497
+   ],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "trial_data:AnnotationSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "2P-aligned behavior"
+    ],
+    "ophys": [
+     "Backgrounds",
+     "ImageSegmentation",
+     "dF",
+     "deconvolved activity",
+     "fluorescence",
+     "neuropil",
+     "normalized deconvolved activity"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Preprocessed 2P and VR Data"
+  },
+  "000115": {
+   "category": "place",
+   "label": "Gillespie 2021 replay, rat",
+   "n_assets": 57,
+   "n_nwb": 57,
+   "size_gb": 9103.7,
+   "opened": "sub-roquefort/sub-roquefort_ses-roquefort-09_behavior+ecephys.nwb",
+   "opened_mb": 160744.6,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {
+    "epochs": {
+     "n": 5,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "tags"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "e-series:ElectricalSeries"
+   ],
+   "processing": {
+    "analog": [
+     "analog"
+    ],
+    "associated_files": [
+     "statescript_r1",
+     "statescript_r2",
+     "statescript_s1",
+     "statescript_s2",
+     "statescript_s3"
+    ],
+    "behavior": [
+     "behavioral_events",
+     "position"
+    ],
+    "camera_sample_frame_counts": [
+     "camera_frame_counts"
+    ],
+    "sample_count": [
+     "sample_count"
+    ],
+    "tasks": [
+     "task_0",
+     "task_1"
+    ],
+    "video_files": [
+     "video"
+    ]
+   },
+   "has_raw_voltage": true,
+   "species": "Rat",
+   "session_description": "Eight arm flexible spatial task"
+  },
+  "000165": {
+   "category": "place",
+   "label": "Aery Jones 2021 DG/CA3 interneurons",
+   "n_assets": 572,
+   "n_nwb": 572,
+   "size_gb": 98.0,
+   "opened": "sub-Basil/sub-Basil_ses-Basil02-LinearTrack_behavior+ecephys.nwb",
+   "opened_mb": 121.3,
+   "n_units": 32,
+   "unit_columns": [
+    "electrodes",
+    "id",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "behavior": [
+     "Position"
+    ],
+    "ecephys": [
+     "LFP"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Linear track recording starting 1 hour after CNO injection"
+  },
+  "000213": {
+   "category": "place",
+   "label": "hippocampus to lateral septum spatial map, rat",
+   "n_assets": 67,
+   "n_nwb": 67,
+   "size_gb": 1182.0,
+   "opened": "sub-DT8/sub-DT8_ses-20170308-612um-2088um-merge_behavior+ecephys.nwb",
+   "opened_mb": 5566.2,
+   "n_units": 15,
+   "unit_columns": [
+    "cluster",
+    "electrode_group",
+    "electrodes",
+    "id",
+    "isolation_distance",
+    "l_ratio",
+    "max_waveform_channel",
+    "raw_waveform",
+    "region",
+    "shank",
+    "spike_times",
+    "unit_name",
+    "waveform_amplitude"
+   ],
+   "unit_areas": {
+    "ls": 15
+   },
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 92,
+     "columns": [
+      "condition",
+      "condition_type",
+      "direction",
+      "linearized_position",
+      "linearized_position_timestamps",
+      "meanings_tables",
+      "start_time",
+      "stop_time",
+      "trial_type"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "behavior": [
+     "error_per_marker",
+     "head_orientation",
+     "position",
+     "sleep_states",
+     "trial_conditions"
+    ],
+    "ecephys": [
+     "LFP",
+     "LSRipples"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Rattus norvegicus",
+   "session_description": "Rat DT8, recorded with two silicon probes in the right hemisphere, one in the lateral septal nucleus ('ls') and one in the hippocampal formation ('hpc'), in the home cage before and after running on a"
+  },
+  "000447": {
+   "category": "place",
+   "label": "novel-familiar W-track CA1-PFC",
+   "n_assets": 5,
+   "n_nwb": 5,
+   "size_gb": 35.5,
+   "opened": "sub-JDS-NFN-JS34/sub-JDS-NFN-JS34_behavior+ecephys.nwb",
+   "opened_mb": 5559.8,
+   "n_units": 67,
+   "unit_columns": [
+    "electrodes",
+    "id",
+    "spike_times"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "epoch intervals": {
+     "n": 3,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "trials": {
+     "n": 239,
+     "columns": [
+      "correct",
+      "end_well",
+      "start_time",
+      "start_well",
+      "stop_time",
+      "trajectory_type"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "ElectricalSeries:ElectricalSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "Position"
+    ],
+    "ecephys": [
+     "LFP"
+    ]
+   },
+   "has_raw_voltage": true,
+   "species": "Rattus norvegicus",
+   "session_description": "Novel familiar novel experiment"
+  },
+  "001361": {
+   "category": "place",
+   "label": "Sosa 2025 CA1 relative to reward, 2p",
+   "n_assets": 152,
+   "n_nwb": 152,
+   "size_gb": 92.4,
+   "opened": "sub-m15/sub-m15_ses-03_behavior+ophys.nwb",
+   "opened_mb": 523.6,
+   "n_units": 0,
+   "roi_counts": [
+    1957
+   ],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "TwoPhotonSeries:TwoPhotonSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "BehavioralTimeSeries"
+    ],
+    "ophys": [
+     "Backgrounds_0",
+     "Deconvolved",
+     "Fluorescence",
+     "ImageSegmentation",
+     "Neuropil"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "processed suite2p data"
+  },
+  "002030": {
+   "category": "place",
+   "label": "CA1 1p calcium, circular open field",
+   "n_assets": 39,
+   "n_nwb": 39,
+   "size_gb": 2.3,
+   "opened": "sub-F40/sub-F40_ses-FOF-F40-2D_behavior+ophys.nwb",
+   "opened_mb": 53.1,
+   "n_units": 0,
+   "roi_counts": [
+    343
+   ],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "behavior": [
+     "Position",
+     "bodydirection",
+     "center",
+     "centermiddle",
+     "centertrue",
+     "freezing",
+     "headdirection",
+     "locomotion",
+     "rear",
+     "rest",
+     "speed",
+     "walk"
+    ],
+    "ophys": [
+     "Fluorescence",
+     "ImageSegmentation"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Open-field exploration, day 2 of 3, mouse F40: one-photon calcium imaging of dorsal CA1 with synchronized behavioural variables."
+  },
+  "002047": {
+   "category": "place",
+   "label": "CA1 1p calcium, WT and 5xFAD",
+   "n_assets": 3977,
+   "n_nwb": 402,
+   "size_gb": 123.5,
+   "opened": "sub-F07/sub-F07_ses-CPFE-F07-S1_behavior+image+ophys.nwb",
+   "opened_mb": 11.0,
+   "n_units": 0,
+   "roi_counts": [
+    59,
+    35
+   ],
+   "intervals": {
+    "epochs": {
+     "n": 1,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "tags"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [
+    "BehaviorVideo:ImageSeries",
+    "MotionCorrectedVideo:OnePhotonSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "BehavioralTimeSeries",
+     "PoseEstimation",
+     "Position",
+     "Skeletons",
+     "arena_geometry",
+     "freezing",
+     "head_orientation"
+    ],
+    "ophys": [
+     "Fluorescence",
+     "ImageSegmentation",
+     "Images",
+     "processing_parameters"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "context pre-exposure facilitation effect, session S1, mouse F07"
+  },
+  "000552": {
+   "category": "place",
+   "label": "hippocampus preconfigured dynamics, mouse",
+   "n_assets": 115,
+   "n_nwb": 115,
+   "size_gb": 1800.8,
+   "opened": "sub-e16-1f1/sub-e16-1f1_ses-e16-1f1-201004_behavior+ecephys.nwb",
+   "opened_mb": 2874.7,
+   "n_units": 81,
+   "unit_columns": [
+    "acg_tau_rise",
+    "cluster_id",
+    "electrode_group",
+    "electrodes",
+    "firing_rate",
+    "id",
+    "light_responsive",
+    "max_electrode",
+    "meanings_tables",
+    "opto_h_reliable",
+    "opto_int_ratemod",
+    "opto_int_ratemod_pval",
+    "opto_p_salt",
+    "putative_cell_type",
+    "shank_id",
+    "spike_times",
+    "trough_to_peak",
+    "unit_name",
+    "waveform_mean"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "OptogeneticPulsePeriods": {
+     "n": 2,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "OptogeneticPulses": {
+     "n": 4500,
+     "columns": [
+      "amplitude",
+      "event_id",
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "epochs": {
+     "n": 3,
+     "columns": [
+      "environment",
+      "epoch_name",
+      "meanings_tables",
+      "start_time",
+      "stop_time",
+      "task"
+     ]
+    },
+    "trials": {
+     "n": 24,
+     "columns": [
+      "expected_arm",
+      "is_familiar_maze",
+      "meanings_tables",
+      "recordings",
+      "start_time",
+      "stop_time",
+      "visited_arm",
+      "visited_matched_expected"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "behavior": [
+     "LinearizedPosition",
+     "RewardEvents",
+     "SleepStates",
+     "SubjectPosition"
+    ],
+    "ecephys": [
+     "LFP",
+     "Ripples"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Recording from a 64-channel silicon probe in CA1, with light pulses for optogenetic tagging of the birthdated pyramidal neurons, in the home cage and in the spatial alternation task of the figure-8 ma"
+  },
+  "001880": {
+   "category": "place",
+   "label": "CA1 and CA3, spatial memory task",
+   "n_assets": 42,
+   "n_nwb": 42,
+   "size_gb": 6.5,
+   "opened": "sub-iuvE14-cagCre-ef1aDIOchr2-6/sub-iuvE14-cagCre-ef1aDIOchr2-6_ses-iuvE14-cagCre-ef1aDIOchr2-6-230302_behavior+ecephys.nwb",
+   "opened_mb": 155.9,
+   "n_units": 165,
+   "unit_columns": [
+    "CA1_optoTag",
+    "CA3_optoTag",
+    "cell_type",
+    "clu_id",
+    "group_id",
+    "id",
+    "location",
+    "spike_times",
+    "unit_name"
+   ],
+   "unit_areas": {
+    "CA3": 90,
+    "CA1": 75
+   },
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "pulses:TimeIntervals"
+   ],
+   "processing": {
+    "behavior": [
+     "LearningTrials",
+     "SleepStates",
+     "SubjectPosition",
+     "onMaze",
+     "openBox",
+     "rewardCoordinates",
+     "subSessions"
+    ],
+    "ecephys": [
+     "Ripples"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Auto-generated by neuroconv"
+  },
+  "001942": {
+   "category": "place",
+   "label": "Comrie 2024 alternative possibilities, rat",
+   "n_assets": 10147,
+   "n_nwb": 10147,
+   "size_gb": 20815.7,
+   "opened": "sub-wilbur/sub-wilbur_ses-wilbur-20210328_obj-109dcu7_behavior.nwb",
+   "opened_mb": 54.2,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {
+    "epochs": {
+     "n": 17,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "tags"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Rattus norvegicus",
+   "session_description": "Spatial bandit task (regular)"
+  },
+  "000405": {
+   "category": "place",
+   "label": "Gonzalez & Giocomo 2022 parahippocampal",
+   "n_assets": 276,
+   "n_nwb": 276,
+   "size_gb": 3.9,
+   "opened": "sub-s0/sub-s0_ses-Li-OF-060518.nwb",
+   "opened_mb": 9.7,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "firing_rates:TimeSeries",
+    "track_data:TimeSeries",
+    "unit_table:DynamicTable"
+   ],
+   "processing": {},
+   "has_raw_voltage": false,
+   "species": "Rattus norvegicus",
+   "session_description": "OF"
+  },
+  "001710": {
+   "category": "place",
+   "label": "Plitt & Kaganovsky 2026 CA1 place code plasticity",
+   "n_assets": 139,
+   "n_nwb": 139,
+   "size_gb": 78.6,
+   "opened": "sub-Ctrl-1/sub-Ctrl-1_ses-ymaze-day2-scan0-novel-arm-1_behavior+ophys.nwb",
+   "opened_mb": 530.0,
+   "n_units": 0,
+   "roi_counts": [
+    972
+   ],
+   "intervals": {},
+   "stimulus": [],
+   "acquisition": [
+    "trial_cell_data:AnnotationSeries"
+   ],
+   "processing": {
+    "behavior": [
+     "2P-aligned behavior",
+     "Full temporal resolution behavior"
+    ],
+    "ophys": [
+     "Backgrounds",
+     "ImageSegmentation",
+     "dF",
+     "fluorescence",
+     "neuropil"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Preprocessed 2P and VR Data"
+  },
+  "001775": {
+   "category": "place",
+   "label": "mouse hippocampus, spatial working memory",
+   "n_assets": 85,
+   "n_nwb": 85,
+   "size_gb": 66.2,
+   "opened": "sub-Hisa/sub-Hisa_ses-Day3_ecephys.nwb",
+   "opened_mb": 757.7,
+   "n_units": 0,
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 7,
+     "columns": [
+      "atropine_saline_condition",
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "ecephys": [
+     "LFP",
+     "LFP_sub"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Silicon probe recording during random foraging in homecage for small food pellets on wood-chip bedding, starting 15 minutes after intraperitoneal injection of atropine or saline"
+  },
+  "001335": {
+   "category": "place",
+   "label": "hippocampus Neuropixels, odour presentation",
+   "n_assets": 1,
+   "n_nwb": 1,
+   "size_gb": 1.4,
+   "opened": "sub-M541/sub-M541_ecephys.nwb",
+   "opened_mb": 1374.3,
+   "n_units": 283,
+   "unit_columns": [
+    "depth",
+    "electrode_group",
+    "global_id",
+    "hemisphere",
+    "id",
+    "spike_times",
+    "waveform_mean"
+   ],
+   "roi_counts": [],
+   "intervals": {
+    "Block 1": {
+     "n": 1,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "Block 2": {
+     "n": 1,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "Block 3": {
+     "n": 1,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "Odor A ON": {
+     "n": 101,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "Odor B ON": {
+     "n": 101,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "Odor C ON": {
+     "n": 101,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "Odor D ON": {
+     "n": 101,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "Odor E ON": {
+     "n": 101,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "Odor F ON": {
+     "n": 101,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "stimulus": [],
+   "acquisition": [],
+   "processing": {
+    "ecephys": [
+     "LFP"
+    ]
+   },
+   "has_raw_voltage": false,
+   "species": "Mus musculus",
+   "session_description": "Block 1:UE (ABC), Block 2:SE (DEF), Block3:Localizer"
+  }
+ },
+ "recheck": {
+  "000253": {
+   "rechecked": [
+    "sub-647836/sub-647836_ses-1227858756_ogen.nwb",
+    "sub-649323/sub-649323_ses-1232959154_ogen.nwb",
+    "sub-645324/sub-645324_ses-1226788689_ogen.nwb"
+   ],
+   "score": 3101,
+   "from": "sub-645324/sub-645324_ses-1226788689_ogen.nwb",
+   "n_units": 3101,
+   "roi_counts": [],
+   "intervals": {
+    "create_receptive_field_mapping_presentations": {
+     "n": 1944,
+     "columns": [
+      "color",
+      "contrast",
+      "mask",
+      "opacity",
+      "orientation",
+      "phase",
+      "size",
+      "spatial_frequency",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "temporal_frequency",
+      "timeseries",
+      "units",
+      "x_position",
+      "y_position"
+     ]
+    },
+    "init_grating_presentations": {
+     "n": 6240,
+     "columns": [
+      "color",
+      "contrast",
+      "mask",
+      "opacity",
+      "orientation",
+      "phase",
+      "size",
+      "spatial_frequency",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "temporal_frequency",
+      "timeseries",
+      "units"
+     ]
+    },
+    "init_intermission_presentations": {
+     "n": 53,
+     "columns": [
+      "color",
+      "contrast",
+      "mask",
+      "opacity",
+      "orientation",
+      "phase",
+      "size",
+      "spatial_frequency",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "temporal_frequency",
+      "timeseries",
+      "units"
+     ]
+    },
+    "invalid_times": {
+     "n": 1,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "tags"
+     ]
+    },
+    "spontaneous_presentations": {
+     "n": 54,
+     "columns": [
+      "start_time",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries"
+     ]
+    }
+   },
+   "acquisition": [
+    "EyeTracking:EllipseEyeTracking",
+    "raw_running_wheel_rotation:TimeSeries",
+    "running_wheel_signal_voltage:TimeSeries",
+    "running_wheel_supply_voltage:TimeSeries"
+   ]
+  },
+  "000690": {
+   "rechecked": [
+    "sub-717438/sub-717438_ses-1334311030.nwb",
+    "sub-692077/sub-692077_ses-1300222049.nwb",
+    "sub-714626/sub-714626_ses-1327655771.nwb"
+   ],
+   "score": 3091,
+   "from": "sub-692077/sub-692077_ses-1300222049.nwb",
+   "n_units": 3091,
+   "roi_counts": [],
+   "intervals": {
+    "Disco2SAC_Wd15_Vel2_Bndry1_Cntst0_loop_presentations": {
+     "n": 57600,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "Disk_Wd15_Vel2_Bndry1_Cntst0_loop_presentations": {
+     "n": 28800,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "GreenSAC_Wd15_Vel2_Bndry1_Cntst0_loop_presentations": {
+     "n": 28800,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "Ring_Wd15_Vel2_Bndry1_Cntst0_loop_presentations": {
+     "n": 57600,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "SAC_Wd15_Vel2_Bndry1_Cntst0_loop_presentations": {
+     "n": 57600,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "SAC_Wd15_Vel2_Bndry1_Cntst1_loop_presentations": {
+     "n": 28800,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "SAC_Wd15_Vel2_Bndry2_Cntst0_loop_presentations": {
+     "n": 34080,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "SAC_Wd15_Vel2_Bndry2_Cntst0_oneway_presentations": {
+     "n": 17040,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "SAC_Wd15_Vel2_Bndry3_Cntst0_loop_presentations": {
+     "n": 44640,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "SAC_Wd15_Vel8_Bndry1_Cntst0_loop_presentations": {
+     "n": 115200,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "SAC_Wd45_Vel2_Bndry1_Cntst0_loop_presentations": {
+     "n": 28800,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "UD_Wd15_Vel2_Bndry1_Cntst0_loop_presentations": {
+     "n": 57600,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "acurl_Wd15_Vel2_Bndry1_Cntst0_oneway_presentations": {
+     "n": 14400,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "curl_Wd15_Vel2_Bndry1_Cntst0_oneway_presentations": {
+     "n": 14400,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "invalid_times": {
+     "n": 1,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "tags"
+     ]
+    },
+    "natmovie_CricketsOnARock_540x960Full_584x460Active_presentations": {
+     "n": 28800,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "natmovie_EagleSwooping1_540x960Full_584x460Active_presentations": {
+     "n": 28800,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "natmovie_EagleSwooping2_540x960Full_584x460Active_presentations": {
+     "n": 28800,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "natmovie_SnakeOnARoad_540x960Full_584x460Active_presentations": {
+     "n": 28800,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "natmovie_Squirreland3Mice_540x960Full_584x460Active_presentations": {
+     "n": 28800,
+     "columns": [
+      "Image",
+      "color",
+      "contrast",
+      "opacity",
+      "orientation",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "receptive_field_block_presentations": {
+     "n": 7680,
+     "columns": [
+      "Pos_x",
+      "Pos_y",
+      "SF",
+      "TF",
+      "color",
+      "contrast",
+      "mask",
+      "opacity",
+      "orientation",
+      "phase",
+      "size",
+      "start_time",
+      "stimulus_block",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries",
+      "units"
+     ]
+    },
+    "spontaneous_presentations": {
+     "n": 21,
+     "columns": [
+      "start_time",
+      "stimulus_name",
+      "stop_time",
+      "tags",
+      "timeseries"
+     ]
+    }
+   },
+   "acquisition": [
+    "EyeTracking:EllipseEyeTracking",
+    "raw_running_wheel_rotation:TimeSeries",
+    "running_wheel_signal_voltage:TimeSeries",
+    "running_wheel_supply_voltage:TimeSeries"
+   ]
+  },
+  "000231": {
+   "rechecked": [
+    "sub-KF119/sub-KF119_ses-20180110T161350_behavior+image.nwb",
+    "sub-221CR/sub-221CR_ses-20190502T190031_behavior+image.nwb",
+    "sub-KF134/sub-KF134_ses-20180208T171905_behavior+ecephys+image.nwb"
+   ],
+   "score": 21,
+   "from": "sub-KF134/sub-KF134_ses-20180208T171905_behavior+ecephys+image.nwb",
+   "n_units": 21,
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 422,
+     "columns": [
+      "choice",
+      "choice_time",
+      "direct_delivery",
+      "ignore_trial",
+      "optogenetic",
+      "outcome",
+      "response_window_open_time",
+      "rewarded_side",
+      "servo_position",
+      "start_time",
+      "stim_is_random",
+      "stimulus",
+      "stop_time",
+      "trial"
+     ]
+    }
+   },
+   "acquisition": [
+    "behavioral video:ImageSeries",
+    "extracellular array recording:ElectricalSeries"
+   ]
+  },
+  "001838": {
+   "rechecked": [
+    "sub-C31/sub-C31_ses-sub-C31-ses-221123_behavior+ecephys.nwb",
+    "sub-V198/sub-V198_ses-sub-V198-ses-230608_behavior+ecephys.nwb",
+    "sub-C31/sub-C31_ses-sub-C31-ses-230303_behavior+ecephys.nwb"
+   ]
+  },
+  "000628": {
+   "rechecked": [
+    "sub-Bf/sub-Bf_ses-20211029T141527.nwb",
+    "sub-Ot/sub-Ot_ses-20200424T085427_behavior.nwb",
+    "sub-Pa/sub-Pa_ses-20191119T111502_behavior.nwb"
+   ]
+  },
+  "000870": {
+   "rechecked": []
+  },
+  "000296": {
+   "rechecked": [
+    "sub-13293344623142739043/sub-13293344623142739043_ses-20180223T144520_ophys.nwb",
+    "sub-14781806792387354447/sub-14781806792387354447_ses-20190620T112226_ophys.nwb",
+    "sub-13942840053413631576/sub-13942840053413631576_ses-20200117T092910_ophys.nwb"
+   ]
+  },
+  "001205": {
+   "rechecked": [
+    "sub-5113778639459936613/sub-5113778639459936613_ses-20230728T224504_ophys.nwb",
+    "sub-10532689533004172515/sub-10532689533004172515_ses-20230208T174952_ophys.nwb",
+    "sub-670663831138914294/sub-670663831138914294_ses-20220613T175253_ophys.nwb"
+   ]
+  },
+  "001453": {
+   "rechecked": [
+    "sub-4/sub-4_ses-20231031T155000_behavior.nwb",
+    "sub-16/sub-16_ses-20230725T175146_behavior.nwb",
+    "sub-0/sub-0_ses-20230620T110854_behavior.nwb"
+   ]
+  },
+  "000249": {
+   "rechecked": [
+    "sub-NV66/sub-NV66_ses-20180423T124634_ophys.nwb",
+    "sub-NV54/sub-NV54_ses-20180129T181905_ophys.nwb",
+    "sub-NV58/sub-NV58_ses-20180308T030000_ophys.nwb"
+   ]
+  },
+  "000773": {
+   "rechecked": [
+    "sub-ant1-m1-d11-y2023/sub-ant1-m1-d11-y2023_ses-m1-d11-y2023-ant1-0-03x-3-hexanone-40-t131-z10um_ophys.nwb",
+    "sub-ant3-m1-d17-y2023/sub-ant3-m1-d17-y2023_ses-m1-d17-y2023-ant3-0-03x-ethanol-40-t193-z95um_ophys.nwb",
+    "sub-ant6-m1-d10-y2023/sub-ant6-m1-d10-y2023_ses-m1-d10-y2023-ant6-1x-paraffin-oil-40-t195-z95um_ophys.nwb"
+   ]
+  },
+  "000467": {
+   "rechecked": [
+    "sub-ant5-m4-d26-y2022/sub-ant5-m4-d26-y2022_ses-m4-d26-y2022-ant5-0-03x-6-methyl-5-hepten-2-one-40-t271-z150um_ophys.nwb",
+    "sub-ant3-m4-d21-y2022/sub-ant3-m4-d21-y2022_ses-m4-d21-y2022-ant3-1x-paraffin-oil-40-t132-z80um_ophys.nwb",
+    "sub-ant1-m4-d26-y2022/sub-ant1-m4-d26-y2022_ses-m4-d26-y2022-ant1-0-48x-6-methyl-5-hepten-2-one-120-t157-z30um_ophys.nwb"
+   ]
+  },
+  "001470": {
+   "rechecked": [
+    "derivatives/sub-M542/ses-2024+11+07/sub-M542_ses-2024-11-07_ecephys.nwb",
+    "sourcedata/sub-M540/ses-2024+08+16/sub-M540_ses-2024-08-16_ecephys.nwb",
+    "sourcedata/sub-M509/ses-2024+09+12/sub-M509_ses-2024-09-12_ecephys.nwb"
+   ],
+   "score": 56,
+   "from": "derivatives/sub-M542/ses-2024+11+07/sub-M542_ses-2024-11-07_ecephys.nwb",
+   "n_units": 56,
+   "roi_counts": [],
+   "intervals": {
+    "epochs": {
+     "n": 2,
+     "columns": [
+      "block_details",
+      "block_id",
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "trials": {
+     "n": 972,
+     "columns": [
+      "concentration",
+      "odorant",
+      "odorant_id",
+      "start_time",
+      "stop_time"
+     ]
+    }
+   },
+   "acquisition": []
+  },
+  "000013": {
+   "rechecked": [
+    "sub-anm266951/sub-anm266951_ses-20141201_obj-10p0o3z_behavior+icephys+ogen.nwb",
+    "sub-anm234230/sub-anm234230_ses-20140119_behavior+icephys+ogen.nwb",
+    "sub-anm134333/sub-anm134333_ses-20110607_behavior+icephys.nwb"
+   ]
+  },
+  "000005": {
+   "rechecked": [
+    "sub-anm236462/sub-anm236462_ses-20140210_behavior+icephys.nwb",
+    "sub-anm184389/sub-anm184389_ses-20130213_behavior+ecephys.nwb",
+    "sub-anm337496/sub-anm337496_ses-20160524_behavior+icephys+ogen.nwb"
+   ],
+   "score": 5,
+   "from": "sub-anm184389/sub-anm184389_ses-20130213_behavior+ecephys.nwb",
+   "n_units": 5,
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 348,
+     "columns": [
+      "first_lick_time",
+      "first_touch_time",
+      "photo_stim_mode",
+      "photo_stim_power",
+      "pole_in_time",
+      "pole_out_time",
+      "pole_pos_time",
+      "pole_position",
+      "response",
+      "start_time",
+      "stim_present",
+      "stop_time",
+      "type"
+     ]
+    }
+   },
+   "acquisition": [
+    "lick_trace:BehavioralTimeSeries",
+    "principal_whisker_b1:BehavioralTimeSeries",
+    "whisker_b2:BehavioralTimeSeries",
+    "whisker_beta:BehavioralTimeSeries"
+   ]
+  },
+  "001530": {
+   "rechecked": [
+    "Optogenetics/PG057-nwb/sub-PG057_ses-20211005T000000-opto-behavior.nwb",
+    "Optogenetics/PG069-nwb/sub-PG069_ses-20211226T000000-opto-behavior.nwb",
+    "Electrophysiology/nwb-behaviour-processed-raw/PG084/sub-PG084_ses-20221207T192711-processed-behavior-raw.nwb"
+   ],
+   "score": 511,
+   "from": "Electrophysiology/nwb-behaviour-processed-raw/PG084/sub-PG084_ses-20221207T192711-processed-behavior-raw.nwb",
+   "n_units": 511,
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 776,
+     "columns": [
+      "auditory_stim_amplitude",
+      "auditory_stim_duration",
+      "auditory_stim_frequency",
+      "auditory_stim_time",
+      "context",
+      "early_lick",
+      "lick_flag",
+      "lick_time",
+      "opto_stim",
+      "opto_stim_amplitude",
+      "opto_stim_frequency",
+      "opto_stim_start_time",
+      "opto_stim_stop_time",
+      "start_time",
+      "stop_time",
+      "trial_type",
+      "whisker_stim",
+      "whisker_stim_amplitude",
+      "whisker_stim_duration",
+      "whisker_stim_time"
+     ]
+    }
+   },
+   "acquisition": [
+    "ElectricalSeriesAP_imec0:ElectricalSeries",
+    "ElectricalSeriesAP_imec1:ElectricalSeries",
+    "ElectricalSeriesAP_imec2:ElectricalSeries",
+    "ElectricalSeriesAP_imec3:ElectricalSeries",
+    "ElectricalSeriesAP_imec4:ElectricalSeries",
+    "ElectricalSeriesLF_imec0:ElectricalSeries",
+    "ElectricalSeriesLF_imec1:ElectricalSeries",
+    "ElectricalSeriesLF_imec2:ElectricalSeries",
+    "ElectricalSeriesLF_imec3:ElectricalSeries",
+    "ElectricalSeriesLF_imec4:ElectricalSeries"
+   ]
+  },
+  "001687": {
+   "rechecked": [
+    "sub-Ephys25/sub-Ephys25_ses-20230222-sp-session-2.nwb",
+    "sub-Ephys30/sub-Ephys30_ses-20230525-sp-session-1.nwb",
+    "sub-Ephys81/sub-Ephys81_ses-20240703-sp-session-1_ecephys.nwb"
+   ],
+   "score": 26,
+   "from": "sub-Ephys30/sub-Ephys30_ses-20230525-sp-session-1.nwb",
+   "n_units": 26,
+   "roi_counts": [],
+   "intervals": {
+    "trials": {
+     "n": 200,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "trial_condition",
+      "wall_distance_mm"
+     ]
+    }
+   },
+   "acquisition": []
+  },
+  "000727": {
+   "rechecked": [
+    "sub-fly-089/sub-fly-089_ses-20200618081653_behavior+image+ophys.nwb",
+    "sub-fly-100/sub-fly-100_ses-20200702083849_behavior+image+ophys.nwb",
+    "sub-fly-087/sub-fly-087_ses-20200228161226_behavior+image+ophys.nwb"
+   ]
+  },
+  "000115": {
+   "rechecked": [
+    "sub-despereaux/sub-despereaux_ses-despereaux-08_behavior+ecephys.nwb",
+    "sub-roquefort/sub-roquefort_ses-roquefort-07_behavior+ecephys.nwb",
+    "sub-despereaux/sub-despereaux_ses-despereaux-14_behavior+ecephys.nwb"
+   ]
+  },
+  "001942": {
+   "rechecked": [
+    "sub-j16/sub-j16_ses-j16-20210707_obj-whck9w.nwb",
+    "sub-chimi/sub-chimi_ses-chimi-20200217_obj-1i8gzch_behavior.nwb",
+    "sub-j16/sub-j16_ses-j16-20210706_obj-102ewxr.nwb"
+   ],
+   "score": 1,
+   "from": "sub-j16/sub-j16_ses-j16-20210707_obj-whck9w.nwb",
+   "n_units": 1,
+   "roi_counts": [],
+   "intervals": {
+    "epochs": {
+     "n": 17,
+     "columns": [
+      "start_time",
+      "stop_time",
+      "tags"
+     ]
+    }
+   },
+   "acquisition": []
+  },
+  "000405": {
+   "rechecked": [
+    "sub-s1/sub-s1_ses-NE-OF-061418.nwb",
+    "sub-s2/sub-s2_ses-Cl-OF-122018.nwb",
+    "sub-s2/sub-s2_ses-Cl-T3g-120618.nwb"
+   ]
+  },
+  "001775": {
+   "rechecked": [
+    "sub-UT08/sub-UT08_ses-Day4-AS-DNMP_behavior+ecephys.nwb",
+    "sub-UT14/sub-UT14_ses-Day5_behavior+ecephys.nwb",
+    "sub-UT14/sub-UT14_ses-Day12_behavior+ecephys.nwb"
+   ],
+   "score": 126,
+   "from": "sub-UT14/sub-UT14_ses-Day12_behavior+ecephys.nwb",
+   "n_units": 126,
+   "roi_counts": [],
+   "intervals": {
+    "consummatory_intervals": {
+     "n": 22,
+     "columns": [
+      "behavior",
+      "choice",
+      "start_time",
+      "stop_time",
+      "trial_phase"
+     ]
+    },
+    "error_trial_intervals": {
+     "n": 5,
+     "columns": [
+      "behavior",
+      "choice",
+      "start_time",
+      "stop_time",
+      "trial_phase"
+     ]
+    },
+    "postprandial_intervals": {
+     "n": 22,
+     "columns": [
+      "behavior",
+      "choice",
+      "start_time",
+      "stop_time",
+      "trial_phase"
+     ]
+    },
+    "preprandial_intervals": {
+     "n": 22,
+     "columns": [
+      "behavior",
+      "choice",
+      "start_time",
+      "stop_time",
+      "trial_phase"
+     ]
+    },
+    "rem_sleep_intervals": {
+     "n": 1,
+     "columns": [
+      "start_time",
+      "stop_time"
+     ]
+    },
+    "trials": {
+     "n": 30,
+     "columns": [
+      "atropine_saline_condition",
+      "behavior",
+      "chewing_onset_time",
+      "choice",
+      "correct_arm",
+      "epoch_type",
+      "error_time",
+      "forepaw_contact_time",
+      "grasp_time",
+      "start_time",
+      "stop_time",
+      "trial_phase"
+     ]
+    }
+   },
+   "acquisition": []
+  }
+ }
+}

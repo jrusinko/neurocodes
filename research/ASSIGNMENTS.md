@@ -40,3 +40,4 @@ The "next task" column is copied from the workstream's row in `research/STATE.md
 - A proof and its review are never in the same thread.
 - Resolve the thread at the task's checkpoint; the next task starts a new thread from the checkpoint, not from the old thread's history.
 - Large runs follow the project's saved choice of where long runs go. Outputs stay on disk, and the thread returns summaries.
+- Candidates for a stronger model (Fable family) are listed in [FABLE2-opportunities.md](FABLE2-opportunities.md). The list does not change the model column above; Joe decides any trial.

@@ -132,6 +132,18 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--relation-shuffles", type=int, default=S, help="shuffles for the relations null (default 20)")
     g.add_argument("--dimension-shuffles", type=int, default=S, help="shuffles for the dimension null (default 20)")
     g.add_argument("--quick", action="store_true", help="5 shuffles everywhere: a fast look, not a result to quote")
+    g.add_argument(
+        "--band-level", type=float, default=S, help="confidence level of the loop counts on the barcode (default 0.95)"
+    )
+    g.add_argument(
+        "--band-resamples", type=int, default=S, help="lap/block bootstrap resamples for the loop counts (default 400)"
+    )
+    g.add_argument(
+        "--band-max-cells",
+        type=int,
+        default=S,
+        help="compute loop counts only for runs with at most this many cells (default 60; cost grows as cells^3)",
+    )
     g.add_argument("--seed", type=int, default=S, help="random seed (default 0)")
     g.add_argument(
         "--param",

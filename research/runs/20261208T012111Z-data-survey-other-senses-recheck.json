@@ -1,0 +1,36 @@
+{
+ "run_id": "20261208T012111Z-data-survey-other-senses-recheck",
+ "name": "data-survey-other-senses-recheck",
+ "command": "python examples/data_survey_other_senses.py recheck",
+ "git_commit": "e711303e45dfc81cf64b1a6bf008705ab6cba81a",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI S3 (up to 3 more NWB headers per dandiset)"
+ ],
+ "seed": null,
+ "started_utc": "20261208T012111Z",
+ "output_patterns": [
+  "results/data_survey_senses/recheck_rows.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 282.4,
+ "outputs": {
+  "results/data_survey_senses/recheck_rows.json": {
+   "sha256": "040f94fbb0304fa1d256e2d3a3158143cd94e61695e94ffc51c269c59c29a0a3",
+   "bytes": 18941
+  }
+ },
+ "log_dir": "results/runs/20261208T012111Z-data-survey-other-senses-recheck"
+}
