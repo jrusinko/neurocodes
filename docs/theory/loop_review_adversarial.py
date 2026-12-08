@@ -1,6 +1,6 @@
 """Adversarial computations for the independent review of docs/theory/loop-recovery.md (T1, P3).
 
-Not run by CI (the name has no "check"). Review notes: docs/theory/loop-recovery-review.md.
+Not run by CI (the name has no "check"). Review notes: research/reviews/2026-12-04-math-loop-recovery-review.md.
 
     python docs/theory/loop_review_adversarial.py              # R1-R4, a few seconds
     python docs/theory/loop_review_adversarial.py --mutations  # R5: sabotage the checks (about 2 min)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recompute CA1 numbers that docs/results-ca1-predictions.md quotes but examples/ca1_theory_predictions.py
+"""Recompute CA1 numbers that docs/results/ca1-predictions.md quotes but examples/ca1_theory_predictions.py
 does not write to its output.
 
 1. The "boundary layer" (first pass, section 3): pooled over cells of the 1.6 m sessions of

@@ -1,5 +1,7 @@
 # Thread assignments for the fresh start (3 December 2026)
 
+> **Archived 8 December 2026 (superseded).** The model rule is in `CLAUDE.md` ("Model choice"), the thread rules are in `AGENTS.md` ("Workstream rules"), and each workstream's next task is its row in `research/STATE.md`. Kept unchanged below for history.
+
 Joe asked to restart with each thread on the model that fits its task. This table is the starting plan; the coordinator assigns threads from it, and each row is one bounded task for one thread. A thread starts with `python scripts/resume.py --ws <WS>` and its latest checkpoint, and stops with a checkpoint (`nc-handoff`). The rule behind the model column is in `CLAUDE.md`: proofs, proof audits and decisions about what a result means go to **Opus**; analysis code, data runs and manuscript edits go to **Sonnet**; running scripts, reproductions and retrieval go to **Haiku**.
 
 The "next task" column is copied from the workstream's row in `research/STATE.md` and its plan section. When those change, they win over this table.
@@ -40,4 +42,4 @@ The "next task" column is copied from the workstream's row in `research/STATE.md
 - A proof and its review are never in the same thread.
 - Resolve the thread at the task's checkpoint; the next task starts a new thread from the checkpoint, not from the old thread's history.
 - Large runs follow the project's saved choice of where long runs go. Outputs stay on disk, and the thread returns summaries.
-- Candidates for a stronger model (Fable family) are listed in [FABLE2-opportunities.md](FABLE2-opportunities.md). The list does not change the model column above; Joe decides any trial.
+- Candidates for a stronger model (Fable family) are listed in [FABLE2-opportunities.md](../FABLE2-opportunities.md). The list does not change the model column above; Joe decides any trial.

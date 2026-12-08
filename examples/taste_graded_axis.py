@@ -23,7 +23,7 @@ For that order the script reports
 
 For the palatability sessions the hypothesised order is the palatability order
 (sucrose, NaCl, citric acid, quinine), the test of results-taste section 2.
-``docs/results-taste.md`` section 8 summarises the output.
+``docs/results/taste.md`` section 8 summarises the output.
 """
 
 from __future__ import annotations

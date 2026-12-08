@@ -102,7 +102,7 @@ W7 found 302 neurons responding to all four tastes (16% of responsive ChrimsonR 
 
 ## 7. Other senses
 
-The recipe does not depend on taste: (1) deliver stimuli as landmarks; (2) test convexity along known axes (S2); (3) read angles and dimension witnesses from noise correlations (S3–S5); (4) estimate topology without labels (Section 6); (5) compare the map dimension with the channel count. Smell is the natural next case (DANDI 000785 and 000167, listed in [next-sense-taste.md](../next-sense-taste.md)); a hyperbolic olfactory perceptual space has been proposed (Zhou, Smith and Sharpee, Sci. Adv. 2018; title only). Classical taste psychophysics also built quality spaces by multidimensional scaling (Schiffman and Erickson, Physiol. Behav. 1971; title only).
+The recipe does not depend on taste: (1) deliver stimuli as landmarks; (2) test convexity along known axes (S2); (3) read angles and dimension witnesses from noise correlations (S3–S5); (4) estimate topology without labels (Section 6); (5) compare the map dimension with the channel count. Smell is the natural next case (DANDI 000785 and 000167, listed in [surveys/taste.md](../surveys/taste.md)); a hyperbolic olfactory perceptual space has been proposed (Zhou, Smith and Sharpee, Sci. Adv. 2018; title only). Classical taste psychophysics also built quality spaces by multidimensional scaling (Schiffman and Erickson, Physiol. Behav. 1971; title only).
 
 ## 8. What DANDI 002009 can test
 

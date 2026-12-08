@@ -1,6 +1,6 @@
 # Independent proof review: calibration.md P13, T14, T15, P16 (8 December 2026)
 
-*Workstream W1. Procedure: `nc-theorem-verify`. Text reviewed: [`calibration.md`](calibration.md) at commit `edf161c`. The first round (T10–T12, 4 December 2026) is in [`research/reviews/2026-12-04-w4-w1-proof-review.md`](../../research/reviews/2026-12-04-w4-w1-proof-review.md).*
+*Workstream W1. Procedure: `nc-theorem-verify`. Text reviewed: [`calibration.md`](../../docs/theory/calibration.md) at commit `edf161c`. The first round (T10–T12, 4 December 2026) is in [`research/reviews/2026-12-04-w4-w1-proof-review.md`](2026-12-04-w4-w1-proof-review.md).*
 
 Each reviewer was a fresh `nc-prover-auditor` session (opus) that read only §0 of the note, the proofs the result depends on, and the result itself. Reviewers did not see the note's Summary, §3–§5, the claim register, the manuscript, PRs or thread text. The calling thread (W1, 8 December 2026) wrote none of these proofs. The fixes listed below were then applied to the note by the W1 thread; reviewers' scripts ran in `/tmp` and are not part of the repository, so their numbers below are review evidence, not results of the project.
 

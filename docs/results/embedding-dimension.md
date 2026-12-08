@@ -1,6 +1,6 @@
 # Embedding dimension of CA1 place-cell codes: open field vs linear track
 
-*W8, December 2026. Theory: [theory/embedding-dimension.md](theory/embedding-dimension.md). To reproduce: `python examples/embedding_dimension_dandi_000552.py` (add `--all-cells` for the second table). Raw output: `docs/results/embedding_dimension_000552_*.json`.*
+*W8, December 2026. Theory: [theory/embedding-dimension.md](../theory/embedding-dimension.md). To reproduce: `python examples/embedding_dimension_dandi_000552.py` (add `--all-cells` for the second table). Raw output: `docs/results/embedding_dimension_000552_*.json`.*
 
 ## Question
 
@@ -44,7 +44,7 @@ If place fields are convex regions of the environment, the co-activity complex o
 
 ## Finite-sample face test (Proposition E6, run 20261208T061159Z-w8-evalue-face-test-000552)
 
-The whole-session evidence above rests on a block bootstrap for faces, which is only asymptotically valid. The theory note's Proposition E6 gives a finite-sample alternative: an averaged betting e-value on a lag-paired co-activity statistic, valid when the cells' patterns are stationary and independent at lags of `spacing` bins or more (the cells' median autocorrelation time). Same witnesses, same cross-fitting, same Bonferroni correction over about 20 witnesses (r = 0.3); only the face test changes. Numbers from [docs/results/embedding_dimension_evalue_000552.json](results/embedding_dimension_evalue_000552.json).
+The whole-session evidence above rests on a block bootstrap for faces, which is only asymptotically valid. The theory note's Proposition E6 gives a finite-sample alternative: an averaged betting e-value on a lag-paired co-activity statistic, valid when the cells' patterns are stationary and independent at lags of `spacing` bins or more (the cells' median autocorrelation time). Same witnesses, same cross-fitting, same Bonferroni correction over about 20 witnesses (r = 0.3); only the face test changes. Numbers from [docs/results/embedding_dimension_evalue_000552.json](embedding_dimension_evalue_000552.json).
 
 | Recording | Witness p for 2, bootstrap (asymptotic) | Block KL (finite-sample) | **E-value (finite-sample)** | E-value, best witness before correction |
 |---|---|---|---|---|

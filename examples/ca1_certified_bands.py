@@ -2,7 +2,7 @@
 
 W3's lap-bootstrap band (one width for all cells) was 0.5-1.0 on DANDI 000044,
 so no relation of the measured fields could be certified
-(docs/results-ca1-predictions.md, 2 December late).  This script compares three
+(docs/results/ca1-predictions.md, 2 December late).  This script compares three
 bands on the same maps:
 
 * ``global_norm``: W3's normalised band (``bootstrap_band``, method "normalized");

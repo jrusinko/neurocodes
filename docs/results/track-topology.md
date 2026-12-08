@@ -1,8 +1,8 @@
 # The shape of the CA1 map of a linear track
 
-*Visualization workstream, 3 December 2026. Code: `neurocodes.topology`, `neurocodes.viz.plot_track_topology`. To reproduce: `python examples/track_topology_dandi_000044.py --all --pooled --cache cache044/ --figures docs/figures/topology --out docs/results/track_topology_000044.json` (about 5 minutes; streams a few MB per session). Numbers: [`results/track_topology_000044.json`](results/track_topology_000044.json).*
+*Visualization workstream, 3 December 2026. Code: `neurocodes.topology`, `neurocodes.viz.plot_track_topology`. To reproduce: `python examples/track_topology_dandi_000044.py --all --pooled --cache cache044/ --figures docs/figures/topology --out docs/results/track_topology_000044.json` (about 5 minutes; streams a few MB per session). Numbers: [`results/track_topology_000044.json`](track_topology_000044.json).*
 
-![The CA1 map of the track, rat Achilles, inbound laps](figures/topology/Achilles-10252013_in.png)
+![The CA1 map of the track, rat Achilles, inbound laps](../figures/topology/Achilles-10252013_in.png)
 
 *Rat Achilles, inbound laps (46 place cells, 49 laps). Everything except panels (a) and (f) is computed from spikes alone; position only shades the points and grades the answer. (a) The measured place fields (rate ≥ 30% of peak) as bars, sorted by peak, and below them how many fields cover each point (grey) and how often a cell is silent inside its own field (blue: per 50 ms bin; orange: whole passes). (b) Pairs of cells whose co-firing beats a circular-shift null, as arcs between their field peaks; blue if their measured fields overlap. (c) The co-firing nerve laid out by a Laplacian eigenmap, each cell shaded by its true field peak. (d) The population manifold: every 50 ms population vector as a point (Isomap). (e) Barcode of the co-firing nerve as the co-firing threshold falls. (f) Barcode of the nerve of the measured fields as the field threshold falls (W3's Type-1 filtration). (g) Position read off the manifold (arc length along it) against the true position. (h) The same on four single laps.*
 
@@ -49,7 +49,7 @@ The barcode null shifts each cell's binary activity by an independent random off
 
 *\|ρ\| is the Spearman correlation, in absolute value because a line has no preferred direction. "Shuffled" for the layout is the mean over 20 shuffles. The manifold error is the median distance between true and reconstructed position after putting the reconstruction on the track's scale by rank (this uses only the distribution of positions and one orientation bit, not which bin goes with which position). A median error of 40 cm is what a random guess gives on a 1.6 m track.*
 
-Figures for every run are in [`figures/topology/`](figures/topology/), named `<session>_<direction>.png`.
+Figures for every run are in [`figures/topology/`](../figures/topology/), named `<session>_<direction>.png`.
 
 ### What this shows
 
@@ -63,7 +63,7 @@ Figures for every run are in [`figures/topology/`](figures/topology/), named `<s
 
 Place cells are directional, so the space the animal runs through is really (position, direction): an inbound copy and an outbound copy of the track, joined at the ends where the rat turns. If both ends are joined the space is a **circle**; if only one, a **line** twice as long. The `--pooled` runs put both directions on an *unfolded* track (0–1.6 m inbound, 1.6–3.2 m outbound; 0 and 3.2 are the same physical end) and ask which picture the spikes draw.
 
-![Both directions on the unfolded track, rat Achilles](figures/topology/Achilles-10252013_both.png)
+![Both directions on the unfolded track, rat Achilles](../figures/topology/Achilles-10252013_both.png)
 
 The answer is in between, and it depends on the scale. At the far end (1.6 m, the middle of the unfolded track) the two directions join smoothly: the manifold runs from one copy into the other. At the near end (0 and 3.2 m) they are joined only weakly: in the population manifold of Achilles, 42 nearest-neighbour links join the first and last 20 cm of the unfolded track, against 978 between neighbouring 20 cm stretches inside one direction (Buddy: 160 against 701; Gatsby: 107 against 755). So at a fine scale the map is a folded line (the "V" in panel d), and at a coarse scale it closes into a loop through a thin bridge at the near end. Reading the pooled map as a line gives a poor reconstruction (median error 43–65 cm on 3.2 m), which is the expected failure if the space is partly a loop. The barcode does not settle it: the longest pooled H1 bar (0.44–0.63) is at or barely above its shuffle threshold in Achilles, Gatsby, Buddy and Cicero 09/17, as in single-direction runs (in Cicero 09/01, with 9 cells, it is above: 0.51 against 0.28). Settling "line or loop" needs the 1-D-preserving null above and more laps (DANDI 001958, pooled across a day).
 

@@ -9,7 +9,7 @@
 - S7 (informal-proof, checked numerically): adding one word raises reg of $I_{\Gamma(\mathcal C)}=P(J_{\mathcal C})+\langle x_iy_i\rangle$ by at most 1 (Mayer–Vietoris). The reverse fails by 2 at n = 4 (star code). Note §6, `check_polar_reg_bound`.
 - R1, R3, R5 (informal-proof, checked numerically): Betti numbers supported on a neuron set are those of the projected code; on certified multidegrees the reported Betti numbers are exact for the code at resolution m0 w.p. ≥ 1 − α, given upper bounds on ε, δ. Note §7, worked example §7.3 (also a unit test).
 - Simulation (computational, `--sim`): 0 certified errors against the resolution code in all settings; noise-aware calls certify no nonzero entry at 4,000 bins and 26 at 20,000 bins.
-- Data (computational, runs `20261208T062206Z-w9-restricted-betti-ca1`, `-taste`): no nonzero Betti number certified in 8 CA1 direction-runs or 24 taste sessions; noise-aware calls certify ≤ 0.03% (CA1) and ≤ 1.9% (taste) of multidegrees. `docs/results-restricted-betti.md`.
+- Data (computational, runs `20261208T062206Z-w9-restricted-betti-ca1`, `-taste`): no nonzero Betti number certified in 8 CA1 direction-runs or 24 taste sessions; noise-aware calls certify ≤ 0.03% (CA1) and ≤ 1.9% (taste) of multidegrees. `docs/results/restricted-betti.md`.
 
 ## What failed or was ruled out
 
@@ -18,7 +18,7 @@
 
 ## State of files
 
-- Changed: `docs/theory/polarized-stability.md` (§6, §7, summary rows), `docs/theory/polarized_stability.py`, `tests/test_polarized_stability.py`, `examples/w9_restricted_betti.py`, `docs/results-restricted-betti.md`, `docs/results/w9_restricted_betti_*.json`, W9 rows of `docs/plan.md`, `research/STATE.md`, `research/ownership.json`.
+- Changed: `docs/theory/polarized-stability.md` (§6, §7, summary rows), `docs/theory/polarized_stability.py`, `tests/test_polarized_stability.py`, `examples/w9_restricted_betti.py`, `docs/results/restricted-betti.md`, `docs/results/w9_restricted_betti_*.json`, W9 rows of `docs/plan.md`, `research/STATE.md`, `research/ownership.json`.
 - Uncommitted or on disk only: logs under `results/runs/20261208T062206Z-w9-*` (container only).
 - Long runs still going: none.
 

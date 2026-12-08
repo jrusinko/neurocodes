@@ -7,7 +7,7 @@ Usage::
 ``DATA_DIR`` holds the palatability NWB files of DANDI 002009 (see
 ``taste_dandi_002009.py``).  For every session, calcium-late epoch, control
 and stimulation trials, this runs :func:`neurocodes.taste.response_threshold_sweep`
-(about 15 minutes in all).  ``docs/results-taste.md`` section 6 summarises the output.
+(about 15 minutes in all).  ``docs/results/taste.md`` section 6 summarises the output.
 """
 
 from __future__ import annotations

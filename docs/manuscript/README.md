@@ -57,13 +57,13 @@ A claim marked [proved] that also has a numerical check keeps the [proved] label
 
 - **Numbers.** Every number about the project's results in the article and chapters is copied from a table or sentence of a results page or theory note, named in [`claims.md`](claims.md). None was recomputed for this write-up. The only exception is the textbook's worked examples, whose toy numbers are printed by `textbook/worked_examples.py` and are marked as examples. Where two places in the sources disagree, both are given (see below).
 - **Citations.** New text cites works as `[@key]`, with keys from [`references.bib`](references.bib). Add a work by the steps in [chapter 12, §12.1](textbook/12-references.md#121-how-the-reference-system-works), then run `python docs/manuscript/references_check.py` (also run by `tests/test_references.py`).
-- **Novelty.** No sentence here claims a result is new. The literature search behind the project (alphaXiv and OpenAlex, 1 December 2026, in [`../research-update-2026-12.md`](../research-update-2026-12.md)) was bounded; the theory notes say the same.
+- **Novelty.** No sentence here claims a result is new. The literature search behind the project (alphaXiv and OpenAlex, 1 December 2026, in [`../theory/research-update-2026-12.md`](../theory/research-update-2026-12.md)) was bounded; the theory notes say the same.
 - **Authorship and tools.** The text was drafted by Claude (Anthropic), working in AI sessions of this project, from the repository's notes and results, which were themselves written by AI sessions under Joe Rusinko's direction. That disclosure stays in the article until the text is rewritten or checked by its human authors.
 - **Merged work only.** Open pull requests (at the last update, #39, W6's scale correction) are mentioned only as "in review".
 
 ## Source discrepancies found while writing
 
-1. W2 containment recall on DANDI 000044 at 25% of laps: the table in [`../results-ca1-predictions.md`](../results-ca1-predictions.md) gives 0.14, while the prose there and [`../plan.md`](../plan.md) say "0.13 → 0.45". The article uses the table value (0.14) and notes the difference.
+1. W2 containment recall on DANDI 000044 at 25% of laps: the table in [`../results/ca1-predictions.md`](../results/ca1-predictions.md) gives 0.14, while the prose there and [`../plan.md`](../plan.md) say "0.13 → 0.45". The article uses the table value (0.14) and notes the difference.
 2. The rate-map sample size for margin 0.1 in [`../theory/persistent-canonical-form.md`](../theory/persistent-canonical-form.md): the summary table (P6) says about 2000 expected peak spikes per spatial bin; the worked example after Proposition 6 says about 9000 (n = 50, G = 32, β = 0.05). Chapter 5 gives both.
 3. [`../plan.md`](../plan.md) still lists W3 round 5, W4 rounds 5–6 and W8's whole-session evidence as "in review"; they were merged on 3 December (PRs #30–#32).
 

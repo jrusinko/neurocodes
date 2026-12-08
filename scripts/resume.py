@@ -33,7 +33,7 @@ def plan_items(ws: str | None):
     lines = text.splitlines()
     out = {}
     for h, _lv, s, e in sections(text, level=2):
-        m = re.match(r"(W\d+)\.", h)
+        m = re.match(r"([A-Z][A-Z0-9]*)\.\s", h)
         if not m or (ws and m.group(1) != ws):
             continue
         body = lines[s:e]

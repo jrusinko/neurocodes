@@ -2,7 +2,7 @@
 
 *TOOL workstream, 3 December 2026 (install section updated 4 December). Code: `neurocodes.cli`, `neurocodes.report`. Tests: `tests/test_report.py`, `tests/test_report_package.py`. Documentation home: [README.md](README.md); Python API: [api.md](api.md).*
 
-This guide is for someone who has a recording and wants to know what shape the population of neurons draws, how many dimensions that shape needs, and how sure the answer is, without reading the code. It assumes you can use a terminal and know what a spike time is. No part of the tool is new mathematics: it calls the methods documented in `docs/theory/` and `docs/results-*.md` with the package's own defaults and writes the answer down in one folder.
+This guide is for someone who has a recording and wants to know what shape the population of neurons draws, how many dimensions that shape needs, and how sure the answer is, without reading the code. It assumes you can use a terminal and know what a spike time is. No part of the tool is new mathematics: it calls the methods documented in `docs/theory/` and `docs/results/*.md` with the package's own defaults and writes the answer down in one folder.
 
 ## 1. What one run does
 
@@ -20,7 +20,7 @@ The three sections:
 
 | Section | Question | Method (module) |
 |---|---|---|
-| `map` | What shape does the population activity draw: line, loop, something else? | co-firing nerve, barcodes, layout, population manifold, reconstruction of position from spikes alone (`neurocodes.topology`; results page `docs/results-track-topology.md`) |
+| `map` | What shape does the population activity draw: line, loop, something else? | co-firing nerve, barcodes, layout, population manifold, reconstruction of position from spikes alone (`neurocodes.topology`; results page `docs/results/track-topology.md`) |
 | `relations` | Can the receptive-field structure (which fields are inside which, which are disjoint) be recovered from spikes alone? | statistical canonical form with a choice of test (`neurocodes.pipeline`, `neurocodes.calibrated`) |
 | `dimension` | How many dimensions must convex receptive fields have to produce this co-firing? | lower bound from witnesses, confirmed on held-out data (`neurocodes.dimension`; note `docs/theory/embedding-dimension.md`) |
 
@@ -76,10 +76,10 @@ It took 290 s on 4 cores (map 14 s, relations 34 s with `poisson` and 174 s with
 **Step 1: read the summary (first page of `report.md`).** It says that 120 pyramidal cells were recorded, 46 of them place cells in the inbound laps (49 laps), and gives three answers:
 
 1. *Shape.* "The population's activity lies along a curve: reading position off that curve, with no use of position or time order, is off by 9 cm (median), against about 40 cm for a random guess." The rule behind this reading is printed under *How to read the summary*: at least 40 place cells (46 here) and an error at most half that of guessing (9 cm against 40 cm). The cell order recovered from co-firing alone matches the order of the fields (|ρ| = 0.86, against 0.13 for shuffled spikes).
-2. *Loops.* "A loop-like feature in the co-firing nerve is longer than in shuffled data (0.73 against 0.58)", followed by the warning that the shuffle null is weak. Look at panels e and f of the map figure: the field nerve (f) has one piece and no loop at the 30% threshold, and the long H1 bar in the spikes is the case `docs/results-track-topology.md` (point 3) describes. The summary does not say "loop".
+2. *Loops.* "A loop-like feature in the co-firing nerve is longer than in shuffled data (0.73 against 0.58)", followed by the warning that the shuffle null is weak. Look at panels e and f of the map figure: the field nerve (f) has one piece and no loop at the 30% threshold, and the long H1 bar in the spikes is the case `docs/results/track-topology.md` (point 3) describes. The summary does not say "loop".
 3. *Dimension.* The confirmed lower bound is **1**, consistent with the known line, while the same cells tested without held-out confirmation give 2. That gap is the reason the report keeps both: witnesses found and tested on the same bins overstate.
 
-**Step 2: check the numbers against the project's results page.** These numbers are the Achilles inbound row of `docs/results-track-topology.md` (46 cells, 49 laps, 9 cm, |ρ| 0.86 against 0.13, longest H1 bar 0.73 against 0.58), because the tool calls the same code with the same seed. A report that disagrees with a results page for the same session should be treated as a bug.
+**Step 2: check the numbers against the project's results page.** These numbers are the Achilles inbound row of `docs/results/track-topology.md` (46 cells, 49 laps, 9 cm, |ρ| 0.86 against 0.13, longest H1 bar 0.73 against 0.58), because the tool calls the same code with the same seed. A report that disagrees with a results page for the same session should be treated as a bug.
 
 ![The map, inbound laps](example-report/figures/map_in.png)
 
@@ -108,7 +108,7 @@ or run another session of the same dandiset with `--session Buddy`. `neurocodes 
 | `provenance.json` | The command line, software versions, the git commit and whether the tree was modified, the data's identity (DANDI dandiset and asset, file digest, URL, citation), warnings, seconds per section, and the sha256 of every other file in the folder. |
 | `figures/` | `map_<run>.png` (eight panels), `relations_<run>_<test>.png` and `relations_null_<run>_<test>.png`, `dimension.png`. |
 
-**How the summary is written.** Every sentence is a template whose numbers are copied from `results.json`. The only yes/no readings are the four rules printed under *How to read the summary* (enough cells, better than guessing, loop longer than shuffled, confirmed dimension bound). The tool never calls a map "a loop" or "a sphere": the H1 test against a shuffle is weak (`docs/results-track-topology.md`, point 3), and a lower bound is not an estimate. Where the rules cannot decide, the summary says *inconclusive* and why.
+**How the summary is written.** Every sentence is a template whose numbers are copied from `results.json`. The only yes/no readings are the four rules printed under *How to read the summary* (enough cells, better than guessing, loop longer than shuffled, confirmed dimension bound). The tool never calls a map "a loop" or "a sphere": the H1 test against a shuffle is weak (`docs/results/track-topology.md`, point 3), and a lower bound is not an estimate. Where the rules cannot decide, the summary says *inconclusive* and why.
 
 ## 6. Choosing what to run and what to write
 
@@ -177,7 +177,7 @@ If a name is wrong the error lists what the file has. Two-dimensional arenas fro
 
 ## 7a. Head-direction recordings (a ring)
 
-*Added 4 December 2026 (DATA/TOOL). Code: `neurocodes.ring`, `neurocodes.report.ring_report`. Results: `docs/results-head-direction.md`.*
+*Added 4 December 2026 (DATA/TOOL). Code: `neurocodes.ring`, `neurocodes.report.ring_report`. Results: `docs/results/head-direction.md`.*
 
 When the recording measures **head direction** (an angle, so the stimulus space is a circle), the report asks one question: *can the ring be found from spikes alone?* DANDI 000939 and 000056 are known to the tool, so one word is enough:
 
@@ -247,9 +247,9 @@ neurocodes report simulated-torus --sim n_cells=60 --seed 1 --ratios 0.3,0.4,0.5
 3. *Betti numbers.* r = 0.3 gives (1, 1, 1): one loop is missing because some real overlaps are thin and fall below the threshold. r = 0.4 and r = 0.5 give (1, 2, 1), the torus. The report says **recovered** at r = 0.4, 0.5.
 4. *Diagnostics.* Pair ratios spread widely (10th percentile 0.08, 90th 3.42): cells either clearly co-fire or clearly avoid each other. The false-positive proxy is 0.17 (median).
 
-The same run with subsets of 40 cells finds the two loops but not the hollow. In 8 simulated modules of 40 cells the full torus never appeared, while 3 of 4 modules of 60 cells and 2 of 2 of 80 cells gave it at some threshold (run 20261204T210400Z-data-survey-torus-calibration, `docs/data-survey-grid-torus.md`). That is why the default subset is 60 cells.
+The same run with subsets of 40 cells finds the two loops but not the hollow. In 8 simulated modules of 40 cells the full torus never appeared, while 3 of 4 modules of 60 cells and 2 of 2 of 80 cells gave it at some threshold (run 20261204T210400Z-data-survey-torus-calibration, `docs/surveys/grid-torus.md`). That is why the default subset is 60 cells.
 
-**Reading the result.** *recovered* means (1, 2, 1) at some threshold in every subset; *partly*, in some subsets; *not recovered*, in none. A miss is not evidence against a torus: too few cells or thin overlaps give extra loops, and cells that fire outside their fields fill loops and hollows in. Compare the pair-ratio spread and the false-positive proxy with the example above. For the real data, see `docs/data-survey-grid-torus.md`.
+**Reading the result.** *recovered* means (1, 2, 1) at some threshold in every subset; *partly*, in some subsets; *not recovered*, in none. A miss is not evidence against a torus: too few cells or thin overlaps give extra loops, and cells that fire outside their fields fill loops and hollows in. Compare the pair-ratio spread and the false-positive proxy with the example above. For the real data, see `docs/surveys/grid-torus.md`.
 
 ## 7c. Counting loops with confidence (provisional)
 
@@ -378,7 +378,7 @@ What the tool does **not** do yet (also listed in `docs/plan.md`, section TOOL):
 - **Output.** Markdown, JSON and images. A single-file HTML report is planned.
 - **Scale.** One session per run. Pooling sessions (as `examples/embedding_dimension_dandi_000552.py` does with Fisher's method) is not in the tool.
 
-Everything the report states is a restatement of a documented result: the weak points listed in `docs/results-track-topology.md` (small sessions, cells with two fields, the H1 shuffle) apply to the tool's output unchanged.
+Everything the report states is a restatement of a documented result: the weak points listed in `docs/results/track-topology.md` (small sessions, cells with two fields, the H1 shuffle) apply to the tool's output unchanged.
 
 ## 11. For developers
 

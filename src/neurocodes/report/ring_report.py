@@ -344,7 +344,7 @@ def summary_lines(rec, spec, cfg, results: dict) -> list[str]:
         "",
         "- Cells are chosen by their head-direction tuning, and every result is graded against head direction; only "
         "the two ring readings themselves use spikes alone.",
-        "- One session. Whether the ring is found in other sessions is in `docs/results-head-direction.md`.",
+        "- One session. Whether the ring is found in other sessions is in `docs/results/head-direction.md`.",
         "- That the brain *uses* a ring attractor is an interpretation (*conjectured* here), not something these "
         "numbers show.",
     ]
