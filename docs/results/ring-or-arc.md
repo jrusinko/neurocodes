@@ -1,6 +1,6 @@
 # Results: ring or horseshoe? Does the head-direction code close its circle?
 
-*Workstream DATA, 8 December 2026, at Joe's question. Theory: [theory/ring-or-arc.md](theory/ring-or-arc.md) (Theorem G; informal proof, project, unreviewed; checks G1–G7 pass). Code: `neurocodes.ring_gap`. Runs: `20261208T172128Z-data-survey-hd-gap` (73 sessions), `20261208T173843Z-data-survey-hd-gap-sham` (control), `20261208T174730Z-data-survey-hd-sleep-matched` (control), `20261208T171546Z-data-survey-hd-gap-simulations` (1,560 simulated recordings). Numbers: `docs/results/data_survey_hd_gap*.json`, `docs/results/data_survey_hd_sleep_matched.json`. Earlier ring results on the same data: [results-head-direction.md](results-head-direction.md).*
+*Workstream DATA, 8 December 2026, at Joe's question. Theory: [theory/ring-or-arc.md](../theory/ring-or-arc.md) (Theorem G; informal proof, project, unreviewed; checks G1–G7 pass). Code: `neurocodes.ring_gap`. Runs: `20261208T172128Z-data-survey-hd-gap` (73 sessions), `20261208T173843Z-data-survey-hd-gap-sham` (control), `20261208T174730Z-data-survey-hd-sleep-matched` (control), `20261208T171546Z-data-survey-hd-gap-simulations` (1,560 simulated recordings). Numbers: `docs/results/data_survey_hd_gap*.json`, `docs/results/data_survey_hd_sleep_matched.json`. Earlier ring results on the same data: [head-direction.md](head-direction.md).*
 
 ## Summary for a non-specialist
 
@@ -22,7 +22,7 @@
 
 | ID | Claim | Label | Evidence |
 |---|---|---|---|
-| RA1 | A code whose fields are arcs ≤ half the circle covering it has one loop after removing a closed gap iff some field contains the gap (Theorem G); corollaries G1–G4, A, H | informal proof (project, unreviewed) | [theory note](theory/ring-or-arc.md), checks G1–G7 |
+| RA1 | A code whose fields are arcs ≤ half the circle covering it has one loop after removing a closed gap iff some field contains the gap (Theorem G); corollaries G1–G4, A, H | informal proof (project, unreviewed) | [theory note](../theory/ring-or-arc.md), checks G1–G7 |
 | RA2 | In 000939 and 000056 the head turned through a net span of 5.7–39.3 and 3.8–25.0 full turns per session (medians 12.7 and 7.5) | numerical | survey run, §6 |
 | RA3 | Tuning after net turns left vs right differs no more than first vs second half of the session: 95% interval of the difference covers 0 in 31 of 31 (000939) and 33 of 33 (000056) sessions | numerical | survey run, §6 |
 | RA4 | Virtual gaps with a 0.5 s margin (000939, 20 sessions with the loop, 8 positions): the loop survives in 117, 89, 42, 16, 0 of 160 cases at 10°, 30°, 60°, 90°, 180°; sham deletions of the same time: 136, 129, 121, 116, 99 | numerical | survey and sham runs, §5 |
@@ -53,7 +53,7 @@
 
 ## 2. Definitions
 
-- **Head direction** $\theta(t)\in[0°,360°)$ and the binary code (100 ms bins, smoothed 100 ms, a cell active when its smoothed rate is at least 30% of its own 99th percentile), the *sharp* cell set (tuning vector length ≥ 0.6, peak ≥ 1 Hz, at most 40 cells) and the **measured field arc** (main arc where the tuning curve is at least min + 0.3 (max − min), in 10° bins): as in [results-head-direction.md](results-head-direction.md) §1.
+- **Head direction** $\theta(t)\in[0°,360°)$ and the binary code (100 ms bins, smoothed 100 ms, a cell active when its smoothed rate is at least 30% of its own 99th percentile), the *sharp* cell set (tuning vector length ≥ 0.6, peak ≥ 1 Hz, at most 40 cells) and the **measured field arc** (main arc where the tuning curve is at least min + 0.3 (max − min), in 10° bins): as in [head-direction.md](head-direction.md) §1.
 - **Co-firing complex and loop.** The estimated complex `estimate_complex(code, max_ratio=r, max_size=3)` at $r=0.1,\dots,0.9$. A **loop is detected** when its Betti numbers are $(1,1)$ at two or more neighbouring thresholds. On this page the virtual-gap and simulation readings use this rule without a shuffle null (the earlier survey found no shuffle loops in 000939); the sleep readings add the 5-shuffle null of the earlier survey (no $(1,1)$ in any shuffle at those thresholds).
 - **Gap, straddle** (Theorem G): a closed arc $G$ of directions; a cell straddles $G$ when its field contains $G$. **Discrete straddle** for measured arcs: every 10° bin meeting $G$ and the two bins just outside it lie in the cell's arc (`field_straddles`).
 - **Virtual gap.** On a recording, delete every bin whose head direction lies in $G$ (*no margin*), or also every bin within 0.5 s of such a bin (*margin*), and recompute the complex. Widths 10°–180°, centred at 0°, 45°, …, 315°. **Predicted loop**: some measured arc straddles $G$. **Sham gap**: the deletion mask is computed from the head-direction series shifted by half the session, so the same share of time is deleted in pieces of the same lengths, unrelated to the current direction.
@@ -74,7 +74,7 @@ From the theory note (all informal proofs, project):
 
 ## 4. Simulations
 
-![simulations](figures/head_direction/ring_or_arc_simulations.png)
+![simulations](../figures/head_direction/ring_or_arc_simulations.png)
 
 *Share of 5 runs with one loop, by gap width, for 10, 20 and 40 cells (lines overlap in panel a). Dashed: Corollary G3 with fields at 30% of the peak. Squares: neural arc (at its gap); triangles: helix.*
 
@@ -95,7 +95,7 @@ Totals over all 24 settings (cells, length, $\kappa$, dropout), 60 runs per entr
 
 ## 5. Virtual gaps on the recordings
 
-![data](figures/head_direction/ring_or_arc_data.png)
+![data](../figures/head_direction/ring_or_arc_data.png)
 
 *a, b: share of (session, gap position) with one loop, among sessions that have the loop with no gap (000939: 20 sessions, 160 cases per width; 000056: 5 sessions, 40 cases). Dashed: bins in the gap deleted. Solid: and bins within 0.5 s. Orange: Theorem G's prediction from the measured arcs. Grey (000939 only): sham deletions. c: winding statistic against the time control, one point per session.*
 

@@ -18,7 +18,7 @@
 | S6 | If the denoised code equals the true code with probability → 1 (Theorem T4), then so do its reg, pdim and whole Betti table. | Proved here (one line) | Report homological invariants only on a denoised code that passes the T4 margin check. |
 | S7 | Adding one word raises $\mathrm{reg}\,I_{\Gamma(\mathcal C)}=\mathrm{reg}(P(J_{\mathcal C})+\langle x_iy_i\rangle)$ by at most 1; it can lower it by 2 (n = 4). | Proved here (upper bound), checked numerically | The polar complex is much more stable than $P(J_{\mathcal C})$; C5's difficulty is entirely in removing $\langle x_iy_i\rangle$. C5 stays open. |
 | R1 | Betti numbers in multidegrees supported on a neuron set $U$ are those of the projected code $\mathcal C|_U$. | Proved here, checked numerically | Local invariants need only $2^k$ word counts and bound the global ones from below. |
-| R3, R5 | Restricted (certified) Betti table: on certified multidegrees the reported Betti numbers are exact for the code at resolution $m_0$ with probability ≥ 1 − α, given upper bounds on the noise rates; $\mathrm{reg}^{\mathrm{cert}}$, $\mathrm{pdim}^{\mathrm{cert}}$ are lower bounds. | Proved here, calibrated in simulation (0 errors) | A homological summary that is safe to compute on noisy data. On the current CA1 and taste recordings it certifies no nonzero Betti number ([results page](../results-restricted-betti.md)). |
+| R3, R5 | Restricted (certified) Betti table: on certified multidegrees the reported Betti numbers are exact for the code at resolution $m_0$ with probability ≥ 1 − α, given upper bounds on the noise rates; $\mathrm{reg}^{\mathrm{cert}}$, $\mathrm{pdim}^{\mathrm{cert}}$ are lower bounds. | Proved here, calibrated in simulation (0 errors) | A homological summary that is safe to compute on noisy data. On the current CA1 and taste recordings it certifies no nonzero Betti number ([results page](../results/restricted-betti.md)). |
 
 ## 0. Setting
 
@@ -103,7 +103,7 @@ Taken together, S3 and S6 say these invariants are consistent but not robust: co
 **Next questions (W9 stays open).**
 1. Prove C5, or find a counterexample at n ≥ 5. (§6 proves the one-sided bound for the polar complex, S7; the transfer from $I_\Gamma$ to $P(J_{\mathcal C})$ is the open step.)
 2. Under the noise model M1 with rates ε, δ, what is the probability that reg or pdim of the denoised code is wrong? By S6 it is at most the probability that the code is wrong.
-3. ~~Robust summaries: a "restricted Betti table" that depends only on well-certified relations, tested on CA1 and taste codes.~~ Done in §7 (R1, R3, R5) and [`results-restricted-betti.md`](../results-restricted-betti.md).
+3. ~~Robust summaries: a "restricted Betti table" that depends only on well-certified relations, tested on CA1 and taste codes.~~ Done in §7 (R1, R3, R5) and [`results/restricted-betti.md`](../results/restricted-betti.md).
 4. Is $\mathrm{reg}\,I_{\Gamma}$ two-sidedly stable up to a constant (the worst drop seen is 2 at $n=4$)? It is a candidate noise-robust homological summary of a code.
 5. Sharper noise-aware calls for small atoms (sample size needed to certify the overlap atoms that carry the nonzero Betti numbers; pooling across sessions).
 
@@ -121,7 +121,7 @@ The reverse inequality fails by 2: for the star code $\mathcal C=\{\emptyset,\{1
 
 ## 7. Restricted (certified) Betti tables
 
-*Added 8 December 2026.* This section turns S2 into a summary that can be computed from noisy data and is correct with a stated probability. It answers next question 3 of §5. The data test is in [`results-restricted-betti.md`](../results-restricted-betti.md).
+*Added 8 December 2026.* This section turns S2 into a summary that can be computed from noisy data and is correct with a stated probability. It answers next question 3 of §5. The data test is in [`results/restricted-betti.md`](../results/restricted-betti.md).
 
 ### 7.1 Definitions
 

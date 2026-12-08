@@ -14,7 +14,7 @@ For every session, epoch and stimulation condition this computes the
 neurons x tastes matrix of taste fields (sign-flip test, BH-FDR 0.05), the
 interval-order statistics for all 12 orders of the 4 tastes, the Boolean rank
 and rank profile, and the recovery of the truth code's relations from
-single-trial codes.  Results go to a JSON file; ``docs/results-taste.md``
+single-trial codes.  Results go to a JSON file; ``docs/results/taste.md``
 summarises them.
 
 Single-trial relations are tested three ways: W1's calibrated test

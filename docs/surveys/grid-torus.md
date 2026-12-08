@@ -1,6 +1,6 @@
 # Grid cells and the torus: first test on Gardner et al. 2022 (DATA track)
 
-Status, 5 December 2026: first runs. Every number below is copied from a run record: simulations from run `20261204T210400Z-data-survey-torus-calibration` ([JSON](results/data_survey_torus_calibration.json)) and `20261205T021145Z-tool-example-simulated-torus`; real data from run `20261205T024916Z-data-survey-gardner-torus-laptop` ([JSON](results/data_survey_gardner_torus.json)), made on Joe's laptop because Figshare cannot be reached from the cloud machine.
+Status, 5 December 2026: first runs. Every number below is copied from a run record: simulations from run `20261204T210400Z-data-survey-torus-calibration` ([JSON](../results/data_survey_torus_calibration.json)) and `20261205T021145Z-tool-example-simulated-torus`; real data from run `20261205T024916Z-data-survey-gardner-torus-laptop` ([JSON](../results/data_survey_gardner_torus.json)), made on Joe's laptop because Figshare cannot be reached from the cloud machine.
 
 ## Summary in plain language
 

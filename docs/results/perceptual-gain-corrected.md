@@ -1,6 +1,6 @@
 # Betweenness after removing the shared gain (W10 analysis B2, DANDI 002009)
 
-*Workstream W10, 8 December 2026. Follow-up to [results-perceptual-betweenness.md](results-perceptual-betweenness.md) (analysis B), using S5b of [theory/perceptual-space.md](theory/perceptual-space.md) (Section 5). Run `20261208T122044Z-w10-gain-corrected-002009` (record in `research/runs/`), summary in [results/perceptual_gain_corrected_002009.json](results/perceptual_gain_corrected_002009.json). Script: `examples/perceptual_gain_corrected_002009.py` (pre-registered in its docstring); figure: `examples/perceptual_axis_figure.py`.*
+*Workstream W10, 8 December 2026. Follow-up to [results/perceptual-betweenness.md](perceptual-betweenness.md) (analysis B), using S5b of [theory/perceptual-space.md](../theory/perceptual-space.md) (Section 5). Run `20261208T122044Z-w10-gain-corrected-002009` (record in `research/runs/`), summary in [results/perceptual_gain_corrected_002009.json](perceptual_gain_corrected_002009.json). Script: `examples/perceptual_gain_corrected_002009.py` (pre-registered in its docstring); figure: `examples/perceptual_axis_figure.py`.*
 
 ## Summary
 
@@ -39,7 +39,7 @@ It is safe because the pool excludes *i* and *j*. If instead one subtracts the m
 
 ## Results
 
-![Cross-camp noise correlations before and after removing the shared gain](figures/perceptual/gain_corrected_002009.png)
+![Cross-camp noise correlations before and after removing the shared gain](../figures/perceptual/gain_corrected_002009.png)
 
 *Dots: pooled mean over 26 sessions. Bars: 95% mouse-level bootstrap. Blue: sucrose trials (the test). Grey: the same camps on other tastes' trials and before delivery, with the pool-mean correction. The map model predicts blue below 0 and below grey.*
 
@@ -92,4 +92,4 @@ python examples/perceptual_axis_figure.py results/w10/axis_mixture_002009.json r
   results/w10/gain_corrected_002009.json docs/figures/perceptual docs/results
 ```
 
-The download line for the 26 palatability files is in [results-perceptual-betweenness.md](results-perceptual-betweenness.md).
+The download line for the 26 palatability files is in [results/perceptual-betweenness.md](perceptual-betweenness.md).

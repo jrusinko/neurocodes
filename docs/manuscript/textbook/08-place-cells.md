@@ -1,6 +1,6 @@
 # Chapter 8. Case study: hippocampal place cells
 
-*Sources: [results-place-cells.md](../../results-place-cells.md) (PR #1), [results-ca1-predictions.md](../../results-ca1-predictions.md) (W6; PRs #14, #22, #29, #35). Labels as in the [manuscript README](../README.md#status-labels). All numbers here are **[numerical, data]** or **[numerical, simulation]** as marked; the theory they test is in Chapters 2–5.*
+*Sources: [results/place-cells.md](../../results/place-cells.md) (PR #1), [results/ca1-predictions.md](../../results/ca1-predictions.md) (W6; PRs #14, #22, #29, #35). Labels as in the [manuscript README](../README.md#status-labels). All numbers here are **[numerical, data]** or **[numerical, simulation]** as marked; the theory they test is in Chapters 2–5.*
 
 *Worked examples: [`worked_examples.py`](worked_examples.py) `8`; they show how to read the numbers, and are not results.*
 
@@ -11,7 +11,7 @@
 - **Ground-truth field and code.** Field: the spatial bins (5 cm) where the rate map is at least 30% of its peak. Truth code: the code of these fields over the track; its canonical form is the target.
 - **Recall, strict recall, precision.** Recall is the share of truth relations implied by the inferred set; *strict* recall counts only implications by inferred relations that are themselves true; precision is the share of inferred relations true for the fields. (Example 8.B.)
 - **Shift null.** Each cell's spikes are shifted circularly within laps by independent random offsets, which keeps each cell's firing statistics and destroys the relations between cells; the pipeline is rerun on 200 shifted copies, and the p-value is $(1+\#\{\text{null}\ge\text{observed}\})/(1+200)$.
-- **Plug-in ceiling.** Theorem 2.2's rule applied to the observed ratios with unlimited data: a relation counts if its measured $\hat\kappa<r$, whatever the test's p-value. It extrapolates what more laps of the same kind could deliver ([results-ca1-predictions.md](../../results-ca1-predictions.md)).
+- **Plug-in ceiling.** Theorem 2.2's rule applied to the observed ratios with unlimited data: a relation counts if its measured $\hat\kappa<r$, whatever the test's p-value. It extrapolates what more laps of the same kind could deliver ([results/ca1-predictions.md](../../results/ca1-predictions.md)).
 - **Position model.** The prediction of each relation's $\kappa$ from the cells' measured firing probabilities at each position, assuming cells independent given position.
 - **Traversal (W-track).** One run along a route of DANDI 001958's W-shaped track; the analogue of a lap.
 

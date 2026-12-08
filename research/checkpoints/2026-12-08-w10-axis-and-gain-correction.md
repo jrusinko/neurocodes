@@ -7,8 +7,8 @@
 ## Outcome
 
 - **S5b** (informal-proof, note Section 5, check `perceptual_space_checks.py`): partial covariance given a reference pool disjoint from the pair equals a_iᵀK′a_j with K′ PSD; labelled-line pairs stay ≥ 0; a large balanced pool recovers the map term. Simulation: uncorrected power 0.00, corrected 1.00, size 0.00 (its noise model).
-- **B2** (computational, `results-perceptual-gain-corrected.md`, run `20261208T122044Z-w10-gain-corrected-002009`): B reproduced (+0.0304); corrected +0.0020, mouse-level (−0.0161, 0.0275); sucrose-minus-other-tastes +0.0000. The gain explains B's positive sign; no negative sign appears.
-- **A** (computational, `results-perceptual-axis.md`, runs `20261208T121437Z-w10-axis-mixture-002009`, `20261208T121439Z-w10-axis-sucrose-002009`): holes fewer than random sets pooled (mixture 311 vs 358.5; sucrose 196 vs 261.0) but bootstrap excess includes 0; delivered order ranks 2nd of 12 in both; peaks/dips confined to 1–3 sessions.
+- **B2** (computational, `results/perceptual-gain-corrected.md`, run `20261208T122044Z-w10-gain-corrected-002009`): B reproduced (+0.0304); corrected +0.0020, mouse-level (−0.0161, 0.0275); sucrose-minus-other-tastes +0.0000. The gain explains B's positive sign; no negative sign appears.
+- **A** (computational, `results/perceptual-axis.md`, runs `20261208T121437Z-w10-axis-mixture-002009`, `20261208T121439Z-w10-axis-sucrose-002009`): holes fewer than random sets pooled (mixture 311 vs 358.5; sucrose 196 vs 261.0) but bootstrap excess includes 0; delivered order ranks 2nd of 12 in both; peaks/dips confined to 1–3 sessions.
 - Overlap: W7 ran a graded-axis interval analysis the same night (results-taste §8); numbers agree where pipelines coincide (control/late/mixture: 1,385 responsive, 287 vs 287.5).
 
 ## What failed or was ruled out

@@ -119,7 +119,7 @@ How to read an entry below: the reference and its link; *status · read* (Defini
 
 <a id="jeffs2025covering"></a>
 **Jeffs, Trang (2025).** Covering relations in the poset of combinatorial neural codes. [arXiv:2512.04241](https://arxiv.org/abs/2512.04241)  
-*verified · read: abstract.* **Results.** Characterises the covering relations in the poset of codes ordered by morphisms. **Here.** Literature background (`research-update-2026-12.md`); a step towards "convex = polytope-convex".
+*verified · read: abstract.* **Results.** Characterises the covering relations in the poset of codes ordered by morphisms. **Here.** Literature background (`theory/research-update-2026-12.md`); a step towards "convex = polytope-convex".
 
 <a id="jeffs2025order"></a>
 **Jeffs, Lienkaemper, Youngs (2025).** Order-forcing in neural codes. *Discrete Comput. Geom.* 75(1), 1–23. [doi:10.1007/s00454-025-00760-3](https://doi.org/10.1007/s00454-025-00760-3)  
@@ -187,7 +187,7 @@ How to read an entry below: the reference and its link; *status · read* (Defini
 
 <a id="burns2022probabilistic"></a>
 **Burns, Irwansyah (2022).** Efficient, probabilistic analysis of combinatorial neural codes. [arXiv:2210.10492](https://arxiv.org/abs/2210.10492)  
-*verified · read: abstract.* **Results.** Brings canonical-form computations from factorial to quadratic time and adds information-geometric hypothesis tests for interactions among up to 10 neurons, applied to simulated place cells and an artificial network. **Here.** The closest work found; it has no noise model and no consistency or error-rate theory, which is the gap W1–W3 address (`research-update-2026-12.md`).
+*verified · read: abstract.* **Results.** Brings canonical-form computations from factorial to quadratic time and adds information-geometric hypothesis tests for interactions among up to 10 neurons, applied to simulated place cells and an artificial network. **Here.** The closest work found; it has no noise model and no consistency or error-rate theory, which is the gap W1–W3 address (`theory/research-update-2026-12.md`).
 
 <a id="lienkaemper2022thesis"></a>
 **Lienkaemper (2022).** Combinatorial geometry of neural codes, neural data analysis, and neural networks. PhD thesis. [arXiv:2209.07583](https://arxiv.org/abs/2209.07583)  
@@ -353,7 +353,7 @@ How to read an entry below: the reference and its link; *status · read* (Defini
 
 <a id="chaudhuri2019intrinsic"></a>
 **Chaudhuri, Gerçek, Pandey, Peyrache, Fiete (2019).** The intrinsic attractor manifold and population dynamics of a canonical cognitive circuit across waking and sleep. *Nat. Neurosci.* 22(9), 1512–1520. [doi:10.1038/s41593-019-0460-x](https://doi.org/10.1038/s41593-019-0460-x)  
-*verified · read: abstract.* **Results.** Head-direction population activity lies on a ring, found without using the measured head direction, and the ring persists in sleep. **Here.** The ring the TOOL and DATA tracks aim to recover from codes (`data-survey-hd-grid.md`).
+*verified · read: abstract.* **Results.** Head-direction population activity lies on a ring, found without using the measured head direction, and the ring persists in sleep. **Here.** The ring the TOOL and DATA tracks aim to recover from codes (`surveys/head-direction-grid.md`).
 
 <a id="gardner2022toroidal"></a>
 **Gardner, Hermansen, Pachitariu, Burak, Baas, Dunn, Moser, Moser (2022).** Toroidal topology of population activity in grid cells. *Nature* 602(7895), 123–128. [doi:10.1038/s41586-021-04268-7](https://doi.org/10.1038/s41586-021-04268-7)  
@@ -393,15 +393,15 @@ How to read an entry below: the reference and its link; *status · read* (Defini
 
 <a id="levitan2019taste"></a>
 **Levitan, Lin, Wachutka, Mukherjee, Nelson, Katz (2019).** Single and population coding of taste in the gustatory cortex of awake mice. *J. Neurophysiol.* 122(4), 1342–1356. [doi:10.1152/jn.00357.2019](https://doi.org/10.1152/jn.00357.2019)  
-*verified · read: abstract.* **Results.** Mouse gustatory-cortex neurons are broadly tuned (about 66% respond to 3–4 tastes), and responses move from taste identity to palatability. **Here.** The comparison point for W7's taste fields, where 37% of responsive neurons respond to 3–4 tastes (`results-taste.md`; chapter 9).
+*verified · read: abstract.* **Results.** Mouse gustatory-cortex neurons are broadly tuned (about 66% respond to 3–4 tastes), and responses move from taste identity to palatability. **Here.** The comparison point for W7's taste fields, where 37% of responsive neurons respond to 3–4 tastes (`results/taste.md`; chapter 9).
 
 <a id="lin2021amygdala"></a>
 **Lin, Mukherjee, Bernstein, Katz (2021).** Perturbation of amygdala-cortical projections reduces ensemble coherence of palatability coding in gustatory cortex. *eLife* 10, e65766. [doi:10.7554/eLife.65766](https://doi.org/10.7554/eLife.65766)  
-*verified · read: abstract.* **Results.** Optogenetic perturbation of basolateral-amygdala input to gustatory cortex disrupts the coherent ensemble switch to palatability coding. **Here.** The identity-then-palatability timing behind W7's early and late epochs (`next-sense-taste.md`).
+*verified · read: abstract.* **Results.** Optogenetic perturbation of basolateral-amygdala input to gustatory cortex disrupts the coherent ensemble switch to palatability coding. **Here.** The identity-then-palatability timing behind W7's early and late epochs (`surveys/taste.md`).
 
 <a id="staszko2020taste"></a>
 **Staszko, Boughter, Fletcher (2020).** Taste coding strategies in insular cortex. *Exp. Biol. Med.* 245(5), 448–455. [doi:10.1177/1535370220909096](https://doi.org/10.1177/1535370220909096)  
-*verified · read: abstract.* **Results.** A review of spatial and temporal taste coding in insular cortex. **Here.** Cited in `next-sense-taste.md` for a hedonic organisation of taste; that reading is not confirmed by the abstract (§12.9).
+*verified · read: abstract.* **Results.** A review of spatial and temporal taste coding in insular cortex. **Here.** Cited in `surveys/taste.md` for a hedonic organisation of taste; that reading is not confirmed by the abstract (§12.9).
 
 <a id="kogan2024learning"></a>
 **Kogan, Fontanini (2024).** Learning enhances representations of taste-guided decisions in the mouse gustatory insular cortex. *Curr. Biol.* 34(9), 1880–1892.e5. [doi:10.1016/j.cub.2024.03.034](https://doi.org/10.1016/j.cub.2024.03.034)  
@@ -512,7 +512,7 @@ These are records, not corrections: each belongs to the workstream that owns the
 3. **Staszko et al. 2020.** Cited for "a hedonic rather than taste-quality organisation"; its abstract describes a review of spatiotemporal taste coding in insular cortex. The full text was not read.
 4. **Journal versions of preprints.** Bukh and Jeffs is published (SIAM J. Discrete Math. 2023); the literature review cites only arXiv. Curto et al. 2017, Kunin et al. 2023, Govc–Skraba, Fasy et al. and Tancer are cited by both, consistently.
 5. **Online versus volume years.** OpenAlex dates Cohen-Steiner et al. 2006, Wagner 2010, Jeffs (DCG) 2023, Lienkaemper et al. 2016, Rybakken et al. 2018 and Tancer 2012 (online first); the entries use the volume year and say so where it differs from the repository's.
-6. **Imaging method of DANDI 002009.** The article's data table and chapter 9 said "two-photon"; `next-sense-taste.md`, the loader's docstring and the dataset's paper (`fan2026locus`) say miniscope imaging. Corrected to "miniscope" in the article and chapter 9 in this change, since both belong to the manuscript.
+6. **Imaging method of DANDI 002009.** The article's data table and chapter 9 said "two-photon"; `surveys/taste.md`, the loader's docstring and the dataset's paper (`fan2026locus`) say miniscope imaging. Corrected to "miniscope" in the article and chapter 9 in this change, since both belong to the manuscript.
 7. **Unresolved short citations.** "Lang et al. 2026" and "Kogan & Fontanini 2024" have no titles in the repository; the entries are the matches found (the first marked partial).
 
 ## 12.10 Mentioned but not catalogued

@@ -1,6 +1,6 @@
 # Chapter 9. Case study: taste (W7)
 
-*Sources: [results-taste.md](../../results-taste.md), [theory/taste-boolean-structure.md](../../theory/taste-boolean-structure.md), [next-sense-taste.md](../../next-sense-taste.md). PRs #12, #25, #33 (W7) and #42 (W10). The pooled p-values of §9.3–9.4 assume neurons are independent and are provisional. Labels as in the [manuscript README](../README.md#status-labels).*
+*Sources: [results/taste.md](../../results/taste.md), [theory/taste-boolean-structure.md](../../theory/taste-boolean-structure.md), [surveys/taste.md](../../surveys/taste.md). PRs #12, #25, #33 (W7) and #42 (W10). The pooled p-values of §9.3–9.4 assume neurons are independent and are provisional. Labels as in the [manuscript README](../README.md#status-labels).*
 
 *Worked examples: [`worked_examples.py`](worked_examples.py) `9`, on toy matrices; they are not data.*
 

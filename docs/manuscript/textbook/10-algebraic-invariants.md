@@ -15,7 +15,7 @@
 
 ## 10.1 The question
 
-The polarized neural ideal $P(J_{\mathcal C})$ (polarization in the sense of Güntürkün, Jeffries and Sun) has homological invariants, the Castelnuovo–Mumford regularity and the projective dimension, whose extremes were recently classified via the geometry of the Hamming cube **[cited]** (Kara and Lew 2026: $\mathrm{reg}\le2n-1$ with equality iff the code is the cube minus an antipodal pair, and $\mathrm{pdim}\le2n-3$; as summarised in the [research update](../../research-update-2026-12.md) §2). Could they serve as summaries of a code estimated from data? That requires them to change little when noise adds a rare word or removes a small atom.
+The polarized neural ideal $P(J_{\mathcal C})$ (polarization in the sense of Güntürkün, Jeffries and Sun) has homological invariants, the Castelnuovo–Mumford regularity and the projective dimension, whose extremes were recently classified via the geometry of the Hamming cube **[cited]** (Kara and Lew 2026: $\mathrm{reg}\le2n-1$ with equality iff the code is the cube minus an antipodal pair, and $\mathrm{pdim}\le2n-3$; as summarised in the [research update](../../theory/research-update-2026-12.md) §2). Could they serve as summaries of a code estimated from data? That requires them to change little when noise adds a rare word or removes a small atom.
 
 ## 10.2 Structure
 

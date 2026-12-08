@@ -77,6 +77,18 @@ class Family:
                 g[ids] = np.minimum(g[ids], g[sub].min(axis=1))
         return g
 
+    def flag_entry(self, pair_vals: np.ndarray) -> np.ndarray:
+        """Flag entry level (note, Definition 10.3): ``g(sigma) = min`` of a pair score over the pairs in ``sigma``.
+
+        ``pair_vals`` lists the pairs in the order of ``combinations(range(n), 2)``; single cells get +inf.
+        """
+        g = np.full(self.N, np.inf)
+        g[self.size == 2] = np.asarray(pair_vals, float)
+        for k, (ids, sub) in self.facets.items():
+            if k > 2 and len(ids):
+                g[ids] = g[sub].min(axis=1)  # the facets of a triple are its pairs; larger sets use their facets
+        return g
+
     def nu_box(self, qlo: np.ndarray, qhi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Box for every ratio from boxes for every frequency (interval arithmetic, Theorem B2 step 3)."""
         lo = np.full(self.N, np.nan)
@@ -173,9 +185,10 @@ def _filtration(fam: Family, vals: np.ndarray, floor: float) -> dict:
     return {s: (top if fam.size[j] == 1 else float(vals[j])) for j, s in enumerate(fam.sets) if vals[j] > floor}
 
 
-def barcode(fam: Family, g: np.ndarray) -> list[tuple[int, float, float]]:
-    """Bars ``(dim, birth, death)`` of the superlevel filtration of ``phi(g)``; death ``log c`` = alive at the floor."""
-    floor = np.log(FLOOR)
+def barcode(fam: Family, g: np.ndarray, bar_floor: float = FLOOR) -> list[tuple[int, float, float]]:
+    """Bars ``(dim, birth, death)`` of the superlevel filtration of ``phi(g)`` down to ``bar_floor`` (ratio scale);
+    death ``log bar_floor`` = alive at the floor."""
+    floor = np.log(bar_floor)
     v = phi(g)
     v[fam.size == 1] = np.log(CAP)
     pairs = persistence_diagram(_filtration(fam, v, floor), theta_min=floor, max_dim=fam.m - 2)
@@ -233,6 +246,11 @@ class LoopBands:
     boot_eta: float = float("nan")  # lap-bootstrap half-width
     h1_bars: list = field(default_factory=list)  # [[birth, death]] on the log scale, longest first
     intervals: list = field(default_factory=list)  # per examined bar: levels and both pairs of counts
+    score: str = "ratio"  # ratio: W8's nu, groups <= 3 cells (Sections 1-5); lift: the map's lap-conditioned lift (10)
+    bar_floor: float = FLOOR  # the barcode stops here (ratio scale): c for nu, 1 (log-lift 0) for the map's lift
+    prior: float = 0.0  # lift only: the report's prior; the bands are for the prior-free score
+    prior_gap: float = float("nan")  # lift only: max over pairs above the floor of prior / min(N, E) (Lemma, 10.4)
+    lap_max: int = 0  # lift only: longest unit in bins (L_max of Theorem B6)
 
     def as_dict(self) -> dict:
         return dict(self.__dict__)
@@ -296,4 +314,130 @@ def loop_bands(
     return LoopBands(
         "ok", **base, resamples=resamples, kl_eta=kl_eta, boot_eta=eta,
         h1_bars=[[b, d] for b, d in h1], intervals=rows,
+    )  # fmt: skip
+
+
+# --------------------------------------------------------------------------- the map's own score (note, Section 10)
+def lap_pair_sums(active: np.ndarray, units: np.ndarray) -> tuple[np.ndarray, ...]:
+    """Per-unit sums of the lap-conditioned lift for every pair ``i < j`` (note, Definition 10.1).
+
+    Returns ``(Y1, Y2, Y3, Y4)``, each ``(units, pairs)``: ``N_ij 1_B``, ``N_i 1_B``, ``N_j 1_B`` and ``n 1_B``, where
+    ``B`` = both cells active at least once in the unit and ``n`` is its length in bins.
+    """
+    A = np.asarray(active, dtype=np.float32)
+    units = np.asarray(units)
+    n = A.shape[1]
+    Ii, Jj = np.triu_indices(n, 1)
+    labels = np.unique(units)
+    Y = np.zeros((4, len(labels), len(Ii)))
+    for u, lab in enumerate(labels):
+        a = A[units == lab]
+        s_ = a.sum(0)
+        B = (s_[Ii] > 0) & (s_[Jj] > 0)
+        co = (a.T @ a)[Ii, Jj]
+        Y[0, u], Y[1, u], Y[2, u], Y[3, u] = co * B, s_[Ii] * B, s_[Jj] * B, len(a) * B
+    return tuple(Y)
+
+
+def _lift(a, b, c, d):
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(b * c > 0, a * d / np.where(b * c > 0, b * c, 1), 0.0)
+
+
+def lift_from_sums(Y) -> np.ndarray:
+    """Prior-free lap-conditioned lift ``lambda_hat`` of every pair (0 when a denominator is 0)."""
+    return _lift(*(y.sum(0) for y in Y))
+
+
+def lap_lift_box(Y, lap_max: int, alpha: float) -> tuple[np.ndarray, np.ndarray]:
+    """Theorem B6: box for the lift of every pair at once, level ``1 - alpha``, from i.i.d. units of length <= lap_max.
+
+    Each of the four per-unit quantities, divided by ``lap_max``, lies in [0, 1]; a KL (Hoeffding) interval for each
+    mean at level ``alpha / (4 P)``, then monotonicity of ``lambda`` in the four means.
+    """
+    Ys = [y / lap_max for y in Y]
+    U, P = Ys[0].shape
+    lev = alpha / (4 * P)
+    (l1, h1), (l2, h2), (l3, h3), (l4, h4) = (kl_interval(y.mean(0) * U, U, lev) for y in Ys)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lo = np.where(h2 * h3 > 0, l1 * l4 / np.where(h2 * h3 > 0, h2 * h3, 1), 0.0)
+        hi = np.where(l2 * l3 > 0, h1 * h4 / np.where(l2 * l3 > 0, l2 * l3, 1), np.inf)
+    return lo, hi
+
+
+def lift_bootstrap_eta(Y, alpha: float, B: int, rng) -> float:
+    """Proposition B7: ``1 - alpha`` quantile of ``max_pairs |phi(lambda*) - phi(lambda_hat)|`` over unit resamples."""
+    U = len(Y[0])
+    W = rng.multinomial(U, np.full(U, 1.0 / U), size=B).astype(float)
+    ls = _lift(*(W @ y for y in Y))
+    dev = np.abs(phi(ls) - phi(lift_from_sums(Y))[None, :]).max(1)
+    return float(np.quantile(dev, 1 - alpha))
+
+
+def lift_bands(
+    active: np.ndarray,
+    units: np.ndarray,
+    prior: float = 1.0,
+    level: float = 0.95,
+    resamples: int = 400,
+    max_cells: int = 60,
+    n_bars: int = 3,
+    unit: str = "lap",
+    seed: int = 0,
+) -> LoopBands:
+    """Both options for the barcode the map figure draws: the flag complex of the lap-conditioned lift (note, Section 10).
+
+    The bands are computed for the prior-free score ``lambda_hat`` (``prior = 0``) filtered down to log-lift 0, the
+    report's floor; the report's own score (``prior``, default 1) differs from it on each pair by at most
+    ``prior / min(N_ij, E_ij)`` (Lemma of 10.4), reported as ``prior_gap``. Exact option: Theorem B6 (i.i.d. units of
+    bounded length; valid but uninformative below about 10^4 units, Proposition L). Bootstrap: Proposition B7.
+    """
+    A = np.asarray(active) > 0
+    A = A[:, A.sum(0) > 0]
+    n, T = A.shape[1], A.shape[0]
+    units = np.asarray(units)
+    labels, lens = np.unique(units, return_counts=True)
+    base = dict(n_cells=n, n_bins=T, n_units=int(len(labels)), unit=unit, level=level, score="lift", bar_floor=1.0,
+                prior=prior, max_size=3)  # fmt: skip
+    if n < 3:
+        return LoopBands("skipped", f"only {n} active cells", **base)
+    if n > max_cells:
+        return LoopBands("skipped", f"{n} cells; the bands are computed up to {max_cells} (option band_max_cells)", **base)
+    if len(labels) < 2:
+        return LoopBands("skipped", f"one {unit} only; the bootstrap needs several", **base)
+    alpha = 1 - level
+    fam = Family(n, 3)
+    Y = lap_pair_sums(A, units)
+    lam = lift_from_sums(Y)
+    g_hat = fam.flag_entry(lam)
+    bars = barcode(fam, g_hat, bar_floor=1.0)
+    h1 = sorted([(float(b), float(d)) for k, b, d in bars if k == 1], key=lambda x: -(x[0] - x[1]))
+
+    N = Y[0].sum(0)
+    E = Y[1].sum(0) * Y[2].sum(0) / np.maximum(Y[3].sum(0), 1)
+    above = lam > 1
+    with np.errstate(divide="ignore"):
+        gap = float(np.max(prior / np.minimum(N[above], E[above]))) if above.any() else 0.0
+
+    lap_max = int(lens.max())
+    lo, hi = lap_lift_box(Y, lap_max, alpha)
+    v_hat, v_lo, v_hi = phi(g_hat), phi(fam.flag_entry(lo)), phi(fam.flag_entry(hi))
+    multi = fam.size > 1
+    kl_eta = float(np.max(np.maximum(v_hi - v_hat, v_hat - v_lo)[multi]))
+    eta = lift_bootstrap_eta(Y, alpha, resamples, np.random.default_rng(seed))
+    lo_b = np.clip(v_hat - eta, np.log(FLOOR), np.log(CAP))
+    hi_b = np.clip(v_hat + eta, np.log(FLOOR), np.log(CAP))
+
+    rows = []
+    for b, d in h1[:n_bars]:
+        s_, t = b - (b - d) / 3, d + (b - d) / 3
+        kc, kp = counts_between(fam, v_lo, v_hi, s_, t)
+        bc, bp = counts_between(fam, lo_b, hi_b, s_, t)
+        rows.append(dict(birth=b, death=d, log_length=b - d, s=s_, t=t, s_ratio=float(np.exp(s_)),
+                         t_ratio=float(np.exp(t)), kl_certified=kc, kl_possible=kp, boot_certified=bc,
+                         boot_possible=bp, longer_than_boot_band=bool(b - d > 2 * eta),
+                         kl_matched=_matched(b, d, kl_eta), boot_matched=_matched(b, d, eta)))  # fmt: skip
+    return LoopBands(
+        "ok", **base, resamples=resamples, kl_eta=kl_eta, boot_eta=eta, h1_bars=[[b, d] for b, d in h1],
+        intervals=rows, prior_gap=gap, lap_max=lap_max,
     )  # fmt: skip

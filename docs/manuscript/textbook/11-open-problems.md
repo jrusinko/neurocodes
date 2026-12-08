@@ -1,6 +1,6 @@
 # Chapter 11. Open problems
 
-*Collected from [plan.md](../../plan.md) and the [research update](../../research-update-2026-12.md) §3, as of 3 December 2026. ★ marks problems the research update flags as good student projects. Each item is **[open]**; conjectures are labelled.*
+*Collected from [plan.md](../../plan.md) and the [research update](../../theory/research-update-2026-12.md) §3, as of 3 December 2026. ★ marks problems the research update flags as good student projects. Each item is **[open]**; conjectures are labelled.*
 
 *How to read this chapter.* Each problem names the workstream and the chapter where its objects are defined. To make the questions concrete, a few are followed by a small instance computed by [`worked_examples.py`](worked_examples.py) (`11`, and the chapters' own examples); the instances illustrate the question and settle nothing.
 

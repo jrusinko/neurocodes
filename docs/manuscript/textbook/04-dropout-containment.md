@@ -81,9 +81,9 @@ In CA1, a cell is less reliable at the edges of its field. Then $\Pr(j\text{ off
 
 | Data | Plain test | W2 test | Robust mode | Source |
 |---|---|---|---|---|
-| CA1, DANDI 000044, recall with all laps | 0.03–0.07 | 0.45 (precision 0.47) | 0.27 (precision 0.58) | `results-ca1-predictions.md`, 2 December |
+| CA1, DANDI 000044, recall with all laps | 0.03–0.07 | 0.45 (precision 0.47) | 0.27 (precision 0.58) | `results/ca1-predictions.md`, 2 December |
 | CA1, DANDI 001958, 636 cells pooled across epochs | 0.10–0.11 (strict, Type 2) | 0.29 → 0.36 (precision ≈ 0.4) | – | same, 3 December |
-| Taste, DANDI 002009, containments recovered | 52 (Poisson) | 2,544 at 84% (cross-fitted) | – | `results-taste.md` §5 |
+| Taste, DANDI 002009, containments recovered | 52 (Poisson) | 2,544 at 84% (cross-fitted) | – | `results/taste.md` §5 |
 
 **[numerical, data]** throughout. On 000044, W2's recall rises with laps (0.14 → 0.45 in the table; the prose there says 0.13), while the plain test stays flat: subtracting the containing cell's dropout turns a barrier into an ordinary sample-size problem, as Theorem 4.1 predicts. The base rate of true containments among pairs is 8%, and many "false" acceptances hold at a slightly different field threshold (Chapter 5: 79% of W2's containments hold at *some* map threshold).
 

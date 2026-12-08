@@ -83,7 +83,7 @@ So the canonical form is the list of minimal receptive-field relations. It is th
 
 ## 1.4 Convexity
 
-Place fields are roughly convex. A code is *convex* if some collection of convex open sets in some $\mathbb R^d$ has it as its code. Convexity constrains codes through *local obstructions*: if a face $\sigma$ of the code's simplicial complex is missing from the code and its link is not contractible, no convex realisation exists. Only intersections of facets need checking **[cited]** (Curto et al. 2017; claim F2). Deciding convexity in general is NP-hard and $\exists\mathbb R$-hard **[cited]** (Kunin, Lienkaemper, Rosen 2023, as summarised in the [research update](../../research-update-2026-12.md) §2).
+Place fields are roughly convex. A code is *convex* if some collection of convex open sets in some $\mathbb R^d$ has it as its code. Convexity constrains codes through *local obstructions*: if a face $\sigma$ of the code's simplicial complex is missing from the code and its link is not contractible, no convex realisation exists. Only intersections of facets need checking **[cited]** (Curto et al. 2017; claim F2). Deciding convexity in general is NP-hard and $\exists\mathbb R$-hard **[cited]** (Kunin, Lienkaemper, Rosen 2023, as summarised in the [research update](../../theory/research-update-2026-12.md) §2).
 
 *Why a non-contractible link obstructs.* If $\sigma\notin\mathcal C$, then $U_\sigma$ is covered by the fields $U_\sigma\cap U_j$, $j\notin\sigma$, because a point of $U_\sigma$ in no other field would be in the atom $A_\sigma$. These sets are convex, so by the nerve lemma their union, the convex set $U_\sigma$, has the homotopy type of their nerve, which is the link. A convex set is contractible, so the link must be too.
 
@@ -113,4 +113,4 @@ This is why the 2022 pipeline, which computed exact canonical forms, returned th
 
 ## Notes
 
-The algebraic theory is in Curto et al. (2013) and the convexity theory in Curto et al. (2017). The software builds on the *Neural Ideals* SageMath package of Petersen et al. (2018), reimplemented in pure Python. Recent work on the algebra and combinatorics is surveyed in the [research update](../../research-update-2026-12.md) §2 (a bounded search).
+The algebraic theory is in Curto et al. (2013) and the convexity theory in Curto et al. (2017). The software builds on the *Neural Ideals* SageMath package of Petersen et al. (2018), reimplemented in pure Python. Recent work on the algebra and combinatorics is surveyed in the [research update](../../theory/research-update-2026-12.md) §2 (a bounded search).

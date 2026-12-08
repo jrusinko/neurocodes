@@ -23,6 +23,6 @@ Use before a result goes on a results page or into the register, or when asked w
 
 ## Evals
 
-- Should trigger: "can we trust the p = 0.012 in W8?", "audit results-taste.md before it goes into the article".
+- Should trigger: "can we trust the p = 0.012 in W8?", "audit results/taste.md before it goes into the article".
 - Should not trigger: proof checking (use `nc-theorem-verify`).
 - Behaviour check: on `examples/place_cells_dandi_000044.py` the audit reports P1 at the `analyze_place_cells` call and explains that the page's numbers come from the Poisson test, without changing the script.

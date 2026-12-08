@@ -21,7 +21,7 @@
 
 ## State of files
 
-- Changed: `src/neurocodes/ring_gap.py`, `tests/test_ring_gap.py`, `examples/data_survey_hd_gap*.py`, `examples/data_survey_hd_sleep_matched.py`, `docs/theory/ring-or-arc.md`, `docs/theory/ring_or_arc_checks.py`, `docs/results-ring-or-arc.md`, `docs/results/data_survey_hd_gap*.json`, `docs/results/data_survey_hd_sleep_matched.json`, `docs/figures/head_direction/ring_or_arc_*.png`, `research/runs/20261208T17*-data-survey-hd-*.json`, `research/ownership.json` (DATA owns the new files), STATE DATA row.
+- Changed: `src/neurocodes/ring_gap.py`, `tests/test_ring_gap.py`, `examples/data_survey_hd_gap*.py`, `examples/data_survey_hd_sleep_matched.py`, `docs/theory/ring-or-arc.md`, `docs/theory/ring_or_arc_checks.py`, `docs/results/ring-or-arc.md`, `docs/results/data_survey_hd_gap*.json`, `docs/results/data_survey_hd_sleep_matched.json`, `docs/figures/head_direction/ring_or_arc_*.png`, `research/runs/20261208T17*-data-survey-hd-*.json`, `research/ownership.json` (DATA owns the new files), STATE DATA row.
 - On disk only: `cache_hd/` (73 sessions, ~4 GB), `results/hd_gap*/`.
 - Long runs still going: none.
 

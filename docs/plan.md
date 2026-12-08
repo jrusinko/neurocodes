@@ -1,6 +1,6 @@
 # Project plan
 
-*Updated 1 December 2026; W10 added 3 December 2026. The project now runs as parallel **workstreams**. Each pairs software with the mathematics behind it, and math results feed straight into the software and the taste analysis. Theorem and problem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md) (T1–T9) and the open problems in the [research update](research-update-2026-12.md#3-open-problems-that-would-support-the-project) (OP1–OP10).*
+*Updated 1 December 2026; W10 added 3 December 2026. The project now runs as parallel **workstreams**. Each pairs software with the mathematics behind it, and math results feed straight into the software and the taste analysis. Theorem and problem numbers refer to [`theory/statistical-canonical-form.md`](theory/statistical-canonical-form.md) (T1–T9) and the open problems in the [research update](theory/research-update-2026-12.md#3-open-problems-that-would-support-the-project) (OP1–OP10).*
 
 ## How the workstreams fit together
 
@@ -24,11 +24,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## Rules for every workstream
 
-- **Deliverables.** Code lands as a PR into `main` with tests. Math lands as a note in `docs/theory/` with the same status labels as the theory notes (*Proved here*, *Known*, *Checked numerically*, *Conjecture*), plus checks added to `docs/theory/checks.py` or its own script run by CI.
-- **Integration.** When a math result changes what the software should do, the same workstream makes that change (or opens an issue for the owning workstream if the code belongs elsewhere). Results that matter for taste are listed under W7's "inputs".
-- **Plan edits.** Each workstream edits only its own section below: its status line and checkboxes. New open problems go into the research update's open-problem list.
-- **Visualization (standing item).** Every result ships with at least one figure made from the data, with the code that makes it (a function in `neurocodes.viz` and an `examples/` script), saved under `docs/figures/` and shown on the results page. A figure should show the *object* the result is about (fields, codes, complexes, barcodes, reconstructed stimulus spaces), not only summary numbers, and should show the ground truth or a null next to what the data give. Where data have dropout or noise, the figure says how it was handled. See the per-workstream list under "Visualization" below.
-- **Ongoing.** Math workstreams do not close when a first result lands. They stay open with the next question listed, until the problem is settled or parked by Joe.
+The rules (deliverables, integration, visualization, ongoing work, threads) are in [`AGENTS.md`](../AGENTS.md#workstream-rules), the one place for standing rules. Each workstream edits only its own section below: its status line and checkboxes.
 
 ## Done
 
@@ -40,7 +36,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## Visualization (all workstreams)
 
-*Status: started 3 December 2026 with the topology of the CA1 track map ([results](results-track-topology.md), `neurocodes.topology`, `viz.plot_track_topology`). Standing item: each workstream adds its figures here as it produces results.*
+*Status: started 3 December 2026 with the topology of the CA1 track map ([results](results/track-topology.md), `neurocodes.topology`, `viz.plot_track_topology`). Standing item: each workstream adds its figures here as it produces results.*
 
 - [x] **Place cells (W6): the picture of the track map.** For each CA1 run on DANDI 000044: measured fields with cover and dropout along the track; co-firing beyond chance as arcs; layout of the co-firing nerve; population manifold (Isomap); barcodes of the co-firing nerve (with shuffle threshold) and of the field nerve across thresholds (W3); position reconstructed from spikes alone vs the true track. Both directions pooled on the unfolded track (line or loop?).
 - [ ] Place cells: the same on DANDI 001958 (W-track, laps pooled across a day): does the map show the maze's junction (a tree, not a line)?
@@ -63,7 +59,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] OP10 settled: the Poisson p-value with plug-in Ê is conservative for independent bins, all degrees, wherever the test can accept (T10).
 - [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
 - [x] Exact conditional p-values for the thinned test (Fisher's exact test for pairs, a hypergeometric recursion for 3+ cells), now the default: much more power at the same validity (T15). Averaging leave-one-out p-values is invalid; the maximum stays (P16).
-- [x] Independent proof reviews of P13, T14, T15, P16 (8 December 2026): all confirmed with wording fixes, applied in the note ([review record](theory/calibration-review.md)). Hoeffding's comparison (used in T10) checked against a secondary statement only.
+- [x] Independent proof reviews of P13, T14, T15, P16 (8 December 2026): all confirmed with wording fixes, applied in the note ([review record](../research/reviews/2026-12-08-w1-calibration-review.md)). Hoeffding's comparison (used in T10) checked against a secondary statement only.
 - [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; combining the s residue classes of the thinned test; composite null κ ≥ r'; primary-source check of the cited steps (K1)–(K3).
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
@@ -125,7 +121,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W5. Noisy interval codes on the track (OP6)
 
-*Status: first results in PRs #9 and #17, two-field cells added 7 December ([note](theory/interval-codes.md), [CA1 results](results-interval-codes.md)); stays open.* Math and software.
+*Status: first results in PRs #9 and #17, two-field cells added 7 December ([note](theory/interval-codes.md), [CA1 results](results/interval-codes.md)); stays open.* Math and software.
 
 - [x] Exact 1-D convexity test (consecutive-ones / PQ-tree, Rosen–Zhang 2017) for codes: `neurocodes.interval` (line, open intervals on ℝ, and circle via Tucker's reduction), checked against brute force.
 - [x] OP6: fewest deletions is NP-hard (Known); fewest flips along a fixed order is exact by maximum subarray (P3); plug-in consistency with an explicit bound (T5); the interval threshold θ̂ (P6–P7); consistency of the interval fit along the true order, with a likelihood version for dropout > ½ (T9). Checks in `docs/theory/interval_checks.py` (CI).
@@ -136,7 +132,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 
-*Status: re-runs with W1 and W2 and the threshold-free comparison done (PRs #14, #22, #29; [results](results-ca1-predictions.md)); laps of the same cells pooled across a day on DANDI 001958, and W4's certificates tried on CA1 (PR for 3 December); per-cell certified bands and the episode extrapolation (8 December). Next: a per-relation band; certificates at the level of field passes (with W4); the boundary-layer theory item.* Data analysis.
+*Status: re-runs with W1 and W2 and the threshold-free comparison done (PRs #14, #22, #29; [results](results/ca1-predictions.md)); laps of the same cells pooled across a day on DANDI 001958, and W4's certificates tried on CA1 (PR for 3 December); per-cell certified bands and the episode extrapolation (8 December). Next: a per-relation band; certificates at the level of field passes (with W4); the boundary-layer theory item.* Data analysis.
 
 - [x] Pool laps across sessions on the same track. Cells cannot be matched across sessions in DANDI 000044, so laps are subsampled within sessions and relations are pooled across the four 1.6 m sessions. Result: Type-1 recall rises with laps (0.31 → 0.46; ceiling 0.63) and Type-2 does not (0.17 flat; ceiling 0.22). Prediction confirmed.
 - [x] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation (`neurocodes.predictions`). The Type-2 barrier separates recoverable containments (strict recall 0.36) from the rest (0.05). The bit-flip model overstates Type-1 noise, because false positives sit at field edges. Independence given position matches the pooled ratios.
@@ -155,7 +151,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W7. Taste (DANDI 002009) and Boolean-matrix structure (OP8)
 
-*Status: first results in (provisional); math ongoing.* Data analysis and math. See [next-sense-taste.md](next-sense-taste.md), [results-taste.md](results-taste.md), [theory/taste-boolean-structure.md](theory/taste-boolean-structure.md).
+*Status: first results in (provisional); math ongoing.* Data analysis and math. See [surveys/taste.md](surveys/taste.md), [results/taste.md](results/taste.md), [theory/taste-boolean-structure.md](theory/taste-boolean-structure.md).
 
 - [x] Loader for trial-aligned calcium activity and tastant labels (`neurocodes.data.taste`); all 26 palatability sessions analysed.
 - [x] Taste fields from trial-averaged responses (exact sign-flip test, BH-FDR); the truth code and its relations read off M (P1).
@@ -171,7 +167,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W8. Embedding dimension from noisy codes (OP7)
 
-*Status: first results in (PR #15, 2 Dec 2026); open with the next questions below.* Math and data analysis. Note: [theory/embedding-dimension.md](theory/embedding-dimension.md); results: [results-embedding-dimension.md](results-embedding-dimension.md).
+*Status: first results in (PR #15, 2 Dec 2026); open with the next questions below.* Math and data analysis. Note: [theory/embedding-dimension.md](theory/embedding-dimension.md); results: [results/embedding-dimension.md](results/embedding-dimension.md).
 
 - [x] Estimator of the co-activity complex with a facet baseline ν̂ (`neurocodes.dimension`); consistency under M1 (Theorem E1) and conditions for recovering the true complex (Theorem E2). Witness-based bounds (empty simplices, chordless cycles, octahedra) with held-out confirmation.
 - [x] Thresholding can inflate the bound (Proposition E4: four intervals give a chordless cycle at r = 0.5); the whole-complex Leray number is too fragile to report.
@@ -193,7 +189,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Are regularity and projective dimension of the polarized neural ideal (Kara–Lew 2026) stable under adding rare words and removing small atoms? **No.** One word can move reg by n − 1 and pdim by n − 2 (proved families, including a large nondegenerate code and a distance-1 word); about half of one-word changes at n = 4 and 73% of noise words added to n = 5 interval codes change them. Multigraded Betti numbers are stable away from the flipped neurons' variables (proved). Computations: exhaustive n = 3, 4, search at n = 5.
 - [x] Pipeline rule: compute homological invariants only on the denoised code after the T4 margin check (no code change needed today).
 - [ ] Prove or refute the conjecture |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 for one-word changes. *Progress 8 Dec 2026 (note §6, S7): for the polar complex, one added word raises reg(P(J_C) + ⟨x_i y_i⟩) by at most 1 (proved); it can lower it by 2 (n = 4). The open step is the passage from P + B to P.*
-- [x] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes. *Done 8 Dec 2026 (note §7, R1–R5; [results-restricted-betti.md](results-restricted-betti.md)): exact on certified multidegrees for the code at resolution m0 (0 errors in simulation); on CA1 (bin level, median dropout 0.70) and taste (48 control trials) it certifies no nonzero Betti number.*
+- [x] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes. *Done 8 Dec 2026 (note §7, R1–R5; [results/restricted-betti.md](results/restricted-betti.md)): exact on certified multidegrees for the code at resolution m0 (0 errors in simulation); on CA1 (bin level, median dropout 0.70) and taste (48 control trials) it certifies no nonzero Betti number.*
 - [ ] Is reg I_Γ(C) two-sidedly stable up to a constant? (candidate noise-robust homological summary)
 - [ ] Restricted Betti tables on better-sampled codes: lap- or episode-level CA1 codes, pooled sessions, or a larger taste dataset.
 
@@ -206,10 +202,10 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] S2: convex fields have no "holes" along a mixture or concentration series; up-set versus bounded-interval fields for concentration.
 - [x] S3–S5: under a jitter model, noise-correlation signs are signs of inner products of field-boundary normals (angles of the map); k pairwise negative neurons force dimension ≥ k − 1; a shared gain cannot create negatives; labelled lines never give negatives.
 - [x] S6: simulated level and power of the pre-specified betweenness test (pooled power 0.92 over 10 sessions in the simulation's noise model). S7: a hollow-sphere map cannot have quality fields covering all four tastes.
-- [x] **A. Known axes (mixture, 20 sessions; sucrose concentration, 16 sessions).** Interval test along the known order (W7 P4b, exact), order ranks, interior-only fields, graded peak/dip test with label-shuffle null, mouse-level bootstrap. *Done 8 Dec 2026, [results-perceptual-axis.md](results-perceptual-axis.md): fewer holes than random sets (pooled, all trials) but 13–21% of responsive neurons have one; the delivered order ranks 2nd of 12 in both series; interior-tuned fields not above chance; peaks/dips confined to 1–3 sessions (numerical). Overlaps W7 results-taste §8, with which it agrees where the pipelines coincide.*
+- [x] **A. Known axes (mixture, 20 sessions; sucrose concentration, 16 sessions).** Interval test along the known order (W7 P4b, exact), order ranks, interior-only fields, graded peak/dip test with label-shuffle null, mouse-level bootstrap. *Done 8 Dec 2026, [results/perceptual-axis.md](results/perceptual-axis.md): fewer holes than random sets (pooled, all trials) but 13–21% of responsive neurons have one; the delivered order ranks 2nd of 12 in both series; interior-tuned fields not above chance; peaks/dips confined to 1–3 sessions (numerical). Overlaps W7 results-taste §8, with which it agrees where the pipelines coincide.*
 - [ ] **A2. Holes beyond detection noise.** Cross-fitted fields (half the trials define fields, the other half test intervals) or a W2-style dropout correction; session checks of the dip/peak sessions (LCGC005, 008, 009, 012).
-- [x] **B. Betweenness by noise correlations (26 palatability sessions).** Groups fixed by responses to the other tastes; on sucrose trials {NaCl, sucrose} versus {sucrose, citric} cells (predicted negative), likewise around citric acid; controls: taste-specificity (drift), LC stimulation versus control trials, light-only mice. *Done 4 Dec 2026, [results-perceptual-betweenness.md](results-perceptual-betweenness.md): cross-camp correlation positive in every variant, no taste-specific negative component, power ≈ 1 at the S6 effect size (numerical).*
-- [x] **B2. Gain-corrected betweenness test** (remove a per-trial shared factor without creating negatives; theory addition to S5), mouse-level bootstrap. *Done 8 Dec 2026: S5b in the note (partial covariance given a disjoint pool cannot make labelled-line pairs negative; checks pass); [results-perceptual-gain-corrected.md](results-perceptual-gain-corrected.md): corrected cross-camp mean +0.0020 (mouse-level −0.0161, 0.0275), no sucrose-specific component (numerical).*
+- [x] **B. Betweenness by noise correlations (26 palatability sessions).** Groups fixed by responses to the other tastes; on sucrose trials {NaCl, sucrose} versus {sucrose, citric} cells (predicted negative), likewise around citric acid; controls: taste-specificity (drift), LC stimulation versus control trials, light-only mice. *Done 4 Dec 2026, [results/perceptual-betweenness.md](results/perceptual-betweenness.md): cross-camp correlation positive in every variant, no taste-specific negative component, power ≈ 1 at the S6 effect size (numerical).*
+- [x] **B2. Gain-corrected betweenness test** (remove a per-trial shared factor without creating negatives; theory addition to S5), mouse-level bootstrap. *Done 8 Dec 2026: S5b in the note (partial covariance given a disjoint pool cannot make labelled-line pairs negative; checks pass); [results/perceptual-gain-corrected.md](results/perceptual-gain-corrected.md): corrected cross-camp mean +0.0020 (mouse-level −0.0161, 0.0275), no sucrose-specific component (numerical).*
 - [ ] **B3. NaCl-trial negatives.** Both camp pairs are negative on NaCl trials after correction (not pre-registered); find which map/order predicts this and test it on held-out data.
 - [ ] **C. Re-read W7.** Are W7's false single-trial Type-1 calls enriched for pairs whose fields leave a shared taste in opposite directions of the order NaCl–sucrose–citric–quinine?
 - [ ] **D. Dimension witnesses.** Negative k-cliques with held-out confirmation (needs open problem 2 of the note); balanced sign graph test for a 1-D map at each taste.
@@ -229,7 +225,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [ ] PyPI: Joe wants it there once the package is complete, not before.
 - [x] Second source (done by DATA/TOOL, 4–5 Dec 2026): head-direction ring report (DANDI 000939, 000056; user guide §7a) and open-field torus report (Figshare 16764508, `simulated-torus`; §7b).
 - [x] Loop counts with confidence, both options of T4 (`docs/theory/barcode-band.md`) side by side (Joe, 7 Dec 2026: show both until their mathematics is better understood): exact KL box (independent bins) and lap/block bootstrap, certified and possible counts and matched bars, for the ratio filtration of groups ≤ 3 cells; track maps and ring report; figure, table, summary sentence, all labelled provisional (`neurocodes.report.bands`, guide §7c, checked against `barcode_band_checks.py`).
-- [ ] Bands for the lift barcode of the map figure (lap-conditioned estimator; needs MATH) and for the open-field report; a loop test that keeps the track's structure.
+- [x] Bands for the map figure's own barcode (lap-conditioned lift, flag complex; note Section 10, MATH PR 94), both options, with the two conditions of Theorem B4-F labelled (8 Dec 2026).
+- [ ] Bands for the open-field report; a loop test that keeps the track's structure.
 - [ ] Sources and sections for other senses (taste trials instead of laps, W7/W10) once those results are settled; non-sensory tasks last.
 - [ ] A single-file HTML rendering of the report, and a progress bar for long runs.
 

@@ -23,7 +23,7 @@ DANDI / NWB --> spikes + stimulus --> binary code --> canonical form / RF relati
 | `neurocodes.compare` | relation recall/precision against ground truth, by relation type and among relations the data could detect; circular-shift null |
 | `neurocodes.pipeline` | `analyze_place_cells` and `shuffle_test`, the end-to-end analysis |
 | `neurocodes.data` | DANDI search and asset URLs (API-free, via the public S3 manifests), NWB loading with streaming |
-| `neurocodes.topology` | the shape of the space a code maps: dropout-robust co-firing nerve, barcodes with a shuffle null, nerve layout, population manifold, stimulus reconstructed from spikes ([results](docs/results-track-topology.md)) |
+| `neurocodes.topology` | the shape of the space a code maps: dropout-robust co-firing nerve, barcodes with a shuffle null, nerve layout, population manifold, stimulus reconstructed from spikes ([results](docs/results/track-topology.md)) |
 | `neurocodes.viz` | place-field cover (the 1-D Venn diagram), pairwise relation map, null distribution, 2-D field outlines, the eight-panel track-map figure (`plot_track_topology`) |
 | `neurocodes.report`, `neurocodes.cli` | the `neurocodes` command: one run on a recording writes a report folder (plain-language summary, technical details, uncertainty, figures, options and software versions) ([user guide](docs/tool/user-guide.md)) |
 | `neurocodes.simulate` | simulated place cells on a track or in a box, with known fields and adjustable noise |
@@ -72,13 +72,11 @@ An exact RF relation says a pattern of co-firing *never* happens, and one stray 
 
 ## Results so far
 
-See [`docs/results-place-cells.md`](docs/results-place-cells.md) for real CA1 recordings (DANDI 000044, 1.6 m linear track) and simulations. [`docs/next-sense-taste.md`](docs/next-sense-taste.md) covers data availability and a plan for taste.
-
-The theory behind the noise handling (what the statistical canonical form estimates, which relations survive which kind of noise, thresholds, and calibration) is in [`docs/theory/statistical-canonical-form.md`](docs/theory/statistical-canonical-form.md), summarised with a literature review and open problems in [`docs/research-update-2026-12.md`](docs/research-update-2026-12.md). Containment relations under dropout (the dropout-aware Type-2 test in `neurocodes.dropout`) are treated in [`docs/theory/dropout-containment.md`](docs/theory/dropout-containment.md). The current to-do list is [`docs/plan.md`](docs/plan.md). Hypotheses about the shape and dimension of sensory maps, with experiments that would test them (a living list of proposals, not planned work), are in [`docs/experiments/hypotheses.md`](docs/experiments/hypotheses.md).
+Every theory note, results page, data survey and proposal is listed in the documentation index, [`docs/README.md`](docs/README.md). Good places to start: [`docs/results/place-cells.md`](docs/results/place-cells.md) (real CA1 recordings, DANDI 000044, and simulations), [`docs/theory/statistical-canonical-form.md`](docs/theory/statistical-canonical-form.md) (the theory behind the noise handling) and [`docs/theory/research-update-2026-12.md`](docs/theory/research-update-2026-12.md) (literature review and open problems). The current to-do list is [`docs/plan.md`](docs/plan.md); the evidence label of every claim is in the claim register, [`docs/manuscript/claims.md`](docs/manuscript/claims.md).
 
 ## Working on the project
 
-Research threads and agents start from [`AGENTS.md`](AGENTS.md) (rules, where things are) and `python scripts/resume.py` (current state). The live dashboard is [`research/STATE.md`](research/STATE.md); evidence tiers and the review log are in [`research/EVIDENCE.md`](research/EVIDENCE.md).
+Research threads and agents start from [`AGENTS.md`](AGENTS.md) (the one file of standing rules, and where things are) and `python scripts/resume.py` (current state). The live dashboard is [`research/STATE.md`](research/STATE.md); evidence tiers and the review log are in [`research/EVIDENCE.md`](research/EVIDENCE.md).
 
 ## License
 

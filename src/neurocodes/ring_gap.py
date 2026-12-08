@@ -2,7 +2,7 @@
 
 A head-direction population could describe a **ring** (the code treats "all the way round to the left" and "all
 the way round to the right" as the same direction) or a **horseshoe** (an arc whose two ends the code keeps
-apart).  This module holds the tools of ``docs/theory/ring-or-arc.md`` and ``docs/results-ring-or-arc.md``:
+apart).  This module holds the tools of ``docs/theory/ring-or-arc.md`` and ``docs/results/ring-or-arc.md``:
 
 * **exact arc covers** (:func:`gap_nerve`, :func:`straddlers`): the nerve of arcs of the circle after a closed
   gap is removed, for checking Theorem G (the nerve has a loop iff some field contains the whole gap);

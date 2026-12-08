@@ -1,10 +1,10 @@
 # Are CA1 spike codes interval codes?
 
-*Workstream W5 (open problem OP6), December 2026; Helly test added 2 December. Theory: [`theory/interval-codes.md`](theory/interval-codes.md). To reproduce: `python examples/interval_codes_dandi_000044.py --all --shuffles 100 --out docs/results/interval_codes_000044.json` (about 5 minutes). Numbers: [`results/interval_codes_000044.json`](results/interval_codes_000044.json).*
+*Workstream W5 (open problem OP6), December 2026; Helly test added 2 December. Theory: [`theory/interval-codes.md`](../theory/interval-codes.md). To reproduce: `python examples/interval_codes_dandi_000044.py --all --shuffles 100 --out docs/results/interval_codes_000044.json` (about 5 minutes). Numbers: [`results/interval_codes_000044.json`](interval_codes_000044.json).*
 
 ## The question
 
-On a linear track every place field should be an interval, so the code of the fields should be an **interval code**: its codewords can be ordered along a line so that each cell's words are consecutive. That is decided exactly with a PQ-tree. Spike codes are noisy, so we ask three softer questions, using spikes alone (same 50 ms bins and 30%-of-peak activity as [the place-cell results](results-place-cells.md)):
+On a linear track every place field should be an interval, so the code of the fields should be an **interval code**: its codewords can be ordered along a line so that each cell's words are consecutive. That is decided exactly with a PQ-tree. Spike codes are noisy, so we ask three softer questions, using spikes alone (same 50 ms bins and 30%-of-peak activity as [the place-cell results](place-cells.md)):
 
 1. **How far from 1-D is the spike code?** Keep the most frequent words that are jointly an interval code (greedy). Report the share of observations whose word had to be dropped (*rejected mass*), the frequency at which the frequency-thresholded code stops being an interval code (*interval threshold θ̂*, Proposition 7), and the bit flips per observation needed to make every observation a word of one fitted interval code (an upper bound on the flip distance).
 2. **Does the recovered line match the track?** The PQ-tree orders the kept words, and so the cells. Compare that order with the order of the cells' place-field peaks, as |Spearman ρ| inside each block whose order the data fix, averaged over random admissible orders (the PQ-tree leaves some freedom). *Coverage* is the share of cells in such blocks.
@@ -55,7 +55,7 @@ No raw spike code is an interval code (as expected: noise adds words, Propositio
 
 ## How many fields does each cell have? (7 December 2026)
 
-*Run `20261207T204435Z-w5-fields-per-cell` (record in `research/runs/`; output [`results/interval_fields_000044.json`](results/interval_fields_000044.json)); `python examples/interval_codes_dandi_000044.py --all --fields`. Theory: [`interval-codes.md`](theory/interval-codes.md) §3c.*
+*Run `20261207T204435Z-w5-fields-per-cell` (record in `research/runs/`; output [`results/interval_fields_000044.json`](interval_fields_000044.json)); `python examples/interval_codes_dandi_000044.py --all --fields`. Theory: [`interval-codes.md`](../theory/interval-codes.md) §3c.*
 
 The exact test fails for the measured fields in 7 of 10 runs because some fields have two components at the 30%-of-peak threshold. Here we ask the spikes, not the averaged map, whether a second field is real. Along the true track position (5 cm bins), each place cell's binary spike code (50 ms bins, as above) is fitted with "firing probability $p_{\rm in}$ on at most $k$ intervals, $p_{\rm out}$ elsewhere" for $k=1,2,3$ (`fit_piecewise_rate`), on the even laps and scored on the odd laps, and the other way round. The chosen $\hat k$ starts at 0 (a constant rate) and moves to $k$ only when $k$ intervals beat the current choice in held-out log-likelihood **on both halves**.
 

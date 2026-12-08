@@ -30,7 +30,7 @@ import numpy as np
 
 from .. import viz
 from ..ring import RING_DEFAULTS, RingError, is_ring, recording_from_session, ring_analysis
-from .bands import loop_bands
+from .bands import lift_bands, loop_bands
 from .config import ReportConfig
 from .figures import loop_bands_figure
 from .provenance import command_line, data_identity, git_info, sha256, software, utc_now
@@ -282,8 +282,9 @@ def summary_lines(rec, spec, cfg, results: dict) -> list[str]:
             f"against 90° for a guess and {_deg(min(m['null_median_error_deg'], default=float('nan')))} or more for "
             "shuffled spikes."
         )
-        if (sentence := loop_bands_sentence(d.get("loop_bands"))) is not None:
-            L.append(f"  {sentence}")
+        for key in ("loop_bands", "lift_bands"):
+            if (sentence := loop_bands_sentence(d.get(key))) is not None:
+                L.append(f"  {sentence}")
     first = next((r for r in results.values() if not isinstance(r, str)), None)
     if first is not None:
         d = first.data
@@ -343,7 +344,7 @@ def summary_lines(rec, spec, cfg, results: dict) -> list[str]:
         "",
         "- Cells are chosen by their head-direction tuning, and every result is graded against head direction; only "
         "the two ring readings themselves use spikes alone.",
-        "- One session. Whether the ring is found in other sessions is in `docs/results-head-direction.md`.",
+        "- One session. Whether the ring is found in other sessions is in `docs/results/head-direction.md`.",
         "- That the brain *uses* a ring attractor is an interpretation (*conjectured* here), not something these "
         "numbers show.",
     ]
@@ -398,6 +399,8 @@ def technical_lines(results: dict, figures: dict) -> list[str]:
             if ("dimension", "") in figures:
                 L += [f"![dimension]({figures[('dimension', '')]})", ""]
         L += loop_bands_lines(d.get("loop_bands"), figures.get((name, "loops")), heading="####")
+        if "lift_bands" in d:
+            L += loop_bands_lines(d["lift_bands"], figures.get((name, "loops_lift")), heading="####")
     return L
 
 
@@ -430,6 +433,12 @@ def run_ring_report(cfg: ReportConfig, argv=None, progress=print) -> tuple[Path,
             )  # fmt: skip
             res.data["loop_bands"] = bands.as_dict()
             res.objects["bands"] = bands
+            lb = lift_bands(
+                code.active[:, res.objects["idx"]], code.blocks, level=cfg.band_level,
+                resamples=cfg.band_resamples, max_cells=cfg.band_max_cells, unit="block", seed=cfg.seed,
+            )  # fmt: skip
+            res.data["lift_bands"] = lb.as_dict()
+            res.objects["lift_bands"] = lb
             results[cells] = res
             progress(f"  {cells}: ring {res.data['verdict']['verdict']}, {time.time() - t0:.0f} s")
         except RingError as err:
@@ -452,6 +461,11 @@ def run_ring_report(cfg: ReportConfig, argv=None, progress=print) -> tuple[Path,
                 figures[(name, "loops")] = loop_bands_figure(
                     res.objects["bands"], f"{rec.name}, {name} cells", cfg, out,
                     f"figures/loops_{name}.{cfg.figure_format}",
+                )  # fmt: skip
+            if res.objects["lift_bands"].status == "ok":
+                figures[(name, "loops_lift")] = loop_bands_figure(
+                    res.objects["lift_bands"], f"{rec.name}, {name} cells", cfg, out,
+                    f"figures/loops_lift_{name}.{cfg.figure_format}",
                 )  # fmt: skip
             if "dimension" in res.data:
                 figures[("dimension", "")] = dimension_ring_figure(

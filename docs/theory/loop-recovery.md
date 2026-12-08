@@ -1,6 +1,6 @@
 # Loops and hollows from noisy codes (T1) and dropout invariance (P3)
 
-*Math track, 4 December 2026. Written by the thread that proved these results. **Independently reviewed 4 December 2026** ([review notes](loop-recovery-review.md)): P3, P3′, L1–L3, N, W and T1 confirmed, no gap; the review's wording fixes (§4: P3 is about dropped *bins*, not spikes, and dropout must be stationary; the visited region must exist; lattice tori; conditional independence; K6 and K7 now assert what they print) were applied on 4 December 2026 without changing any conclusion. Status labels follow `research/EVIDENCE.md`; the review rows are in its "Independent reviews" table. Checks: `docs/theory/loop_recovery_checks.py` (K1–K7, about 35 s, prints ALL PASS). Builds on [embedding-dimension.md](embedding-dimension.md) (W8: estimator, Theorems E1, E2) and [embeddability-framing.md](embeddability-framing.md) (T1, P3, Section 6).*
+*Math track, 4 December 2026. Written by the thread that proved these results. **Independently reviewed 4 December 2026** ([review notes](../../research/reviews/2026-12-04-math-loop-recovery-review.md)): P3, P3′, L1–L3, N, W and T1 confirmed, no gap; the review's wording fixes (§4: P3 is about dropped *bins*, not spikes, and dropout must be stationary; the visited region must exist; lattice tori; conditional independence; K6 and K7 now assert what they print) were applied on 4 December 2026 without changing any conclusion. Status labels follow `research/EVIDENCE.md`; the review rows are in its "Independent reviews" table. Checks: `docs/theory/loop_recovery_checks.py` (K1–K7, about 35 s, prints ALL PASS). Builds on [embedding-dimension.md](embedding-dimension.md) (W8: estimator, Theorems E1, E2) and [embeddability-framing.md](embeddability-framing.md) (T1, P3, Section 6).*
 
 ---
 
@@ -26,7 +26,7 @@ We give simple geometric rules for the good-cover part: arcs on a circle at most
 3. To see a hollow (the torus's $\beta_2$, a sphere) the estimator must look at groups of 4 cells (`max_size=4`); to see loops, groups of 3 are enough. Betti numbers in degree $m-1$ or higher from a run with `max_size=m` mean nothing.
 4. False positives (cells firing outside their fields) are the noise to worry about and to measure.
 
-**Status.** Theorem T1, Proposition P3 and the lemmas: informal proofs (project), confirmed by an independent in-project review on 4 December 2026 ([review notes](loop-recovery-review.md)). The nerve theorem: cited. The numbers (window widths, Betti numbers of examples, simulation success rates): computational, from the check script.
+**Status.** Theorem T1, Proposition P3 and the lemmas: informal proofs (project), confirmed by an independent in-project review on 4 December 2026 ([review notes](../../research/reviews/2026-12-04-math-loop-recovery-review.md)). The nerve theorem: cited. The numbers (window widths, Betti numbers of examples, simulation success rates): computational, from the check script.
 
 ---
 

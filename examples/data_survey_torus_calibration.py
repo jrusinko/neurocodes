@@ -5,7 +5,7 @@ phases uniform on the unit cell, Poisson spikes, a 1.5 m box, 30 min) are coded 
 ``barcode`` exactly as the report does (default pipeline parameters: 50 ms bins, 0.2 s smoothing,
 active at 0.3 of peak; ``estimate_complex(max_size=4)``, alpha 1e-3).  For each number of cells and
 seed the Betti numbers at each threshold r are recorded.  The output is the reference for reading the
-real-data runs on Gardner et al. 2022 (``docs/data-survey-grid-torus.md``).
+real-data runs on Gardner et al. 2022 (``docs/surveys/grid-torus.md``).
 
     python examples/data_survey_torus_calibration.py --out docs/results/data_survey_torus_calibration.json
 """

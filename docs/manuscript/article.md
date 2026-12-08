@@ -183,7 +183,7 @@ At the 30% threshold the measured fields' code is not an interval code in 7 of 1
 
 ![The CA1 map of the track from spikes alone, rat Achilles, inbound laps](../figures/topology/Achilles-10252013_in.png)
 
-*Figure 1. Rat Achilles, inbound laps (46 place cells, 49 laps; DANDI 000044). Panels (a) and (f) use the measured fields; everything else is computed from spikes alone, with position used only to shade and grade. (a) fields and dropout; (b) co-firing beyond chance as arcs; (c) layout of the co-firing nerve; (d) the population manifold (Isomap); (e) barcode of the co-firing nerve; (f) barcode of the fields' nerve; (g) position read off the manifold against true position; (h) four single laps. From `examples/track_topology_dandi_000044.py`; see `docs/results-track-topology.md`.*
+*Figure 1. Rat Achilles, inbound laps (46 place cells, 49 laps; DANDI 000044). Panels (a) and (f) use the measured fields; everything else is computed from spikes alone, with position used only to shade and grade. (a) fields and dropout; (b) co-firing beyond chance as arcs; (c) layout of the co-firing nerve; (d) the population manifold (Isomap); (e) barcode of the co-firing nerve; (f) barcode of the fields' nerve; (g) position read off the manifold against true position; (h) four single laps. From `examples/track_topology_dandi_000044.py`; see `docs/results/track-topology.md`.*
 
 ### 5.5 Embedding dimension: open field against track (DANDI 000552)
 

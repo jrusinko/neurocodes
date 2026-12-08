@@ -61,5 +61,7 @@ def test_ring_report_end_to_end(tmp_path, capsys):
     assert d["loop_bands"]["status"] == "ok" and d["loop_bands"]["unit"] == "block"
     assert "Loops with confidence (provisional)" in text and "block bootstrap (approximate)" in text
     assert (out / "figures/loops_sharp.png").exists()
+    assert d["lift_bands"]["score"] == "lift" and d["lift_bands"]["unit"] == "block"
+    assert "Loops of the map's own barcode, with confidence (provisional)" in text
     cfg = json.loads((out / "config.json").read_text())
     assert cfg["ring_params"] == {"bin_size": 0.1} and cfg["cell_sets"] == ["sharp"]

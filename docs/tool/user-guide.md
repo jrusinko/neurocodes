@@ -2,7 +2,7 @@
 
 *TOOL workstream, 3 December 2026 (install section updated 4 December). Code: `neurocodes.cli`, `neurocodes.report`. Tests: `tests/test_report.py`, `tests/test_report_package.py`. Documentation home: [README.md](README.md); Python API: [api.md](api.md).*
 
-This guide is for someone who has a recording and wants to know what shape the population of neurons draws, how many dimensions that shape needs, and how sure the answer is, without reading the code. It assumes you can use a terminal and know what a spike time is. No part of the tool is new mathematics: it calls the methods documented in `docs/theory/` and `docs/results-*.md` with the package's own defaults and writes the answer down in one folder.
+This guide is for someone who has a recording and wants to know what shape the population of neurons draws, how many dimensions that shape needs, and how sure the answer is, without reading the code. It assumes you can use a terminal and know what a spike time is. No part of the tool is new mathematics: it calls the methods documented in `docs/theory/` and `docs/results/*.md` with the package's own defaults and writes the answer down in one folder.
 
 ## 1. What one run does
 
@@ -20,7 +20,7 @@ The three sections:
 
 | Section | Question | Method (module) |
 |---|---|---|
-| `map` | What shape does the population activity draw: line, loop, something else? | co-firing nerve, barcodes, layout, population manifold, reconstruction of position from spikes alone (`neurocodes.topology`; results page `docs/results-track-topology.md`) |
+| `map` | What shape does the population activity draw: line, loop, something else? | co-firing nerve, barcodes, layout, population manifold, reconstruction of position from spikes alone (`neurocodes.topology`; results page `docs/results/track-topology.md`) |
 | `relations` | Can the receptive-field structure (which fields are inside which, which are disjoint) be recovered from spikes alone? | statistical canonical form with a choice of test (`neurocodes.pipeline`, `neurocodes.calibrated`) |
 | `dimension` | How many dimensions must convex receptive fields have to produce this co-firing? | lower bound from witnesses, confirmed on held-out data (`neurocodes.dimension`; note `docs/theory/embedding-dimension.md`) |
 
@@ -76,10 +76,10 @@ It took 290 s on 4 cores (map 14 s, relations 34 s with `poisson` and 174 s with
 **Step 1: read the summary (first page of `report.md`).** It says that 120 pyramidal cells were recorded, 46 of them place cells in the inbound laps (49 laps), and gives three answers:
 
 1. *Shape.* "The population's activity lies along a curve: reading position off that curve, with no use of position or time order, is off by 9 cm (median), against about 40 cm for a random guess." The rule behind this reading is printed under *How to read the summary*: at least 40 place cells (46 here) and an error at most half that of guessing (9 cm against 40 cm). The cell order recovered from co-firing alone matches the order of the fields (|ρ| = 0.86, against 0.13 for shuffled spikes).
-2. *Loops.* "A loop-like feature in the co-firing nerve is longer than in shuffled data (0.73 against 0.58)", followed by the warning that the shuffle null is weak. Look at panels e and f of the map figure: the field nerve (f) has one piece and no loop at the 30% threshold, and the long H1 bar in the spikes is the case `docs/results-track-topology.md` (point 3) describes. The summary does not say "loop".
+2. *Loops.* "A loop-like feature in the co-firing nerve is longer than in shuffled data (0.73 against 0.58)", followed by the warning that the shuffle null is weak. Look at panels e and f of the map figure: the field nerve (f) has one piece and no loop at the 30% threshold, and the long H1 bar in the spikes is the case `docs/results/track-topology.md` (point 3) describes. The summary does not say "loop".
 3. *Dimension.* The confirmed lower bound is **1**, consistent with the known line, while the same cells tested without held-out confirmation give 2. That gap is the reason the report keeps both: witnesses found and tested on the same bins overstate.
 
-**Step 2: check the numbers against the project's results page.** These numbers are the Achilles inbound row of `docs/results-track-topology.md` (46 cells, 49 laps, 9 cm, |ρ| 0.86 against 0.13, longest H1 bar 0.73 against 0.58), because the tool calls the same code with the same seed. A report that disagrees with a results page for the same session should be treated as a bug.
+**Step 2: check the numbers against the project's results page.** These numbers are the Achilles inbound row of `docs/results/track-topology.md` (46 cells, 49 laps, 9 cm, |ρ| 0.86 against 0.13, longest H1 bar 0.73 against 0.58), because the tool calls the same code with the same seed. A report that disagrees with a results page for the same session should be treated as a bug.
 
 ![The map, inbound laps](example-report/figures/map_in.png)
 
@@ -108,7 +108,7 @@ or run another session of the same dandiset with `--session Buddy`. `neurocodes 
 | `provenance.json` | The command line, software versions, the git commit and whether the tree was modified, the data's identity (DANDI dandiset and asset, file digest, URL, citation), warnings, seconds per section, and the sha256 of every other file in the folder. |
 | `figures/` | `map_<run>.png` (eight panels), `relations_<run>_<test>.png` and `relations_null_<run>_<test>.png`, `dimension.png`. |
 
-**How the summary is written.** Every sentence is a template whose numbers are copied from `results.json`. The only yes/no readings are the four rules printed under *How to read the summary* (enough cells, better than guessing, loop longer than shuffled, confirmed dimension bound). The tool never calls a map "a loop" or "a sphere": the H1 test against a shuffle is weak (`docs/results-track-topology.md`, point 3), and a lower bound is not an estimate. Where the rules cannot decide, the summary says *inconclusive* and why.
+**How the summary is written.** Every sentence is a template whose numbers are copied from `results.json`. The only yes/no readings are the four rules printed under *How to read the summary* (enough cells, better than guessing, loop longer than shuffled, confirmed dimension bound). The tool never calls a map "a loop" or "a sphere": the H1 test against a shuffle is weak (`docs/results/track-topology.md`, point 3), and a lower bound is not an estimate. Where the rules cannot decide, the summary says *inconclusive* and why.
 
 ## 6. Choosing what to run and what to write
 
@@ -177,7 +177,7 @@ If a name is wrong the error lists what the file has. Two-dimensional arenas fro
 
 ## 7a. Head-direction recordings (a ring)
 
-*Added 4 December 2026 (DATA/TOOL). Code: `neurocodes.ring`, `neurocodes.report.ring_report`. Results: `docs/results-head-direction.md`.*
+*Added 4 December 2026 (DATA/TOOL). Code: `neurocodes.ring`, `neurocodes.report.ring_report`. Results: `docs/results/head-direction.md`.*
 
 When the recording measures **head direction** (an angle, so the stimulus space is a circle), the report asks one question: *can the ring be found from spikes alone?* DANDI 000939 and 000056 are known to the tool, so one word is enough:
 
@@ -247,13 +247,13 @@ neurocodes report simulated-torus --sim n_cells=60 --seed 1 --ratios 0.3,0.4,0.5
 3. *Betti numbers.* r = 0.3 gives (1, 1, 1): one loop is missing because some real overlaps are thin and fall below the threshold. r = 0.4 and r = 0.5 give (1, 2, 1), the torus. The report says **recovered** at r = 0.4, 0.5.
 4. *Diagnostics.* Pair ratios spread widely (10th percentile 0.08, 90th 3.42): cells either clearly co-fire or clearly avoid each other. The false-positive proxy is 0.17 (median).
 
-The same run with subsets of 40 cells finds the two loops but not the hollow. In 8 simulated modules of 40 cells the full torus never appeared, while 3 of 4 modules of 60 cells and 2 of 2 of 80 cells gave it at some threshold (run 20261204T210400Z-data-survey-torus-calibration, `docs/data-survey-grid-torus.md`). That is why the default subset is 60 cells.
+The same run with subsets of 40 cells finds the two loops but not the hollow. In 8 simulated modules of 40 cells the full torus never appeared, while 3 of 4 modules of 60 cells and 2 of 2 of 80 cells gave it at some threshold (run 20261204T210400Z-data-survey-torus-calibration, `docs/surveys/grid-torus.md`). That is why the default subset is 60 cells.
 
-**Reading the result.** *recovered* means (1, 2, 1) at some threshold in every subset; *partly*, in some subsets; *not recovered*, in none. A miss is not evidence against a torus: too few cells or thin overlaps give extra loops, and cells that fire outside their fields fill loops and hollows in. Compare the pair-ratio spread and the false-positive proxy with the example above. For the real data, see `docs/data-survey-grid-torus.md`.
+**Reading the result.** *recovered* means (1, 2, 1) at some threshold in every subset; *partly*, in some subsets; *not recovered*, in none. A miss is not evidence against a torus: too few cells or thin overlaps give extra loops, and cells that fire outside their fields fill loops and hollows in. Compare the pair-ratio spread and the false-positive proxy with the example above. For the real data, see `docs/surveys/grid-torus.md`.
 
 ## 7c. Counting loops with confidence (provisional)
 
-*Added 7 December 2026 (TOOL). Code: `neurocodes.report.bands`. Theory: `docs/theory/barcode-band.md` (T4; informal proofs, not yet independently reviewed). Tests: `tests/test_report_bands.py` compare the code with the note's own check script.*
+*Added 7 December 2026, map's own barcode 8 December (TOOL). Code: `neurocodes.report.bands`. Theory: `docs/theory/barcode-band.md` (T4; informal proofs, not yet independently reviewed). Tests: `tests/test_report_bands.py` compare the code with the note's own check script.*
 
 The map and ring sections draw a barcode and compare its longest loop with shuffled spikes. That comparison says a loop is *unusual*, not how many loops the population really has. This section answers the second question with a stated confidence, in **two ways at once**. Both are shown, side by side, until the mathematics of each is better understood (Joe's decision, 7 December 2026). Every statement in it is marked *provisional*.
 
@@ -302,7 +302,44 @@ neurocodes report simulated --variable head_direction --sim duration=1800 --cell
 
 With 10 minutes, the exact option certifies the loop but the bootstrap, which allows for the dependence between neighbouring bins, does not; neither gives an upper bound. Both match the bar to a real population loop, over a narrower range than the middle third. With 30 minutes the two options agree: **exactly one loop** of the population's co-firing from ratio 1.14 down to 0.48. The report shows this in the figure `figures/loops_sharp.png` (both band widths as scale bars, the counting range in yellow, the counts at the right), a table under *Loops with confidence (provisional)*, and one sentence in the summary.
 
-**Where it is computed.** Track maps (`map` section; unit = lap, all bins of the run) and the head-direction ring report (unit = 60 s block, each cell set). Not yet for the open-field (torus) report. Runs with more than `--band-max-cells` cells (default 60) are skipped, because the number of groups of 3 grows as $n^3$; with 60 cells one run takes a few seconds.
+### The map figure's own barcode (added 8 December 2026)
+
+The bands above are for the ratio filtration of the theory note. The barcode drawn in the map figure is a different one, and Section 10 of the note (math PR 94) works out bands for it. The report now shows both options for that barcode too, in a second subsection, *Loops of the map's own barcode, with confidence (provisional)*, with its own figure `figures/loops_lift_<run>.png` and one more summary sentence.
+
+**Terms.**
+
+- **Lap-conditioned lift** $\hat\lambda_{ij}$ (note, Definition 10.1). For each pair of cells, keep only the laps (or blocks) on which *both* cells fired at least once; on those, $\hat\lambda_{ij} = N_{ij}\,n / (N_i N_j)$, where $N_{ij}$ counts bins with both cells active, $N_i$ and $N_j$ bins with each one active, and $n$ the bins of those laps. $\hat\lambda = 1$ is chance co-firing. The report's score is $\log\big((N_{ij}+1)/(E_{ij}+1)\big)$ with $E_{ij} = N_iN_j/n$, which differs from $\log\hat\lambda_{ij}$ by at most $1/\min(N_{ij}, E_{ij})$ (Lemma of 10.4). The bands are computed for $\hat\lambda$ and the report states this largest difference.
+- **Flag complex.** A group of cells enters when **all its pairs** have entered: its entry level is the smallest lift among its pairs. This is how the map figure's barcode is built (`neurocodes.topology.nerve_persistence`). The barcode stops at lift 1 (log-lift 0), the report's floor.
+- **Exact lap box** (Theorem B6). For every pair, four per-lap sums (co-firing bins, each cell's bins, lap length, all counted on laps where both fired) divided by the longest lap lie in $[0, 1]$. A Kullback–Leibler (Hoeffding) interval for each mean at level $\alpha/(4P)$, for $P$ pairs, gives a box for every pair's lift at once. It is valid for independent laps, but **it cannot certify anything until there are of order $10^4$ laps** (Proposition L). The reason is pairs that never co-fire: no valid method can bound their lift below the floor from fewer laps. So its column reads *not certified (valid, but needs of order 10^4 laps)* rather than a number that looks like a failure.
+- **Lap bootstrap for the lift** (Proposition B7). Resample laps (or blocks) with replacement, recompute every pair's lift from the four sums, and take the 95th percentile of the largest change on the log scale as the half-width $\eta$. Only pairs enter, so it is much narrower than the ratio band. On a simulated ring with 444 laps its coverage was 0.865–0.900 at nominal 0.90, and it pinned the loop in every run.
+
+**Two conditions.** A loop counted on this barcode is a loop of the space only under Theorem B4-F, and the report labels both conditions:
+
+1. *The floor.* The barcode stops at lift 1, so every pair of truly overlapping fields must co-fire above chance. Fields that overlap only a little can have lift below 1. Then the complex above the floor is not the nerve of the fields; its loop may still be the right one, but no theorem says so.
+2. *The flag complex can fill a real loop.* Three arcs of 150° centred 120° apart (worked example 1 above) overlap in pairs, with $\nu_{ij} = 0.48$, and cover the circle with no common point. The ratio filtration has the triple's own entry level 0, so the triangle stays hollow and the loop survives from 0.48 to the floor. The flag complex gives the triple the level of its weakest pair, 0.48, so the triangle is filled the moment its edges appear, and **no loop is ever seen** (Lemma F). Arcs that never cover the circle in this way are safe (Corollary F1). `test_flag_complex_fills_three_arcs` checks this.
+
+**Worked example 3 (by hand; the note's worked example 3): what the lift measures.** Laps of 10 bins come in two equally likely kinds. Kind 1 crosses both fields: cell $i$ fires in 3 bins, cell $j$ in 3, both together in 2. Kind 2 crosses only $i$'s field: $i$ fires in 1 bin and $j$ in none.
+
+1. Per-bin lift over all laps: $E[N_{ij}] = 1$, $E[n] = 10$, $E[N_i] = 2$, $E[N_j] = 1.5$, so the lift is $1\cdot10/(2\cdot1.5) = 3.33$.
+2. Lap-conditioned lift: only kind-1 laps have both cells firing. $E[N_{ij}\mathbf 1] = 1$, $E[n\mathbf 1] = 5$, $E[N_i\mathbf 1] = E[N_j\mathbf 1] = 1.5$, so $\lambda_{ij} = 1\cdot5/(1.5\cdot1.5) = 2.22$.
+3. If cell $i$ is silent on 40% of laps and $j$ on 20%, independently, all four expectations of step 2 are multiplied by $0.6\times0.8 = 0.48$ and $\lambda_{ij}$ stays 2.22. Whole-lap silence cancels exactly (Proposition P6(a)). That is why the report uses this score.
+
+So the lift equals the per-bin lift when every lap crosses every field, as on a track or with long blocks on a ring. Otherwise it is its own quantity (P6(b)).
+
+**Worked example 4 (the tool, same simulation as example 2).** Runs 20261208T123357Z-tool-lift-bands-ring-600 and 20261208T123405Z-tool-lift-bands-ring-1800 (`--out results/tool-lift-bands/ring600`, `ring1800`; otherwise the commands of example 2):
+
+| | 10 minutes (10 blocks) | 30 minutes (30 blocks) |
+|---|---|---|
+| H1 bars of the map's barcode | 1, from lift 2.72 to the floor 1 | 1, from 2.71 to the floor 1 |
+| counting range $s \to t$ | 1.95 → 1.40 | 1.94 → 1.39 |
+| exact lap box | not certified (width at the clip limit, ±4.61) | not certified (±4.61) |
+| block bootstrap: half-width, count | ±0.41; at least 0, at most ? | ±0.23; at least 1, at most ? |
+| matched by the bootstrap (bar longer than 2η) | alive 1.81 → 1.50 | alive 2.15 → 1.26 |
+| prior's largest effect on a pair above the floor | 0.004 | 0.001 |
+
+The bar is born at the same lift in both barcodes: on 60 s blocks every cell fires in every block, so the lap-conditioned lift of a pair is the pair's co-firing ratio (P6(b)). With 30 minutes the bootstrap certifies the loop. The exact box certifies nothing at any realistic length, as Proposition L says. Neither run gives an upper bound: some pairs' bands straddle the whole counting range, so the complex at $s$ is not known to lie inside the complex at $t$.
+
+**Where it is computed.** Both barcodes: track maps (`map` section; unit = lap, all bins of the run) and the head-direction ring report (unit = 60 s block, each cell set). Not yet for the open-field (torus) report. Runs with more than `--band-max-cells` cells (default 60) are skipped, because the number of groups of 3 grows as $n^3$; with 60 cells one run takes a few seconds.
 
 **What the counts do not say.**
 
@@ -341,7 +378,7 @@ What the tool does **not** do yet (also listed in `docs/plan.md`, section TOOL):
 - **Output.** Markdown, JSON and images. A single-file HTML report is planned.
 - **Scale.** One session per run. Pooling sessions (as `examples/embedding_dimension_dandi_000552.py` does with Fisher's method) is not in the tool.
 
-Everything the report states is a restatement of a documented result: the weak points listed in `docs/results-track-topology.md` (small sessions, cells with two fields, the H1 shuffle) apply to the tool's output unchanged.
+Everything the report states is a restatement of a documented result: the weak points listed in `docs/results/track-topology.md` (small sessions, cells with two fields, the H1 shuffle) apply to the tool's output unchanged.
 
 ## 11. For developers
 
