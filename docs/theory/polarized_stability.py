@@ -468,23 +468,24 @@ def gens_inside(code, k, W):
     return frozenset(g for g in polarized_gens(code, k) if (g & W) == g)
 
 
-def certified_multidegrees(present, ambiguous, k):
-    """Multidegrees W of full support (every neuron of the k used) whose induced complex is
-    the same for every code between `present` and `present | ambiguous` (Def. R2)."""
+def certified_multidegrees(present, ambiguous, k, full_support_only=False):
+    """Multidegrees W over the 2k local variables whose induced complex is the same for every
+    code between `present` and `present | ambiguous` (Def. R2).  With full_support_only, only
+    those using every one of the k neurons (each multidegree then belongs to one neuron set)."""
     lo, hi = frozenset(present), frozenset(present) | frozenset(ambiguous)
     full = (1 << k) - 1
     out = []
     for W in range(1, 1 << 2 * k):
-        if support(W, k) != full:
+        if full_support_only and support(W, k) != full:
             continue
         if not ambiguous or gens_inside(lo, k, W) == gens_inside(hi, k, W):
             out.append(W)
     return out
 
 
-def restricted_table(present, ambiguous, k):
+def restricted_table(present, ambiguous, k, full_support_only=False):
     """(certified W list, {(i, W): beta} on them, (pdim, reg) over them or None)."""
-    cert = certified_multidegrees(present, ambiguous, k)
+    cert = certified_multidegrees(present, ambiguous, k, full_support_only)
     if not present:
         return cert, {}, None
     b = local_betti(frozenset(present), k)
@@ -592,18 +593,42 @@ def local_word_probs(ends, U, eps, delta):
     return pr
 
 
-def call_words(counts, T, m0, alpha, block=1):
-    """Present / absent / ambiguous calls for the 2^k local words from their bin counts.
+def call_words(counts, T, m0, alpha, block=1, eps=None, delta=None):
+    """Present / absent / ambiguous calls for the 2^k local words from their bin counts (Thm R5).
 
-    present: Chernoff lower bound > m0; absent: upper bound < m0; ambiguous otherwise.
-    Bounds as in neurocodes.convexity.binomial_lower/upper (block = dependence length)."""
+    Model M1: the noise-free local word v has probability p(v) per bin; each cell j then
+    fires falsely w.p. <= eps[j] and drops out w.p. <= delta[j], independently.  Observed
+    probability p~(u) = sum_v p(v) K(v -> u).  With kappa_u = K(u -> u):
+      present  if  lower(p~(u)) > leak(u) + m0     => p(u) > m0,
+      absent   if  upper(p~(u)) < kappa_u * m0      => p(u) < m0,
+    where leak(u) = sum_{v != u} min(1, upper(p~(v)) / kappa_v) K(v -> u) bounds the noise
+    mass that other words send to u.  With eps = delta = 0 this is: present if the lower
+    bound exceeds m0, absent if the upper bound is below m0.  Bounds as in
+    neurocodes.convexity.binomial_lower/upper (block = dependence length); the caller
+    splits alpha over all bounds (two per word)."""
     from neurocodes.convexity import binomial_lower, binomial_upper
 
+    m = len(counts)
+    k = m.bit_length() - 1
+    eps = [0.0] * k if eps is None else list(eps)
+    delta = [0.0] * k if delta is None else list(delta)
+
+    def K(v, u):
+        q = 1.0
+        for j in range(k):
+            a, b = v >> j & 1, u >> j & 1
+            q *= (1 - delta[j] if b else delta[j]) if a else (eps[j] if b else 1 - eps[j])
+        return q
+
+    up = [binomial_upper(c, T, alpha, block) for c in counts]
+    lo = [binomial_lower(c, T, alpha, block) for c in counts]
+    kap = [K(v, v) for v in range(m)]
     pr, ab, am = set(), set(), set()
-    for u, c in enumerate(counts):
-        if binomial_lower(c, T, alpha, block) > m0:
+    for u in range(m):
+        leak = sum(min(1.0, up[v] / kap[v]) * K(v, u) for v in range(m) if v != u) if any(eps) or any(delta) else 0.0
+        if lo[u] > leak + m0:
             pr.add(u)
-        elif binomial_upper(c, T, alpha, block) < m0:
+        elif up[u] < kap[u] * m0:
             ab.add(u)
         else:
             am.add(u)
@@ -611,67 +636,85 @@ def call_words(counts, T, m0, alpha, block=1):
 
 
 def simulate_restricted(n=8, k=3, sessions=20, T=4000, eps=0.02, delta=0.15, m0=0.012, alpha=0.05, seed=11,
-                        verbose=True):
+                        noise_aware=True, verbose=True):
     """Calibration of the certified local Betti table on simulated noisy place codes.
 
-    Ground truth is the noise-free interval code. For every neuron set U of size k:
-    raw = observed projected code (every word seen at least once), certified = Def. R2.
-    Reports the error rate of raw and certified multidegrees against the truth."""
+    For every neuron set U of size k it compares three local codes with the truth:
+    raw = every projected word seen at least once; certified = Def. R2 with the calls of
+    Thm R5 (noise_aware: with the true eps, delta; otherwise eps = delta = 0).
+    Targets: the noise-free projected code, and the code at resolution m0 that Thm R5 is
+    about (noise-free words of probability >= m0; observed-process probability > m0 when
+    not noise_aware).  The margin condition holds on U when the two targets agree."""
     rng = random.Random(seed)
-    tot = dict(W=0, cert=0, cert_wrong=0, raw_wrong=0, U=0, U_full=0, reg_wrong_raw=0, reg_wrong_cert=0,
-               U_margin=0, cert_margin=0, cert_wrong_margin=0, cert_wrong_res=0)
+    tot = Counter()
+    nsets = len(list(itertools.combinations(range(n), k)))
+    a = alpha / (2 * 2 ** k * nsets)  # Bonferroni per session: two bounds per word, every word, every set
+    full = [W for W in range(1, 1 << 2 * k) if support(W, k) == (1 << k) - 1]
+
+    def reg_of(b):
+        return max((bin(W).count("1") - i for (i, W), v in b.items() if v), default=None)
+
+    def same(b1, b2, W):
+        return all(b1.get((i, W), 0) == b2.get((i, W), 0) for i in range(2 * k))
+
     for _s in range(sessions):
         true, obs, ends = noisy_interval_bins(n, T, eps, delta, rng)
         for U in itertools.combinations(range(n), k):
             proj_true = project(true, n, U)
-            # local margin condition (Thm R5): true words have probability > m0, false ones < m0
-            probs = local_word_probs(ends, U, eps, delta)
-            margin = all((probs[v] > m0) == (v in proj_true) for v in range(2 ** k))
-            tot["U_margin"] += margin
-            res = frozenset(v for v in range(2 ** k) if probs[v] > m0)  # the code at resolution m0
-            bres = local_betti(res, k) if res else {}
+            if noise_aware:
+                p = local_word_probs(ends, U, 0.0, 0.0)
+                res = frozenset(v for v in range(2 ** k) if p[v] >= m0)
+            else:
+                p = local_word_probs(ends, U, eps, delta)
+                res = frozenset(v for v in range(2 ** k) if p[v] > m0)
+            margin = res == proj_true
             counts = [0] * (2 ** k)
             for w in obs:
                 counts[sum(((w >> u) & 1) << j for j, u in enumerate(U))] += 1
             raw = frozenset(u for u, c in enumerate(counts) if c)
-            a = alpha / (2 ** k * len(list(itertools.combinations(range(n), k))))  # Bonferroni per session
-            pr, _ab, am = call_words(counts, T, m0, a)
-            # truth at resolution m0: the margin condition says this equals proj_true
-            bt, br = local_betti(proj_true, k), local_betti(raw, k)
-            cert, sub, _ = restricted_table(pr, am, k)
-            full = [W for W in range(1, 1 << 2 * k) if support(W, k) == (1 << k) - 1]
-            tot["U"] += 1
-            tot["U_full"] += len(cert) == len(full)
-            for W in full:
-                tot["W"] += 1
-                wrong_raw = any(bt.get((i, W), 0) != br.get((i, W), 0) for i in range(2 * k))
-                tot["raw_wrong"] += wrong_raw
+            if noise_aware:
+                pr, _ab, am = call_words(counts, T, m0, a, eps=[eps] * k, delta=[delta] * k)
+            else:
+                pr, _ab, am = call_words(counts, T, m0, a)
+            bt, br, bres = local_betti(proj_true, k), local_betti(raw, k), (local_betti(res, k) if res else {})
             bp = local_betti(pr, k) if pr else {}
-            for W in cert:
-                bad = any(bt.get((i, W), 0) != bp.get((i, W), 0) for i in range(2 * k))
-                tot["cert"] += 1
-                tot["cert_wrong"] += bad
-                tot["cert_margin"] += margin
-                tot["cert_wrong_margin"] += margin and bad
-                tot["cert_wrong_res"] += any(bres.get((i, W), 0) != bp.get((i, W), 0) for i in range(2 * k))
-
-            def reg_of(b):
-                return max((bin(W).count("1") - i for (i, W), v in b.items() if v), default=None)
-
+            cert_all = restricted_table(pr, am, k)[0]
+            fully = len(cert_all) == (1 << 2 * k) - 1
+            cs = set(cert_all)
+            tot["U"] += 1
+            tot["U_full"] += fully
+            tot["U_margin"] += margin
+            for W in full:
+                nz = any(bt.get((i, W), 0) for i in range(2 * k))
+                tot["W"] += 1
+                tot["W_nz"] += nz
+                tot["raw_wrong"] += not same(bt, br, W)
+                tot["raw_wrong_nz"] += nz and not same(bt, br, W)
+                if W in cs:
+                    bad = not same(bt, bp, W)
+                    tot["cert"] += 1
+                    tot["cert_wrong"] += bad
+                    tot["cert_nz"] += nz
+                    tot["cert_wrong_nz"] += nz and bad
+                    tot["cert_margin"] += margin
+                    tot["cert_wrong_margin"] += margin and bad
+                    tot["cert_wrong_res"] += not same(bres, bp, W)
             tot["reg_wrong_raw"] += reg_of(br) != reg_of(bt)
-            tot["reg_wrong_cert"] += len(cert) == len(full) and reg_of(bp) != reg_of(bt)
+            tot["reg_wrong_cert"] += fully and reg_of(bp) != reg_of(bt)
+            tot["reg_wrong_cert_res"] += fully and reg_of(bp) != reg_of(bres)
     if verbose:
         print(f"Simulated place codes (n={n}, k={k}, {sessions} sessions x {T} bins, eps={eps}, delta={delta}, "
-              f"m0={m0}):")
-        print(f"  multidegrees of full support: {tot['W']}; raw observed code wrong at "
-              f"{tot['raw_wrong'] / tot['W']:.1%}")
-        print(f"  certified: {tot['cert'] / tot['W']:.1%} of multidegrees, wrong at {tot['cert_wrong']} of them; "
-              f"fully certified neuron sets {tot['U_full']}/{tot['U']}")
-        print(f"  certified multidegrees that disagree with the code at resolution m0: {tot['cert_wrong_res']}")
-        print(f"  neuron sets meeting the local margin condition: {tot['U_margin']}/{tot['U']}; certified "
-              f"multidegrees there {tot['cert_margin']}, wrong {tot['cert_wrong_margin']}")
-        print(f"  local reg wrong: raw {tot['reg_wrong_raw']}/{tot['U']}, "
-              f"certified (fully certified sets) {tot['reg_wrong_cert']}/{tot['U_full']}")
+              f"m0={m0}, {'noise-aware' if noise_aware else 'plain'} calls):")
+        print(f"  multidegrees of full support: {tot['W']} ({tot['W_nz']} with a nonzero true Betti number); "
+              f"raw observed code wrong at {tot['raw_wrong'] / tot['W']:.1%} "
+              f"({tot['raw_wrong_nz'] / max(1, tot['W_nz']):.1%} of the nonzero ones)")
+        print(f"  certified {tot['cert'] / tot['W']:.1%} of multidegrees; vs noise-free code wrong at "
+              f"{tot['cert_wrong']} ({tot['cert_wrong_nz']} of the {tot['cert_nz']} nonzero); "
+              f"vs code at resolution m0 wrong at {tot['cert_wrong_res']}")
+        print(f"  margin condition holds on {tot['U_margin']}/{tot['U']} sets; certified multidegrees there "
+              f"{tot['cert_margin']}, wrong {tot['cert_wrong_margin']}")
+        print(f"  fully certified sets {tot['U_full']}/{tot['U']}; local reg wrong: raw {tot['reg_wrong_raw']}/{tot['U']}, "
+              f"certified {tot['reg_wrong_cert']}/{tot['U_full']} (vs resolution code {tot['reg_wrong_cert_res']})")
     return tot
 
 
