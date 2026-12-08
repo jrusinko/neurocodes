@@ -40,8 +40,8 @@ SUMMARY = Path("docs/results/data_survey_other_senses.json")
 
 # Coarse category screen for the index step (case-insensitive).
 CATEGORIES = {
-    "vision": r"visual cortex|\bV1\b|retina|\bLGN\b|geniculate|superior colliculus|visual stimul|natural (image|scene|movie)"
-    r"|grating|optic tectum|\bvision\b",
+    "vision": r"visual cortex|\bV1\b|retina|\bLGN\b|geniculate|superior colliculus|visual stimul"
+    r"|natural (image|scene|movie)|grating|optic tectum|\bvision\b",
     "audition": r"auditory|cochlea|inferior colliculus|tonotop|\bsounds?\b|songbird|vocali|hearing",
     "olfaction": r"olfact|\bodou?rs?\b|piriform|glomerul|antennal lobe|mushroom body",
     "touch_whisker": r"somatosens|barrel|whisker|vibriss|tactile|\btouch|mechanorecep",
@@ -246,7 +246,8 @@ def recheck_dandiset(ds: str, first: str) -> dict:
     Prefers session-level files over per-probe or per-image files (names without ``probe-`` or ``image``),
     taken at even spacing in size order.  Returns the best counts seen and the file they came from.
     """
-    nwb = sorted((a for a in dandi.list_assets(ds) if a.path.endswith(".nwb") and a.path != first), key=lambda a: a.size)
+    nwb = [a for a in dandi.list_assets(ds) if a.path.endswith(".nwb") and a.path != first]
+    nwb.sort(key=lambda a: a.size)
     pref = [a for a in nwb if not re.search(r"probe-|image", a.path)] or nwb
     picks = [pref[int(i)] for i in sorted({round(x * (len(pref) - 1) / 2) for x in range(3)})] if pref else []
     best: dict = {"rechecked": [a.path for a in picks]}
@@ -306,7 +307,8 @@ CRCNS = "https://crcnsarchive.s3.amazonaws.com/"
 def _crcns_keys(prefix: str, delimiter: str | None = None):
     keys, prefixes, tok = [], [], None
     while True:
-        u = f"{CRCNS}?list-type=2&prefix={urllib.parse.quote(prefix)}" + (f"&delimiter={delimiter}" if delimiter else "")
+        u = f"{CRCNS}?list-type=2&prefix={urllib.parse.quote(prefix)}"
+        u += f"&delimiter={delimiter}" if delimiter else ""
         if tok:
             u += "&continuation-token=" + urllib.parse.quote(tok)
         with urllib.request.urlopen(u, timeout=60) as r:  # noqa: S310 (fixed public bucket)
