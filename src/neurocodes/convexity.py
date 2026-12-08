@@ -336,11 +336,18 @@ def binomial_upper(count: float, T: int, alpha: float, block: int = 1) -> float:
     """
     if T <= 0:
         return 1.0
+    return _binomial_upper_log(count, T, math.log(block / alpha), block)
+
+
+def _binomial_upper_log(count: float, T: int, log_b_over_alpha: float, block: int = 1) -> float:
+    """:func:`binomial_upper` with the level given as ``ln(block / alpha)`` (no underflow for tiny levels)."""
+    if T <= 0:
+        return 1.0
     ph = count / T
     teff = T // block
-    if teff <= 0:
+    if teff <= 0 or not math.isfinite(log_b_over_alpha):
         return 1.0
-    target = math.log(block / alpha) / teff
+    target = log_b_over_alpha / teff
     lo, hi = ph, 1.0
     if _kl(ph, 1.0 - 1e-15) <= target:
         return 1.0
@@ -707,6 +714,8 @@ def convexity_report(
     prune_rates: tuple | None = None,
     prune_alpha: float = 0.05,
     prune_block=None,
+    prune_family: str = "size",
+    prune_max_size: int | None = None,
 ) -> ConvexityReport:
     """Denoise with ``relations``, find local obstructions, and certify each one.
 
@@ -734,11 +743,21 @@ def convexity_report(
     so the denoised code does not depend on it.  ``prune_block`` (default
     ``block``) is the episode length used by the pruning bounds; any choice
     leaves the certificates valid, since pruning only looks at ``raw``.
+    ``prune_family`` and ``prune_max_size`` are passed to
+    :func:`supported_words` as ``family`` and ``max_size``.
     """
     den = denoised_code(relations, raw.n, observed=raw if (observed_only or prune) else None, max_words=max_words)
     if prune:
         fp, dr = prune_rates if prune_rates is not None else (false_positive, dropout)
-        kept = supported_words(raw, fp, dr, prune_alpha, block if prune_block is None else prune_block)
+        kept = supported_words(
+            raw,
+            fp,
+            dr,
+            prune_alpha,
+            block if prune_block is None else prune_block,
+            family=prune_family,
+            max_size=prune_max_size,
+        )
         pruned = {w for w in den if w not in kept}
         den -= pruned
     else:
@@ -753,62 +772,206 @@ def convexity_report(
     return ConvexityReport(den, obs, certs, list(relations), pruned=pruned)
 
 
-def supported_words(code: NeuralCode, false_positive=0.0, dropout=0.0, alpha: float = 0.05, block=1) -> set[frozenset]:
-    """Observed words whose atom has a positive lower confidence bound (margin note, Proposition J).
+def _log_comb(n: int, k: int) -> float:
+    return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+
+
+def size_weighted_levels(n: int, alpha: float, max_size: int | None = None, weights=None):
+    r"""Per-word log-levels of the size-weighted family of bounds (margin note, Proposition J′).
+
+    Returns two functions of a word size ``s``: ``log_lower(s)`` and
+    ``log_upper(s)``, each giving :math:`\ln(1/\beta)` for the level
+    :math:`\beta` of the Lemma B lower bound of a nonempty word of size ``s``
+    (resp. the upper bound of any word of size ``s``); ``inf`` means level 0
+    (no bound: lower bound 0, upper bound 1).  The levels are
+    :math:`\beta=\alpha\,\omega_s/\binom{n}{s}` with size weights fixed
+    before the data, so the whole family of all :math:`2^n-1` lower and
+    :math:`2^n` upper bounds has total level at most ``alpha`` whatever words
+    are later looked at.
+
+    ``weights``: ``(lower, upper)``, sequences indexed by size (``lower[0]`` is
+    ignored), non-negative with total at most 1.  Default: geometric,
+    :math:`\omega^L_s=2^{-s-1}` (s ≥ 1) and :math:`\omega^U_s=2^{-s-2}` (s ≥ 0),
+    restricted to ``s <= max_size`` (lower) and ``s <= max_size + 1`` (upper)
+    when ``max_size`` is given, then renormalised to total 1.  ``max_size`` must also be
+    fixed before the data.
+    """
+    if weights is None:
+        top = n if max_size is None else max(1, min(int(max_size), n))
+        lo = [0.0] + [2.0 ** (-s - 1) if s <= top else 0.0 for s in range(1, n + 1)]
+        up = [2.0 ** (-s - 2) if s <= top + 1 else 0.0 for s in range(n + 1)]
+        tot = sum(lo) + sum(up)
+        lo = [x / tot for x in lo]
+        up = [x / tot for x in up]
+    else:
+        lo, up = (list(map(float, w)) for w in weights)
+        lo = (lo + [0.0] * (n + 1))[: n + 1]
+        up = (up + [0.0] * (n + 1))[: n + 1]
+        lo[0] = 0.0
+        if min(lo + up) < 0 or sum(lo) + sum(up) > 1 + 1e-12:
+            raise ValueError("size weights must be non-negative with total at most 1")
+
+    def make(ws):
+        def f(s: int) -> float:
+            w = ws[s] if 0 <= s <= n else 0.0
+            if w <= 0:
+                return math.inf
+            return math.log(1 / alpha) - math.log(w) + _log_comb(n, s)
+
+        return f
+
+    return make(lo), make(up)
+
+
+def supported_words(
+    code: NeuralCode,
+    false_positive=0.0,
+    dropout=0.0,
+    alpha: float = 0.05,
+    block=1,
+    family: str = "size",
+    max_size: int | None = None,
+    size_weights=None,
+    candidates=None,
+    depth: int | None = None,
+) -> set[frozenset]:
+    """Observed words whose atom has a positive lower confidence bound (margin note, Propositions J and J′).
 
     For each observed word ``w`` the probability ``P(W = w)`` is bounded below
     (Lemma B) and the most that noise could have moved there from the other
     words is subtracted: Proposition C(d) and C(e) with ``V`` = all cells, the
-    neighbours ``w △ {i}`` bounded above by C(a).  A word is kept when what
-    remains is positive, i.e. the data show that its atom is not empty, given
-    the noise-rate bounds.  ``alpha`` is split over all bounds, so with
-    probability >= 1 - alpha every kept word is a true codeword.  The empty
-    word is always kept.
+    words ``v`` within Hamming distance ``depth`` of ``w`` bounded above by
+    C(a) and weighted by the product of their flip rates, every farther word
+    by the product of the ``depth + 1`` largest rates.  A word is kept when
+    what remains is positive, i.e. the data show that its atom is not empty,
+    given the noise-rate bounds.  The empty word is always kept.
 
-    Use it on the *selection* part to drop co-firing words produced by false
-    positives that no certified relation removed; the holdout certificate
-    stays valid however the denoised code was chosen (Section 4.1).
+    How ``alpha`` is split over the bounds (``family``):
+
+    - ``"size"`` (default, Proposition J′): each bound gets a level fixed
+      before the data that depends only on the word's size
+      (:func:`size_weighted_levels`, options ``max_size`` and
+      ``size_weights``).  With probability >= 1 - alpha every kept word is a
+      true codeword, although the words examined are the observed ones.
+      Every word's upper bound is already paid for, so ``depth`` (default 2)
+      costs no level.
+    - ``"candidates"`` (Proposition J): ``candidates`` is a list of words
+      fixed before the data (for example from an earlier, independent part
+      of the recording); only those words can be kept, and ``alpha`` is split
+      equally over their lower bounds and their neighbours' upper bounds.
+    - ``"observed"``: the round-5 rule, ``alpha`` split equally over the
+      observed words and their neighbours.  The number of bounds is then
+      random and the guarantee is **not proved** (margin note, Section 4.5);
+      kept for comparison.
+
+    ``depth`` is 1 or 2 (default 2 for ``"size"``, 1 otherwise; ``depth=1``
+    is the round-5 rule).  The guarantee assumes independent bins or
+    ``block`` as in Lemma B.  Use it on the *selection* part to drop co-firing
+    words produced by false positives that no certified relation removed; the
+    holdout certificate stays valid however the denoised code was chosen
+    (Section 4.1).
     """
     n = code.n
-    eps = _per_cell(false_positive, n)
-    dlt = _per_cell(dropout, n)
+    eps = np.minimum(_per_cell(false_positive, n), 1.0)
+    dlt = np.minimum(_per_cell(dropout, n), 1.0)
     b = int(np.max(block)) if np.ndim(block) > 0 else int(block)
     T = code.total
-    words = [w for w in code.counts if w]
+    if depth is None:
+        depth = 2 if family == "size" else 1
+    if depth not in (1, 2):
+        raise ValueError("depth must be 1 or 2")
+    if family == "candidates":
+        if candidates is None:
+            raise ValueError('family="candidates" needs a candidate list fixed before the data')
+        words = sorted({frozenset(w) for w in candidates if w}, key=sorted)
+    elif family in ("size", "observed"):
+        words = [w for w in code.counts if w]
+    else:
+        raise ValueError(f"unknown family {family!r}")
     if not words or T == 0:
         return {frozenset()}
-    neigh = {w ^ {i} for w in words for i in range(n)}
-    a = alpha / (len(words) + len(neigh))
+    if family == "size":
+        log_lo, log_up = size_weighted_levels(n, alpha, max_size, size_weights)
+    else:
+        neigh = {w ^ {i} for w in words for i in range(n)}
+        if depth == 2:
+            neigh |= {w ^ {i, j} for w in words for i in range(n) for j in range(i + 1, n)}
+        flat = math.log((len(words) + len(neigh)) / alpha)
+        log_lo = log_up = lambda s: flat  # noqa: E731
+    logb = math.log(b)
+    with np.errstate(divide="ignore"):
+        l_eps, l_dlt = np.log1p(-eps), np.log1p(-dlt)
+    base = float(np.sum(l_eps))  # ln of the keep factor of the empty word
+    dlog = l_dlt - l_eps  # change when a cell is switched on
 
-    def keep_factor(v):
-        on = float(np.prod(1 - dlt[sorted(v)])) if v else 1.0
-        off = [i for i in range(n) if i not in v]
-        return on * (float(np.prod(1 - eps[off])) if off else 1.0)
+    def keep_log(v) -> float:
+        return base + (float(np.sum(dlog[sorted(v)])) if v else 0.0)
 
-    up: dict[frozenset, float] = {}
+    u_cache: dict[tuple[int, int], float] = {}
 
-    def upper(v):
-        if v not in up:
-            up[v] = min(1.0, binomial_upper(code.counts.get(v, 0), T, a, b) / keep_factor(v))
-        return up[v]
+    def u_raw(count: int, size: int) -> float:
+        key = (count, size)
+        if key not in u_cache:
+            u_cache[key] = _binomial_upper_log(count, T, logb + log_up(size), b) if 0 <= size <= n else 1.0
+        return u_cache[key]
 
+    def cap(u: float, klog: float) -> float:
+        if u >= 1.0 or not math.isfinite(klog):
+            return 1.0
+        return min(1.0, u * math.exp(-klog))
+
+    observed = [(v, c) for v, c in code.counts.items() if c > 0]
     out = {frozenset()}
     for w in words:
-        lo = binomial_lower(code.counts[w], T, a, b)
-        rate = [eps[i] if i in w else dlt[i] for i in range(n)]
-        top = sorted(rate, reverse=True)
-        eta, eta2 = top[0], (top[0] * top[1] if n > 1 else 0.0)
-        crude = (lo - eta) / (1 - eta)
-        items = sorted(((rate[i], upper(w ^ {i})) for i in range(n)), reverse=True)
-        items.append((eta2, 1.0))
-        items.sort(reverse=True)
-        room, contam = 1.0, 0.0
-        for r_i, cap in items:
-            take = min(cap, room)
-            contam += take * r_i
-            room -= take
-            if room <= 0:
-                break
+        lev = log_lo(len(w))
+        if not math.isfinite(lev):
+            continue
+        cnt = code.counts.get(w, 0)
+        lo = 1.0 - _binomial_upper_log(T - cnt, T, logb + lev, b)
+        if lo <= 0:
+            continue
+        inw = np.zeros(n, dtype=bool)
+        inw[sorted(w)] = True
+        rate = np.where(inw, eps, dlt)
+        sig = np.where(inw, -1, 1)  # size change when the cell is flipped
+        top = np.sort(rate)[::-1]
+        eta = float(top[0])
+        crude = (lo - eta) / (1 - eta) if eta < 1 else -math.inf
+        far = float(np.prod(top[: depth + 1])) if n > depth else 0.0
+        kw = keep_log(w)
+        sw = len(w)
+        # neighbours at distance 1 (all counts zero first; observed ones fixed below)
+        k1 = kw + sig * dlog
+        u1 = np.array([u_raw(0, sw + int(sig[i])) for i in range(n)])
+        cap1 = np.minimum(1.0, np.where(u1 >= 1.0, 1.0, u1 * np.exp(-k1)))
+        rho = [rate]
+        caps = [cap1]
+        if depth == 2:
+            iu, ju = np.triu_indices(n, 1)
+            k2 = kw + sig[iu] * dlog[iu] + sig[ju] * dlog[ju]
+            s2 = sw + sig[iu] + sig[ju]
+            u2 = np.array([u_raw(0, int(x)) for x in range(n + 1)])[np.clip(s2, 0, n)]
+            cap2 = np.minimum(1.0, np.where(u2 >= 1.0, 1.0, u2 * np.exp(-k2)))
+            rho.append(rate[iu] * rate[ju])
+            caps.append(cap2)
+        for v, c in observed:
+            d = v ^ w
+            if not d or len(d) > depth:
+                continue
+            ucap = cap(u_raw(c, len(v)), keep_log(v))
+            if len(d) == 1:
+                (i,) = d
+                caps[0][i] = ucap
+            else:
+                i, j = sorted(d)
+                caps[1][i * n - i * (i + 1) // 2 + (j - i - 1)] = ucap
+        r_all = np.concatenate(rho + [np.array([far])])
+        c_all = np.concatenate(caps + [np.array([1.0])])
+        order = np.argsort(-r_all, kind="stable")
+        r_s, c_s = r_all[order], c_all[order]
+        before = np.concatenate(([0.0], np.cumsum(c_s)[:-1]))
+        take = np.clip(np.minimum(c_s, 1.0 - before), 0.0, None)
+        contam = float(np.sum(take * r_s))
         if max(crude, lo - contam) > 0:
             out.add(w)
     return out
@@ -1055,6 +1218,8 @@ def certify_convexity(
     smoothing: float = 0.2,
     prune: bool = True,
     prune_block: int = 1,
+    prune_family: str = "size",
+    prune_max_size: int | None = None,
 ) -> ConvexityReport:
     """Split, find calibrated relations, denoise, and certify every local obstruction.
 
@@ -1083,11 +1248,13 @@ def certify_convexity(
     ``prune`` (default on) drops co-firing words of the selection part whose
     atom the selection data do not show (:func:`supported_words`), with rate
     bounds cross-fitted *within* the selection part, so the denoised code
-    never looks at the holdout (Proposition J).  ``prune_block`` is 1 by
+    never looks at the holdout (Propositions J and J′; ``prune_family`` and
+    ``prune_max_size`` as in :func:`supported_words`).  ``prune_block`` is 1 by
     default: pruning is a screen, and with the autocorrelation block it is so
     conservative on short recordings that it drops true words too.  With
     ``prune_block=1`` the kept words are true codewords with probability
-    ``1 - 0.05`` only for independent bins; the certificates are valid
+    ``1 - 0.05`` (Proposition J′, default ``prune_family="size"``) only for
+    independent bins; the certificates are valid
     either way.
 
     The certificates then hold together with probability at least
@@ -1158,6 +1325,8 @@ def certify_convexity(
         prune=prune,
         prune_rates=prune_rates,
         prune_block=prune_block,
+        prune_family=prune_family,
+        prune_max_size=prune_max_size,
     )
     rep.false_positive, rep.dropout, rep.block = eps, dlt, tau
     return rep

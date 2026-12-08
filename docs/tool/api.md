@@ -552,6 +552,8 @@ convexity_report(
     prune_rates: tuple | None = None,
     prune_alpha: float = 0.05,
     prune_block=None,
+    prune_family: str = 'size',
+    prune_max_size: int | None = None,
 ) -> ConvexityReport
 ```
 
@@ -585,6 +587,8 @@ certify_convexity(
     smoothing: float = 0.2,
     prune: bool = True,
     prune_block: int = 1,
+    prune_family: str = 'size',
+    prune_max_size: int | None = None,
 ) -> ConvexityReport
 ```
 
@@ -647,10 +651,15 @@ supported_words(
     dropout=0.0,
     alpha: float = 0.05,
     block=1,
+    family: str = 'size',
+    max_size: int | None = None,
+    size_weights=None,
+    candidates=None,
+    depth: int | None = None,
 ) -> set[frozenset]
 ```
 
-Observed words whose atom has a positive lower confidence bound (margin note, Proposition J).
+Observed words whose atom has a positive lower confidence bound (margin note, Propositions J and J′).
 
 Defined in `neurocodes.convexity`.
 
