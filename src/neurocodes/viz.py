@@ -466,3 +466,98 @@ def plot_track_topology(tt, suptitle=None):
     if suptitle:
         fig.suptitle(suptitle, x=0.01, ha="left", color=INK, fontsize=13)
     return fig
+
+
+# ------------------------------------------------------- time persistence
+
+
+def _barcode_axis(ax, bars, n_windows, title, colors=None):
+    colors = colors or {0: BLUE, 1: ORANGE}
+    bars = sorted(bars, key=lambda b: (b.dim, b.start, -b.end))
+    for k, b in enumerate(bars):
+        ax.plot([b.start - 0.4, b.end + 0.4], [k, k], color=colors.get(b.dim, INK_2), lw=3, solid_capstyle="butt")
+    ax.set_xlim(-0.6, n_windows - 0.4)
+    ax.set_ylim(-1, max(len(bars), 1))
+    ax.set_yticks([])
+    ax.set_xlabel("lap window")
+    ax.set_title(title, loc="left", fontsize=9)
+    for d, c in colors.items():
+        ax.plot([], [], color=c, lw=3, label=f"H{d}")
+    ax.legend(frameon=False, fontsize=7, loc="upper right")
+
+
+def plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, suptitle=None):
+    """Figure for a lap-window analysis (:mod:`neurocodes.timepersist`).
+
+    (a)/(b) normalised maps of the first and last window, cells sorted by the
+    first window's peak; (c) distances between windows; (d) mean distance
+    against the lag, with the lap-permutation null band (no drift); (e) the
+    time zigzag barcode at ``theta`` (H0 blue, H1 orange) and (f) the learning
+    filtration's barcode; (g) which Type-1 edges are present in which window.
+    """
+    plt = _plt()
+    fig = plt.figure(figsize=(13, 7.5))
+    gs = fig.add_gridspec(2, 4, wspace=0.35, hspace=0.45)
+    V0, V1 = tp.values[0], tp.values[-1]
+    x = np.arange(V0.shape[0]) if centres is None else np.asarray(centres)
+    present = (np.nan_to_num(V0).max(axis=0) > 0) & (np.nan_to_num(V1).max(axis=0) > 0)
+    cells = np.flatnonzero(present)
+    order = cells[np.argsort(np.nanargmax(np.nan_to_num(V0[:, cells], nan=-1), axis=0), kind="stable")]
+    for k, (V, lab) in enumerate([(V0, "first"), (V1, "last")]):
+        ax = fig.add_subplot(gs[0, k])
+        ax.imshow(np.nan_to_num(V[:, order].T), aspect="auto", cmap="Blues", vmin=0, vmax=1,
+                  extent=[x[0], x[-1], len(order), 0], interpolation="nearest")
+        ax.set_xlabel("position (m)" if centres is not None else "spatial bin")
+        ax.set_ylabel("cell (sorted by first-window peak)")
+        ax.set_title(f"({'ab'[k]}) normalised maps, {lab} window of {window} laps", loc="left", fontsize=9)
+    if drift is not None:
+        ax = fig.add_subplot(gs[0, 2])
+        im = ax.imshow(drift.distances, cmap="Blues", origin="lower")
+        fig.colorbar(im, ax=ax, fraction=0.046)
+        ax.set_xlabel("window")
+        ax.set_ylabel("window")
+        ax.set_title("(c) map distance between windows", loc="left", fontsize=9)
+        ax = fig.add_subplot(gs[0, 3])
+        lags = np.arange(1, len(drift.curve) + 1)
+        lo, hi = drift.null_band(0.95)
+        ax.fill_between(lags, lo, hi, color=OVERLAP, label="95% band, laps permuted")
+        ax.plot(lags, np.nanmedian(drift.null_curves, axis=0), color=INK_2, lw=1, ls="--", label="null median")
+        ax.plot(lags, drift.curve, color=BLUE, marker="o", ms=3, label="time order")
+        ax.set_xlabel("lag (windows)")
+        ax.set_ylabel("mean map distance")
+        ax.set_title(f"(d) drift curve: slope p = {drift.p_value:.3f}", loc="left", fontsize=9)
+        ax.legend(frameon=False, fontsize=7)
+    T = tp.n_windows
+    _barcode_axis(fig.add_subplot(gs[1, 0]), tp.zigzag[theta], T, f"(e) time zigzag at θ = {theta}")
+    _barcode_axis(fig.add_subplot(gs[1, 1]), tp.cumulative[theta], T, f"(f) learning filtration at θ = {theta}")
+    ax = fig.add_subplot(gs[1, 2:])
+    runs = tp.edge_runs[theta]
+    edges = sorted(runs, key=lambda e: (runs[e][0][0] if runs[e] else T, -sum(b - a + 1 for a, b in runs[e])))
+    M = np.zeros((len(edges), T))
+    for k, e in enumerate(edges):
+        for a, b in runs[e]:
+            M[k, a : b + 1] = 1
+    ax.imshow(M, aspect="auto", cmap="Blues", vmin=0, vmax=1.4, interpolation="nearest")
+    ax.set_xlabel("lap window")
+    ax.set_ylabel("Type-1 edge (overlapping pair)")
+    ax.set_title(f"(g) edges of the code's complex at θ = {theta}, by window (dark = present)", loc="left", fontsize=9)
+    if suptitle:
+        fig.suptitle(suptitle, fontsize=11, x=0.01, ha="left")
+    return fig
+
+
+def plot_drift_summary(rows, title="Map drift across lap windows, every session and direction"):
+    """Drift curves divided by the permutation-null median (1 = no drift), one line per session-direction."""
+    plt = _plt()
+    fig, ax = plt.subplots(figsize=(6.5, 4))
+    for r in rows:
+        c = np.asarray(r["curve"]) / np.asarray(r["null_median"])
+        lags = np.arange(1, len(c) + 1)
+        ax.plot(lags, c, marker="o", ms=3, lw=1, color=BLUE if r["p_map"] <= 0.05 else INK_2,
+                label=f"{r['session'][:14]} {r['direction']} (p={r['p_map']:.3f})")
+    ax.axhline(1, color=INK_2, ls="--", lw=1)
+    ax.set_xlabel("lag between windows (windows of 5 laps)")
+    ax.set_ylabel("mean map distance / null median")
+    ax.set_title(title, loc="left", fontsize=10)
+    ax.legend(frameon=False, fontsize=6, ncol=2)
+    return fig
