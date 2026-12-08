@@ -486,6 +486,32 @@ def _barcode_axis(ax, bars, n_windows, title, colors=None):
     ax.legend(frameon=False, fontsize=7, loc="upper right")
 
 
+def _stacked_barcodes(ax, bars_by_theta, n_windows, title, colors=None):
+    """Barcodes for several thresholds in one panel, separated and labelled by θ."""
+    colors = colors or {0: BLUE, 1: ORANGE}
+    y, ticks, labels = 0, [], []
+    for th in sorted(bars_by_theta):
+        bars = sorted(bars_by_theta[th], key=lambda b: (b.dim, b.start, -b.end))
+        y0 = y
+        for b in bars:
+            ax.plot([b.start - 0.4, b.end + 0.4], [y, y], color=colors.get(b.dim, INK_2), lw=2.5, solid_capstyle="butt")
+            y += 1
+        if not bars:
+            y += 1
+        ticks.append((y0 + y - 1) / 2)
+        labels.append(f"θ={th:g}")
+        ax.axhline(y, color=GRID, lw=0.8)
+        y += 1
+    ax.set_xlim(-0.6, n_windows - 0.4)
+    ax.set_ylim(y, -1)
+    ax.set_yticks(ticks, labels, fontsize=7)
+    ax.set_xlabel("lap window")
+    ax.set_title(title, loc="left", fontsize=9)
+    for d, c in colors.items():
+        ax.plot([], [], color=c, lw=3, label=f"H{d}")
+    ax.legend(frameon=False, fontsize=7, loc="lower right")
+
+
 def plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, suptitle=None):
     """Figure for a lap-window analysis (:mod:`neurocodes.timepersist`).
 
@@ -493,7 +519,7 @@ def plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, sup
     first window's peak; (c) distances between windows; (d) mean distance
     against the lag, with the lap-permutation null band (no drift); (e) the
     time zigzag barcode at ``theta`` (H0 blue, H1 orange) and (f) the learning
-    filtration's barcode; (g) which Type-1 edges are present in which window.
+    filtration's barcode, both for every threshold in ``tp.thetas``; (g) which Type-1 edges are present in which window.
     """
     plt = _plt()
     fig = plt.figure(figsize=(13, 7.5))
@@ -513,10 +539,11 @@ def plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, sup
     if drift is not None:
         ax = fig.add_subplot(gs[0, 2])
         im = ax.imshow(drift.distances, cmap="Blues", origin="lower")
-        fig.colorbar(im, ax=ax, fraction=0.046)
+        cb = fig.colorbar(im, ax=ax, fraction=0.046)
+        cb.ax.tick_params(labelsize=7)
         ax.set_xlabel("window")
         ax.set_ylabel("window")
-        ax.set_title("(c) map distance between windows", loc="left", fontsize=9)
+        ax.set_title("(c) mean |map difference| between windows", loc="left", fontsize=9)
         ax = fig.add_subplot(gs[0, 3])
         lags = np.arange(1, len(drift.curve) + 1)
         lo, hi = drift.null_band(0.95)
@@ -528,8 +555,8 @@ def plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, sup
         ax.set_title(f"(d) drift curve: slope p = {drift.p_value:.3f}", loc="left", fontsize=9)
         ax.legend(frameon=False, fontsize=7)
     T = tp.n_windows
-    _barcode_axis(fig.add_subplot(gs[1, 0]), tp.zigzag[theta], T, f"(e) time zigzag at θ = {theta}")
-    _barcode_axis(fig.add_subplot(gs[1, 1]), tp.cumulative[theta], T, f"(f) learning filtration at θ = {theta}")
+    _stacked_barcodes(fig.add_subplot(gs[1, 0]), tp.zigzag, T, "(e) time zigzag (union) at each θ")
+    _stacked_barcodes(fig.add_subplot(gs[1, 1]), tp.cumulative, T, "(f) learning filtration at each θ")
     ax = fig.add_subplot(gs[1, 2:])
     runs = tp.edge_runs[theta]
     edges = sorted(runs, key=lambda e: (runs[e][0][0] if runs[e] else T, -sum(b - a + 1 for a, b in runs[e])))
