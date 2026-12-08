@@ -1,6 +1,6 @@
 """Numerical checks for docs/theory/embedding-dimension.md.
 
-Run: python docs/theory/dimension_checks.py   (about a minute)
+Run: python docs/theory/dimension_checks.py   (about a minute and a half)
 Each check prints PASS/FAIL with the numbers compared, then ALL PASS.
 """
 
@@ -11,6 +11,8 @@ import numpy as np
 
 from neurocodes import NeuralCode
 from neurocodes.dimension import (
+    _face_e_value,
+    _face_p,
     closure,
     dimension_lower_bound,
     estimate_complex,
@@ -163,5 +165,70 @@ for name, sim in (
     rep = dimension_lower_bound(NeuralCode.from_binary_matrix(act), (0.2, 0.3, 0.5))
     res[name] = [x.bound for x in rep]
 report("C6 simulated track 1, open field 2", res["track"] == [1, 1, 1] and res["open"] == [2, 2, 2], str(res))
+
+# --- Check 7: Proposition E6, the betting e-value face test -------------------------------------------
+# Two cells driven by i.i.d. latent "starts"; a cell is active for w bins after a start, so the bins are
+# (w-1)-dependent.  Null: cell 1's starts are suppressed near cell 0's starts (exclusion window 2w-2)
+# except with probability theta; that pushes nu below r and makes the process (5w-5)-dependent.
+
+
+def _win_or(x, w):
+    c = np.concatenate([[0], np.cumsum(x)])
+    return c[w:] - c[:-w] > 0  # out[t] = any(x[t : t + w])
+
+
+def _excl_null(T, w, pa, pb, theta, rng):
+    L = T + 4 * w
+    al, be, ign = rng.random(L) < pa, rng.random(L) < pb, rng.random(L) < theta
+    pad = np.zeros(2 * w - 2, bool)
+    near = _win_or(np.concatenate([pad, al, pad]), 4 * w - 3)[:L]
+    bs = be & (ign | ~near)
+    return np.stack([_win_or(al, w)[: T + 2 * w], _win_or(bs, w)[: T + 2 * w]], 1)[2 * w : 2 * w + T]
+
+
+def _overlap_alt(T, w, pa, pb, p11, rng):
+    u, v = rng.random(T + w), rng.random(T + w)
+    a = (u < p11) | ((v >= p11) & (v < pa))
+    b = (u < p11) | ((v >= pa) & (v < pa + pb - p11))
+    return np.stack([_win_or(a, w)[:T], _win_or(b, w)[:T]], 1)
+
+
+def _nu2(M):
+    return (M[:, 0] & M[:, 1]).mean() / (M[:, 0].mean() * M[:, 1].mean())
+
+
+rng7 = np.random.default_rng(7)
+r7, pair = 0.3, F((0, 1))
+w7, th7 = 4, 0.2
+nu_null = _nu2(_excl_null(2_000_000, w7, 0.02, 0.02, th7, rng7))
+m7 = 5 * w7 - 5  # dependence range of the null process
+rej_ok = np.mean(
+    [_face_e_value(_excl_null(20000, w7, 0.02, 0.02, th7, rng7), pair, r7, m7 + 1) <= 0.05 for _ in range(400)]
+)
+rej_bad = np.mean(
+    [_face_e_value(_excl_null(20000, w7, 0.02, 0.02, th7, rng7), pair, r7, 1) <= 0.05 for _ in range(400)]
+)
+alt = [_overlap_alt(10000, 20, 0.004, 0.004, 0.0005, rng7) for _ in range(100)]
+nu_alt = _nu2(_overlap_alt(2_000_000, 20, 0.004, 0.004, 0.0005, rng7))
+pe = np.median([_face_e_value(M, pair, r7, 20) for M in alt])
+pk = np.median(
+    [
+        _face_p(
+            int((M[:, 0] & M[:, 1]).sum()),
+            len(M),
+            [(int(M[:, 0].sum()), int(M[:, 1].sum())), (int(M[:, 1].sum()), int(M[:, 0].sum()))],
+            r7,
+            20,
+        )
+        for M in alt
+    ]
+)
+report(
+    "C7 Proposition E6 (e-value face test)",
+    nu_null <= r7 and rej_ok <= 0.05 + 3 * (0.05 * 0.95 / 400) ** 0.5 and rej_bad > 0.05 and pe < 0.05 and pe < pk,
+    f"null ν = {nu_null:.3f} ≤ r = {r7}: rejection at 5% with spacing = m+1 = {m7 + 1}: {rej_ok:.3f}; "
+    f"with spacing 1 (assumption broken): {rej_bad:.3f}; alternative ν = {nu_alt:.2f}, T = 10000, spacing 20: "
+    f"median p e-value {pe:.3g} vs KL bounds {pk:.3g}",
+)
 
 print("ALL PASS" if ok else "SOME CHECKS FAILED")
