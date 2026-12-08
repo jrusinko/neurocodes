@@ -258,3 +258,33 @@ def test_exact_corrected_containments_level_and_power():
     res = exact_corrected_containments(A, R, alpha=1e-3, max_ratio=0.3)
     assert res.accepted[0, 1]
     assert res.kappa_raw[0, 1] > 0.3  # the uncorrected ratio would reject it
+
+
+def test_composite_null_reduces_to_fisher_and_is_nested():
+    from neurocodes.calibrated import hyper_cdf
+    from neurocodes.taste import boundary_odds, composite_containments, exact_corrected_containments
+
+    rng = np.random.default_rng(3)
+    T = 60
+    Li = rng.random(T) < 0.3
+    Lj = Li | (rng.random(T) < 0.3)
+    A = np.c_[Li, Lj & (rng.random(T) > 0.2), rng.random(T) < 0.5]
+    R = np.c_[np.ones(T, bool), Lj, np.ones(T, bool)]
+    # r = 1 with no dropout: the boundary is independence and the p-value is Fisher's tail
+    assert boundary_odds(0.3, 0.5, 0.0, 1.0) == pytest.approx(1.0)
+    c1 = composite_containments(A, np.zeros_like(R), r=1.0, min_ref=0, delta_bound="plugin")
+    # with an empty reference δ is undefined: the pair is skipped
+    assert not c1.accepted.any()
+    # boundary odds increase with r and with δ
+    w = [boundary_odds(0.3, 0.5, 0.1, r) for r in (0.1, 0.3, 0.6, 0.9)]
+    assert all(a < b for a, b in zip(w, w[1:]))
+    # nesting: composite acceptances (r < 1) are acceptances of the exact independence test
+    comp = composite_containments(A, R, r=0.3, alpha=0.05)
+    exact = exact_corrected_containments(A, R, alpha=0.05, max_ratio=1e9)
+    assert not (comp.accepted & ~(exact.p_value <= 0.05)).any()
+    # at r = 1, δ = 0 the composite p-value equals Fisher's exact tail
+    on, off = A.sum(0), T - A.sum(0)
+    V = int((A[:, 0] & ~A[:, 2]).sum())
+    c = composite_containments(A, np.c_[R[:, :2], A[:, 2]], r=1.0, alpha=0.05)  # reference = on-trials: δ = 0
+    assert c.delta[2] == 0
+    assert c.p_value[0, 2] == pytest.approx(hyper_cdf(V, T, off[2], on[0]))
