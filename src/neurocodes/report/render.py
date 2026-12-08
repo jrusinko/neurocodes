@@ -304,12 +304,18 @@ def _lift_exact(unit: str):
 def _lift_lines(d: dict, figure: str | None) -> list[str]:
     """Text for the bands of the lap-conditioned lift (note, Section 10)."""
     u = d["unit"]
+    f = d.get("bar_floor", 1.0)
+    fl = "log-lift 0 (lift 1, independence)" if f >= 1 else f"lift {f:g} (log-lift {math.log(f):.2f}; below independence)"
+    never = d.get("never_cofire_above_floor", 0)
     L = [
         f"The same two options for the barcode drawn in the map figure: the flag complex of the lap-conditioned lift, "
-        f"filtered down to log-lift 0 (`docs/theory/barcode-band.md`, Section 10). The bands are computed for the "
-        f"prior-free lift; the report's score adds a prior of {d['prior']:g}, which moves each pair above the floor by "
-        f"at most {num(d['prior_gap'])} on the log scale (Lemma of 10.4), so the bars here can differ slightly from the "
-        "figure's.",
+        f"filtered down to {fl} (`docs/theory/barcode-band.md`, Section 10). The bands are computed for the "
+        f"prior-free lift; the report's score adds a prior of {d['prior']:g}, which moves each co-firing pair above the "
+        f"floor by at most {num(d['prior_gap'])} on the log scale (Lemma of 10.4), so the bars here can differ slightly "
+        "from the figure's."
+        + (f" The prior also lifts {never} pair(s) that **never co-fire** above the floor (score log(1/(E+1)) with "
+           "expected count E small); they are edges of the figure's barcode but not of this one."
+           if never else ""),
         "",
         f"- **Exact lap box** (Theorem B6): KL intervals for four per-{u} sums of every pair, valid for independent "
         f"{u}s of at most {d['lap_max']} bins. It is valid but cannot certify anything until there are of order 10^4 "
@@ -323,22 +329,23 @@ def _lift_lines(d: dict, figure: str | None) -> list[str]:
     if figure:
         L += [f"![Loops of the map's barcode]({figure})", ""]
     if not d["intervals"]:
-        L += ["The lift barcode has **no loop** above log-lift 0, so there is nothing to count.", ""]
+        L += [f"The lift barcode has **no loop** above lift {f:g}, so there is nothing to count.", ""]
     else:
         L += table(
             ["H1 bar (lift, birth → death)", "counted from s → t", "exact lap box", f"{u} bootstrap (approximate)",
              "matched to a real loop (bar longer than 2η)"],
             _bands_rows(d, _lift_exact(u)),
         ) + [""]  # fmt: skip
-        L += [f"{len(d['h1_bars'])} H1 bar(s) above log-lift 0; the longest {len(d['intervals'])} are examined at the "
+        L += [f"{len(d['h1_bars'])} H1 bar(s) above lift {f:g}; the longest {len(d['intervals'])} are examined at the "
               "inner third of each bar, as above.", ""]  # fmt: skip
     L += [
         "Two conditions, beyond the caveats above, before a counted loop is a loop of the space (Theorem B4-F):",
         "",
-        "- **The floor.** The barcode stops at log-lift 0 (lift 1). It shows the space's loop only if every pair of "
-        "truly overlapping fields co-fires *above chance* (lift > 1). Weakly overlapping fields can fall below the "
-        "floor, and then the complex above it is not the nerve of the fields; its loop may still be right, but no "
-        "theorem says so.",
+        f"- **The floor.** The barcode stops at lift {f:g}. It shows the space's loop only if every pair of truly "
+        f"overlapping fields has lift above {f:g}, and only at levels above every non-overlapping pair (the pair window "
+        "of Theorem B4-F). Weakly overlapping fields can fall below the floor, and then the complex above it is not the "
+        "nerve of the fields; its loop may still be right, but no theorem says so. A floor below 1 (the default 0.2) "
+        "lets weak overlaps enter, at the price of more short bars near the floor.",
         "- **The flag complex.** A group enters as soon as all its pairs have, so it can fill a real loop: three arcs "
         "that pairwise overlap and together cover a circle give a filled triangle and no loop (Lemma F; worked example 1 "
         "of the note). For arcs that never cover the circle in this way the complex is right (Corollary F1).",
@@ -365,7 +372,7 @@ def loop_bands_sentence(d: dict | None) -> str | None:
     level = f"{d['level']:.0%}"
     if d.get("score") == "lift":
         if not d["intervals"]:
-            return f"The map's own barcode has no loop above lift 1 to count ({level}, provisional)."
+            return f"The map's own barcode has no loop above lift {d.get('bar_floor', 1.0):g} to count ({level}, provisional)."
         r = d["intervals"][0]
         exact = ("certifies nothing at this number of " + d["unit"] + "s (it is valid but needs of order 10^4)"
                  if r["kl_certified"] == 0 and r["kl_possible"] is None
@@ -374,7 +381,7 @@ def loop_bands_sentence(d: dict | None) -> str | None:
             f"For the map figure's own barcode ({level}, provisional), the {d['unit']} bootstrap gives "
             f"{_plain(r['boot_certified'], r['boot_possible'])} from lift {num(r['s_ratio'])} down to "
             f"{num(r['t_ratio'])}; the exact {d['unit']} box {exact}. These are loops of the space only if every true "
-            "overlap co-fires above chance and no group of fields covers the space without a common point."
+            f"overlap has lift above {d.get('bar_floor', 1.0):g} and no group of fields covers the space without a common point."
         )
     if not d["intervals"]:
         return f"Loop counts ({level}, provisional): the co-firing ratio barcode has no loop to count."

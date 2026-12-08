@@ -251,6 +251,7 @@ class LoopBands:
     prior: float = 0.0  # lift only: the report's prior; the bands are for the prior-free score
     prior_gap: float = float("nan")  # lift only: max over pairs above the floor of prior / min(N, E) (Lemma, 10.4)
     lap_max: int = 0  # lift only: longest unit in bins (L_max of Theorem B6)
+    never_cofire_above_floor: int = 0  # lift only: pairs with no co-firing that the report's prior lifts above the floor
 
     def as_dict(self) -> dict:
         return dict(self.__dict__)
@@ -378,6 +379,7 @@ def lift_bands(
     active: np.ndarray,
     units: np.ndarray,
     prior: float = 1.0,
+    bar_floor: float = 1.0,
     level: float = 0.95,
     resamples: int = 400,
     max_cells: int = 60,
@@ -387,8 +389,8 @@ def lift_bands(
 ) -> LoopBands:
     """Both options for the barcode the map figure draws: the flag complex of the lap-conditioned lift (note, Section 10).
 
-    The bands are computed for the prior-free score ``lambda_hat`` (``prior = 0``) filtered down to log-lift 0, the
-    report's floor; the report's own score (``prior``, default 1) differs from it on each pair by at most
+    The bands are computed for the prior-free score ``lambda_hat`` (``prior = 0``) filtered down to the lift
+    ``bar_floor`` (the map's floor: 1 = independence; at least the clip ``c = 0.2``); the report's own score (``prior``, default 1) differs from it on each pair by at most
     ``prior / min(N_ij, E_ij)`` (Lemma of 10.4), reported as ``prior_gap``. Exact option: Theorem B6 (i.i.d. units of
     bounded length; valid but uninformative below about 10^4 units, Proposition L). Bootstrap: Proposition B7.
     """
@@ -397,7 +399,7 @@ def lift_bands(
     n, T = A.shape[1], A.shape[0]
     units = np.asarray(units)
     labels, lens = np.unique(units, return_counts=True)
-    base = dict(n_cells=n, n_bins=T, n_units=int(len(labels)), unit=unit, level=level, score="lift", bar_floor=1.0,
+    base = dict(n_cells=n, n_bins=T, n_units=int(len(labels)), unit=unit, level=level, score="lift", bar_floor=bar_floor,
                 prior=prior, max_size=3)  # fmt: skip
     if n < 3:
         return LoopBands("skipped", f"only {n} active cells", **base)
@@ -410,14 +412,17 @@ def lift_bands(
     Y = lap_pair_sums(A, units)
     lam = lift_from_sums(Y)
     g_hat = fam.flag_entry(lam)
-    bars = barcode(fam, g_hat, bar_floor=1.0)
+    bars = barcode(fam, g_hat, bar_floor=bar_floor)
     h1 = sorted([(float(b), float(d)) for k, b, d in bars if k == 1], key=lambda x: -(x[0] - x[1]))
 
     N = Y[0].sum(0)
     E = Y[1].sum(0) * Y[2].sum(0) / np.maximum(Y[3].sum(0), 1)
-    above = lam > 1
+    above = lam > bar_floor
     with np.errstate(divide="ignore"):
         gap = float(np.max(prior / np.minimum(N[above], E[above]))) if above.any() else 0.0
+    # pairs that never co-fire: lambda_hat = 0, never in the bands' barcode; the report's prior gives them the score
+    # log(prior / (E + prior)), which is above the floor when E < prior (1 / bar_floor - 1)
+    never = int(((N == 0) & (np.log(prior / (E + prior)) > np.log(bar_floor))).sum()) if prior > 0 else 0
 
     lap_max = int(lens.max())
     lo, hi = lap_lift_box(Y, lap_max, alpha)
@@ -439,5 +444,5 @@ def lift_bands(
                          kl_matched=_matched(b, d, kl_eta), boot_matched=_matched(b, d, eta)))  # fmt: skip
     return LoopBands(
         "ok", **base, resamples=resamples, kl_eta=kl_eta, boot_eta=eta, h1_bars=[[b, d] for b, d in h1],
-        intervals=rows, prior_gap=gap, lap_max=lap_max,
+        intervals=rows, prior_gap=gap, lap_max=lap_max, never_cofire_above_floor=never,
     )  # fmt: skip
