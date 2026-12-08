@@ -288,3 +288,21 @@ def test_composite_null_reduces_to_fisher_and_is_nested():
     c = composite_containments(A, np.c_[R[:, :2], A[:, 2]], r=1.0, alpha=0.05)  # reference = on-trials: δ = 0
     assert c.delta[2] == 0
     assert c.p_value[0, 2] == pytest.approx(hyper_cdf(V, T, off[2], on[0]))
+
+
+def test_order_permutation_null_exact_and_keeps_rows():
+    from neurocodes.boolean import best_common_order_null, column_orders, order_permutation_null, order_score
+
+    rng = np.random.default_rng(5)
+    Ms = [rng.random((int(rng.integers(3, 9)), 4)) < 0.5 for _ in range(3)]
+    res = order_permutation_null(Ms, [[0, 1, 2, 3]] * 3)
+    # brute force: all 12^3 combinations of orders are equally likely under the null
+    vs = [[order_score(M, o).violations for o in column_orders(4)] for M in Ms]
+    tot = np.add.outer(np.add.outer(vs[0], vs[1]), vs[2]).ravel()
+    assert res["violations"] == sum(order_score(M, [0, 1, 2, 3]).violations for M in Ms)
+    assert res["p_value"] == pytest.approx((tot <= res["violations"]).mean())
+    assert res["expected"] == pytest.approx(tot.mean())
+    # an exact interval structure in the given order is detected by the best-common-order test
+    band = np.array([[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 1, 1, 0], [0, 1, 1, 1]] * 4, dtype=bool)
+    bc = best_common_order_null([band] * 4, n_sim=200)
+    assert bc["violations"] == 0 and bc["p_value"] < 0.05
