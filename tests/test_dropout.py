@@ -150,3 +150,58 @@ def test_profile_asymmetry_and_auto_mode():
     edge = containment_test(active, ref, groups, zones=zones, robust="edge", n_boot=30)
     assert np.isclose(auto.kappa[0, 1], edge.kappa[0, 1])  # symmetric profile, a_0 <= a_1 / 2: edge used
     assert auto.accepted[0, 1]
+
+
+def test_edge_mode_past_half_field_h6():
+    """Theorem H6: rho = 2 a_i / a_j = 1.5, contained at j's unreliable end vs. sticking out by a quarter."""
+    from neurocodes.dropout import simulate_passes as sim
+
+    G, c0, L = 400, 200, 80
+    xs = np.arange(G)
+    u = np.abs(xs + 0.5 - c0)
+    fj = u <= L
+    m = int(1.5 * L)
+    fi_in = (xs >= c0 + L - m) & (xs < c0 + L)
+    lo = c0 + L - int(m * 0.75)
+    fi_out = (xs >= lo) & (xs < lo + m)
+    dl = np.zeros((3, G))
+    dl[2] = np.where(fj, np.where(u < 0.6 * L, 0.05, np.where(u < 0.85 * L, 0.3, 0.85)), 0)
+    act, ref, grp = sim(np.array([fi_in, fi_out, fj]), n_passes=300, delta=dl, seed=3)
+    zones = np.tile(xs // 10, 300)
+    edge = containment_test(act, ref, grp, zones=zones, robust="edge", n_boot=0)
+    k0 = np.mean(~fj[fi_out]) / (1 - fj.mean())
+    assert abs(edge.kappa[0, 2]) < 0.08
+    assert edge.kappa[1, 2] >= k0
+
+
+def test_paired_exact_test_containment_and_overlap():
+    from neurocodes.dropout import paired_exact_test
+
+    active, ref, groups = simulate_passes(FIELDS, n_passes=40, delta=0.2, lap_dropout=0.3, seed=1)
+    tab = paired_exact_test(active, ref, groups, max_ratio=0.3, alpha=0.05)
+    assert tab.p_violation[0, 1] > 0.05  # 0 ⊆ 1 is not rejected
+    assert tab.violated()[2, 3] and tab.violated()[1, 0]
+    assert tab.certified()[0, 1] and not tab.certified()[2, 3]
+    assert np.isnan(tab.p_violation[0, 0])
+    assert tab.n_on[0, 1] > 0 and tab.n_ref[0, 1] > 0
+
+
+def test_union_violation_share_shared_dropout():
+    from neurocodes.dropout import union_violation_share
+
+    X2 = np.arange(200) / 200
+    F = np.array([(X2 >= 0.20) & (X2 < 0.40), (X2 >= 0.10) & (X2 < 0.32), (X2 >= 0.28) & (X2 < 0.50)])
+    active, ref, groups = simulate_passes(F, n_passes=300, delta=0.2, lap_dropout=0.2, shared_dropout=0.4, seed=2)
+    out = union_violation_share(active, ref, groups, (0,), (1, 2))
+    assert abs(out["share"]) < 0.03
+    single = union_violation_share(active, ref, groups, (0,), (1,))
+    assert abs(single["share"] - 0.4) < 0.03  # [0.32, 0.40) of [0.20, 0.40)
+
+
+def test_paired_sample_size_below_unpaired():
+    from neurocodes.dropout import paired_sample_size
+
+    eta, up, aj, r = 0.37, 0.5, 0.1, 0.3
+    delta = 1 - up * (1 - eta)
+    paired = paired_sample_size(eta, up, r * (1 - eta) * (1 - aj), 1e-3)
+    assert paired < sample_size(delta, r * (1 - delta) * (1 - aj), 1e-3)[0]

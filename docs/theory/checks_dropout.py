@@ -1,6 +1,6 @@
-"""Numerical checks for docs/theory/dropout-containment.md (Theorems D1-D3, H1-H3).
+"""Numerical checks for docs/theory/dropout-containment.md (Theorems D1-D6, H1-H6, Proposition D2p).
 
-Run: python docs/theory/checks_dropout.py   (about 20 seconds)
+Run: python docs/theory/checks_dropout.py   (about 15 seconds)
 Each check prints PASS/FAIL with the numbers compared.
 """
 
@@ -328,5 +328,173 @@ for j in range(3):
     full = int(np.floor(k))
     exp.append((vals[:full].sum() + (k - full) * (vals[full] if full < len(vals) else 0)) / k)
 report("H5 software: weighted top-share mean matches the definition", np.allclose(got, exp), f"{np.round(got, 4)}")
+
+# --- H6: edge correction for a_j/2 < a_i <= a_j (Section 8.1) ----------------------------------
+rng6 = np.random.default_rng(12)
+x6 = (np.arange(4000) + 0.5) / 4000
+w_in, w_out, w_sharp, n_strong, n6, old_bad, form_err = -np.inf, np.inf, np.inf, 0, 0, 0, 0.0
+for _ in range(100):
+    cen, L = 0.5, rng6.uniform(0.1, 0.3)
+    knots = np.sort(rng6.uniform(0, 0.95, 6))
+    g = lambda u, k=knots, L=L: np.interp(u, np.linspace(0, L, len(k)), k)  # noqa: E731
+    in_j = np.abs(x6 - cen) <= L
+    dj6 = np.where(in_j, g(np.abs(x6 - cen)), 1.0)
+    rho = rng6.uniform(1.0, 2.0)
+    m = rho * L
+    end = (x6 >= cen + L - m) & (x6 <= cen + L)
+    d_edge = dj6[end].mean()
+    v = np.sort(dj6[in_j])[::-1]
+    kq = int(round((2 - rho) * len(v)))
+    d_form = (2 * v.mean() - (2 - rho) * (v[:kq].mean() if kq else 0.0)) / rho  # rearrangement-invariant form
+    form_err = max(form_err, abs(d_form - d_edge))
+    gstar = g(m - L)
+    for s0 in np.linspace(cen - L, cen + L - m, 40):
+        w = (x6 >= s0) & (x6 < s0 + m)
+        w_in = max(w_in, dj6[w].mean() - d_edge)
+    for b in np.linspace(0.02, 1.0, 40):
+        for lo in (cen + L - m * (1 - b), cen - L - m * b):
+            w = (x6 >= lo) & (x6 < lo + m)
+            beta, c = np.mean(~in_j[w]), dj6[w].mean()
+            n6 += 1
+            w_out = min(w_out, c - d_edge - beta * (1 - knots[-1]))
+            if beta <= 2 * (rho - 1) / rho:
+                w_sharp = min(w_sharp, c - d_edge - beta * (1 - gstar))
+            n_strong += c < beta + (1 - beta) * d_edge - 1e-9
+            aj = 2 * L
+            old_bad += (beta / (1 - aj) > 0.3) and ((c - v.mean()) / ((1 - v.mean()) * (1 - aj)) <= 0.3)
+report("H6 edge dropout: rearrangement-invariant formula (2 mean - (2-rho) top(2-rho))/rho", form_err < 5e-3,
+       f"max error {form_err:.1e} (grid)")
+report("H6(a) contained windows of length L < m <= 2L: c <= edge dropout", w_in <= 2e-3, f"max {w_in:.1e}")
+report("H6(b) non-contained: c >= d_edge + beta (1 - max dropout)", w_out >= -2e-3, f"min over {n6} = {w_out:.1e}")
+report("H6(b') small overhang (beta <= 2(rho-1)/rho): c >= d_edge + beta (1 - g(m - L))", w_sharp >= -2e-3,
+       f"min {w_sharp:.1e}")
+report("H6(c) the H5(b) form c >= beta + (1-beta) d_edge fails past a_j/2", n_strong > 0,
+       f"{n_strong} of {n6} placements violate it")
+report("H6(c) the old field-mean fallback accepts some kappa0 > 0.3 at r = 0.3", old_bad > 0,
+       f"{old_bad} of {n6} placements")
+
+# H6 in the software: robust="edge" on a contained (rho = 1.5) and a straddling pair
+Gs, c0, L6 = 400, 200, 80
+xs = np.arange(Gs)
+u6 = np.abs(xs + 0.5 - c0)
+fj6 = u6 <= L6
+m6 = int(1.5 * L6)
+fi_in = (xs >= c0 + L6 - m6) & (xs < c0 + L6)
+lo6 = c0 + L6 - int(m6 * 0.75)
+fi_out = (xs >= lo6) & (xs < lo6 + m6)
+dl6 = np.zeros((3, Gs))
+dl6[2] = np.where(fj6, np.where(u6 < 0.6 * L6, 0.05, np.where(u6 < 0.85 * L6, 0.3, 0.85)), 0)
+act6, ref6, grp6 = simulate_passes(np.array([fi_in, fi_out, fj6]), n_passes=600, delta=dl6, seed=3)
+t6 = containment_test(act6, ref6, grp6, zones=np.tile(xs // 10, 600), robust="edge", n_boot=0)
+k0_out = np.mean(~fj6[fi_out]) / (1 - fj6.mean())
+report("H6 software: robust='edge' gives kappa ~ 0 (contained, rho = 1.5) and >= kappa0 (straddling)",
+       abs(t6.kappa[0, 2]) < 0.05 and t6.kappa[1, 2] >= k0_out,
+       f"{t6.kappa[0, 2]:.3f}; {t6.kappa[1, 2]:.2f} >= {k0_out:.3f}")
+
+# --- D5: union containment under shared dropout, exact population values (Section 8.2) -----------
+rngd = np.random.default_rng(21)
+xg = (np.arange(400) + 0.5) / 400
+worst5, worst_bias, n_biased = 0.0, 0.0, 0
+
+
+def _iv():
+    lo = rngd.uniform(0, 0.8)
+    return (xg >= lo) & (xg < lo + rngd.uniform(0.05, 0.3))
+
+
+for _ in range(200):
+    Ui, Uj, Uk = _iv(), _iv(), _iv()
+    eta = rngd.uniform(0, 0.6, 3)
+    Pg = rngd.dirichlet(np.ones(8) * 0.5).reshape(2, 2, 2)  # joint law of (G_i, G_j, G_k)
+    if Pg[1].sum() < 1e-3:
+        continue
+    Pc = Pg[1] / Pg[1].sum()  # law of (G_j, G_k) given G_i = 1
+
+    def _on(U, gg, e):
+        return np.where(U, gg * (1 - e), 0.0)
+
+    def _joint(mask, Uj=Uj, Uk=Uk, eta=eta, Pc=Pc):
+        out = {}
+        for S in [(), (0,), (1,), (0, 1)]:
+            tot = 0.0
+            for gj in (0, 1):
+                for gk in (0, 1):
+                    pj, pk = _on(Uj[mask], gj, eta[1]), _on(Uk[mask], gk, eta[2])
+                    tot += Pc[gj, gk] * np.mean((pj if 0 in S else 1 - pj) * (pk if 1 in S else 1 - pk))
+            out[frozenset(S)] = tot
+        return out
+
+    q5 = _joint(Ui)
+    on_j, on_k = Pc.sum(1)[1] * (1 - eta[1]), Pc.sum(0)[1] * (1 - eta[2])
+    pis = {frozenset((0, 1)): _joint(Uj & Uk) if (Uj & Uk).any() else None,
+           frozenset((0,)): {frozenset((0,)): on_j, frozenset(): 1 - on_j},
+           frozenset((1,)): {frozenset((1,)): on_k, frozenset(): 1 - on_k}}
+    w5 = {}
+    for S in [frozenset((0, 1)), frozenset((0,)), frozenset((1,))]:
+        rest = sum(w5[T] * pis[T][S] for T in w5 if S < T and pis[T] is not None)
+        w5[S] = 0.0 if pis[S] is None else (q5[S] - rest) / pis[S][S]
+    w_empty = q5[frozenset()] - sum(w5[T] * pis[T][frozenset()] for T in w5 if pis[T] is not None)
+    true_share = np.mean(~(Uj | Uk)[Ui])
+    worst5 = max(worst5, abs(w_empty - true_share))
+    # the product formula (1.2) with conditional dropout: bias = share of U_i in U_j ∩ U_k times Cov / ((1-dj)(1-dk))
+    dj, dk = 1 - on_j, 1 - on_k
+    num = sum(Pc[gj, gk] * np.mean((1 - _on(Uj[Ui], gj, eta[1]) - dj) * (1 - _on(Uk[Ui], gk, eta[2]) - dk))
+              for gj in (0, 1) for gk in (0, 1))
+    prod = num / ((1 - dj) * (1 - dk))
+    cov = (1 - eta[1]) * (1 - eta[2]) * (Pc[1, 1] - Pc.sum(1)[1] * Pc.sum(0)[1])
+    pred = np.mean((Uj & Uk)[Ui]) * cov / ((1 - dj) * (1 - dk))
+    worst_bias = max(worst_bias, abs((prod - true_share) - pred))
+    n_biased += abs(prod - true_share) > 0.05
+report("D5 back-substitution recovers the share of U_i outside U_j ∪ U_k (200 random joint gain laws)",
+       worst5 < 1e-9, f"max error {worst5:.1e}")
+report("D5 product formula (1.2) with conditional dropout: bias = share in U_j∩U_k x Cov/((1-dj)(1-dk))",
+       worst_bias < 1e-9 and n_biased > 0, f"formula error {worst_bias:.1e}; {n_biased} of 200 cases biased > 0.05")
+
+from neurocodes.dropout import paired_exact_test, paired_sample_size, union_violation_share  # noqa: E402
+
+X5 = np.arange(200) / 200
+F5 = np.array([(X5 >= lo) & (X5 < hi) for lo, hi in ((0.20, 0.40), (0.10, 0.32), (0.28, 0.50), (0.10, 0.36))])
+a5, r5, g5 = simulate_passes(F5, n_passes=400, delta=0.2, lap_dropout=0.2, shared_dropout=0.4, seed=0)
+sA = union_violation_share(a5, r5, g5, (0,), (1, 2))["share"]
+sB = union_violation_share(a5, r5, g5, (0,), (1, 3))["share"]
+report("D5 software: union_violation_share under 40% shared lap dropout", abs(sA) < 0.02 and abs(sB - 0.2) < 0.02,
+       f"U_0 ⊆ U_1 ∪ U_2: {sA:.3f} (truth 0); U_0 vs U_1 ∪ U_3: {sB:.3f} (truth 0.2)")
+
+# --- D6 / D2p: exact lap-paired tests (Section 8.3) -----------------------------------------------
+Xp = np.arange(100) / 100
+Fp = np.array([(Xp >= lo) & (Xp < hi) for lo, hi in ((0.10, 0.20), (0.05, 0.30), (0.12, 0.40))])
+Gp = 100
+up_ = np.abs(Xp + 0.005 - 0.25) / 0.15  # j = 1 has dropout rising towards its edges; 0 sits at the edge
+dlp = np.zeros((3, Gp))
+dlp[1] = np.where(Fp[1], 0.05 + 0.6 * up_**2, 0)
+zp = np.tile(np.arange(Gp) // 5, 50)
+rej_h, rej_z, rej_far, cert_h, R6 = 0, 0, 0, 0, 60
+for sd in range(R6):
+    a6, r6_, g6 = simulate_passes(Fp, n_passes=50, delta=0.3, lap_dropout=0.3, shared_dropout=0.2, seed=sd)
+    tp = paired_exact_test(a6, r6_, g6, alpha=0.05)
+    rej_h += tp.violated()[0, 1]
+    rej_far += tp.violated()[2, 1]
+    cert_h += tp.certified()[0, 1]
+    a6, r6_, g6 = simulate_passes(Fp, n_passes=50, delta=dlp, lap_dropout=0.3, seed=100 + sd)
+    rej_z += paired_exact_test(a6, r6_, g6, alpha=0.05, zones=zp).violated()[0, 1]
+report("D6 exact paired test, homogeneous dropout + shared lap gains: containment rejected at alpha = 0.05",
+       rej_h / R6 <= 0.05 + 2 * math.sqrt(0.05 * 0.95 / R6), f"rate {rej_h / R6:.3f} over {R6} runs")
+report("D6 zone-stratified test, containment at j's unreliable edge: rejected at alpha = 0.05",
+       rej_z / R6 <= 0.05 + 2 * math.sqrt(0.05 * 0.95 / R6), f"rate {rej_z / R6:.3f} over {R6} runs")
+report("D6 power: overlapping pair (share 0.6 outside) rejected; true containment certified",
+       rej_far / R6 > 0.9 and cert_h / R6 > 0.3, f"rejected {rej_far / R6:.2f}, certified {cert_h / R6:.2f}")
+# certification null at its boundary: share 0.25 outside, b = 0.25
+Fb = np.array([(Xp >= lo) & (Xp < hi) for lo, hi in ((0.25, 0.45), (0.30, 0.60))])
+cert_b = sum(paired_exact_test(*simulate_passes(Fb, n_passes=60, delta=0.2, lap_dropout=0.3, seed=200 + sd),
+                               alpha=0.05, share=0.25).certified()[0, 1] for sd in range(R6))
+report("D6 certification at the null boundary (share outside = b = 0.25)", cert_b / R6 <= 0.05,
+       f"rate {cert_b / R6:.3f}")
+# D2p worked numbers: up = 0.5, eta = 0.37, a_j = 0.1, r = 0.3, alpha = 1e-3
+eta_p, up_p, aj_p, r_p = 0.37, 0.5, 0.1, 0.3
+dlt_p = 1 - up_p * (1 - eta_p)
+unp = sample_size(dlt_p, r_p * (1 - dlt_p) * (1 - aj_p), 1e-3)[0]
+par = paired_sample_size(eta_p, up_p, r_p * (1 - eta_p) * (1 - aj_p), 1e-3)
+report("D2p worked numbers: unpaired vs paired lower bounds (i-on bins)", par < unp,
+       f"unpaired {unp:.0f}, paired {par:.0f}, ratio {unp / par:.2f}")
 
 print("ALL PASS" if ok else "SOME CHECKS FAILED")

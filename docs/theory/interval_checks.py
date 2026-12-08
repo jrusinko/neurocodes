@@ -4,6 +4,7 @@ Run: python docs/theory/interval_checks.py   (about 20 seconds)
 Each check prints PASS/FAIL with the numbers compared, and the script ends with ALL PASS.
 """
 
+import itertools
 import math
 
 import numpy as np
@@ -241,5 +242,67 @@ report(
     n1 == 0 and n2 >= 20,
     f"track: {n1} of {len(h1)} triples rejected; arena: {n2} of {len(h2)}",
 )
+
+
+# --- Checks 9-10: at most k intervals per cell (section 3c) ------------------------------------------------------
+from neurocodes.interval import fit_piecewise_rate, max_k_subarrays  # noqa: E402
+
+
+def brute_k(sc, k):
+    best = 0.0
+    for mask in itertools.product([0, 1], repeat=len(sc)):
+        nb = sum(1 for t in range(len(sc)) if mask[t] and (t == 0 or not mask[t - 1]))
+        if nb <= k:
+            best = max(best, float(sum(v for v, c in zip(sc, mask) if c)))
+    return best
+
+
+bad9 = 0
+for _ in range(500):
+    m_, k_ = int(rng.integers(1, 12)), int(rng.integers(1, 4))
+    sc = rng.integers(-3, 4, m_).astype(float)
+    bad9 += abs(max_k_subarrays(sc, k_)[1] - brute_k(sc, k_)) > 1e-9
+report("check9 Proposition 12: DP for <= k blocks equals brute force", bad9 == 0, f"{bad9} mismatches in 500 cases")
+
+# two-field cells on a 60-position track; Theorem 13 along the true order
+fields2 = [[(5, 15), (35, 45)], [(10, 25)], [(20, 28), (48, 58)], [(0, 8), (30, 40), (50, 55)]]
+M2 = np.zeros((60, len(fields2)), dtype=bool)
+for i, bl in enumerate(fields2):
+    for a, b in bl:
+        M2[a:b, i] = True
+
+
+def sample_track(N, eps, delta):
+    x = np.sort(rng.integers(0, 60, N))
+    T = M2[x]
+    Bs = np.where(T, rng.random(T.shape) >= delta, rng.random(T.shape) < eps)
+    on = np.array([Bs[x == p_].sum(axis=0) for p_ in range(60)])
+    tot = np.bincount(x, minlength=60)[:, None] * np.ones((1, len(fields2)))
+    return on, tot
+
+
+for eps_, delta_, use_ll in [(0.05, 0.3, False), (0.05, 0.6, True)]:
+    on, tot = sample_track(20000, eps_, delta_)
+    if use_ll:
+        a_, b_ = math.log((1 - delta_) / eps_), math.log(delta_ / (1 - eps_))
+    else:
+        a_, b_ = 1.0, -1.0
+    scores = on * a_ + (tot - on) * b_
+    got3 = [max_k_subarrays(scores[:, i], 3)[0] for i in range(len(fields2))]
+    got1 = [max_k_subarrays(scores[:, i], 1)[0] for i in range(len(fields2))]
+    report(
+        f"check10 Theorem 13 ({'likelihood' if use_ll else 'fewest flips'}, eps={eps_}, delta={delta_}), k=3",
+        got3 == fields2,
+        f"k=3 fit equals the true fields ({[len(g) for g in got3]} components); "
+        f"k=1 keeps one block per cell: {[g for g in got1]}",
+    )
+# fewest flips at delta = 0.6 loses them, as for Theorem 9
+on, tot = sample_track(20000, 0.05, 0.6)
+lost = np.array([len(max_k_subarrays(on[:, i] - (tot[:, i] - on[:, i]), 3)[0]) for i in range(len(fields2))])
+report("check10b fewest flips, delta=0.6: fields lost", lost.sum() == 0, f"components found {lost.tolist()}")
+# unknown rates: the alternating fit (fit_piecewise_rate) recovers the fields at delta=0.6
+on, tot = sample_track(20000, 0.05, 0.6)
+pr = [fit_piecewise_rate(on[:, i], tot[:, i], 3)[0] for i in range(len(fields2))]
+report("check10c unknown rates, delta=0.6: alternating fit", pr == fields2, f"fitted {pr}")
 
 print("ALL PASS" if ok_all else "SOME CHECKS FAILED")

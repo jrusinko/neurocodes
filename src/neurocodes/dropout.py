@@ -29,6 +29,7 @@ respects the dependence between bins of the same pass.
 
 from __future__ import annotations
 
+import functools
 import math
 import warnings
 from dataclasses import dataclass, field
@@ -206,10 +207,14 @@ def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, condit
     ``d_ij = 1 - P(j up | i up) (1 - η_ij)``, where ``η_j(z)`` is j's dropout in
     zone z on passes where j is up.  ``mode="min"`` (Theorem H2): η_ij is the
     ``quantile`` of η_j over zones (0: the minimum), conservative under any
-    profile.  ``mode="edge"`` (Theorem H5): η_ij is the mean of j's least
-    reliable zones making up a share ``min(1, 2 a_i / a_j)`` of its field, which
-    is exact for 1-D interval fields with symmetric unimodal reliability.
-    Field sizes from the reference bins.
+    profile.  ``mode="edge"``: with ``ρ = 2 a_i / a_j``, for ρ <= 1 (Theorem H5)
+    η_ij is the mean of j's least reliable zones making up a share ρ of its
+    field; for 1 < ρ <= 2 (Theorem H6) it is ``(2 η̄_j - (2 - ρ) top_j(2 - ρ)) / ρ``
+    (top_j(q): mean of the least reliable share q) and the denominator uses j's
+    least reliable zone, so that κ̃ <= 0 for containments and κ̃ >= κ⁰ otherwise
+    on 1-D interval fields with symmetric unimodal reliability.  For ρ > 2 the
+    field mean is used (no containment is possible there).  Field sizes from the
+    reference bins.
     """
     with np.errstate(invalid="ignore", divide="ignore"):
         c = V / N[..., :, None]
@@ -218,10 +223,20 @@ def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, condit
         eta = np.where(zone_ok, Dz_up / Rz_up, np.nan)
         all_nan = ~zone_ok.any(axis=-1)
         eta = np.where(all_nan[..., None], 0.0, eta)  # placeholder, masked below
+        rho = 2 * a[..., :, None] / a[..., None, :]  # (.., i, j)
         if mode in ("edge", "auto"):
-            q = np.minimum(1.0, 2 * a[..., :, None] / a[..., None, :])  # (.., i, j)
-            eta_edge = _top_mean(np.where(zone_ok, eta, np.nan), np.where(zone_ok, Rz_up, 0.0), q)
+            eta_m = np.where(zone_ok, eta, np.nan)
+            w_m = np.where(zone_ok, Rz_up, 0.0)
+            top_rho = _top_mean(eta_m, w_m, np.minimum(1.0, rho))  # H5 (rho <= 1); field mean for rho >= 1
+            top_rest = _top_mean(eta_m, w_m, np.clip(2 - rho, 1e-12, 1.0))  # least reliable share 2 - rho
+            eta_bar = top_rho  # equals the field mean wherever rho >= 1
+            h6 = (rho > 1) & (rho <= 2)
+            eta_h6 = (2 * eta_bar - np.clip(2 - rho, 0, 1) * top_rest) / rho
+            eta_edge = np.where(h6, eta_h6, top_rho)
             eta_edge = np.where(all_nan[..., None, :], np.nan, eta_edge)
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+                eta_max = np.where(all_nan, np.nan, np.nanmax(eta, axis=-1))[..., None, :]
         if mode in ("min", "auto"):
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", RuntimeWarning)
@@ -229,20 +244,25 @@ def _robust_kappa(N, V, P, T, R, Ai, AA, Rz_up, Dz_up, zone_ok, quantile, condit
             eta_min = np.where(all_nan, np.nan, eta_min)[..., None, :]
         if mode == "edge":
             eta_ij = eta_edge
+            use_h6 = h6
         elif mode == "min":
             eta_ij = eta_min
-        else:  # edge where Theorem H5's hypotheses hold (j symmetric, a_i <= a_j / 2), min elsewhere
-            h5 = symmetric[None, :] & (2 * a[..., :, None] <= a[..., None, :])
-            eta_ij = np.where(h5, eta_edge, eta_min)
+            use_h6 = np.zeros(c.shape, dtype=bool)
+        else:  # edge where H5/H6's hypotheses hold (j symmetric, a_i <= a_j), min elsewhere
+            sym = symmetric[None, :] & (rho <= 2)
+            eta_ij = np.where(sym, eta_edge, eta_min)
+            use_h6 = sym & h6
         if conditional:
             up = AA / Ai[..., :, None]  # P(j up | i up)
         else:
             up = np.broadcast_to(Ai[..., None, :], c.shape)  # Ai holds P(j up) here
         d = 1 - up * (1 - eta_ij)
-        kappa = (c - d) / ((1 - d) * (1 - a[..., None, :]))
+        denom = 1 - d
+        if mode in ("edge", "auto"):
+            denom = np.where(use_h6, up * (1 - eta_max), denom)  # H6(b): 1 - (largest dropout in the field)
+        kappa = (c - d) / (denom * (1 - a[..., None, :]))
         raw = c / (1 - p[..., None, :])
     return kappa, raw, d
-
 
 
 def _kappa_from_sums(N, V, P, T, R, D, Rc, Dc, conditional):
@@ -341,13 +361,17 @@ def containment_test(
         (Theorem H2 of the dropout note): *j*'s dropout is taken from its most
         reliable zone (on passes where it is up), so heterogeneity can only
         make κ̃ too large, never too small.  Costs recall when dropout varies a lot.
-        ``robust="edge"`` (Theorem H5) instead uses the mean dropout of *j*'s
-        least reliable zones covering a share ``2 a_i / a_j`` of its field: exact
-        (no bias either way) when fields are intervals on a line and each cell's
-        reliability is symmetric and unimodal, as for Gaussian tuning.
+        ``robust="edge"`` (Theorems H5, H6) instead uses an *edge dropout*
+        computed from *j*'s zone profile and ``ρ = 2 a_i / a_j``: for ρ <= 1 the
+        mean of *j*'s least reliable zones covering a share ρ of its field; for
+        1 < ρ <= 2 the field mean plus the most reliable share ρ - 1, divided by
+        ρ, with the least reliable zone in the denominator.  When fields are
+        intervals on a line and each cell's reliability is symmetric and
+        unimodal (as for Gaussian tuning) containments get κ̃ <= 0 and every
+        other pair κ̃ >= κ⁰.
         ``robust="auto"`` uses the edge dropout for pairs where *j*'s profile
         passes the symmetry check (:func:`profile_asymmetry` <= ``sym_tol``,
-        zones in spatial order) and ``a_i <= a_j / 2``, and the minimum elsewhere.
+        zones in spatial order) and ``a_i <= a_j``, and the minimum elsewhere.
     zone_min_bins: zones with fewer reference bins (on up passes) are ignored.
     zone_quantile: use this quantile of the zone dropouts instead of the minimum.
 
@@ -564,3 +588,311 @@ def dropout_profile(active, reference, groups, zones, zone_min_bins: int = 20) -
         stats = {k: f(eta_zone, axis=1) for k, f in (("eta_min", np.nanmin), ("eta_median", np.nanmedian),
                                                         ("eta_max", np.nanmax))}
     return dict(delta=delta, skip=skip, eta=eta, eta_zone=eta_zone, **stats)
+
+
+# --- Paired (lap-level) exact tests: Section 8 of the dropout note --------------------------------
+
+
+_lgam = np.vectorize(math.lgamma, otypes=[float])
+
+
+def _binom_cdf(k, n, q):
+    """P(Bin(n, q) <= k) for scalar n, q, k (exact sum)."""
+    if k < 0:
+        return 0.0
+    if k >= n or q <= 0:
+        return 1.0
+    if q >= 1:
+        return 0.0
+    ks = np.arange(0, int(k) + 1, dtype=float)
+    lp = _lgam(n + 1) - _lgam(ks + 1) - _lgam(n - ks + 1) + ks * math.log(q) + (n - ks) * math.log1p(-q)
+    return float(min(1.0, np.exp(lp).sum()))
+
+
+@functools.lru_cache(maxsize=200_000)
+def _cp_lower(x, m, level):
+    """One-sided Clopper-Pearson lower bound for a binomial proportion: P(bound > q) <= level."""
+    if m <= 0 or x <= 0:
+        return 0.0
+    lo, hi = 0.0, x / m
+    for _ in range(40):  # bisection on P(Bin(m, q) >= x) = level
+        mid = (lo + hi) / 2
+        tail = 1 - _binom_cdf(x - 1, m, mid)
+        if tail < level:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+@functools.lru_cache(maxsize=200_000)
+def _cp_upper(x, m, level):
+    """One-sided Clopper-Pearson upper bound for a binomial proportion: P(bound < q) <= level."""
+    if m <= 0 or x >= m:
+        return 1.0
+    return 1 - _cp_lower(m - x, m, level)
+
+
+def _hypergeom_pmf(N, K, n):
+    """pmf over k = 0..n of the number of successes in n draws from N items, K of them successes."""
+    k = np.arange(n + 1, dtype=float)
+    ok = (k <= K) & (n - k <= N - K)
+    kk = k[ok]
+    out = np.zeros(n + 1)
+    lg = _lgam
+    out[ok] = np.exp(
+        lg(K + 1) - lg(kk + 1) - lg(K - kk + 1) + lg(N - K + 1) - lg(n - kk + 1) - lg(N - K - n + kk + 1)
+        - (math.lgamma(N + 1) - math.lgamma(n + 1) - math.lgamma(N - n + 1))
+    )
+    return out
+
+
+@dataclass
+class PairedExactTable:
+    """Exact lap-paired tests of every pairwise containment ``U_i ⊆ U_j`` (row *i*, column *j*).
+
+    All matrices are (n, n); the diagonal is NaN.  Counts are over *j*-up passes only.
+    """
+
+    p_violation: np.ndarray  # exact p-value against containment (large: data consistent with U_i ⊆ U_j)
+    p_certify: np.ndarray  # conservative p-value against "a share >= b of i's on-bins lies outside U_j"
+    share_bound: np.ndarray  # b used for p_certify (max_ratio (1 - a_j) unless given)
+    n_on: np.ndarray  # i-on bins on j-up passes
+    off_on: np.ndarray  # of those, bins with j off
+    n_ref: np.ndarray  # j's estimation reference bins on j-up passes (i off there)
+    off_ref: np.ndarray  # of those, bins with j off
+    eta_lower: np.ndarray  # lower confidence bound on j's within-field dropout used for p_certify
+    params: dict = field(default_factory=dict)
+
+    def certified(self, alpha: float | None = None) -> np.ndarray:
+        a = self.params["alpha"] if alpha is None else alpha
+        return np.nan_to_num(self.p_certify, nan=1.0) <= a
+
+    def violated(self, alpha: float | None = None) -> np.ndarray:
+        a = self.params["alpha"] if alpha is None else alpha
+        return np.nan_to_num(self.p_violation, nan=1.0) <= a
+
+
+def paired_exact_test(
+    active,
+    reference,
+    groups,
+    max_ratio: float = 0.3,
+    alpha: float = 0.05,
+    gamma: float | None = None,
+    zones=None,
+    share=None,
+    zone_min_bins: int = 20,
+) -> PairedExactTable:
+    """Finite-sample tests of ``U_i ⊆ U_j`` that use the lap (or trial) pairing (dropout note, Section 8).
+
+    *j*'s reference bins in each group are split alternately into *selection*
+    bins (first, third, ...) and *estimation* bins, leaving out bins where *i*
+    is on.  A group counts as *j*-up for the pair when *j* is on in one of its
+    selection bins; only *j*-up groups are used.  There, under Model M3 with
+    within-field dropout ``η_j`` that is constant inside each zone, *j*'s state
+    at *i*-on bins inside ``U_j`` and at its estimation bins are independent
+    Bernoulli(``η_j(z)``) draws, whatever the stimulus path (Theorem D6).
+
+    ``p_violation``: p-value of "U_i ⊆ U_j" against more *j*-off at *i*-on
+    bins than at *j*'s estimation bins.  Without ``zones``: Fisher's exact
+    conditional test (exact level when ``η_j`` is constant in the field).
+    With ``zones``: the exact test stratified by zone over zones where *j* has
+    estimation bins (exact level when ``η_j`` is constant inside each zone),
+    and, for *i*-on bins in zones without them, a binomial test against the
+    largest Clopper-Pearson upper bound (level ``gamma``) of *j*'s zone
+    dropout over zones with at least ``zone_min_bins`` estimation bins (valid
+    if *j*'s dropout there is no larger); the two are combined by Bonferroni.
+
+    ``p_certify``: conservative p-value of the null "a share >= b of the
+    *i*-on bins (on *j*-up groups) lies outside U_j", with ``b = max_ratio (1 -
+    a_j)`` (``a_j``: share of bins that are *j*-reference) unless ``share`` is
+    given.  Uses the least favourable count ``ceil(b n)`` and a one-sided
+    Clopper-Pearson lower bound on *j*'s dropout at level ``gamma`` (the minimum
+    over the zones where *i* fires, when ``zones`` is given), and adds
+    ``gamma`` (Berger-Boos).  Valid when *j*'s dropout is constant inside each
+    zone (or at least the zone's estimated level everywhere in it).  ``gamma`` defaults to ``alpha / 10``.
+    """
+    active, reference = _as_bool(active, "active"), _as_bool(reference, "reference")
+    if active.shape != reference.shape:
+        raise ValueError("active and reference must have the same shape")
+    T, n = active.shape
+    groups = np.asarray(groups)
+    if groups.shape != (T,):
+        raise ValueError("groups must have one entry per bin")
+    gamma = alpha / 10 if gamma is None else gamma
+    if zones is None:
+        zinv, Z = np.zeros(T, dtype=int), 1
+    else:
+        _, zinv = np.unique(np.asarray(zones), return_inverse=True)
+        Z = int(zinv.max()) + 1
+    _, ginv = np.unique(groups, return_inverse=True)
+    order = np.argsort(ginv, kind="stable")
+    bounds = np.searchsorted(ginv[order], np.arange(ginv.max() + 2))
+    a_all, r_all, z_all = active[order], reference[order], zinv[order]
+    Non = np.zeros((n, n, Z))
+    Yon = np.zeros((n, n, Z))
+    Mref = np.zeros((n, n, Z))
+    Oref = np.zeros((n, n, Z))
+    for k in range(len(bounds) - 1):
+        sl = slice(bounds[k], bounds[k + 1])
+        a = a_all[sl].astype(float)
+        r = r_all[sl]
+        if not r.any():
+            continue
+        oh = np.eye(Z)[z_all[sl]]  # (t, Z)
+        cum = np.cumsum(r, axis=0)
+        sel = (r & (cum % 2 == 1)).astype(float)
+        est = (r & (cum % 2 == 0)).astype(float)
+        off_i = 1 - a
+        up = (off_i.T @ (sel * a)) > 0  # (i, j): j on in a selection bin where i is off
+        if not up.any():
+            continue
+        t = a.shape[0]
+        Nz = a.T @ oh  # (i, Z)
+        Yz = (a.T @ (((1 - a)[:, :, None]) * oh[:, None, :]).reshape(t, n * Z)).reshape(n, n, Z)
+        Ez = (off_i.T @ (est[:, :, None] * oh[:, None, :]).reshape(t, n * Z)).reshape(n, n, Z)
+        Oz = (off_i.T @ ((est * (1 - a))[:, :, None] * oh[:, None, :]).reshape(t, n * Z)).reshape(n, n, Z)
+        u = up[:, :, None]
+        Non += u * Nz[:, None, :]
+        Yon += u * Yz
+        Mref += u * Ez
+        Oref += u * Oz
+    a_share = reference.mean(axis=0)
+    b = np.broadcast_to(max_ratio * (1 - a_share)[None, :] if share is None else np.asarray(share, float), (n, n))
+    pv = np.full((n, n), np.nan)
+    pc = np.full((n, n), np.nan)
+    etaL = np.full((n, n), np.nan)
+    for i in range(n):
+        for j in range(n):
+            if i == j:
+                continue
+            nn, yy, mm, oo = (np.rint(x[i, j]).astype(int) for x in (Non, Yon, Mref, Oref))
+            if nn.sum() == 0 or mm.sum() == 0:
+                continue
+            # exact stratified conditional test (sum of hypergeometrics) over zones with estimation bins
+            dist = np.array([1.0])
+            obs = 0
+            for z in range(Z):
+                if nn[z] > 0 and mm[z] > 0:
+                    dist = np.convolve(dist, _hypergeom_pmf(nn[z] + mm[z], yy[z] + oo[z], nn[z]))
+                    obs += int(yy[z])
+            p_strat = float(min(1.0, dist[obs:].sum())) if len(dist) > 1 else np.nan
+            # i-on bins in zones where j has no estimation bins: compare with an upper bound on j's
+            # dropout (largest upper bound over well-sampled zones); Bonferroni with the strata
+            out = (nn > 0) & (mm == 0)
+            p_out = np.nan
+            if out.any():
+                ups = [_cp_upper(int(oo[z]), int(mm[z]), gamma) for z in range(Z) if mm[z] >= zone_min_bins]
+                eta_u = max(ups) if ups else 1.0
+                n_out, y_out = int(nn[out].sum()), int(yy[out].sum())
+                p_out = min(1.0, 1 - _binom_cdf(y_out - 1, n_out, eta_u) + gamma)
+            ps = [v for v in (p_strat, p_out) if np.isfinite(v)]
+            pv[i, j] = min(1.0, len(ps) * min(ps)) if ps else np.nan
+            obs = int(yy.sum())
+            # certification: least favourable share and a lower bound on j's dropout in the
+            # zones where i fires (no estimation bins there: no bound, use 0)
+            lows = [_cp_lower(int(oo[z]), int(mm[z]), gamma) if mm[z] > 0 else 0.0 for z in range(Z) if nn[z] > 0]
+            eta_l = min(lows)
+            etaL[i, j] = eta_l
+            N = int(nn.sum())
+            o_r = int(math.ceil(b[i, j] * N - 1e-12))
+            pc[i, j] = min(1.0, _binom_cdf(obs - o_r, N - o_r, eta_l) + gamma)
+    eye = np.eye(n, dtype=bool)
+    tot = [np.where(eye, np.nan, x.sum(-1)) for x in (Non, Yon, Mref, Oref)]
+    return PairedExactTable(
+        p_violation=pv,
+        p_certify=pc,
+        share_bound=np.where(eye, np.nan, b),
+        n_on=tot[0],
+        off_on=tot[1],
+        n_ref=tot[2],
+        off_ref=tot[3],
+        eta_lower=etaL,
+        params=dict(
+            max_ratio=max_ratio, alpha=alpha, gamma=gamma, zones=zones is not None, zone_min_bins=zone_min_bins
+        ),
+    )
+
+
+def paired_sample_size(eta: float, up: float, gap: float, alpha: float) -> float:
+    """Lower bound on the *i*-on bins needed under lap-level dropout when the design is paired (Prop. D2p).
+
+    ``eta`` is *j*'s within-pass dropout, ``up`` the share of passes in which
+    *j* is up, ``gap = r (1 - η_j)(1 - a_j)``.  Counts all *i*-on bins: only the
+    share ``up`` of them carries information.  Compare :func:`sample_size` with
+    ``delta = 1 - up (1 - eta)``.
+    """
+    if not (0 < gap and eta + gap <= 1 and 0 < alpha < 0.25 and 0 < up <= 1):
+        raise ValueError("need gap > 0, eta + gap <= 1, 0 < up <= 1 and 0 < alpha < 1/4")
+    return math.log(1 / (4 * alpha)) * (eta + gap) * (1 - eta - gap) / gap**2 / up
+
+
+# --- Containment in a union under shared dropout: Theorem D5 -------------------------------------
+
+
+def union_violation_share(active, reference, groups, sigma, tau) -> dict:
+    """Share of the bins where all of ``sigma`` fire that lie outside ``U_tau = ∪_{j∈tau} U_j`` (Theorem D5).
+
+    Under Model M3 (lap gains with any joint law, constant within-field dropout,
+    no false positives), the pattern of ``tau`` at bins where all of ``sigma``
+    are on is a mixture over ``T ⊆ tau`` (the cells of ``tau`` whose fields
+    cover the bin) of known laws: *j* ∉ T off, and ``T`` distributed as in its
+    joint reference bins on passes where every cell of ``sigma`` is up.  The
+    mixture weights are found by back-substitution; the weight of ``T = ∅`` is
+    the violation share (0 iff ``U_sigma ⊆ U_tau`` in *sigma*'s activity).
+
+    Returns ``dict(share=w_empty, weights={T: w_T}, kappa=w_empty / Π(1 - a_j))``;
+    ``kappa`` is the corrected ratio for a single ``sigma`` cell.
+    """
+    from itertools import combinations
+
+    active, reference = _as_bool(active, "active"), _as_bool(reference, "reference")
+    groups = np.asarray(groups)
+    sigma, tau = tuple(int(s) for s in sigma), tuple(int(t) for t in tau)
+    on_s = active[:, sigma].all(axis=1)
+    # passes where every cell of sigma is up in its own reference bins
+    gid, ginv = np.unique(groups, return_inverse=True)
+    up_s = np.ones(len(gid), dtype=bool)
+    for i in sigma:
+        hit = np.zeros(len(gid), dtype=bool)
+        np.logical_or.at(hit, ginv, active[:, i] & reference[:, i])
+        up_s &= hit
+    in_up = up_s[ginv]
+    m = len(tau)
+    subsets = [frozenset(c) for k in range(m, -1, -1) for c in combinations(range(m), k)]
+    pat = active[:, tau]
+
+    def law(mask, T):
+        """P(on-set ∩ T = S) for S ⊆ T over the bins in mask, as a dict."""
+        sub = pat[mask][:, sorted(T)] if T else np.zeros((int(mask.sum()), 0), dtype=bool)
+        tot = len(sub)
+        out = {}
+        for k in range(len(T), -1, -1):
+            for S in combinations(sorted(T), k):
+                want = np.array([t in S for t in sorted(T)], dtype=bool)
+                out[frozenset(S)] = np.mean((sub == want).all(axis=1)) if tot else np.nan
+        return out
+
+    q = law(on_s, frozenset(range(m)))
+    pi = {}
+    for T in subsets:
+        if not T:
+            pi[T] = {frozenset(): 1.0}
+            continue
+        mask = in_up & reference[:, [tau[t] for t in sorted(T)]].all(axis=1)
+        pi[T] = law(mask, T) if mask.any() else None
+    w = {}
+    for S in subsets:  # largest first
+        rest = sum(w[T] * pi[T][S] for T in w if S < T and pi[T] is not None)
+        if pi[S] is None or not np.isfinite(pi[S][S]) or pi[S][S] <= 0:
+            w[S] = 0.0
+            continue
+        w[S] = (q[S] - rest) / pi[S][S]
+    a = reference.mean(axis=0)
+    share = w[frozenset()]
+    return dict(
+        share=float(share),
+        weights={tuple(tau[t] for t in sorted(T)): float(v) for T, v in w.items()},
+        kappa=float(share / np.prod([1 - a[t] for t in tau])),
+    )

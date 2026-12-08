@@ -130,6 +130,79 @@ def violation_null_pvalue(M, order) -> tuple[int, float, float]:
     return v, float(sum(qs)), float(dist[: v + 1].sum())
 
 
+def order_permutation_null(matrices, orders) -> dict:
+    """Pooled test of hypothesised column orders that keeps the dependence between rows (P4d).
+
+    ``matrices`` is a list of Boolean matrices (one per session, rows = neurons)
+    and ``orders`` the hypothesised column order of each.  The null is that each
+    session's column labels are exchangeable with respect to its matrix: the
+    hypothesised order is a uniformly random order, independently across
+    sessions.  The rows of a matrix are never resampled, so any dependence
+    between the neurons of a session is kept.  The statistic is the total number
+    of non-interval rows, ``sum_s V_s(order_s)``; under the null ``V_s`` is
+    uniform over the ``m!/2`` orders up to reversal, and the pooled law is the
+    convolution of these, so the p-value ``P(total <= observed)`` is exact.
+
+    Returns the observed total, its null mean, the exact p-value and, per
+    session, the hypothesised order's violations, the best order's and the
+    one-session p-value ``#{orders with V <= V_obs} / #orders``.
+    """
+    dist = np.array([1.0])
+    total = 0
+    mean = 0.0
+    per = []
+    for M, order in zip(matrices, orders):
+        M = np.asarray(M, dtype=bool)
+        vs = np.array([order_score(M, o).violations for o in column_orders(M.shape[1])])
+        v = order_score(M, order).violations
+        total += v
+        mean += vs.mean()
+        pmf = np.bincount(vs, minlength=vs.max() + 1) / len(vs)
+        dist = np.convolve(dist, pmf)
+        per.append(dict(violations=int(v), best=int(vs.min()), p_value=float((vs <= v).mean()), n_orders=len(vs)))
+    return dict(
+        violations=int(total),
+        expected=float(mean),
+        p_value=float(min(1.0, dist[: total + 1].sum())),
+        sessions=per,
+    )
+
+
+def best_common_order_null(matrices, n_sim: int = 2000, seed: int = 0) -> dict:
+    """Column-permutation null for the best order shared by all sessions (P4e).
+
+    The statistic is ``min over orders π of sum_s V_s(π)``: the best single
+    order for the pooled sessions.  Under the null of P4d each session's columns
+    are relabelled by an independent uniform permutation; rows are never
+    resampled, so dependence between neurons is kept.  Monte Carlo over
+    ``n_sim`` draws; p-value ``(1 + #{sim <= obs}) / (n_sim + 1)``.
+    """
+    rng = np.random.default_rng(seed)
+    Ms = [np.asarray(M, dtype=bool) for M in matrices]
+    m = Ms[0].shape[1]
+    perms = list(permutations(range(m)))
+    orders = list(column_orders(m))
+    # V[s][perm index][order index]: violations of order o after relabelling by perm
+    tabs = []
+    for M in Ms:
+        tab = np.array([[order_score(M[:, list(p)], o).violations for o in orders] for p in perms])
+        tabs.append(tab)
+    obs_tot = sum(t[0] for t in tabs)  # perms[0] is the identity
+    obs = int(obs_tot.min())
+    best = orders[int(np.argmin(obs_tot))]
+    sims = np.empty(n_sim)
+    for k in range(n_sim):
+        tot = sum(t[rng.integers(len(perms))] for t in tabs)
+        sims[k] = tot.min()
+    return dict(
+        best_order=tuple(int(i) for i in best),
+        violations=obs,
+        null_mean=float(sims.mean()),
+        null_sd=float(sims.std()),
+        p_value=float((1 + (sims <= obs).sum()) / (n_sim + 1)),
+    )
+
+
 def random_same_sizes(M, rng) -> np.ndarray:
     """Each row replaced by a uniformly random set of the same size (the null of Proposition 4)."""
     M = np.asarray(M, dtype=bool)

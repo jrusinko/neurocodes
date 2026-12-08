@@ -325,6 +325,7 @@ def dropout_containment(
     intervals: Sequence[tuple[float, float]],
     reference: str = "activity",
     robust: bool | str = False,
+    paired: bool = False,
     **test_params,
 ):
     """Dropout-aware pairwise containment test for an analysed session.
@@ -338,9 +339,11 @@ def dropout_containment(
     report includes how dropout splits into skipped laps and within-lap misses.  Returns
     ``(table, report)``, where ``report`` compares the plain and the
     dropout-aware tests with the measured fields' pairwise containments.
+    ``paired=True`` adds the exact lap-paired tests (:func:`neurocodes.dropout.paired_exact_test`,
+    zones = spatial bins) to the report under keys starting with ``paired_``.
     """
     from .algebra import implied_by
-    from .dropout import containment_test, dropout_profile, profile_asymmetry
+    from .dropout import containment_test, dropout_profile, paired_exact_test, profile_asymmetry
 
     p = result.params
     cells = p["cells"]
@@ -394,4 +397,19 @@ def dropout_containment(
         share_symmetric=float(np.mean(np.nan_to_num(asym, nan=np.inf) <= 0.05)),
         median_skew=float(np.nanmedian(skew)),
     )
+    if paired:
+        pt = paired_exact_test(act, ref, grp, max_ratio=params["max_ratio"], alpha=params["alpha"], zones=zones)
+        cert = pt.certified()
+        eye = np.eye(len(cells), dtype=bool)
+        far = ~eye & (k0 >= params["max_ratio"]) & ~truth
+        report.update(
+            paired_n_certified=int(cert.sum()),
+            paired_certified_recall=rate(cert, truth),
+            paired_certified_precision=rate(truth, cert),
+            paired_certified_precision_near=rate(k0 < params["max_ratio"], cert),
+            # exact test of containment at level 0.05: share of measured containments it rejects
+            # (should be <= 0.05 if the measured fields were the truth) and of far pairs (power)
+            paired_falsified_true=rate(pt.violated(0.05), truth),
+            paired_falsified_far=rate(pt.violated(0.05), far),
+        )
     return table, report

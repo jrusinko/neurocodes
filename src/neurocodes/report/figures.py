@@ -94,3 +94,66 @@ def dimension_figure(
     fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8, frameon=False)
     fig.tight_layout(rect=(0, 0.1, 1, 1))
     return _save(fig, out, f"figures/dimension.{cfg.figure_format}", cfg)
+
+
+def _count(c, p) -> str:
+    return f"≥{c}, ≤{'?' if p is None else p}"
+
+
+def loop_bands_figure(bands, title: str, cfg: ReportConfig, out: Path, rel: str) -> str | None:
+    """H1 barcode of the co-firing ratio filtration with both loop-count options of the theory note (T4).
+
+    Each bar runs from its birth to its death as the ratio falls. The two scale bars at the top have length
+    ``2 eta`` for each option: a bar longer than that is matched to a bar of the population barcode (Corollary B1').
+    For the longest bars the yellow stretch marks the levels ``s > t`` at which both options give certified and
+    possible counts, written at the right.
+    """
+    if bands is None or bands.status != "ok":
+        return None
+    plt = viz._plt()
+    show = bands.h1_bars[:15]
+    examined = {(round(r["birth"], 9), round(r["death"], 9)): r for r in bands.intervals}
+    rows = max(len(show), 1)
+    fig, ax = plt.subplots(figsize=(8.6, 2.3 + 0.36 * rows))
+    lo_lim, hi_lim = np.log(bands.floor), np.log(bands.cap)
+    span = hi_lim - lo_lim
+    for k, (eta, col, name) in enumerate(
+        ((bands.boot_eta, viz.BLUE, f"{bands.unit} bootstrap, approximate"),
+         (bands.kl_eta, viz.ORANGE, "exact, if bins were independent"))
+    ):  # fmt: skip
+        y = -1.6 + 0.55 * k
+        width = min(2 * eta, span)
+        ax.plot([hi_lim, hi_lim - width], [y, y], color=col, lw=4, solid_capstyle="butt")
+        more = "" if 2 * eta <= span else " (wider than the axis)"
+        ax.text(hi_lim - width - 0.05, y, f"  2η = {2 * eta:.2f}: {name}{more}", va="center", fontsize=7.5, color=col)
+    for row, (b, d) in enumerate(show):
+        ax.plot([d, b], [row, row], color=viz.INK, lw=2.5, solid_capstyle="round")
+        r = examined.get((round(b, 9), round(d, 9)))
+        if r is not None:
+            ax.plot([r["t"], r["s"]], [row + 0.3, row + 0.3], color=viz.YELLOW, lw=3)
+            ax.text(
+                lo_lim - 0.05, row,
+                f"  exact {_count(r['kl_certified'], r['kl_possible'])}{', matched' if r.get('kl_matched') else ''}"
+                f"   {bands.unit} bootstrap {_count(r['boot_certified'], r['boot_possible'])}"
+                f"{', matched' if r.get('boot_matched') else ''}",
+                va="center", ha="left", fontsize=7.5, color=viz.INK,
+            )  # fmt: skip
+    if not show:
+        ax.text((hi_lim + lo_lim) / 2, 0, "no loop (H1 bar) in the estimated barcode", ha="center", va="center")
+    ticks = [r for r in (0.2, 0.5, 1, 2, 5, 10, 20) if bands.floor <= r <= bands.cap]
+    ax.set_xticks(np.log(ticks))
+    ax.set_xticklabels([f"{t:g}" for t in ticks])
+    ax.set_xlim(hi_lim + 0.1, lo_lim - 0.05)  # the ratio falls from left to right, as in the map's barcode
+    ax.set_ylim(rows - 0.3, -2.1)
+    ax.set_yticks([])
+    ax.set_xlabel("co-firing ratio ν (log scale, falls →); ν = 1 is independence")
+    ax.set_title(
+        f"{title}: loops (H1) with {bands.level:.0%} confidence, both options. PROVISIONAL (theory note T4; proofs not "
+        "yet reviewed).\nBars: ratio filtration of groups of up to 3 cells (not the lift barcode of the map figure). "
+        "Yellow: levels s → t where loops are counted;\n≥ certified, ≤ possible ('?' = no upper bound). 'matched': the bar is "
+        "longer than 2η, so a real bar of the population barcode exists.",
+        loc="left", fontsize=8, color=viz.INK,
+    )  # fmt: skip
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    return _save(fig, out, rel, cfg)

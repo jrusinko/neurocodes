@@ -13,6 +13,7 @@ or from Python::
 See ``docs/tool/user-guide.md``.
 """
 
+from .bands import LoopBands, loop_bands
 from .config import RELATION_TESTS, SECTIONS, ConfigError, ReportConfig
 from .runner import plan, run_report
 from .sources import KNOWN, SourceError
@@ -22,8 +23,10 @@ __all__ = [
     "RELATION_TESTS",
     "SECTIONS",
     "ConfigError",
+    "LoopBands",
     "ReportConfig",
     "SourceError",
+    "loop_bands",
     "plan",
     "run_report",
 ]
