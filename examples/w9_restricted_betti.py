@@ -72,17 +72,19 @@ def is_full(W, k):
     return ps.support(W, k) == (1 << k) - 1
 
 
-def analyze(active, reference, k=3, m0s=M0S, alpha=0.05, block=None, max_sets=4000, seed=0):
+def analyze(active, reference, k=3, m0s=M0S, alpha=0.05, block=None, max_sets=4000, seed=0, eps=None, delta=None):
     """Certified local Betti tables of the binary data ``active`` (T x n).
 
     reference: iterable of words (int bitmasks over the n neurons) or None.
-    block: per-cell dependence lengths (array of n ints) or None for independent rows."""
+    block: per-cell dependence lengths (array of n ints) or None for independent rows.
+    eps, delta: per-cell false-positive and dropout rates for the noise-aware calls of
+    Theorem R5 (None: plain calls, eps = delta = 0)."""
     A = np.asarray(active, dtype=bool)
     T, n = A.shape
     sets = list(itertools.combinations(range(n), k))
     if len(sets) > max_sets:
         sets = random.Random(seed).sample(sets, max_sets)
-    a = alpha / (len(sets) * 2**k)  # Bonferroni over every local word of every set
+    a = alpha / (len(sets) * 2 * 2**k)  # Bonferroni: two bounds per local word, every word of every set
     weights = 1 << np.arange(k)
     fulls = full_support(k)
     n_all = (1 << 2 * k) - 1
@@ -90,9 +92,19 @@ def analyze(active, reference, k=3, m0s=M0S, alpha=0.05, block=None, max_sets=40
     raw_tab = dict(agree=0, total=0, reg_agree=0)
     ref_cache = {}
     per_m0 = {
-        m0: dict(cert=0, total=0, full_sets=0, agree=0, reg_agree=0, reg=collections.Counter(),
-                 pdim=collections.Counter(), table=collections.Counter(), reg_cert=0, pdim_cert=0,
-                 ref_reg=collections.Counter())
+        m0: dict(
+            cert=0,
+            total=0,
+            full_sets=0,
+            agree=0,
+            reg_agree=0,
+            reg=collections.Counter(),
+            pdim=collections.Counter(),
+            table=collections.Counter(),
+            reg_cert=0,
+            pdim_cert=0,
+            ref_reg=collections.Counter(),
+        )
         for m0 in m0s
     }
     for U in sets:
@@ -112,7 +124,10 @@ def analyze(active, reference, k=3, m0s=M0S, alpha=0.05, block=None, max_sets=40
             raw_tab["reg_agree"] += local_reg({key: v for key, v in b_raw.items()}) == local_reg(b_ref)
         for m0 in m0s:
             s = per_m0[m0]
-            pr, _ab, am = ps.call_words(counts, T, m0, a, bl)
+            if eps is None:
+                pr, _ab, am = ps.call_words(counts, T, m0, a, bl)
+            else:
+                pr, _ab, am = ps.call_words(counts, T, m0, a, bl, eps=[eps[u] for u in U], delta=[delta[u] for u in U])
             cert, sub, inv = certified(pr, am, k)  # every certified W over U, any support
             cert_full = [W for W in cert if is_full(W, k)]
             s["total"] += len(fulls)
@@ -171,7 +186,7 @@ def ca1_runs(cache):
     from neurocodes.data.dandi import list_assets
     from neurocodes.data.nwb import load_session
     from neurocodes.pipeline import analyze_place_cells
-    from neurocodes.predictions import track_data
+    from neurocodes.predictions import noise_rates, track_data
 
     for asset in list_assets("000044"):
         f = cache / (Path(asset.path).stem + ".pkl") if cache else None
@@ -180,7 +195,9 @@ def ca1_runs(cache):
                 s = pickle.load(fh)  # noqa: S301 - our own cache
         else:
             s = load_session(asset.url)
-        if not ("1.6m Linear Maze" in s.description and "trials" in s.intervals and "linearized_position" in s.position):
+        if not (
+            "1.6m Linear Maze" in s.description and "trials" in s.intervals and "linearized_position" in s.position
+        ):
             continue
         name = Path(asset.path).stem.split("_ses-")[1].split("_")[0]
         t, x = s.position["linearized_position"]
@@ -197,24 +214,26 @@ def ca1_runs(cache):
             F = data.fields  # cells x spatial bins
             ref = {int(sum(1 << i for i in np.flatnonzero(F[:, b]))) for b in range(F.shape[1])}
             block = autocorrelation_times(data.active)
-            yield f"{name} {d}", data.active, ref, block
+            nr = noise_rates(data)
+            yield f"{name} {d}", data.active, ref, block, np.nan_to_num(nr.eps), np.nan_to_num(nr.delta)
 
 
 def taste_runs(data_dir):
     from neurocodes.data.taste import load_taste_session
-    from neurocodes.taste import CALCIUM_EPOCHS, binarize_trials, taste_fields
+    from neurocodes.taste import CALCIUM_EPOCHS, binarize_trials, field_noise, taste_fields
 
     window = CALCIUM_EPOCHS["whole"]
     for fn in sorted(glob.glob(os.path.join(data_dir, "*.nwb"))):
         s = load_taste_session(fn)
         tf = taste_fields(s, window, stim=False)
-        resp = np.flatnonzero(tf.M.any(axis=1))
+        resp = np.flatnonzero(tf.matrix.any(axis=1))
         if len(resp) < 3:
             continue
         B = binarize_trials(s, window)[s.trials(stim=False)][:, resp]
-        M = tf.M[resp]
+        M = tf.matrix[resp]
         ref = {int(sum(1 << i for i in np.flatnonzero(M[:, t]))) for t in range(M.shape[1])} | {0}
-        yield Path(fn).stem, B, ref, None
+        drop, fp = field_noise(B, M, s.taste_index[s.trials(stim=False)])
+        yield Path(fn).stem, B, ref, None, np.nan_to_num(fp), np.nan_to_num(drop)
 
 
 def main() -> None:
@@ -233,15 +252,26 @@ def main() -> None:
             ap.error("taste needs DATA_DIR")
         runs, m0s = taste_runs(a.data_dir), TASTE_M0S
     out = []
-    for name, active, ref, block in runs:
-        row = dict(run=name, **analyze(active, ref, k=a.k, m0s=m0s, block=block, max_sets=a.max_sets))
+    for name, active, ref, block, eps, delta in runs:
+        kw = dict(k=a.k, m0s=m0s, block=block, max_sets=a.max_sets)
+        row = dict(
+            run=name,
+            plain=analyze(active, ref, **kw),
+            noise_aware=analyze(active, ref, eps=eps, delta=delta, **kw),
+            eps_median=float(np.median(eps)),
+            delta_median=float(np.median(delta)),
+        )
         out.append(row)
-        best = row["by_m0"][str(m0s[1])]
-        print(f"{name}: n={row['n']} T={row['T']} sets={row['n_sets']} | m0={m0s[1]}: certified "
-              f"{best['certified_share']:.0%}, fully certified sets {best['fully_certified_sets']}, "
-              f"agree {best.get('certified_agree_with_reference', float('nan')):.0%} "
-              f"(raw {row.get('raw', {}).get('agree_with_reference', float('nan')):.0%}), "
-              f"reg_cert {best['reg_cert']}", flush=True)
+        for mode in ("plain", "noise_aware"):
+            r = row[mode]
+            best = r["by_m0"][str(m0s[1])]
+            print(
+                f"{name} [{mode}]: n={r['n']} T={r['T']} sets={r['n_sets']} | m0={m0s[1]}: certified "
+                f"{best['certified_share']:.0%}, fully certified sets {best['fully_certified_sets']}, "
+                f"agree {best.get('certified_agree_with_reference', float('nan')):.0%} "
+                f"(raw {r['raw']['agree_with_reference']:.0%}), reg_cert {best['reg_cert']}",
+                flush=True,
+            )
     path = a.out or Path(f"results/w9_restricted_betti_{a.dataset}_k{a.k}.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=1))

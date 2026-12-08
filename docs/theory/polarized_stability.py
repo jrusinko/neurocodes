@@ -4,6 +4,7 @@ Companion to docs/theory/polarized-stability.md.
 
 Run:  python docs/theory/polarized_stability.py          (n = 3, 4 exhaustive; about a minute)
       python docs/theory/polarized_stability.py --n5     (adds n = 5 samples; a few minutes)
+      python docs/theory/polarized_stability.py --sim    (adds the Section 7.4 simulations; about a minute)
 
 Everything is self-contained (no Macaulay2 needed):
   * P(J_C) is computed as the minimal transversal monomials x_sigma y_tau whose subcube
@@ -625,7 +626,8 @@ def call_words(counts, T, m0, alpha, block=1, eps=None, delta=None):
     kap = [K(v, v) for v in range(m)]
     pr, ab, am = set(), set(), set()
     for u in range(m):
-        leak = sum(min(1.0, up[v] / kap[v]) * K(v, u) for v in range(m) if v != u) if any(eps) or any(delta) else 0.0
+        noisy = any(eps) or any(delta)
+        leak = sum(min(1.0, up[v] / max(kap[v], 1e-300)) * K(v, u) for v in range(m) if v != u) if noisy else 0.0
         if lo[u] > leak + m0:
             pr.add(u)
         elif up[u] < kap[u] * m0:
@@ -713,7 +715,8 @@ def simulate_restricted(n=8, k=3, sessions=20, T=4000, eps=0.02, delta=0.15, m0=
               f"vs code at resolution m0 wrong at {tot['cert_wrong_res']}")
         print(f"  margin condition holds on {tot['U_margin']}/{tot['U']} sets; certified multidegrees there "
               f"{tot['cert_margin']}, wrong {tot['cert_wrong_margin']}")
-        print(f"  fully certified sets {tot['U_full']}/{tot['U']}; local reg wrong: raw {tot['reg_wrong_raw']}/{tot['U']}, "
+        print(f"  fully certified sets {tot['U_full']}/{tot['U']}; "
+              f"local reg wrong: raw {tot['reg_wrong_raw']}/{tot['U']}, "
               f"certified {tot['reg_wrong_cert']}/{tot['U_full']} (vs resolution code {tot['reg_wrong_cert_res']})")
     return tot
 
@@ -733,9 +736,12 @@ if __name__ == "__main__":
     ok &= check_restriction(4) and check_sandwich(2) and check_sandwich(3)
     sim = simulate_restricted(sessions=4)
     ok &= sim["cert_wrong_margin"] == 0 and sim["cert_wrong_res"] == 0 and sim["cert_margin"] > 0
+    if "--sim" in sys.argv:  # the numbers of Section 7.4
+        simulate_restricted(sessions=20)
+        simulate_restricted(sessions=20, noise_aware=False)
+        simulate_restricted(sessions=10, T=20000)
     if "--n5" in sys.argv:
         check_polar_reg_bound(5, exhaustive_classes=False)
-        simulate_restricted(sessions=20)
         check_known(5)
         data_like(5, trials=150)
     print("ALL CHECKS PASS" if ok else "SOME CHECK FAILED")
