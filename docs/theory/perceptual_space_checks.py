@@ -309,5 +309,134 @@ same_side = np.mean([perm_p(*simulate(24, 10, True, sides=(-1, -1))) <= 0.05 for
 check("S6 control: same-side groups are not called negative", same_side <= 0.05 + 0.05,
       f"rate {same_side:.2f}")
 
+
+# ---------------------------------------------------------------------------
+# S5b. Gain correction by a reference pool of other neurons. Linear-Gaussian
+# model r_i = a_i' L + e_i with latent L = (G, Z), Cov(L) = K; reference
+# estimate g = b' L + e_ref with Var(e_ref) = tau. Partial covariance given g
+# equals a_i' K' a_j with K' = K - K b b' K / (b' K b + tau), positive
+# semidefinite (Cov(L | g)).
+# ---------------------------------------------------------------------------
+
+
+def kprime(K, b, tau):
+    Kb = K @ b
+    return K - np.outer(Kb, Kb) / (b @ Kb + tau)
+
+
+worst_se, n_cases = 0.0, 0
+for _ in range(20):
+    d = int(rng.integers(1, 4))
+    A = rng.normal(size=(d, d))
+    K = np.zeros((d + 1, d + 1))
+    K[0, 0] = rng.uniform(0.2, 1.0)
+    K[1:, 1:] = A @ A.T + 0.1 * np.eye(d)
+    ai, aj, b = rng.normal(size=d + 1), rng.normal(size=d + 1), rng.normal(size=d + 1)
+    tau = rng.uniform(0.05, 1.0)
+    n = 200_000
+    Lat = rng.normal(size=(n, d + 1)) @ np.linalg.cholesky(K).T
+    ri = Lat @ ai + rng.normal(size=n)
+    rj = Lat @ aj + rng.normal(size=n)
+    g = Lat @ b + np.sqrt(tau) * rng.normal(size=n)
+    X = np.column_stack([ri, rj, g])
+    X -= X.mean(0)
+    C = X.T @ X / n
+    pc = C[0, 1] - C[0, 2] * C[1, 2] / C[2, 2]
+    res_i = X[:, 0] - C[0, 2] / C[2, 2] * X[:, 2]
+    res_j = X[:, 1] - C[1, 2] / C[2, 2] * X[:, 2]
+    se = np.std(res_i * res_j) / np.sqrt(n)
+    worst_se = max(worst_se, abs(pc - ai @ kprime(K, b, tau) @ aj) / se)
+    n_cases += 1
+check("S5b partial covariance given the reference estimate = a_i' K' a_j", worst_se < 4.5,
+      f"largest error {worst_se:.1f} MC SE in {n_cases} cases")
+
+# Null (labelled lines): a_i = (c_i, 0), loadings c of one sign -> partial cov >= 0
+neg_null = 0
+for _ in range(2000):
+    d = int(rng.integers(1, 4))
+    K = np.diag(np.r_[rng.uniform(0.1, 2.0), rng.uniform(0.1, 2.0, size=d)])
+    ci, cj = rng.uniform(0, 2, size=2)
+    b = np.r_[rng.uniform(0, 2), rng.normal(size=d)]
+    tau = rng.uniform(0, 1.0)
+    neg_null += (np.r_[ci, np.zeros(d)] @ kprime(K, b, tau) @ np.r_[cj, np.zeros(d)]) < -1e-12
+check("S5b labelled-line null: the corrected covariance is never negative", neg_null == 0,
+      f"{neg_null} negatives in 2000 random cases")
+# eigenvalues of K' are >= 0 (conditional covariance)
+mins = []
+for _ in range(500):
+    d = int(rng.integers(1, 4))
+    A = rng.normal(size=(d + 1, d + 1))
+    K = A @ A.T
+    mins.append(np.linalg.eigvalsh(kprime(K, rng.normal(size=d + 1), rng.uniform(0, 1))).min())
+check("S5b K' is positive semidefinite", min(mins) > -1e-9, f"smallest eigenvalue {min(mins):.2e}")
+# exact recovery: reference loads only on the gain (m = 0) and tau = 0 -> K' = K without the gain
+d = 2
+K = np.diag([0.7, 1.0, 0.5])
+ai, aj = np.r_[0.8, 1.0, 0.2], np.r_[0.6, -1.0, 0.1]
+rec = ai @ kprime(K, np.r_[1.0, 0.0, 0.0], 0.0) @ aj
+check("S5b balanced reference without private noise recovers the map term n_i' S n_j exactly",
+      abs(rec - ai[1:] @ K[1:, 1:] @ aj[1:]) < 1e-12, f"{rec:.6f}")
+# control: subtracting a population mean that INCLUDES the two neurons creates negatives under the null
+T_big, N_pool = 50_000, 6
+Xn = rng.normal(size=(T_big, N_pool)) + 0.0 * rng.normal(size=(T_big, 1))
+Xc = Xn - Xn.mean(1, keepdims=True)
+ctrl = np.corrcoef(Xc[:, 0], Xc[:, 1])[0, 1]
+check("S5b control: subtracting a mean that includes the pair makes independent neurons negative",
+      ctrl < -0.1, f"corr {ctrl:.3f}, -1/(N-1) = {-1 / (N_pool - 1):.3f}")
+
+
+def sim_gain_session(T, g, n_ref, mapped, gain_sd=1.0, map_sd=0.5, noise_sd=1.0):
+    """Continuous responses on one taste: two camps of g neurons (normals -1, +1 on a 1-D map),
+    a reference pool of n_ref neurons (random normals +-1, balanced on average), shared gain with
+    positive loadings. mapped=False: labelled lines (no map term)."""
+    G = gain_sd * rng.normal(size=T)
+    Z = map_sd * rng.normal(size=T) if mapped else np.zeros(T)
+    def block(normals):
+        c = rng.uniform(0.5, 1.5, size=len(normals))
+        return G[:, None] * c + Z[:, None] * normals + noise_sd * rng.normal(size=(T, len(normals)))
+    X1 = block(-np.ones(g))
+    X2 = block(np.ones(g))
+    R = block(rng.choice([-1.0, 1.0], size=n_ref))
+    return X1, X2, R
+
+
+def corrected(X, ref):
+    """Residuals of each column after least-squares regression on the reference mean (z-scored)."""
+    Rz = (ref - ref.mean(0)) / ref.std(0)
+    gh = Rz.mean(1)
+    gh = gh - gh.mean()
+    Xc = X - X.mean(0)
+    beta = Xc.T @ gh / (gh @ gh)
+    return Xc - np.outer(gh, beta)
+
+
+def pooled_p(sessions, correct, B=200):
+    def stat(ss):
+        return np.mean([cross_corr(corrected(a, r) if correct else a, corrected(b, r) if correct else b)
+                        for a, b, r in ss])
+    obs = stat(sessions)
+    null = np.empty(B)
+    for k in range(B):
+        perm = []
+        for a, b, r in sessions:
+            pa = np.column_stack([rng.permutation(c) for c in a.T])
+            pb = np.column_stack([rng.permutation(c) for c in b.T])
+            pr = np.column_stack([rng.permutation(c) for c in r.T])
+            perm.append((pa, pb, pr))
+        null[k] = stat(perm)
+    return (1 + np.sum(null <= obs)) / (B + 1)
+
+
+reps, S = 40, 10
+pw_raw = np.mean([pooled_p([sim_gain_session(24, 8, 60, True) for _ in range(S)], False) <= 0.05 for _ in range(reps)])
+pw_cor = np.mean([pooled_p([sim_gain_session(24, 8, 60, True) for _ in range(S)], True) <= 0.05 for _ in range(reps)])
+sz_cor = np.mean([pooled_p([sim_gain_session(24, 8, 60, False) for _ in range(S)], True) <= 0.05 for _ in range(reps)])
+print(f"     S5b simulation (24 trials, 8 neurons per camp, 60 reference neurons, 10 sessions; numerical):"
+      f" power uncorrected {pw_raw:.2f}, corrected {pw_cor:.2f}; corrected size under labelled lines {sz_cor:.2f}")
+check("S5b corrected pooled test under labelled lines with gain: rejection rate <= alpha (+MC error)",
+      sz_cor <= 0.05 + 0.08, f"rate {sz_cor:.2f}")
+check("S5b corrected test recovers the negative sign that the gain hides", pw_cor >= 0.8 and pw_raw <= 0.2,
+      f"corrected {pw_cor:.2f}, uncorrected {pw_raw:.2f}")
+
 print("ALL PASS" if all(results) else "SOME FAILED")
 sys.exit(0 if all(results) else 1)

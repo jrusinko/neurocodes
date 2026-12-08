@@ -1,0 +1,33 @@
+{
+ "run_id": "20261208T122044Z-w10-gain-corrected-002009",
+ "name": "w10-gain-corrected-002009",
+ "command": "python examples/perceptual_gain_corrected_002009.py cache/taste002009 results/w10/gain_corrected_002009.json --B 500",
+ "git_commit": "00d2ef7a6e5299fd3c0a98508d0e77afd7dfc9b9",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "h5py": "3.16.0",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 002009, 26 phasic-palatability sessions (21 ChrimsonR, 5 tdTomato)"
+ ],
+ "seed": "20261208",
+ "started_utc": "20261208T122044Z",
+ "output_patterns": [
+  "results/w10/gain_corrected_002009.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 97.8,
+ "outputs": {
+  "results/w10/gain_corrected_002009.json": {
+   "sha256": "9e6fe1c2ecf032efc1be5856a34a0276be09f83d8654cfa80e11f77161c93f60",
+   "bytes": 32873
+  }
+ },
+ "log_dir": "results/runs/20261208T122044Z-w10-gain-corrected-002009"
+}

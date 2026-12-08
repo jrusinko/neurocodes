@@ -1,0 +1,2088 @@
+{
+ "mixture": {
+  "stimuli": [
+   "S:N = 90:10",
+   "S:N = 65:35",
+   "S:N = 35:65",
+   "S:N = 10:90"
+  ],
+  "files": [
+   "sub-LCGC001_ses-20250814-phasic-mixture.nwb",
+   "sub-LCGC002_ses-20250814-phasic-mixture.nwb",
+   "sub-LCGC004_ses-20250814-phasic-mixture.nwb",
+   "sub-LCGC005_ses-20250814-phasic-mixture.nwb",
+   "sub-LCGC006_ses-20251024-phasic-mixture.nwb",
+   "sub-LCGC006_ses-20251028-tonic-mixture.nwb",
+   "sub-LCGC007_ses-20251025-phasic-mixture.nwb",
+   "sub-LCGC007_ses-20251028-tonic-mixture.nwb",
+   "sub-LCGC008_ses-20251024-phasic-mixture.nwb",
+   "sub-LCGC008_ses-20251028-tonic-mixture.nwb",
+   "sub-LCGC009_ses-20251024-phasic-mixture.nwb",
+   "sub-LCGC009_ses-20251028-tonic-mixture.nwb",
+   "sub-LCGC010_ses-20251220-phasic-mixture.nwb",
+   "sub-LCGC010_ses-20251223-tonic-mixture.nwb",
+   "sub-LCGC011_ses-20251220-phasic-mixture.nwb",
+   "sub-LCGC011_ses-20251223-tonic-mixture.nwb",
+   "sub-LCGC012_ses-20251220-phasic-mixture.nwb",
+   "sub-LCGC012_ses-20251223-tonic-mixture.nwb",
+   "sub-LCGC013_ses-20251220-phasic-mixture.nwb",
+   "sub-LCGC013_ses-20251223-tonic-mixture.nwb"
+  ],
+  "subjects": [
+   "LCGC001",
+   "LCGC002",
+   "LCGC004",
+   "LCGC005",
+   "LCGC006",
+   "LCGC006",
+   "LCGC007",
+   "LCGC007",
+   "LCGC008",
+   "LCGC008",
+   "LCGC009",
+   "LCGC009",
+   "LCGC010",
+   "LCGC010",
+   "LCGC011",
+   "LCGC011",
+   "LCGC012",
+   "LCGC012",
+   "LCGC013",
+   "LCGC013"
+  ],
+  "groups": [
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR"
+  ],
+  "n_neurons": [
+   175,
+   47,
+   223,
+   272,
+   282,
+   176,
+   339,
+   212,
+   353,
+   248,
+   285,
+   211,
+   98,
+   89,
+   178,
+   186,
+   118,
+   133,
+   165,
+   205
+  ],
+  "seed": 20261207,
+  "perm": 1000,
+  "shuffles": 100,
+  "orders": [
+   [
+    0,
+    1,
+    2,
+    3
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    2,
+    3,
+    1
+   ],
+   [
+    0,
+    3,
+    1,
+    2
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    1,
+    0,
+    3,
+    2
+   ],
+   [
+    1,
+    2,
+    0,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    2,
+    0,
+    1,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ]
+  ],
+  "analyses": {
+   "all": {
+    "n_sessions": 20,
+    "n_resp": 1973,
+    "holes": 311,
+    "holes_expected": 358.5,
+    "holes_p_lower": 0.00021975846382209788,
+    "holes_p_upper": 0.9998347606138454,
+    "known_rank_pooled": 2,
+    "known_tied_pooled": 1,
+    "viol_by_order_pooled": {
+     "(0, 1, 2, 3)": 311,
+     "(0, 1, 3, 2)": 399,
+     "(0, 2, 1, 3)": 376,
+     "(0, 2, 3, 1)": 389,
+     "(0, 3, 1, 2)": 480,
+     "(0, 3, 2, 1)": 405,
+     "(1, 0, 2, 3)": 237,
+     "(1, 0, 3, 2)": 341,
+     "(1, 2, 0, 3)": 318,
+     "(1, 3, 0, 2)": 406,
+     "(2, 0, 1, 3)": 312,
+     "(2, 1, 0, 3)": 328
+    },
+    "best_pooled_order": "(1, 0, 2, 3)",
+    "interior_only": 273,
+    "interior_expected": 302.66666666666663,
+    "interior_p_lower": 0.012416856957322676,
+    "interior_p_upper": 0.9898702539467312,
+    "end_touching": 1700,
+    "upsets": 222,
+    "downsets": 401,
+    "peaks": 0,
+    "dips": 22,
+    "frac_resp_by_pos": [
+     0.3694528015434023,
+     0.3200529188653005,
+     0.36032097401777696,
+     0.30869764254125603
+    ],
+    "peaks_null_mean": 0.03,
+    "peaks_null_sd": 0.1714466079977653,
+    "peaks_null_q025_q975": [
+     0.0,
+     0.5249999999999915
+    ],
+    "peaks_p_upper": 1.0,
+    "peaks_p_lower": 0.9702970297029703,
+    "dips_null_mean": 0.12,
+    "dips_null_sd": 0.3561863092100634,
+    "dips_null_q025_q975": [
+     0.0,
+     1.0
+    ],
+    "dips_p_upper": 0.009900990099009901,
+    "dips_p_lower": 1.0,
+    "bootstrap": {
+     "holes_frac": {
+      "est": 0.15762797769893563,
+      "session_ci": [
+       0.11628785099405615,
+       0.20612463541738435
+      ],
+      "mouse_ci": [
+       0.11092500073018047,
+       0.21300545796242418
+      ]
+     },
+     "holes_excess_frac": {
+      "est": -0.0240750126710593,
+      "session_ci": [
+       -0.06281792500793508,
+       0.015337706939063
+      ],
+      "mouse_ci": [
+       -0.06593841919994163,
+       0.02219964384547915
+      ]
+     },
+     "interior_frac": {
+      "est": 0.1383679675620882,
+      "session_ci": [
+       0.10577233433387882,
+       0.18095626551358082
+      ],
+      "mouse_ci": [
+       0.1058179862665454,
+       0.17977050934016037
+      ]
+     },
+     "interior_excess_frac": {
+      "est": -0.015036323703328275,
+      "session_ci": [
+       -0.0390919492423356,
+       0.012339456508338224
+      ],
+      "mouse_ci": [
+       -0.04183562618092265,
+       0.01052151872279647
+      ]
+     },
+     "peaks_frac": {
+      "est": 0.0,
+      "session_ci": [
+       0.0,
+       0.0
+      ],
+      "mouse_ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "peaks_excess_frac": {
+      "est": -1.5205271160669032e-05,
+      "session_ci": [
+       -3.850385038503851e-05,
+       0.0
+      ],
+      "mouse_ci": [
+       -4.0619588711784114e-05,
+       0.0
+      ]
+     },
+     "dips_frac": {
+      "est": 0.011150532184490624,
+      "session_ci": [
+       0.0,
+       0.036544850498338874
+      ],
+      "mouse_ci": [
+       0.0,
+       0.042501305759843046
+      ]
+     },
+     "dips_excess_frac": {
+      "est": 0.011089711099847946,
+      "session_ci": [
+       -0.00014143439953971795,
+       0.036428848283499446
+      ],
+      "mouse_ci": [
+       -0.0001451167269480523,
+       0.04240315276036835
+      ]
+     }
+    },
+    "per_session": [
+     {
+      "n_resp": 70,
+      "holes": 3,
+      "holes_expected": 8.0,
+      "known_rank": 1,
+      "interior_only": 9,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       14,
+       8,
+       8,
+       40
+      ]
+     },
+     {
+      "n_resp": 23,
+      "holes": 1,
+      "holes_expected": 3.5,
+      "known_rank": 1,
+      "interior_only": 2,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       3,
+       2,
+       5,
+       13
+      ]
+     },
+     {
+      "n_resp": 150,
+      "holes": 17,
+      "holes_expected": 18.0,
+      "known_rank": 6,
+      "interior_only": 12,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       28,
+       15,
+       21,
+       86
+      ]
+     },
+     {
+      "n_resp": 92,
+      "holes": 38,
+      "holes_expected": 26.0,
+      "known_rank": 8,
+      "interior_only": 13,
+      "peaks": 0,
+      "dips": 22,
+      "size_counts": [
+       39,
+       25,
+       27,
+       1
+      ]
+     },
+     {
+      "n_resp": 120,
+      "holes": 24,
+      "holes_expected": 22.0,
+      "known_rank": 8,
+      "interior_only": 10,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       16,
+       26,
+       18,
+       60
+      ]
+     },
+     {
+      "n_resp": 89,
+      "holes": 8,
+      "holes_expected": 11.5,
+      "known_rank": 2,
+      "interior_only": 14,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       19,
+       10,
+       13,
+       47
+      ]
+     },
+     {
+      "n_resp": 138,
+      "holes": 24,
+      "holes_expected": 26.0,
+      "known_rank": 5,
+      "interior_only": 28,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       49,
+       24,
+       28,
+       37
+      ]
+     },
+     {
+      "n_resp": 131,
+      "holes": 20,
+      "holes_expected": 23.5,
+      "known_rank": 4,
+      "interior_only": 21,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       27,
+       27,
+       20,
+       57
+      ]
+     },
+     {
+      "n_resp": 186,
+      "holes": 8,
+      "holes_expected": 37.5,
+      "known_rank": 1,
+      "interior_only": 21,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       36,
+       32,
+       43,
+       75
+      ]
+     },
+     {
+      "n_resp": 146,
+      "holes": 8,
+      "holes_expected": 21.0,
+      "known_rank": 1,
+      "interior_only": 7,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       16,
+       21,
+       21,
+       88
+      ]
+     },
+     {
+      "n_resp": 127,
+      "holes": 26,
+      "holes_expected": 25.5,
+      "known_rank": 7,
+      "interior_only": 9,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       27,
+       25,
+       26,
+       49
+      ]
+     },
+     {
+      "n_resp": 137,
+      "holes": 17,
+      "holes_expected": 23.5,
+      "known_rank": 3,
+      "interior_only": 18,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       24,
+       23,
+       24,
+       66
+      ]
+     },
+     {
+      "n_resp": 48,
+      "holes": 7,
+      "holes_expected": 10.0,
+      "known_rank": 4,
+      "interior_only": 5,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       17,
+       10,
+       10,
+       11
+      ]
+     },
+     {
+      "n_resp": 55,
+      "holes": 6,
+      "holes_expected": 5.0,
+      "known_rank": 7,
+      "interior_only": 5,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       9,
+       2,
+       8,
+       36
+      ]
+     },
+     {
+      "n_resp": 86,
+      "holes": 17,
+      "holes_expected": 16.0,
+      "known_rank": 7,
+      "interior_only": 9,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       13,
+       21,
+       11,
+       41
+      ]
+     },
+     {
+      "n_resp": 88,
+      "holes": 9,
+      "holes_expected": 25.0,
+      "known_rank": 6,
+      "interior_only": 33,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       34,
+       12,
+       38,
+       4
+      ]
+     },
+     {
+      "n_resp": 60,
+      "holes": 20,
+      "holes_expected": 12.0,
+      "known_rank": 9,
+      "interior_only": 7,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       20,
+       9,
+       15,
+       16
+      ]
+     },
+     {
+      "n_resp": 47,
+      "holes": 9,
+      "holes_expected": 7.0,
+      "known_rank": 8,
+      "interior_only": 26,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       33,
+       10,
+       4,
+       0
+      ]
+     },
+     {
+      "n_resp": 93,
+      "holes": 16,
+      "holes_expected": 17.5,
+      "known_rank": 5,
+      "interior_only": 9,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       25,
+       19,
+       16,
+       33
+      ]
+     },
+     {
+      "n_resp": 87,
+      "holes": 33,
+      "holes_expected": 20.0,
+      "known_rank": 11,
+      "interior_only": 15,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       41,
+       25,
+       15,
+       6
+      ]
+     }
+    ],
+    "best_order_p_per_session": [
+     0.1217564870259481,
+     0.4930139720558882,
+     0.14770459081836326,
+     0.001996007984031936,
+     0.04790419161676647,
+     0.3872255489021956,
+     0.001996007984031936,
+     0.1217564870259481,
+     0.001996007984031936,
+     0.001996007984031936,
+     0.001996007984031936,
+     0.11776447105788423,
+     0.001996007984031936,
+     0.8782435129740519,
+     0.001996007984031936,
+     0.001996007984031936,
+     0.001996007984031936,
+     0.08782435129740519,
+     0.015968063872255488,
+     0.001996007984031936
+    ]
+   },
+   "control": {
+    "n_sessions": 20,
+    "n_resp": 1385,
+    "holes": 287,
+    "holes_expected": 287.5,
+    "holes_p_lower": 0.5000000000000001,
+    "holes_p_upper": 0.5332307638356595,
+    "known_rank_pooled": 6,
+    "known_tied_pooled": 1,
+    "viol_by_order_pooled": {
+     "(0, 1, 2, 3)": 287,
+     "(0, 1, 3, 2)": 294,
+     "(0, 2, 1, 3)": 295,
+     "(0, 2, 3, 1)": 268,
+     "(0, 3, 1, 2)": 337,
+     "(0, 3, 2, 1)": 303,
+     "(1, 0, 2, 3)": 238,
+     "(1, 0, 3, 2)": 280,
+     "(1, 2, 0, 3)": 281,
+     "(1, 3, 0, 2)": 288,
+     "(2, 0, 1, 3)": 272,
+     "(2, 1, 0, 3)": 307
+    },
+    "best_pooled_order": "(1, 0, 2, 3)",
+    "interior_only": 268,
+    "interior_expected": 298.5,
+    "interior_p_lower": 0.009759194876217856,
+    "interior_p_upper": 0.9921089359503759,
+    "end_touching": 1117,
+    "upsets": 229,
+    "downsets": 284,
+    "peaks": 1,
+    "dips": 0,
+    "frac_resp_by_pos": [
+     0.21496506231670423,
+     0.18356232511381682,
+     0.21570828058641567,
+     0.19604650084926795
+    ],
+    "peaks_null_mean": 0.1,
+    "peaks_null_sd": 0.4629100498862757,
+    "peaks_null_q025_q975": [
+     0.0,
+     1.0
+    ],
+    "peaks_p_upper": 0.0784313725490196,
+    "peaks_p_lower": 0.9803921568627451,
+    "dips_null_mean": 0.32,
+    "dips_null_sd": 1.7076060339981636,
+    "dips_null_q025_q975": [
+     0.0,
+     1.0
+    ],
+    "dips_p_upper": 1.0,
+    "dips_p_lower": 0.9019607843137255,
+    "bootstrap": {
+     "holes_frac": {
+      "est": 0.2072202166064982,
+      "session_ci": [
+       0.16653757517795514,
+       0.25565337770853985
+      ],
+      "mouse_ci": [
+       0.16105914493068346,
+       0.2667383121517243
+      ]
+     },
+     "holes_excess_frac": {
+      "est": -0.00036101083032490973,
+      "session_ci": [
+       -0.04417564714572354,
+       0.04996311311102978
+      ],
+      "mouse_ci": [
+       -0.0531079607932355,
+       0.06388356396486047
+      ]
+     },
+     "interior_frac": {
+      "est": 0.19350180505415163,
+      "session_ci": [
+       0.14684788859081999,
+       0.24688301448864516
+      ],
+      "mouse_ci": [
+       0.152515214661877,
+       0.24324324324324326
+      ]
+     },
+     "interior_excess_frac": {
+      "est": -0.022021660649819495,
+      "session_ci": [
+       -0.05492355242896565,
+       0.009794987922705311
+      ],
+      "mouse_ci": [
+       -0.05358737275122744,
+       0.00537051280490201
+      ]
+     },
+     "peaks_frac": {
+      "est": 0.0007220216606498195,
+      "session_ci": [
+       0.0,
+       0.0024939214463840374
+      ],
+      "mouse_ci": [
+       0.0,
+       0.002102423269529065
+      ]
+     },
+     "peaks_excess_frac": {
+      "est": 0.0006498194945848375,
+      "session_ci": [
+       -0.00017161058579747768,
+       0.0023909807482695817
+      ],
+      "mouse_ci": [
+       -0.00019678878052846544,
+       0.002045251193350364
+      ]
+     },
+     "dips_frac": {
+      "est": 0.0,
+      "session_ci": [
+       0.0,
+       0.0
+      ],
+      "mouse_ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "dips_excess_frac": {
+      "est": -0.00023104693140794225,
+      "session_ci": [
+       -0.0007278766530713138,
+       0.0
+      ],
+      "mouse_ci": [
+       -0.0007587905171047767,
+       0.0
+      ]
+     }
+    },
+    "per_session": [
+     {
+      "n_resp": 65,
+      "holes": 17,
+      "holes_expected": 13.5,
+      "known_rank": 10,
+      "interior_only": 8,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       15,
+       19,
+       8,
+       23
+      ]
+     },
+     {
+      "n_resp": 23,
+      "holes": 3,
+      "holes_expected": 5.5,
+      "known_rank": 1,
+      "interior_only": 8,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       5,
+       5,
+       6,
+       7
+      ]
+     },
+     {
+      "n_resp": 134,
+      "holes": 18,
+      "holes_expected": 24.0,
+      "known_rank": 5,
+      "interior_only": 16,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       28,
+       17,
+       31,
+       58
+      ]
+     },
+     {
+      "n_resp": 10,
+      "holes": 0,
+      "holes_expected": 0.5,
+      "known_rank": 1,
+      "interior_only": 2,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       9,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "n_resp": 91,
+      "holes": 29,
+      "holes_expected": 18.5,
+      "known_rank": 12,
+      "interior_only": 10,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       29,
+       23,
+       14,
+       25
+      ]
+     },
+     {
+      "n_resp": 74,
+      "holes": 20,
+      "holes_expected": 16.0,
+      "known_rank": 11,
+      "interior_only": 11,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       19,
+       13,
+       19,
+       23
+      ]
+     },
+     {
+      "n_resp": 114,
+      "holes": 18,
+      "holes_expected": 20.5,
+      "known_rank": 4,
+      "interior_only": 37,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       67,
+       26,
+       15,
+       6
+      ]
+     },
+     {
+      "n_resp": 106,
+      "holes": 33,
+      "holes_expected": 21.5,
+      "known_rank": 10,
+      "interior_only": 21,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       40,
+       23,
+       20,
+       23
+      ]
+     },
+     {
+      "n_resp": 144,
+      "holes": 18,
+      "holes_expected": 36.5,
+      "known_rank": 2,
+      "interior_only": 39,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       47,
+       44,
+       29,
+       24
+      ]
+     },
+     {
+      "n_resp": 117,
+      "holes": 17,
+      "holes_expected": 21.0,
+      "known_rank": 4,
+      "interior_only": 6,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       23,
+       23,
+       19,
+       52
+      ]
+     },
+     {
+      "n_resp": 78,
+      "holes": 7,
+      "holes_expected": 19.0,
+      "known_rank": 4,
+      "interior_only": 15,
+      "peaks": 1,
+      "dips": 0,
+      "size_counts": [
+       35,
+       24,
+       14,
+       5
+      ]
+     },
+     {
+      "n_resp": 124,
+      "holes": 21,
+      "holes_expected": 32.0,
+      "known_rank": 5,
+      "interior_only": 20,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       24,
+       22,
+       42,
+       36
+      ]
+     },
+     {
+      "n_resp": 21,
+      "holes": 2,
+      "holes_expected": 1.5,
+      "known_rank": 7,
+      "interior_only": 5,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       18,
+       2,
+       1,
+       0
+      ]
+     },
+     {
+      "n_resp": 46,
+      "holes": 10,
+      "holes_expected": 7.0,
+      "known_rank": 10,
+      "interior_only": 4,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       12,
+       8,
+       6,
+       20
+      ]
+     },
+     {
+      "n_resp": 59,
+      "holes": 27,
+      "holes_expected": 17.5,
+      "known_rank": 9,
+      "interior_only": 15,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       22,
+       19,
+       16,
+       2
+      ]
+     },
+     {
+      "n_resp": 34,
+      "holes": 10,
+      "holes_expected": 5.0,
+      "known_rank": 7,
+      "interior_only": 23,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       24,
+       10,
+       0,
+       0
+      ]
+     },
+     {
+      "n_resp": 50,
+      "holes": 20,
+      "holes_expected": 12.5,
+      "known_rank": 11,
+      "interior_only": 6,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       17,
+       14,
+       11,
+       8
+      ]
+     },
+     {
+      "n_resp": 0,
+      "holes": 0,
+      "holes_expected": 0.0,
+      "known_rank": 1,
+      "interior_only": 0,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "n_resp": 17,
+      "holes": 0,
+      "holes_expected": 0.5,
+      "known_rank": 1,
+      "interior_only": 4,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       16,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "n_resp": 78,
+      "holes": 17,
+      "holes_expected": 15.0,
+      "known_rank": 7,
+      "interior_only": 18,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       43,
+       18,
+       12,
+       5
+      ]
+     }
+    ],
+    "best_order_p_per_session": [
+     0.7704590818363274,
+     0.7504990019960079,
+     0.003992015968063872,
+     1.0,
+     0.005988023952095809,
+     0.716566866267465,
+     0.1317365269461078,
+     0.001996007984031936,
+     0.001996007984031936,
+     0.005988023952095809,
+     0.001996007984031936,
+     0.001996007984031936,
+     0.844311377245509,
+     0.2894211576846307,
+     0.001996007984031936,
+     0.015968063872255488,
+     0.001996007984031936,
+     null,
+     1.0,
+     0.021956087824351298
+    ]
+   }
+  }
+ },
+ "sucrose": {
+  "stimuli": [
+   "500 mM",
+   "250 mM",
+   "100 mM",
+   "50 mM"
+  ],
+  "files": [
+   "sub-LCGC006_ses-20251023-phasic-sucrose.nwb",
+   "sub-LCGC006_ses-20251027-tonic-sucrose.nwb",
+   "sub-LCGC007_ses-20251023-phasic-sucrose.nwb",
+   "sub-LCGC007_ses-20251027-tonic-sucrose.nwb",
+   "sub-LCGC008_ses-20251023-phasic-sucrose.nwb",
+   "sub-LCGC008_ses-20251027-tonic-sucrose.nwb",
+   "sub-LCGC009_ses-20251023-phasic-sucrose.nwb",
+   "sub-LCGC009_ses-20251029-tonic-sucrose.nwb",
+   "sub-LCGC010_ses-20251219-phasic-sucrose.nwb",
+   "sub-LCGC010_ses-20251222-tonic-sucrose.nwb",
+   "sub-LCGC011_ses-20251219-phasic-sucrose.nwb",
+   "sub-LCGC011_ses-20251222-tonic-sucrose.nwb",
+   "sub-LCGC012_ses-20251219-phasic-sucrose.nwb",
+   "sub-LCGC012_ses-20251222-tonic-sucrose.nwb",
+   "sub-LCGC013_ses-20251219-phasic-sucrose.nwb",
+   "sub-LCGC013_ses-20251222-tonic-sucrose.nwb"
+  ],
+  "subjects": [
+   "LCGC006",
+   "LCGC006",
+   "LCGC007",
+   "LCGC007",
+   "LCGC008",
+   "LCGC008",
+   "LCGC009",
+   "LCGC009",
+   "LCGC010",
+   "LCGC010",
+   "LCGC011",
+   "LCGC011",
+   "LCGC012",
+   "LCGC012",
+   "LCGC013",
+   "LCGC013"
+  ],
+  "groups": [
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR",
+   "ChrimsonR"
+  ],
+  "n_neurons": [
+   254,
+   173,
+   323,
+   153,
+   322,
+   275,
+   280,
+   238,
+   102,
+   96,
+   173,
+   147,
+   81,
+   112,
+   216,
+   202
+  ],
+  "seed": 20261207,
+  "perm": 1000,
+  "shuffles": 100,
+  "orders": [
+   [
+    0,
+    1,
+    2,
+    3
+   ],
+   [
+    0,
+    1,
+    3,
+    2
+   ],
+   [
+    0,
+    2,
+    1,
+    3
+   ],
+   [
+    0,
+    2,
+    3,
+    1
+   ],
+   [
+    0,
+    3,
+    1,
+    2
+   ],
+   [
+    0,
+    3,
+    2,
+    1
+   ],
+   [
+    1,
+    0,
+    2,
+    3
+   ],
+   [
+    1,
+    0,
+    3,
+    2
+   ],
+   [
+    1,
+    2,
+    0,
+    3
+   ],
+   [
+    1,
+    3,
+    0,
+    2
+   ],
+   [
+    2,
+    0,
+    1,
+    3
+   ],
+   [
+    2,
+    1,
+    0,
+    3
+   ]
+  ],
+  "analyses": {
+   "all": {
+    "n_sessions": 16,
+    "n_resp": 1540,
+    "holes": 196,
+    "holes_expected": 261.0,
+    "holes_p_lower": 6.948877270090997e-09,
+    "holes_p_upper": 0.9999999958825109,
+    "known_rank_pooled": 2,
+    "known_tied_pooled": 1,
+    "viol_by_order_pooled": {
+     "(0, 1, 2, 3)": 196,
+     "(0, 1, 3, 2)": 174,
+     "(0, 2, 1, 3)": 275,
+     "(0, 2, 3, 1)": 268,
+     "(0, 3, 1, 2)": 256,
+     "(0, 3, 2, 1)": 271,
+     "(1, 0, 2, 3)": 266,
+     "(1, 0, 3, 2)": 247,
+     "(1, 2, 0, 3)": 348,
+     "(1, 3, 0, 2)": 326,
+     "(2, 0, 1, 3)": 251,
+     "(2, 1, 0, 3)": 254
+    },
+    "best_pooled_order": "(0, 1, 3, 2)",
+    "interior_only": 184,
+    "interior_expected": 217.16666666666669,
+    "interior_p_lower": 0.0014534191565642978,
+    "interior_p_upper": 0.9989285943031441,
+    "end_touching": 1356,
+    "upsets": 271,
+    "downsets": 222,
+    "peaks": 17,
+    "dips": 49,
+    "frac_resp_by_pos": [
+     0.31467614728089527,
+     0.3417522436176487,
+     0.34971600996082963,
+     0.3420361225671297
+    ],
+    "peaks_null_mean": 0.04,
+    "peaks_null_sd": 0.2428783625395621,
+    "peaks_null_q025_q975": [
+     0.0,
+     0.5249999999999915
+    ],
+    "peaks_p_upper": 0.009900990099009901,
+    "peaks_p_lower": 1.0,
+    "dips_null_mean": 0.09,
+    "dips_null_sd": 0.37859388972001823,
+    "dips_null_q025_q975": [
+     0.0,
+     1.5249999999999915
+    ],
+    "dips_p_upper": 0.009900990099009901,
+    "dips_p_lower": 1.0,
+    "bootstrap": {
+     "holes_frac": {
+      "est": 0.12727272727272726,
+      "session_ci": [
+       0.08127873336289351,
+       0.18187779647297772
+      ],
+      "mouse_ci": [
+       0.08417770849571317,
+       0.1682787356254304
+      ]
+     },
+     "holes_excess_frac": {
+      "est": -0.04220779220779221,
+      "session_ci": [
+       -0.09618371726405986,
+       0.009003631139632587
+      ],
+      "mouse_ci": [
+       -0.099680418821861,
+       0.010638320249317424
+      ]
+     },
+     "interior_frac": {
+      "est": 0.11948051948051948,
+      "session_ci": [
+       0.08525028238937567,
+       0.1737067083627029
+      ],
+      "mouse_ci": [
+       0.08004104669061057,
+       0.18354131236179447
+      ]
+     },
+     "interior_excess_frac": {
+      "est": -0.02153679653679653,
+      "session_ci": [
+       -0.04503799213737232,
+       0.013479952897646327
+      ],
+      "mouse_ci": [
+       -0.04680684035998995,
+       0.01765719207579673
+      ]
+     },
+     "peaks_frac": {
+      "est": 0.01103896103896104,
+      "session_ci": [
+       0.0,
+       0.03975213611248517
+      ],
+      "mouse_ci": [
+       0.0,
+       0.04201075050489547
+      ]
+     },
+     "peaks_excess_frac": {
+      "est": 0.011012987012987014,
+      "session_ci": [
+       -4.563481810665564e-05,
+       0.03971257794992828
+      ],
+      "mouse_ci": [
+       -4.554698210035826e-05,
+       0.04196132609253677
+      ]
+     },
+     "dips_frac": {
+      "est": 0.031818181818181815,
+      "session_ci": [
+       0.0,
+       0.07586700225783034
+      ],
+      "mouse_ci": [
+       0.0,
+       0.06465787821720025
+      ]
+     },
+     "dips_excess_frac": {
+      "est": 0.03175974025974026,
+      "session_ci": [
+       -2.472533593099999e-05,
+       0.07583885692860805
+      ],
+      "mouse_ci": [
+       -5.725005209720944e-06,
+       0.06460160292626393
+      ]
+     }
+    },
+    "per_session": [
+     {
+      "n_resp": 100,
+      "holes": 4,
+      "holes_expected": 10.5,
+      "known_rank": 1,
+      "interior_only": 12,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       22,
+       8,
+       13,
+       57
+      ]
+     },
+     {
+      "n_resp": 103,
+      "holes": 11,
+      "holes_expected": 22.5,
+      "known_rank": 1,
+      "interior_only": 14,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       20,
+       28,
+       17,
+       38
+      ]
+     },
+     {
+      "n_resp": 141,
+      "holes": 16,
+      "holes_expected": 29.0,
+      "known_rank": 1,
+      "interior_only": 11,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       31,
+       25,
+       33,
+       52
+      ]
+     },
+     {
+      "n_resp": 99,
+      "holes": 6,
+      "holes_expected": 15.0,
+      "known_rank": 1,
+      "interior_only": 6,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       18,
+       21,
+       9,
+       51
+      ]
+     },
+     {
+      "n_resp": 159,
+      "holes": 45,
+      "holes_expected": 29.5,
+      "known_rank": 11,
+      "interior_only": 6,
+      "peaks": 0,
+      "dips": 30,
+      "size_counts": [
+       31,
+       25,
+       34,
+       69
+      ]
+     },
+     {
+      "n_resp": 135,
+      "holes": 14,
+      "holes_expected": 13.0,
+      "known_rank": 7,
+      "interior_only": 6,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       17,
+       18,
+       8,
+       92
+      ]
+     },
+     {
+      "n_resp": 100,
+      "holes": 38,
+      "holes_expected": 23.0,
+      "known_rank": 12,
+      "interior_only": 9,
+      "peaks": 0,
+      "dips": 18,
+      "size_counts": [
+       23,
+       18,
+       28,
+       31
+      ]
+     },
+     {
+      "n_resp": 141,
+      "holes": 12,
+      "holes_expected": 16.0,
+      "known_rank": 3,
+      "interior_only": 15,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       23,
+       18,
+       14,
+       86
+      ]
+     },
+     {
+      "n_resp": 22,
+      "holes": 3,
+      "holes_expected": 4.0,
+      "known_rank": 3,
+      "interior_only": 9,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       14,
+       6,
+       2,
+       0
+      ]
+     },
+     {
+      "n_resp": 53,
+      "holes": 3,
+      "holes_expected": 6.5,
+      "known_rank": 5,
+      "interior_only": 4,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       10,
+       5,
+       8,
+       30
+      ]
+     },
+     {
+      "n_resp": 89,
+      "holes": 12,
+      "holes_expected": 12.5,
+      "known_rank": 4,
+      "interior_only": 9,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       18,
+       11,
+       14,
+       46
+      ]
+     },
+     {
+      "n_resp": 67,
+      "holes": 1,
+      "holes_expected": 26.0,
+      "known_rank": 1,
+      "interior_only": 13,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       15,
+       13,
+       39,
+       0
+      ]
+     },
+     {
+      "n_resp": 33,
+      "holes": 2,
+      "holes_expected": 4.0,
+      "known_rank": 5,
+      "interior_only": 29,
+      "peaks": 17,
+      "dips": 1,
+      "size_counts": [
+       25,
+       6,
+       2,
+       0
+      ]
+     },
+     {
+      "n_resp": 71,
+      "holes": 9,
+      "holes_expected": 9.5,
+      "known_rank": 5,
+      "interior_only": 10,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       21,
+       7,
+       12,
+       31
+      ]
+     },
+     {
+      "n_resp": 102,
+      "holes": 10,
+      "holes_expected": 17.0,
+      "known_rank": 1,
+      "interior_only": 17,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       37,
+       15,
+       19,
+       31
+      ]
+     },
+     {
+      "n_resp": 125,
+      "holes": 10,
+      "holes_expected": 23.0,
+      "known_rank": 1,
+      "interior_only": 14,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       26,
+       26,
+       20,
+       53
+      ]
+     }
+    ],
+    "best_order_p_per_session": [
+     0.041916167664670656,
+     0.005988023952095809,
+     0.005988023952095809,
+     0.007984031936127744,
+     0.001996007984031936,
+     0.874251497005988,
+     0.001996007984031936,
+     0.1157684630738523,
+     0.8183632734530938,
+     0.003992015968063872,
+     0.029940119760479042,
+     0.001996007984031936,
+     0.3393213572854291,
+     0.09780439121756487,
+     0.13373253493013973,
+     0.001996007984031936
+    ]
+   },
+   "control": {
+    "n_sessions": 16,
+    "n_resp": 1287,
+    "holes": 241,
+    "holes_expected": 272.0,
+    "holes_p_lower": 0.004426186282249243,
+    "holes_p_upper": 0.9965715980776411,
+    "known_rank_pooled": 3,
+    "known_tied_pooled": 1,
+    "viol_by_order_pooled": {
+     "(0, 1, 2, 3)": 241,
+     "(0, 1, 3, 2)": 219,
+     "(0, 2, 1, 3)": 294,
+     "(0, 2, 3, 1)": 295,
+     "(0, 3, 1, 2)": 283,
+     "(0, 3, 2, 1)": 306,
+     "(1, 0, 2, 3)": 261,
+     "(1, 0, 3, 2)": 250,
+     "(1, 2, 0, 3)": 325,
+     "(1, 3, 0, 2)": 303,
+     "(2, 0, 1, 3)": 238,
+     "(2, 1, 0, 3)": 249
+    },
+    "best_pooled_order": "(0, 1, 3, 2)",
+    "interior_only": 219,
+    "interior_expected": 230.5,
+    "interior_p_lower": 0.16681089788789888,
+    "interior_p_upper": 0.8543456876983843,
+    "end_touching": 1068,
+    "upsets": 221,
+    "downsets": 239,
+    "peaks": 11,
+    "dips": 17,
+    "frac_resp_by_pos": [
+     0.24448358904247774,
+     0.24875810701766796,
+     0.2659299032944518,
+     0.2432184553257215
+    ],
+    "peaks_null_mean": 0.16,
+    "peaks_null_sd": 0.9971387638065797,
+    "peaks_null_q025_q975": [
+     0.0,
+     0.7749999999999986
+    ],
+    "peaks_p_upper": 0.0196078431372549,
+    "peaks_p_lower": 1.0,
+    "dips_null_mean": 0.36,
+    "dips_null_sd": 2.1357978961178015,
+    "dips_null_q025_q975": [
+     0.0,
+     1.7749999999999986
+    ],
+    "dips_p_upper": 0.0196078431372549,
+    "dips_p_lower": 1.0,
+    "bootstrap": {
+     "holes_frac": {
+      "est": 0.18725718725718726,
+      "session_ci": [
+       0.11392328377742786,
+       0.2810198121000362
+      ],
+      "mouse_ci": [
+       0.10621692305053936,
+       0.27040825976384036
+      ]
+     },
+     "holes_excess_frac": {
+      "est": -0.024087024087024088,
+      "session_ci": [
+       -0.09007857733664186,
+       0.048510884572353495
+      ],
+      "mouse_ci": [
+       -0.1016295025728988,
+       0.05671559337323725
+      ]
+     },
+     "interior_frac": {
+      "est": 0.17016317016317017,
+      "session_ci": [
+       0.12237065838159868,
+       0.23555504772663463
+      ],
+      "mouse_ci": [
+       0.11517077045274027,
+       0.24588817113520758
+      ]
+     },
+     "interior_excess_frac": {
+      "est": -0.00893550893550889,
+      "session_ci": [
+       -0.0399759197545786,
+       0.029952051188878892
+      ],
+      "mouse_ci": [
+       -0.042683095419209005,
+       0.039258297873118575
+      ]
+     },
+     "peaks_frac": {
+      "est": 0.008547008547008548,
+      "session_ci": [
+       0.0,
+       0.03238628304109817
+      ],
+      "mouse_ci": [
+       0.0,
+       0.033743194705213767
+      ]
+     },
+     "peaks_excess_frac": {
+      "est": 0.008422688422688422,
+      "session_ci": [
+       -0.000353580649192799,
+       0.0322488866888026
+      ],
+      "mouse_ci": [
+       -0.0003730017761989343,
+       0.033600041757979524
+      ]
+     },
+     "dips_frac": {
+      "est": 0.01320901320901321,
+      "session_ci": [
+       0.0,
+       0.03840276103207135
+      ],
+      "mouse_ci": [
+       0.0,
+       0.03480783176214648
+      ]
+     },
+     "dips_excess_frac": {
+      "est": 0.01292929292929293,
+      "session_ci": [
+       0.0,
+       0.038091457726432215
+      ],
+      "mouse_ci": [
+       0.0,
+       0.03468412178603608
+      ]
+     }
+    },
+    "per_session": [
+     {
+      "n_resp": 90,
+      "holes": 11,
+      "holes_expected": 20.0,
+      "known_rank": 1,
+      "interior_only": 14,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       22,
+       17,
+       23,
+       28
+      ]
+     },
+     {
+      "n_resp": 85,
+      "holes": 8,
+      "holes_expected": 18.5,
+      "known_rank": 2,
+      "interior_only": 19,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       26,
+       21,
+       16,
+       22
+      ]
+     },
+     {
+      "n_resp": 113,
+      "holes": 7,
+      "holes_expected": 25.5,
+      "known_rank": 1,
+      "interior_only": 23,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       39,
+       29,
+       22,
+       23
+      ]
+     },
+     {
+      "n_resp": 93,
+      "holes": 5,
+      "holes_expected": 15.5,
+      "known_rank": 2,
+      "interior_only": 11,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       24,
+       19,
+       12,
+       38
+      ]
+     },
+     {
+      "n_resp": 136,
+      "holes": 74,
+      "holes_expected": 42.0,
+      "known_rank": 12,
+      "interior_only": 11,
+      "peaks": 0,
+      "dips": 16,
+      "size_counts": [
+       35,
+       32,
+       52,
+       17
+      ]
+     },
+     {
+      "n_resp": 122,
+      "holes": 18,
+      "holes_expected": 16.0,
+      "known_rank": 8,
+      "interior_only": 7,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       22,
+       11,
+       21,
+       68
+      ]
+     },
+     {
+      "n_resp": 87,
+      "holes": 33,
+      "holes_expected": 24.0,
+      "known_rank": 7,
+      "interior_only": 9,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       30,
+       17,
+       31,
+       9
+      ]
+     },
+     {
+      "n_resp": 127,
+      "holes": 21,
+      "holes_expected": 19.0,
+      "known_rank": 7,
+      "interior_only": 17,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       34,
+       19,
+       19,
+       55
+      ]
+     },
+     {
+      "n_resp": 0,
+      "holes": 0,
+      "holes_expected": 0.0,
+      "known_rank": 1,
+      "interior_only": 0,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "n_resp": 50,
+      "holes": 9,
+      "holes_expected": 8.5,
+      "known_rank": 7,
+      "interior_only": 8,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       10,
+       7,
+       10,
+       23
+      ]
+     },
+     {
+      "n_resp": 87,
+      "holes": 18,
+      "holes_expected": 16.0,
+      "known_rank": 8,
+      "interior_only": 7,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       14,
+       17,
+       15,
+       41
+      ]
+     },
+     {
+      "n_resp": 58,
+      "holes": 4,
+      "holes_expected": 19.5,
+      "known_rank": 1,
+      "interior_only": 13,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       19,
+       13,
+       26,
+       0
+      ]
+     },
+     {
+      "n_resp": 16,
+      "holes": 0,
+      "holes_expected": 0.0,
+      "known_rank": 1,
+      "interior_only": 16,
+      "peaks": 11,
+      "dips": 0,
+      "size_counts": [
+       16,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "n_resp": 54,
+      "holes": 14,
+      "holes_expected": 14.0,
+      "known_rank": 6,
+      "interior_only": 5,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       12,
+       16,
+       12,
+       14
+      ]
+     },
+     {
+      "n_resp": 73,
+      "holes": 7,
+      "holes_expected": 14.5,
+      "known_rank": 3,
+      "interior_only": 36,
+      "peaks": 0,
+      "dips": 1,
+      "size_counts": [
+       44,
+       16,
+       13,
+       0
+      ]
+     },
+     {
+      "n_resp": 96,
+      "holes": 12,
+      "holes_expected": 19.0,
+      "known_rank": 3,
+      "interior_only": 23,
+      "peaks": 0,
+      "dips": 0,
+      "size_counts": [
+       29,
+       21,
+       17,
+       29
+      ]
+     }
+    ],
+    "best_order_p_per_session": [
+     0.05189620758483034,
+     0.001996007984031936,
+     0.001996007984031936,
+     0.001996007984031936,
+     0.001996007984031936,
+     0.9041916167664671,
+     0.001996007984031936,
+     0.1536926147704591,
+     null,
+     0.013972055888223553,
+     0.001996007984031936,
+     0.001996007984031936,
+     1.0,
+     0.06387225548902195,
+     0.001996007984031936,
+     0.011976047904191617
+    ]
+   }
+  }
+ }
+}
