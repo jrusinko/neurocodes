@@ -68,7 +68,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
-*Status: PRs #7, #16, #19, #26, #34, #48 merged; checkpoint `research/checkpoints/2026-12-03-w2-symmetry-auto.md` (3 Dec 2026). Next: edge correction past a_i ≤ a_j/2, paired-design p-value.* Math and software.
+*Status: PRs #7, #16, #19, #26, #34, #48 merged; H6, D5, D6, D2p in review (8 Dec 2026, checkpoint `research/checkpoints/2026-12-08-w2-h6-paired.md`). Next: exact paired test with W1's calibration study; H5/H6 under mild asymmetry; triples under shared dropout.* Math and software.
 
 - [x] Estimator of each cell's dropout δ̂_j from reference bins (field passes on laps, or trials); conditional on the other cell's laps when dropout is shared.
 - [x] Corrected ratio κ̃ (Theorem D1): equals the fields' noise-free ratio, removes the barrier δ_j < r(1 − p_j); true containment gives κ̃ = ε_i/p_i.
@@ -79,10 +79,12 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Conjecture H4 (interval fields + unimodal reliability) refuted by an asymmetric counterexample.
 - [x] Conjecture H4′ proved (Theorem H5): edge dropout makes containment identifiable for symmetric unimodal reliability on interval fields; `robust="edge"`. On CA1 it keeps recall (0.43) but lowers precision (0.39), so it is not the default.
 - [x] Per-cell symmetry test (`profile_asymmetry`, best mirror axis) and `robust="auto"` (edge only where symmetric and a_i ≤ a_j/2). Few CA1 pairs qualify, so auto ≈ min (recall 0.28, precision 0.58); no consistent skew against running direction (note 7.6).
-- [ ] Edge correction past a_i ≤ a_j/2 (H5 needs the covering share ≤ 1).
-- [ ] Exact or conservative p-value using the lap pairing (with W1); minimax rate for the paired design.
-- [ ] Extend the conditional correction to |τ| ≥ 2 (U_i ⊆ U_j ∪ U_k) and to triples under shared dropout.
-- [ ] Hand to W7 (taste): trials give reference bins directly (responsive tastant trials); hand to W6: re-run Type-2 predictions with `dropout_containment`.
+- [x] Edge correction past a_i ≤ a_j/2: Theorem H6 (a_j/2 < a_i ≤ a_j; note 8.1). The H5 separation does not extend and the old field-mean fallback was unsound there. On CA1 edge mode recall 0.33, auto ≈ min (0.27 vs 0.26): no recall gain.
+- [x] Exact lap-paired tests (Theorem D6: Fisher, zone-stratified, Berger–Boos certification; `paired_exact_test`) and the paired sample size (Prop. D2p: rate set by within-lap dropout η_j). CA1 exact certified recall 0.23 at precision 0.55 (bootstrap-certified min: 0.03).
+- [x] Conditional correction for |τ| ≥ 2 under shared dropout (Theorem D5, back-substitution, `union_violation_share`); the conditional product formula is biased where fields of τ overlap.
+- [ ] Triples under shared dropout in the disjointness direction (D4 for overlapping pairs).
+- [x] Hand to W7 (taste) and W6 (CA1): both re-ran with W2's test (W6 item 'Re-run with W1's calibrated test and W2's containment test'; W7 `containment_recovery`). New hand-off: `paired_exact_test(..., share=b)` is the composite-null (κ̃ ≥ r) test in W7's next action.
+- [ ] Calibrate the exact paired test against W1's study; H5/H6 under mild asymmetry and in 2-D.
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
