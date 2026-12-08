@@ -16,6 +16,9 @@
 | S4 | Every one-word change, all codes, n = 3 and 4: distribution of the changes (tables below). Largest changes are exactly $n-1$ (reg) and $n-2$ (pdim). Random and hill-climbing search at n = 5 found nothing larger. | Checked numerically | Supports C5. |
 | C5 | For proper nonempty codes differing in one word, $\lvert\Delta\mathrm{reg}\rvert\le n-1$ and $\lvert\Delta\mathrm{pdim}\rvert\le n-2$. | Conjecture (sharp by S3 if true) | Would be the best possible worst-case stability statement. |
 | S6 | If the denoised code equals the true code with probability → 1 (Theorem T4), then so do its reg, pdim and whole Betti table. | Proved here (one line) | Report homological invariants only on a denoised code that passes the T4 margin check. |
+| S7 | Adding one word raises $\mathrm{reg}\,I_{\Gamma(\mathcal C)}=\mathrm{reg}(P(J_{\mathcal C})+\langle x_iy_i\rangle)$ by at most 1; it can lower it by 2 (n = 4). | Proved here (upper bound), checked numerically | The polar complex is much more stable than $P(J_{\mathcal C})$; C5's difficulty is entirely in removing $\langle x_iy_i\rangle$. C5 stays open. |
+| R1 | Betti numbers in multidegrees supported on a neuron set $U$ are those of the projected code $\mathcal C|_U$. | Proved here, checked numerically | Local invariants need only $2^k$ word counts and bound the global ones from below. |
+| R3, R5 | Restricted (certified) Betti table: on certified multidegrees the reported Betti numbers are exact for the code at resolution $m_0$ with probability ≥ 1 − α, given upper bounds on the noise rates; $\mathrm{reg}^{\mathrm{cert}}$, $\mathrm{pdim}^{\mathrm{cert}}$ are lower bounds. | Proved here, calibrated in simulation (0 errors) | A homological summary that is safe to compute on noisy data. On the current CA1 and taste recordings it certifies no nonzero Betti number ([results page](../results-restricted-betti.md)). |
 
 ## 0. Setting
 
@@ -177,7 +180,7 @@ Reading: the raw observed code is useless for these invariants (with this much n
 
 ## What this changes in the pipeline
 
-Nothing in the software computes reg or pdim today, so no code change is needed now. Rule for anyone who adds homological summaries: compute them only on the denoised code, after the T4 margin check, and report them as unreliable when the check fails. Do not compute them on raw observed codes, which by Theorem P5 tend to the full cube.
+Nothing in the package computes reg or pdim today, so no package change is needed now (the restricted table lives in the check script and `examples/w9_restricted_betti.py`). Rule for anyone who adds homological summaries: compute them only on the denoised code, after the T4 margin check, and report them as unreliable when the check fails. Do not compute them on raw observed codes, which by Theorem P5 tend to the full cube.
 
 ## References
 
