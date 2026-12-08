@@ -6,7 +6,7 @@
 
 ## Outcome
 
-- `docs/theory/dimension-notions.md`: Table 1 (DN1–DN23; Joe's (a)–(g) mapped), Table 2 (DR1–DR27 with tiers), proofs, four worked examples (ring, Venn discs, track, hollow tetrahedron), nomenclature review (§5), open questions (§6, also OP14).
+- `docs/theory/dimension-notions.md`: Table 1 (DN1–DN23; Joe's (a)–(g) mapped), Table 2 (DR1–DR27 with tiers), proofs, four worked examples (ring, Venn discs, track, hollow tetrahedron), nomenclature review (§5), open questions (§6, also OP15; OP14 is taken by PR #100). Proposition V duplicates Proposition 1 of PR #100's persistent-varieties note (found after writing); the note says so; unify `notions.maximal_subcubes` with `varieties.maximal_patterns` once both merge.
 - Proposition V (informal-proof, unreviewed): over any field, $x\in V_K(J_{\mathcal C})$ iff the subcube of 0/1 words compatible with $x$ lies in $\mathcal C$; over $\mathbb R,\mathbb C$ the variety is the union of the affine spans of the maximal subcubes, so dimension = largest subcube, irreducible components = maximal subcubes, connected components = Hamming-graph components. Over $\mathbb F_2$ the variety is the code (cited, Curto et al. 2013 Lemma 3.2; primary decomposition Thm 5.4 read).
 - Independence chain DR8 (informal-proof): dim V ≤ VC ≤ ⌊log2|C|⌋, ⌈log2|C|⌉ ≤ Boolean rank, ≤ rank_GF2 ≤ rank_R ≤ n; all gaps unbounded. Joe's (e) (components of a minimal convex realisation) = β0 of the code complex for every realisation (DR12).
 - Computational: `docs/theory/dimension_notions_checks.py` ALL PASS (ranges in its docstring and note §7). New module `neurocodes.notions` (research module, not top-level API) with `tests/test_notions.py`.
