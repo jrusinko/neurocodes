@@ -223,17 +223,22 @@ def _cp(c, p) -> str:
 
 def loop_bands_lines(d: dict | None, figure: str | None, heading: str = "####") -> list[str]:
     """Technical text for both loop-count options (``neurocodes.report.bands``); ``d`` is ``LoopBands.as_dict()``."""
-    L = [f"{heading} Loops with confidence (provisional)", ""]
+    lift = bool(d) and d.get("score") == "lift"
+    title = "Loops of the map's own barcode, with confidence (provisional)" if lift else "Loops with confidence (provisional)"
+    L = [f"{heading} {title}", ""]
     if not d:
         return L + ["Not computed.", ""]
     if d["status"] != "ok":
         return L + [f"Not computed: {d['reason']}.", ""]
+    if lift:
+        return L + _lift_lines(d, figure)
     L += [
         f"How many loops of the co-firing barcode are real? Both options of `docs/theory/barcode-band.md` (T4) are "
         f"shown, at confidence {d['level']:.0%}, as decided on 7 December 2026 until their mathematics is better "
         "understood. They are computed for the filtration the note covers: the co-firing ratio ν of every group of up "
         f"to {d['max_size']} cells over all {d['n_bins']} bins, log scale clipped to [{d['floor']:g}, {d['cap']:g}]. "
-        "This is not the lift barcode drawn in the map figure, so the bars differ.",
+        "This is not the lift barcode drawn in the map figure, so the bars differ; that barcode has its own bands "
+        "(next subsection).",
         "",
         f"- **Exact counts** (Theorem B2): a box for every group's ratio, valid simultaneously at any recording length "
         f"*if time bins are independent*. Here they are not (smoothing, {d['unit']}s), so these counts are optimistic. "
@@ -249,15 +254,7 @@ def loop_bands_lines(d: dict | None, figure: str | None, heading: str = "####") 
     if not d["intervals"]:
         L += ["The estimated ratio barcode has **no loop** (no H1 bar), so there is nothing to count.", ""]
     else:
-        rows = []
-        for r in d["intervals"]:
-            rows.append([
-                f"{num(math.exp(r['birth']))} → {num(math.exp(r['death']))}",
-                f"{num(r['s_ratio'])} → {num(r['t_ratio'])}",
-                _cp(r["kl_certified"], r["kl_possible"]),
-                _cp(r["boot_certified"], r["boot_possible"]),
-                _match(r.get("kl_matched"), "exact") + "; " + _match(r.get("boot_matched"), "bootstrap"),
-            ])  # fmt: skip
+        rows = _bands_rows(d, lambda r: _cp(r["kl_certified"], r["kl_possible"]))
         L += table(
             ["H1 bar (ratio, birth → death)", "counted from s → t", "exact (independent bins)",
              f"{d['unit']} bootstrap (approximate)", "matched to a real loop (bar longer than 2η)"],
@@ -282,6 +279,76 @@ def loop_bands_lines(d: dict | None, figure: str | None, heading: str = "####") 
     return L
 
 
+def _bands_rows(d: dict, exact_cell) -> list[list]:
+    rows = []
+    for r in d["intervals"]:
+        rows.append([
+            f"{num(math.exp(r['birth']))} → {num(math.exp(r['death']))}",
+            f"{num(r['s_ratio'])} → {num(r['t_ratio'])}",
+            exact_cell(r),
+            _cp(r["boot_certified"], r["boot_possible"]),
+            _match(r.get("kl_matched"), "exact") + "; " + _match(r.get("boot_matched"), "bootstrap"),
+        ])  # fmt: skip
+    return rows
+
+
+def _lift_exact(unit: str):
+    def cell(r) -> str:
+        if r["kl_certified"] == 0 and r["kl_possible"] is None:
+            return f"not certified (valid, but needs of order 10^4 {unit}s: Proposition L)"
+        return _cp(r["kl_certified"], r["kl_possible"])
+
+    return cell
+
+
+def _lift_lines(d: dict, figure: str | None) -> list[str]:
+    """Text for the bands of the lap-conditioned lift (note, Section 10)."""
+    u = d["unit"]
+    L = [
+        f"The same two options for the barcode drawn in the map figure: the flag complex of the lap-conditioned lift, "
+        f"filtered down to log-lift 0 (`docs/theory/barcode-band.md`, Section 10). The bands are computed for the "
+        f"prior-free lift; the report's score adds a prior of {d['prior']:g}, which moves each pair above the floor by "
+        f"at most {num(d['prior_gap'])} on the log scale (Lemma of 10.4), so the bars here can differ slightly from the "
+        "figure's.",
+        "",
+        f"- **Exact lap box** (Theorem B6): KL intervals for four per-{u} sums of every pair, valid for independent "
+        f"{u}s of at most {d['lap_max']} bins. It is valid but cannot certify anything until there are of order 10^4 "
+        f"{u}s (Proposition L: pairs that never co-fire cannot be bounded below the floor sooner); here there are "
+        f"{d['n_units']}. Uniform width implied: ±{num(d['kl_eta'])} (log scale).",
+        f"- **{u.capitalize()} bootstrap** (Proposition B7): {d['resamples']} resamples of the {d['n_units']} {u}s; "
+        f"band ±{num(d['boot_eta'])} (log scale). Approximate: on a simulated ring with 444 laps its coverage was 0.865 to "
+        f"0.900 at nominal 0.90 and it pinned the loop in every run; with few {u}s it is less reliable.",
+        "",
+    ]
+    if figure:
+        L += [f"![Loops of the map's barcode]({figure})", ""]
+    if not d["intervals"]:
+        L += ["The lift barcode has **no loop** above log-lift 0, so there is nothing to count.", ""]
+    else:
+        L += table(
+            ["H1 bar (lift, birth → death)", "counted from s → t", "exact lap box", f"{u} bootstrap (approximate)",
+             "matched to a real loop (bar longer than 2η)"],
+            _bands_rows(d, _lift_exact(u)),
+        ) + [""]  # fmt: skip
+        L += [f"{len(d['h1_bars'])} H1 bar(s) above log-lift 0; the longest {len(d['intervals'])} are examined at the "
+              "inner third of each bar, as above.", ""]  # fmt: skip
+    L += [
+        "Two conditions, beyond the caveats above, before a counted loop is a loop of the space (Theorem B4-F):",
+        "",
+        "- **The floor.** The barcode stops at log-lift 0 (lift 1). It shows the space's loop only if every pair of "
+        "truly overlapping fields co-fires *above chance* (lift > 1). Weakly overlapping fields can fall below the "
+        "floor, and then the complex above it is not the nerve of the fields; its loop may still be right, but no "
+        "theorem says so.",
+        "- **The flag complex.** A group enters as soon as all its pairs have, so it can fill a real loop: three arcs "
+        "that pairwise overlap and together cover a circle give a filled triangle and no loop (Lemma F; worked example 1 "
+        "of the note). For arcs that never cover the circle in this way the complex is right (Corollary F1).",
+        f"- The lift conditions on {u}s where both cells fired; when {u}s do not cross every field it is its own "
+        "quantity, not the per-bin lift (Proposition P6).",
+        "",
+    ]
+    return L
+
+
 def _match(m, name: str) -> str:
     return f"{name}: no" if not m else f"{name}: yes, alive {num(m[0])} → {num(m[1])}"
 
@@ -296,6 +363,19 @@ def loop_bands_sentence(d: dict | None) -> str | None:
     if not d or d.get("status") != "ok":
         return None
     level = f"{d['level']:.0%}"
+    if d.get("score") == "lift":
+        if not d["intervals"]:
+            return f"The map's own barcode has no loop above lift 1 to count ({level}, provisional)."
+        r = d["intervals"][0]
+        exact = ("certifies nothing at this number of " + d["unit"] + "s (it is valid but needs of order 10^4)"
+                 if r["kl_certified"] == 0 and r["kl_possible"] is None
+                 else "gives " + _plain(r["kl_certified"], r["kl_possible"]))  # fmt: skip
+        return (
+            f"For the map figure's own barcode ({level}, provisional), the {d['unit']} bootstrap gives "
+            f"{_plain(r['boot_certified'], r['boot_possible'])} from lift {num(r['s_ratio'])} down to "
+            f"{num(r['t_ratio'])}; the exact {d['unit']} box {exact}. These are loops of the space only if every true "
+            "overlap co-fires above chance and no group of fields covers the space without a common point."
+        )
     if not d["intervals"]:
         return f"Loop counts ({level}, provisional): the co-firing ratio barcode has no loop to count."
     r = d["intervals"][0]
@@ -343,6 +423,8 @@ def map_section(rec, runs, results, figures) -> list[str]:
         rd = map_readout(res)
         L += [f"Reading by the stated rules: **{rd['reading']}** ({rd['reason']}).", ""]
         L += loop_bands_lines(res.data.get("loop_bands"), figures.get(("loops", run.name)))
+        if "lift_bands" in res.data:
+            L += loop_bands_lines(res.data["lift_bands"], figures.get(("loops_lift", run.name)))
     return L
 
 
@@ -547,8 +629,8 @@ def uncertainty_section(cfg, runs, results) -> list[str]:
                 )
     L += table(["Run", "Quantity", "Estimate", "Shuffled spikes", "Shuffles"], rows) + [""]
     L += [
-        "Loops have their own confidence statements in section 1 (*Loops with confidence*, provisional): exact counts "
-        "for independent bins and a lap bootstrap. What this does **not** include yet: confidence intervals from "
+        "Loops have their own confidence statements in section 1 (provisional), both for the co-firing ratio barcode "
+        "and for the map figure's own barcode, each with an exact option and a lap bootstrap. What this does **not** include yet: confidence intervals from "
         "resampling laps for the other numbers, and a null for loops that keeps the track's structure (the H1 shuffle "
         f"null is weak). Single numbers are from one session and one seed (seed {cfg.seed}).",
         "",

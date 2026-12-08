@@ -31,7 +31,7 @@ from ..dimension import dimension_lower_bound, session_evidence, split_code
 from ..pipeline import analyze_place_cells, select_place_cells, shuffle_test, spike_code
 from ..place import place_fields, rate_maps
 from ..topology import track_topology
-from .bands import loop_bands
+from .bands import lift_bands, loop_bands
 from .config import ReportConfig
 from .sources import Run, TrackRecording
 
@@ -120,7 +120,13 @@ def run_map(rec: TrackRecording, run: Run, cfg: ReportConfig) -> SectionResult:
         unit="lap", seed=cfg.seed,
     )  # fmt: skip
     data["loop_bands"] = bands.as_dict()
-    return SectionResult("map", run.name, data=data, objects=dict(tt=tt, bands=bands), seconds=time.time() - t0)
+    lbands = lift_bands(
+        tt.active, tt.segments, level=cfg.band_level, resamples=cfg.band_resamples, max_cells=cfg.band_max_cells,
+        unit="lap", seed=cfg.seed,
+    )  # fmt: skip
+    data["lift_bands"] = lbands.as_dict()
+    objects = dict(tt=tt, bands=bands, lift_bands=lbands)
+    return SectionResult("map", run.name, data=data, objects=objects, seconds=time.time() - t0)
 
 
 # --------------------------------------------------------------------------- relations

@@ -793,6 +793,11 @@ class LoopBands(
     boot_eta: float = nan,
     h1_bars: list = <factory>,
     intervals: list = <factory>,
+    score: str = 'ratio',
+    bar_floor: float = 0.2,
+    prior: float = 0.0,
+    prior_gap: float = nan,
+    lap_max: int = 0,
 )
 ```
 
@@ -861,6 +866,26 @@ class SourceError(RuntimeError)
 The recording cannot be found or does not have what the analysis needs; the message says what to change.
 
 Defined in `neurocodes.report.sources`.
+
+#### `neurocodes.report.lift_bands`
+
+```python
+lift_bands(
+    active: np.ndarray,
+    units: np.ndarray,
+    prior: float = 1.0,
+    level: float = 0.95,
+    resamples: int = 400,
+    max_cells: int = 60,
+    n_bars: int = 3,
+    unit: str = 'lap',
+    seed: int = 0,
+) -> LoopBands
+```
+
+Both options for the barcode the map figure draws: the flag complex of the lap-conditioned lift (note, Section 10).
+
+Defined in `neurocodes.report.bands`.
 
 #### `neurocodes.report.loop_bands`
 

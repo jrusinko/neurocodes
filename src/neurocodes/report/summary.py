@@ -103,8 +103,9 @@ def _map_text(run: Run, res: SectionResult) -> list[str]:
         lines.append("  No loop-like feature is longer than in shuffled data.")
     from .render import loop_bands_sentence  # render imports this module
 
-    if (sentence := loop_bands_sentence(res.data.get("loop_bands"))) is not None:
-        lines.append("  " + sentence)
+    for key in ("loop_bands", "lift_bands"):
+        if (sentence := loop_bands_sentence(res.data.get(key))) is not None:
+            lines.append("  " + sentence)
     if run.name == "both":
         lines.append(
             "  For the two directions together, whether the map closes into a loop depends on the scale; see "

@@ -253,7 +253,7 @@ The same run with subsets of 40 cells finds the two loops but not the hollow. In
 
 ## 7c. Counting loops with confidence (provisional)
 
-*Added 7 December 2026 (TOOL). Code: `neurocodes.report.bands`. Theory: `docs/theory/barcode-band.md` (T4; informal proofs, not yet independently reviewed). Tests: `tests/test_report_bands.py` compare the code with the note's own check script.*
+*Added 7 December 2026, map's own barcode 8 December (TOOL). Code: `neurocodes.report.bands`. Theory: `docs/theory/barcode-band.md` (T4; informal proofs, not yet independently reviewed). Tests: `tests/test_report_bands.py` compare the code with the note's own check script.*
 
 The map and ring sections draw a barcode and compare its longest loop with shuffled spikes. That comparison says a loop is *unusual*, not how many loops the population really has. This section answers the second question with a stated confidence, in **two ways at once**. Both are shown, side by side, until the mathematics of each is better understood (Joe's decision, 7 December 2026). Every statement in it is marked *provisional*.
 
@@ -302,7 +302,44 @@ neurocodes report simulated --variable head_direction --sim duration=1800 --cell
 
 With 10 minutes, the exact option certifies the loop but the bootstrap, which allows for the dependence between neighbouring bins, does not; neither gives an upper bound. Both match the bar to a real population loop, over a narrower range than the middle third. With 30 minutes the two options agree: **exactly one loop** of the population's co-firing from ratio 1.14 down to 0.48. The report shows this in the figure `figures/loops_sharp.png` (both band widths as scale bars, the counting range in yellow, the counts at the right), a table under *Loops with confidence (provisional)*, and one sentence in the summary.
 
-**Where it is computed.** Track maps (`map` section; unit = lap, all bins of the run) and the head-direction ring report (unit = 60 s block, each cell set). Not yet for the open-field (torus) report. Runs with more than `--band-max-cells` cells (default 60) are skipped, because the number of groups of 3 grows as $n^3$; with 60 cells one run takes a few seconds.
+### The map figure's own barcode (added 8 December 2026)
+
+The bands above are for the ratio filtration of the theory note. The barcode drawn in the map figure is a different one, and Section 10 of the note (math PR 94) works out bands for it. The report now shows both options for that barcode too, in a second subsection, *Loops of the map's own barcode, with confidence (provisional)*, with its own figure `figures/loops_lift_<run>.png` and one more summary sentence.
+
+**Terms.**
+
+- **Lap-conditioned lift** $\hat\lambda_{ij}$ (note, Definition 10.1). For each pair of cells, keep only the laps (or blocks) on which *both* cells fired at least once; on those, $\hat\lambda_{ij} = N_{ij}\,n / (N_i N_j)$, where $N_{ij}$ counts bins with both cells active, $N_i$ and $N_j$ bins with each one active, and $n$ the bins of those laps. $\hat\lambda = 1$ is chance co-firing. The report's score is $\log\big((N_{ij}+1)/(E_{ij}+1)\big)$ with $E_{ij} = N_iN_j/n$, which differs from $\log\hat\lambda_{ij}$ by at most $1/\min(N_{ij}, E_{ij})$ (Lemma of 10.4). The bands are computed for $\hat\lambda$ and the report states this largest difference.
+- **Flag complex.** A group of cells enters when **all its pairs** have entered: its entry level is the smallest lift among its pairs. This is how the map figure's barcode is built (`neurocodes.topology.nerve_persistence`). The barcode stops at lift 1 (log-lift 0), the report's floor.
+- **Exact lap box** (Theorem B6). For every pair, four per-lap sums (co-firing bins, each cell's bins, lap length, all counted on laps where both fired) divided by the longest lap lie in $[0, 1]$. A Kullback–Leibler (Hoeffding) interval for each mean at level $\alpha/(4P)$, for $P$ pairs, gives a box for every pair's lift at once. It is valid for independent laps, but **it cannot certify anything until there are of order $10^4$ laps** (Proposition L). The reason is pairs that never co-fire: no valid method can bound their lift below the floor from fewer laps. So its column reads *not certified (valid, but needs of order 10^4 laps)* rather than a number that looks like a failure.
+- **Lap bootstrap for the lift** (Proposition B7). Resample laps (or blocks) with replacement, recompute every pair's lift from the four sums, and take the 95th percentile of the largest change on the log scale as the half-width $\eta$. Only pairs enter, so it is much narrower than the ratio band. On a simulated ring with 444 laps its coverage was 0.865–0.900 at nominal 0.90, and it pinned the loop in every run.
+
+**Two conditions.** A loop counted on this barcode is a loop of the space only under Theorem B4-F, and the report labels both conditions:
+
+1. *The floor.* The barcode stops at lift 1, so every pair of truly overlapping fields must co-fire above chance. Fields that overlap only a little can have lift below 1. Then the complex above the floor is not the nerve of the fields; its loop may still be the right one, but no theorem says so.
+2. *The flag complex can fill a real loop.* Three arcs of 150° centred 120° apart (worked example 1 above) overlap in pairs, with $\nu_{ij} = 0.48$, and cover the circle with no common point. The ratio filtration has the triple's own entry level 0, so the triangle stays hollow and the loop survives from 0.48 to the floor. The flag complex gives the triple the level of its weakest pair, 0.48, so the triangle is filled the moment its edges appear, and **no loop is ever seen** (Lemma F). Arcs that never cover the circle in this way are safe (Corollary F1). `test_flag_complex_fills_three_arcs` checks this.
+
+**Worked example 3 (by hand; the note's worked example 3): what the lift measures.** Laps of 10 bins come in two equally likely kinds. Kind 1 crosses both fields: cell $i$ fires in 3 bins, cell $j$ in 3, both together in 2. Kind 2 crosses only $i$'s field: $i$ fires in 1 bin and $j$ in none.
+
+1. Per-bin lift over all laps: $E[N_{ij}] = 1$, $E[n] = 10$, $E[N_i] = 2$, $E[N_j] = 1.5$, so the lift is $1\cdot10/(2\cdot1.5) = 3.33$.
+2. Lap-conditioned lift: only kind-1 laps have both cells firing. $E[N_{ij}\mathbf 1] = 1$, $E[n\mathbf 1] = 5$, $E[N_i\mathbf 1] = E[N_j\mathbf 1] = 1.5$, so $\lambda_{ij} = 1\cdot5/(1.5\cdot1.5) = 2.22$.
+3. If cell $i$ is silent on 40% of laps and $j$ on 20%, independently, all four expectations of step 2 are multiplied by $0.6\times0.8 = 0.48$ and $\lambda_{ij}$ stays 2.22. Whole-lap silence cancels exactly (Proposition P6(a)). That is why the report uses this score.
+
+So the lift equals the per-bin lift when every lap crosses every field, as on a track or with long blocks on a ring. Otherwise it is its own quantity (P6(b)).
+
+**Worked example 4 (the tool, same simulation as example 2).** Runs 20261208T123357Z-tool-lift-bands-ring-600 and 20261208T123405Z-tool-lift-bands-ring-1800 (`--out results/tool-lift-bands/ring600`, `ring1800`; otherwise the commands of example 2):
+
+| | 10 minutes (10 blocks) | 30 minutes (30 blocks) |
+|---|---|---|
+| H1 bars of the map's barcode | 1, from lift 2.72 to the floor 1 | 1, from 2.71 to the floor 1 |
+| counting range $s \to t$ | 1.95 → 1.40 | 1.94 → 1.39 |
+| exact lap box | not certified (width at the clip limit, ±4.61) | not certified (±4.61) |
+| block bootstrap: half-width, count | ±0.41; at least 0, at most ? | ±0.23; at least 1, at most ? |
+| matched by the bootstrap (bar longer than 2η) | alive 1.81 → 1.50 | alive 2.15 → 1.26 |
+| prior's largest effect on a pair above the floor | 0.004 | 0.001 |
+
+The bar is born at the same lift in both barcodes: on 60 s blocks every cell fires in every block, so the lap-conditioned lift of a pair is the pair's co-firing ratio (P6(b)). With 30 minutes the bootstrap certifies the loop. The exact box certifies nothing at any realistic length, as Proposition L says. Neither run gives an upper bound: some pairs' bands straddle the whole counting range, so the complex at $s$ is not known to lie inside the complex at $t$.
+
+**Where it is computed.** Both barcodes: track maps (`map` section; unit = lap, all bins of the run) and the head-direction ring report (unit = 60 s block, each cell set). Not yet for the open-field (torus) report. Runs with more than `--band-max-cells` cells (default 60) are skipped, because the number of groups of 3 grows as $n^3$; with 60 cells one run takes a few seconds.
 
 **What the counts do not say.**
 

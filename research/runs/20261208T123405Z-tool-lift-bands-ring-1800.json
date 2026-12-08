@@ -1,0 +1,60 @@
+{
+ "run_id": "20261208T123405Z-tool-lift-bands-ring-1800",
+ "name": "tool-lift-bands-ring-1800",
+ "command": "neurocodes report simulated --variable head_direction --sim duration=1800 --cell-sets sharp --sections map --out results/tool-lift-bands/ring1800",
+ "git_commit": "111dc085763c178555235500bcf014fb6fa821af",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "simulated head direction (neurocodes.ring.simulate_head_direction, 20 cells, 1800 s)"
+ ],
+ "seed": "0",
+ "started_utc": "20261208T123405Z",
+ "output_patterns": [
+  "results/tool-lift-bands/ring1800/**"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 16.7,
+ "outputs": {
+  "results/tool-lift-bands/ring1800/config.json": {
+   "sha256": "d87ad24b16949b5b45e828d4bd48089b53179a8365abdde340ac37f43086e744",
+   "bytes": 1052
+  },
+  "results/tool-lift-bands/ring1800/figures/loops_lift_sharp.png": {
+   "sha256": "8559bb3951b84b81cee63c245589ad9072f80f344bc3b553848cb3ccfc2b0334",
+   "bytes": 64199
+  },
+  "results/tool-lift-bands/ring1800/figures/loops_sharp.png": {
+   "sha256": "cfff19292699016c6f0c6de42b655570e7541c9d3e28786558df1a0ca547145a",
+   "bytes": 60366
+  },
+  "results/tool-lift-bands/ring1800/figures/ring_sharp.png": {
+   "sha256": "467ac79e31267657f8a546b770ca526c1e4b73d16b0a129b2a54d12eddf14ef9",
+   "bytes": 223179
+  },
+  "results/tool-lift-bands/ring1800/provenance.json": {
+   "sha256": "8ed70ccdec06c42f8cb3d49a400e8030be0315c65a0f1097d828e605652bc8d9",
+   "bytes": 1514
+  },
+  "results/tool-lift-bands/ring1800/report.md": {
+   "sha256": "29ff740e5dccc59e8c7ac13b7f9e1798aa4de72638a70b63510edbf490cecd06",
+   "bytes": 11505
+  },
+  "results/tool-lift-bands/ring1800/results.json": {
+   "sha256": "d974af2bdfdf5b6c0c681659cc3433b284ef92b6e07060bccb4b9a92c2ea8c6c",
+   "bytes": 12948
+  }
+ },
+ "log_dir": "results/runs/20261208T123405Z-tool-lift-bands-ring-1800"
+}
