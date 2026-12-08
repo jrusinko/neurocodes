@@ -1,0 +1,56 @@
+{
+ "run_id": "20261207T204706Z-tool-loop-bands-ring-1800",
+ "name": "tool-loop-bands-ring-1800",
+ "command": "neurocodes report simulated --variable head_direction --sim duration=1800 --cell-sets sharp --sections map --out results/tool-loop-bands/ring1800",
+ "git_commit": "4e3c3ca1faf24bea2136c2c4ea966a69a76cb6e3",
+ "git_dirty": true,
+ "diff_sha256": "768c5a6e6368b921e876fd7b28838c336c7294704f495c8b336e99b89f37ca59",
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+ "data": [
+  "simulated head direction (neurocodes.ring.simulate_head_direction, 20 cells, 1800 s)"
+ ],
+ "seed": "0",
+ "started_utc": "20261207T204706Z",
+ "output_patterns": [
+  "results/tool-loop-bands/ring1800/**"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 79.0,
+ "outputs": {
+  "results/tool-loop-bands/ring1800/config.json": {
+   "sha256": "d5bbc495772756ca3796d9bd55fe8d64b5db46a7b7e7666c4638642399402774",
+   "bytes": 1052
+  },
+  "results/tool-loop-bands/ring1800/figures/loops_sharp.png": {
+   "sha256": "cfff19292699016c6f0c6de42b655570e7541c9d3e28786558df1a0ca547145a",
+   "bytes": 60366
+  },
+  "results/tool-loop-bands/ring1800/figures/ring_sharp.png": {
+   "sha256": "467ac79e31267657f8a546b770ca526c1e4b73d16b0a129b2a54d12eddf14ef9",
+   "bytes": 223179
+  },
+  "results/tool-loop-bands/ring1800/provenance.json": {
+   "sha256": "3120df12e51d63e5fac75e1554cc58fdaec3a99f35eb6a72836797caf3430ba5",
+   "bytes": 1411
+  },
+  "results/tool-loop-bands/ring1800/report.md": {
+   "sha256": "3a51524ccf73343f5993d15f16425472ddf8110df06059d213f404f0cd9ef27a",
+   "bytes": 8506
+  },
+  "results/tool-loop-bands/ring1800/results.json": {
+   "sha256": "53a88c2d7512097422252fd0b5c570375c04e30e418b980673be96417c82f6f6",
+   "bytes": 11815
+  }
+ },
+ "log_dir": "results/runs/20261207T204706Z-tool-loop-bands-ring-1800"
+}

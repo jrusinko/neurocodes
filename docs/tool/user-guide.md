@@ -122,6 +122,7 @@ or run another session of the same dandiset with `--session Buddy`. `neurocodes 
 | Compare relation tests | `--relation-test poisson,thinned` (side by side; one of `poisson`, `thinned`, `episodes`, `shift`) |
 | Different dimension thresholds | `--ratios 0.2,0.3,0.4`, `--dimension-max-size 3`, `--all-cells` |
 | Change a pipeline parameter | `--param max_degree=2 --param alpha=0.01` (anything in `neurocodes.pipeline.DEFAULTS`); changed values are marked in the report |
+| Loop counts with confidence (§7c) | `--band-level 0.9` (default 0.95), `--band-resamples 400`, `--band-max-cells 60` |
 | Fewer shuffles for a quick look | `--quick` (5 everywhere); or `--shuffles`, `--relation-shuffles`, `--dimension-shuffles`; `--seed` |
 
 **The relation test is an option because its default is not settled.** The package default is `poisson`, the bin-level Poisson test, which treats time bins as independent and can accept too many relations when activity comes in bursts. W1's calibrated test is `thinned` (`docs/theory/calibration.md`). Which one should be the default is open (`research/DECISIONS.md`, Q-1). The tool leaves the default as the package has it and says so in the report; run both to see the difference on your data.
@@ -250,6 +251,65 @@ The same run with subsets of 40 cells finds the two loops but not the hollow. In
 
 **Reading the result.** *recovered* means (1, 2, 1) at some threshold in every subset; *partly*, in some subsets; *not recovered*, in none. A miss is not evidence against a torus: too few cells or thin overlaps give extra loops, and cells that fire outside their fields fill loops and hollows in. Compare the pair-ratio spread and the false-positive proxy with the example above. For the real data, see `docs/data-survey-grid-torus.md`.
 
+## 7c. Counting loops with confidence (provisional)
+
+*Added 7 December 2026 (TOOL). Code: `neurocodes.report.bands`. Theory: `docs/theory/barcode-band.md` (T4; informal proofs, not yet independently reviewed). Tests: `tests/test_report_bands.py` compare the code with the note's own check script.*
+
+The map and ring sections draw a barcode and compare its longest loop with shuffled spikes. That comparison says a loop is *unusual*, not how many loops the population really has. This section answers the second question with a stated confidence, in **two ways at once**. Both are shown, side by side, until the mathematics of each is better understood (Joe's decision, 7 December 2026). Every statement in it is marked *provisional*.
+
+**Terms.** For a recording cut into $T$ time bins and a group $\rho$ of cells:
+
+- **Co-firing frequency** $q_\rho$: the fraction of bins in which every cell of $\rho$ is active. For one cell, $q_i$ is how often it is active.
+- **Co-firing ratio** $\nu_\rho = q_\rho / e_\rho$, where $e_\rho = \frac{1}{|\rho|}\sum_{i\in\rho} q_i\,q_{\rho\setminus i}$ is what $q_\rho$ would be if each cell were independent of the rest of the group. For a pair, $\nu_{ij} = q_{ij}/(q_i q_j)$. $\nu = 1$ is independence; $\nu > 1$, the cells fire together more than chance.
+- **Entry level** $g(\sigma)$: the smallest ratio $\nu_\rho$ over the subgroups $\rho\subseteq\sigma$ of two or more cells. A group can only enter after all its subgroups have.
+- **Ratio filtration.** For a level $u$, the complex $K(u)$ holds every cell and every group of up to 3 cells with $g(\sigma) > u$. As $u$ falls from 20 to 0.2, groups enter. The scale is logarithmic and clipped to $[0.2, 20]$. This is *not* the lift barcode of the map figure, so its bars are different.
+- **H1 bar** $[b, d]$: a loop of $K(u)$ that appears at level $b$ (its last pair enters) and is filled in at level $d$ (a triple fills it), or is still open at the floor 0.2.
+- **Population barcode.** The barcode the same construction would give from the true frequencies (an unlimited recording). The question is how many of its loops the data can vouch for.
+- **Box.** For every group, a range $[g_{\rm lo}, g_{\rm hi}]$ that contains the population entry level, for **all groups at once** with probability at least the confidence level (default 95%, `--band-level`). $K_{\rm lo}(u)$ and $K_{\rm hi}(u)$ are the complexes built from the two ends of the ranges.
+- **Certified count from $s$ to $t$** ($s > t$): the number of loops of $K_{\rm lo}(s)$ that are still loops in $K_{\rm hi}(t)$. With the stated confidence, *at least* this many loops of the population barcode live from level $s$ down to level $t$ (Theorem B1).
+- **Possible count**: the same with the ends swapped, $K_{\rm hi}(s)$ into $K_{\rm lo}(t)$. With the stated confidence, *at most* this many live from $s$ down to $t$. It is defined only when $K_{\rm hi}(s)$ lies inside $K_{\rm lo}(t)$; when the box is too wide for that, the report writes **?** (no upper bound).
+- **The two options** (two ways to get the box):
+  1. **Exact** (Theorem B2): a Chernoff (Kullback–Leibler) interval for every co-firing frequency at level $\alpha/N$ ($N$ = number of groups), combined by interval arithmetic. It is exact at any recording length **if time bins are independent**. Binned spike trains are not (rates are smoothed; the animal moves slowly), so here the exact counts are *optimistic*.
+  2. **Bootstrap** (Proposition B3): resample whole laps (track) or 60-second blocks (head direction) with replacement, `--band-resamples` times (default 400). The 95th percentile of the largest change of any log-ratio is the half-width $\eta$, and the box is $\log \hat g \pm \eta$. It allows for dependence inside a lap or block, but it is approximate: on simulated rings its coverage was 0.86–0.91 at nominal 0.90, and it is less reliable with few laps or blocks.
+- **Matched bar.** A bar longer than $2\eta$ (log scale) is matched to a real bar of the population barcode that lives at least from $b-\eta$ down to $d+\eta$ (Corollary B1′, from the stability theorem). That range is narrower than the bar, so a matched bar can still have certified count 0 over the inner third.
+- **Counting range.** For each of the 3 longest H1 bars, $s$ and $t$ are the ends of the middle third of the bar on the log scale (as in the note's check B4).
+
+**Worked example 1 (by hand; the note's worked example 1).** Three head-direction cells have fields that are arcs of 150°, centred 120° apart. Each pair of arcs overlaps on 30°, and no direction lies in all three arcs. With head direction uniform,
+
+1. $q_i = 150/360 = 5/12$, $q_{ij} = 30/360 = 1/12$, so $\nu_{ij} = (1/12)/(5/12)^2 = 144/300 = 0.48$ for each pair; $q_{123} = 0$, so $\nu_{123} = 0$.
+2. Entry levels: each pair enters at 0.48; the triple never enters (its entry level is 0, below the floor).
+3. For $u$ just below 0.48 the complex is the three edges of a triangle without its inside: one loop. Nothing fills it before the floor, so the population barcode has one H1 bar from 0.48 down to 0.2. On the log scale it runs from $\ln 0.48 = -0.734$ to $\ln 0.2 = -1.609$; its middle third runs from $s = e^{-1.026} = 0.358$ down to $t = e^{-1.317} = 0.268$.
+4. *A narrow box* (illustrative numbers, not data): pairs in $[0.40, 0.58]$, triple below $0.05$. $K_{\rm lo}(0.358)$ has the three edges ($0.40 > 0.358$) and no triple: one loop. $K_{\rm hi}(0.268)$ has the edges and no triple ($0.05 < 0.268$): the loop is still there. Certified count 1. $K_{\rm hi}(0.358)$ (edges, no triple) lies inside $K_{\rm lo}(0.268)$ (edges, no triple), and its loop survives: possible count 1. Reading: **exactly one loop** from 0.358 to 0.268.
+5. *A wide box*: pairs in $[0.30, 0.70]$. Now $K_{\rm lo}(0.358)$ has no edges ($0.30 < 0.358$), so the certified count is 0; the possible count is still 1. Reading: **at least 0, at most 1**: the data cannot vouch for the loop.
+
+`tests/test_report_bands.py::test_worked_example_three_arcs` checks steps 1–3 with the package code and the note's reference code.
+
+**Worked example 2 (the tool on simulated head-direction cells).** Twenty simulated head-direction cells (`neurocodes.ring.simulate_head_direction`, seed 0), the ring report with 0.1 s bins and 60 s blocks. Runs 20261207T204556Z-tool-loop-bands-ring-600 and 20261207T204706Z-tool-loop-bands-ring-1800:
+
+```bash
+neurocodes report simulated --variable head_direction --sim duration=600 --cell-sets sharp --sections map --out results/tool-loop-bands/ring600
+neurocodes report simulated --variable head_direction --sim duration=1800 --cell-sets sharp --sections map --out results/tool-loop-bands/ring1800
+```
+
+| | 10 minutes (600 s) | 30 minutes (1800 s) |
+|---|---|---|
+| bins, blocks | 5,999 bins, 10 blocks | 17,999 bins, 30 blocks |
+| H1 bars of the ratio filtration | 1, from ratio 2.72 to the floor 0.2 | 1, from 2.70 to the floor 0.2 |
+| counting range $s \to t$ (middle third) | 1.14 → 0.48 | 1.14 → 0.48 |
+| exact: half-width, count | ±0.77; at least 1, at most ? | ±0.45; at least 1, at most 1 |
+| block bootstrap: half-width, count | ±1.07; at least 0, at most ? | ±0.49; at least 1, at most 1 |
+| matched (exact; bootstrap) | alive 1.26 → 0.43; alive 0.94 → 0.58 | alive 1.73 → 0.31; alive 1.65 → 0.33 |
+
+With 10 minutes, the exact option certifies the loop but the bootstrap, which allows for the dependence between neighbouring bins, does not; neither gives an upper bound. Both match the bar to a real population loop, over a narrower range than the middle third. With 30 minutes the two options agree: **exactly one loop** of the population's co-firing from ratio 1.14 down to 0.48. The report shows this in the figure `figures/loops_sharp.png` (both band widths as scale bars, the counting range in yellow, the counts at the right), a table under *Loops with confidence (provisional)*, and one sentence in the summary.
+
+**Where it is computed.** Track maps (`map` section; unit = lap, all bins of the run) and the head-direction ring report (unit = 60 s block, each cell set). Not yet for the open-field (torus) report. Runs with more than `--band-max-cells` cells (default 60) are skipped, because the number of groups of 3 grows as $n^3$; with 60 cells one run takes a few seconds.
+
+**What the counts do not say.**
+
+- A certified loop is a loop of **these cells' co-firing**, not necessarily of the stimulus space. Fields that are intervals on a line can produce a long, certified loop (Proposition P5). The count equals the space's number of loops only when $s$ and $t$ lie in the window of Theorem T1 (Theorem B4), and the barcode does not show the window.
+- The exact option assumes independent bins, which binned spike trains are not. The bootstrap is approximate. Neither is a replacement for the other yet: that is why both are shown.
+- The note's proofs are the project's informal proofs and await independent review. Until a review row exists in `research/EVIDENCE.md`, the report labels this section *provisional*.
+
 ## 8. Reproducibility
 
 - A report is reproducible from its folder: `config.json` holds every option, `provenance.json` the command, software versions, commit and the data's DANDI asset id and sha256.
@@ -262,6 +322,7 @@ The same run with subsets of 40 cells finds the two loops but not the hollow. In
 | If the report says | It means | It does not mean |
 |---|---|---|
 | *curve* | The population manifold reconstructs position much better than guessing, with at least 40 place cells. | The map is exactly a line; or that other sessions behave alike. |
+| loop counts "at least a, at most b" (§7c) | With the stated confidence, the population's co-firing has between a and b loops over the stated range of ratios; *exact* assumes independent bins, *bootstrap* is approximate. | A loop of the stimulus space; or a reviewed result (both options are provisional). |
 | *inconclusive* | Too few cells, or reconstruction near chance. | The map has no structure. |
 | a loop-like feature longer than shuffled | The longest H1 bar passes the 95th percentile of a structure-free shuffle. | A loop. The shuffle null is weak; look at the figure and at panels e and f. |
 | confirmed dimension bound d | At least d dimensions are needed if fields are convex, and the evidence survives held-out re-testing. | The map has dimension d. A *higher* bound than the known geometry usually points to cells with several fields, noise, or a short session. |
@@ -276,7 +337,7 @@ Troubleshooting: `no session ... contains ...` — list the sessions with `neuro
 What the tool does **not** do yet (also listed in `docs/plan.md`, section TOOL):
 
 - **Geometry.** One-dimensional tracks, head direction (a ring, §7a) and open-field grid modules through the `shape` section (a torus, §7b); then senses without a known geometry (taste, smell); non-sensory tasks last.
-- **Uncertainty.** Every number is compared with shuffled spikes. There are no confidence intervals from resampling laps yet, and no loop test that keeps the track's structure.
+- **Uncertainty.** Every number is compared with shuffled spikes. Loop counts with confidence (§7c) are provisional and computed for the ratio filtration, not for the lift barcode of the map figure; there is no loop test yet that keeps the track's structure.
 - **Output.** Markdown, JSON and images. A single-file HTML report is planned.
 - **Scale.** One session per run. Pooling sessions (as `examples/embedding_dimension_dandi_000552.py` does with Fisher's method) is not in the tool.
 

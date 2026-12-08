@@ -765,6 +765,32 @@ An option has a value the tool cannot use; the message says which and what is al
 
 Defined in `neurocodes.report.config`.
 
+#### `neurocodes.report.LoopBands`
+
+```python
+class LoopBands(
+    status: str,
+    reason: str = '',
+    n_cells: int = 0,
+    n_bins: int = 0,
+    n_units: int = 0,
+    unit: str = 'lap',
+    level: float = 0.95,
+    max_size: int = 3,
+    floor: float = 0.2,
+    cap: float = 20.0,
+    resamples: int = 0,
+    kl_eta: float = nan,
+    boot_eta: float = nan,
+    h1_bars: list = <factory>,
+    intervals: list = <factory>,
+)
+```
+
+Both loop-count options for one run (JSON-able through ``as_dict``).
+
+Defined in `neurocodes.report.bands`.
+
 #### `neurocodes.report.ReportConfig`
 
 ```python
@@ -800,6 +826,9 @@ class ReportConfig(
     ratios: tuple = (0.1, 0.2, 0.3, 0.5),
     dimension_max_size: int = 4,
     single_field_only: bool = True,
+    band_level: float = 0.95,
+    band_resamples: int = 400,
+    band_max_cells: int = 60,
     seed: int = 0,
     out: str = 'report',
     figures: str = 'all',
@@ -823,6 +852,25 @@ class SourceError(RuntimeError)
 The recording cannot be found or does not have what the analysis needs; the message says what to change.
 
 Defined in `neurocodes.report.sources`.
+
+#### `neurocodes.report.loop_bands`
+
+```python
+loop_bands(
+    active: np.ndarray,
+    units: np.ndarray,
+    level: float = 0.95,
+    resamples: int = 400,
+    max_cells: int = 60,
+    n_bars: int = 3,
+    unit: str = 'lap',
+    seed: int = 0,
+) -> LoopBands
+```
+
+Both options of the theory note for one binary code ``active`` (bins x cells) with resampling ``units``.
+
+Defined in `neurocodes.report.bands`.
 
 #### `neurocodes.report.plan`
 
