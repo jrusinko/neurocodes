@@ -1,0 +1,161 @@
+{
+ "run_id": "20261208T173843Z-data-survey-hd-gap-sham",
+ "name": "data-survey-hd-gap-sham",
+ "command": "python examples/data_survey_hd_gap_sham.py --cache cache_hd/ --out results/hd_gap_sham --workers 2",
+ "git_commit": "c7547d7c1246e8269386ffe4ab778cc3b2e9c88c",
+ "git_dirty": true,
+ "diff_sha256": "0b86aaf219e82c7266cd158c1047372b7dccf0ed60b7f54440d25311a963aadd",
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000939"
+ ],
+ "seed": "0",
+ "started_utc": "20261208T173843Z",
+ "output_patterns": [
+  "docs/results/data_survey_hd_gap_sham.json",
+  "results/hd_gap_sham/*.json"
+ ],
+ "notes": "sham virtual gaps (angle rolled by half the session), margin 0.5 s",
+ "exit_code": 0,
+ "seconds": 437.3,
+ "outputs": {
+  "docs/results/data_survey_hd_gap_sham.json": {
+   "sha256": "d7e7a284f707393a9e4459d05d711b5e631e404920b9e27d9af2ed2275949266",
+   "bytes": 28693
+  },
+  "results/hd_gap_sham/000939_sub-A1808_ses-190807_behavior+ecephys+ogen.json": {
+   "sha256": "11c070aed6c00cbc30d842e165dcdbad53f0c6d97d4fdf4b73f6e74138570643",
+   "bytes": 17402
+  },
+  "results/hd_gap_sham/000939_sub-A1813_ses-190408_behavior+ecephys+ogen.json": {
+   "sha256": "4329d8a5f859046b9d1e269d0f24465fb4dc0c4bcb094216df21246dc3cdc49f",
+   "bytes": 17419
+  },
+  "results/hd_gap_sham/000939_sub-A1815_ses-190523_behavior+ecephys+ogen.json": {
+   "sha256": "cdae7fb1d1b36a5b9f76b4678ac1f7618454f1f8971a3d558d0aaf7d2097f13d",
+   "bytes": 17425
+  },
+  "results/hd_gap_sham/000939_sub-A1821_ses-190910_behavior+ecephys+ogen.json": {
+   "sha256": "4bdd1c915086b4182358fdbf3a1b62c6fb7ccffab435e5b24cbacee05cb0bc2f",
+   "bytes": 17469
+  },
+  "results/hd_gap_sham/000939_sub-A1824_ses-190827_behavior+ecephys+ogen.json": {
+   "sha256": "782b250c3cf026c99468321fff359de13ff10f47fa0ac046eb35699841c66d34",
+   "bytes": 17456
+  },
+  "results/hd_gap_sham/000939_sub-A3701_ses-191119_behavior+ecephys.json": {
+   "sha256": "a18df9c4283edc2330172cf836038505b475dabd43bbace9989af8711a62b5c9",
+   "bytes": 17438
+  },
+  "results/hd_gap_sham/000939_sub-A3702_ses-191126_behavior+ecephys.json": {
+   "sha256": "585652121a71ec074752f58fa74a83d39289438c1467669500f63b18b76be64e",
+   "bytes": 17456
+  },
+  "results/hd_gap_sham/000939_sub-A3703_ses-191215_behavior+ecephys.json": {
+   "sha256": "21ff5578c9461da9fe2a2981abf3ada892a294badf2c136474b4845d3ed66a09",
+   "bytes": 17467
+  },
+  "results/hd_gap_sham/000939_sub-A3705_ses-200306_behavior+ecephys.json": {
+   "sha256": "ac07076f2791638f64047304332a04ad928d998a39ed2aea4d355a8eae9403e0",
+   "bytes": 17503
+  },
+  "results/hd_gap_sham/000939_sub-A3706_ses-200313_behavior+ecephys.json": {
+   "sha256": "41698a595345987bc74ecaf914f420bfec7c682e3343515135801bf373a0683e",
+   "bytes": 17481
+  },
+  "results/hd_gap_sham/000939_sub-A3707_ses-200317_behavior+ecephys.json": {
+   "sha256": "f86ef047a2957a3cda680431f1bb9e3b9ae818fd1ecb420f041bfc083b543b1c",
+   "bytes": 17452
+  },
+  "results/hd_gap_sham/000939_sub-A3708_ses-200317b_behavior+ecephys.json": {
+   "sha256": "c3dd5f96c5b5e84e5a081cba4ae465febc30d25466b91eca5078a83c89bba847",
+   "bytes": 17492
+  },
+  "results/hd_gap_sham/000939_sub-A3709_ses-200601_behavior+ecephys.json": {
+   "sha256": "11e6f4994135e2c1c9eb9125e849b673d317b9ab72e394027ac96ba6b95ef749",
+   "bytes": 17432
+  },
+  "results/hd_gap_sham/000939_sub-A3710_ses-200609_behavior+ecephys.json": {
+   "sha256": "eb0e71228d15dc1d5e5442c1367f7035e8444f6b487822eba299b9ed54067633",
+   "bytes": 17471
+  },
+  "results/hd_gap_sham/000939_sub-A3711_ses-200810b_behavior+ecephys.json": {
+   "sha256": "c84ded9829f2f77c9741b402c2665904867059db2ed06c6fcde8f7a01382600d",
+   "bytes": 17433
+  },
+  "results/hd_gap_sham/000939_sub-A3712_ses-200903a_behavior+ecephys.json": {
+   "sha256": "c5ffedc091e06f2bc8d3e6f13d4520410f652f23ddb783a87f273d75da42880a",
+   "bytes": 17445
+  },
+  "results/hd_gap_sham/000939_sub-A3713_ses-200909a_behavior+ecephys.json": {
+   "sha256": "6f91db5b9f904c754f4f4a31448b5522d40b0ed839c808a57d77a9197153699b",
+   "bytes": 17454
+  },
+  "results/hd_gap_sham/000939_sub-A3716_ses-201015b_behavior+ecephys.json": {
+   "sha256": "7b9415d632c28c6819705d2f75d025bb15777b8fb4ead85ae9e60484349ac6d4",
+   "bytes": 17431
+  },
+  "results/hd_gap_sham/000939_sub-A3717_ses-201021_behavior+ecephys.json": {
+   "sha256": "3a02a18363f6ef19c94b9f27a21426329fa5215d90f0c52bdc3e4690685d8a80",
+   "bytes": 17421
+  },
+  "results/hd_gap_sham/000939_sub-A3723_ses-201115_behavior+ecephys.json": {
+   "sha256": "9b12cede427268025116f4c8be173a7262d7a1a9c4a052f343b6db8937731ff9",
+   "bytes": 17453
+  },
+  "results/hd_gap_sham/000939_sub-A3728_ses-210309b_behavior+ecephys.json": {
+   "sha256": "5cbc3409ee3bd2aaed71ef71db0c5f58b9b13c2179a9d15f40982aef29cd3bf1",
+   "bytes": 17436
+  },
+  "results/hd_gap_sham/000939_sub-A3730_ses-210323b_behavior+ecephys.json": {
+   "sha256": "6c6aa030f8ac498ea3e8081ac38b246969eef75b65067df95ed2294bbb98f253",
+   "bytes": 17493
+  },
+  "results/hd_gap_sham/000939_sub-A5505_ses-200831_behavior+ecephys.json": {
+   "sha256": "120454d284538fbbd9d53b3a5fdfddbac615ff1c95e0236b0d8f4be1a9b3e25a",
+   "bytes": 17459
+  },
+  "results/hd_gap_sham/000939_sub-A5506_ses-200914a_behavior+ecephys.json": {
+   "sha256": "78ab6b8127eb2d4b91c788218e4dddfef3b5657933c4dd27a39d1989625210c3",
+   "bytes": 17436
+  },
+  "results/hd_gap_sham/000939_sub-A5507_ses-200920_behavior+ecephys.json": {
+   "sha256": "68a7fb770f61e89169cfdd798b80c5ce98da463d0a6193f84c082c1c415514cd",
+   "bytes": 17471
+  },
+  "results/hd_gap_sham/000939_sub-A5508_ses-200930_behavior+ecephys.json": {
+   "sha256": "144cb554011df984a7993765fa2e11bbe3a1d12bdfaa4ad3eb753203fe6cf17e",
+   "bytes": 17444
+  },
+  "results/hd_gap_sham/000939_sub-A5801_ses-200924_behavior+ecephys.json": {
+   "sha256": "3c1e0850b2fd91c9cc3d83b1c09b5d92bcee1265fce26fc43a12c171cea3a4c5",
+   "bytes": 17448
+  },
+  "results/hd_gap_sham/000939_sub-A6211_ses-210407_behavior+ecephys+ogen.json": {
+   "sha256": "e27a6f4c2f79c66b809d3a9d2e20657c3aa8977c69a5c28347ee39b3f78c2078",
+   "bytes": 17466
+  },
+  "results/hd_gap_sham/000939_sub-A6215_ses-210610_behavior+ecephys+ogen.json": {
+   "sha256": "edf439fc7d256b05f1ae4aa7fb3b6403be384934ea222a9313bc3ed8b26319e2",
+   "bytes": 17402
+  },
+  "results/hd_gap_sham/000939_sub-A6216_ses-210623_behavior+ecephys+ogen.json": {
+   "sha256": "356efa65ddac0e9915b774ca7ce631ec21664972ca63cd32112168b1fe5a0ba1",
+   "bytes": 17445
+  },
+  "results/hd_gap_sham/000939_sub-A9701_ses-210805_behavior+ecephys+ogen.json": {
+   "sha256": "d620e6e4ecc454fc5c4d9529578799a1df8b2c6b2623f401ce932fd2a5c85838",
+   "bytes": 17425
+  }
+ },
+ "log_dir": "results/runs/20261208T173843Z-data-survey-hd-gap-sham"
+}

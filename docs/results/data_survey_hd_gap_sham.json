@@ -1,0 +1,2694 @@
+{
+ "dandiset": "000939",
+ "margin_s": 0.5,
+ "sessions": 31,
+ "loop_without_gap": 20,
+ "sham": "deletion mask from the head-direction series rolled by half the session",
+ "totals": {
+  "10": {
+   "cases": 248,
+   "cases_given_baseline": 160,
+   "loop_given_baseline": 136,
+   "bins_kept_median": 16114.5
+  },
+  "20": {
+   "cases": 248,
+   "cases_given_baseline": 160,
+   "loop_given_baseline": 128,
+   "bins_kept_median": 15398.5
+  },
+  "30": {
+   "cases": 248,
+   "cases_given_baseline": 160,
+   "loop_given_baseline": 129,
+   "bins_kept_median": 14842.5
+  },
+  "45": {
+   "cases": 248,
+   "cases_given_baseline": 160,
+   "loop_given_baseline": 124,
+   "bins_kept_median": 14057.5
+  },
+  "60": {
+   "cases": 248,
+   "cases_given_baseline": 160,
+   "loop_given_baseline": 121,
+   "bins_kept_median": 13273.0
+  },
+  "90": {
+   "cases": 248,
+   "cases_given_baseline": 160,
+   "loop_given_baseline": 116,
+   "bins_kept_median": 11641.5
+  },
+  "120": {
+   "cases": 248,
+   "cases_given_baseline": 160,
+   "loop_given_baseline": 106,
+   "bins_kept_median": 10111.0
+  },
+  "180": {
+   "cases": 248,
+   "cases_given_baseline": 160,
+   "loop_given_baseline": 99,
+   "bins_kept_median": 7023.5
+  }
+ },
+ "per_session": {
+  "sub-A1808/sub-A1808_ses-190807_behavior+ecephys+ogen.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "120": [
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false
+   ]
+  },
+  "sub-A1813/sub-A1813_ses-190408_behavior+ecephys+ogen.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false,
+    true
+   ],
+   "30": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ],
+   "45": [
+    false,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "60": [
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "90": [
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "120": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "sub-A1815/sub-A1815_ses-190523_behavior+ecephys+ogen.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "30": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true
+   ],
+   "45": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "60": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "90": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    false,
+    true,
+    false,
+    false,
+    true,
+    false,
+    true,
+    false
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false
+   ]
+  },
+  "sub-A1824/sub-A1824_ses-190827_behavior+ecephys+ogen.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "20": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "30": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "45": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "60": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "90": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "120": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "180": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ]
+  },
+  "sub-A1821/sub-A1821_ses-190910_behavior+ecephys+ogen.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    false,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    true
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "180": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "sub-A3701/sub-A3701_ses-191119_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  "sub-A3702/sub-A3702_ses-191126_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true
+   ],
+   "180": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A3703/sub-A3703_ses-191215_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "20": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false
+   ],
+   "30": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false
+   ],
+   "45": [
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "60": [
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "90": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false
+   ],
+   "120": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ]
+  },
+  "sub-A3705/sub-A3705_ses-200306_behavior+ecephys.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "20": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "30": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "45": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "60": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "90": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "120": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ]
+  },
+  "sub-A3707/sub-A3707_ses-200317_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  "sub-A3706/sub-A3706_ses-200313_behavior+ecephys.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "20": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false
+   ],
+   "30": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false
+   ],
+   "45": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false
+   ],
+   "60": [
+    false,
+    false,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "120": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  },
+  "sub-A3709/sub-A3709_ses-200601_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true
+   ],
+   "20": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A3708/sub-A3708_ses-200317b_behavior+ecephys.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "20": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "30": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "45": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "60": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "90": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "120": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false
+   ]
+  },
+  "sub-A3710/sub-A3710_ses-200609_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "20": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "30": [
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    false,
+    false,
+    false
+   ],
+   "180": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    true
+   ]
+  },
+  "sub-A3711/sub-A3711_ses-200810b_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A3713/sub-A3713_ses-200909a_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "20": [
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "30": [
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true
+   ],
+   "45": [
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "60": [
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "90": [
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false
+   ],
+   "120": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false
+   ],
+   "180": [
+    false,
+    false,
+    true,
+    false,
+    true,
+    true,
+    true,
+    false
+   ]
+  },
+  "sub-A3712/sub-A3712_ses-200903a_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true
+   ],
+   "180": [
+    true,
+    true,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ]
+  },
+  "sub-A3717/sub-A3717_ses-201021_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A3723/sub-A3723_ses-201115_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "60": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "90": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false
+   ],
+   "120": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false
+   ],
+   "180": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A3728/sub-A3728_ses-210309b_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A3716/sub-A3716_ses-201015b_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A5505/sub-A5505_ses-200831_behavior+ecephys.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    true
+   ],
+   "20": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    true
+   ],
+   "180": [
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    false
+   ]
+  },
+  "sub-A3730/sub-A3730_ses-210323b_behavior+ecephys.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "20": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "30": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "45": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "60": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true
+   ],
+   "90": [
+    false,
+    false,
+    true,
+    false,
+    false,
+    true,
+    true,
+    false
+   ],
+   "120": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+    true,
+    false
+   ]
+  },
+  "sub-A5506/sub-A5506_ses-200914a_behavior+ecephys.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "20": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "30": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "45": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "60": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "90": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "120": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "sub-A5508/sub-A5508_ses-200930_behavior+ecephys.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    false,
+    false,
+    true,
+    true,
+    false,
+    true,
+    false,
+    true
+   ],
+   "20": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    false,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A5801/sub-A5801_ses-200924_behavior+ecephys.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "120": [
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A6211/sub-A6211_ses-210407_behavior+ecephys+ogen.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "20": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "30": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "45": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true
+   ],
+   "60": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true
+   ],
+   "90": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true
+   ],
+   "120": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false
+   ]
+  },
+  "sub-A6215/sub-A6215_ses-210610_behavior+ecephys+ogen.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    false,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A5507/sub-A5507_ses-200920_behavior+ecephys.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    true
+   ],
+   "20": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "30": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "90": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ]
+  },
+  "sub-A6216/sub-A6216_ses-210623_behavior+ecephys+ogen.nwb": {
+   "0": [
+    false
+   ],
+   "10": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "20": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "30": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "45": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "60": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "90": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    true
+   ],
+   "180": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    true,
+    false,
+    true
+   ]
+  },
+  "sub-A9701/sub-A9701_ses-210805_behavior+ecephys+ogen.nwb": {
+   "0": [
+    true
+   ],
+   "10": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "20": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    true
+   ],
+   "30": [
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "45": [
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "60": [
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "90": [
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true
+   ],
+   "120": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "180": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ }
+}

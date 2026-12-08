@@ -351,7 +351,10 @@ def plot_barcodes(tt, ax_spike=None, ax_field=None, max_bars: int = 25):
 
     top = max([b.birth for b in tt.spike_bars if not (b.dim == 0 and b.essential)] + [1.0])
     vis = [b if b.birth < top + 0.5 else type(b)(b.dim, top + 0.2, b.death, b.essential) for b in tt.spike_bars]
-    draw(ax_spike, vis, 0.0, "co-firing log-lift (falls →)", "Spikes: co-firing nerve")
+    lo = getattr(tt, "floor", 0.0)
+    draw(ax_spike, vis, lo, "co-firing log-lift (falls →)", "Spikes: co-firing nerve")
+    if lo < 0:
+        ax_spike.axvline(0.0, color=INK_2, ls=":", lw=1, label="independence (log-lift 0)")
     ax_spike.axvline(tt.threshold, color=ORANGE, ls="--", lw=1.2, label="shuffle threshold (99%)")
     nb = tt.stats["h1_longest_null_95"]
     ax_spike.legend(frameon=False, fontsize=7, loc="lower left")
