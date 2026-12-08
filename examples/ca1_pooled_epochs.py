@@ -42,7 +42,9 @@ def session(rat: str, cache: Path | None):
     if f is not None and f.exists():
         with open(f, "rb") as fh:
             return pickle.load(fh)  # noqa: S301 - our own cache
-    (asset,) = [a for a in list_assets(DANDISET) if a.path.startswith(f"sub-{rat}/") and a.path.endswith(".nwb")]
+    # the dandiset also holds small per-object NWB files (added after 3 Dec 2026); the session is the largest
+    nwbs = [a for a in list_assets(DANDISET) if a.path.startswith(f"sub-{rat}/") and a.path.endswith(".nwb")]
+    asset = max(nwbs, key=lambda a: a.size)
     s = load_trajectory_session(asset.url, region="ca1")
     if f is not None:
         cache.mkdir(parents=True, exist_ok=True)
