@@ -98,9 +98,82 @@ All codes up to the symmetries that preserve (pdim, reg) (permuting and flipping
 Taken together, S3 and S6 say these invariants are consistent but not robust: correct when the code is recovered exactly, and off by up to $n-1$ when a single atom is missed or a single false word survives.
 
 **Next questions (W9 stays open).**
-1. Prove C5, or find a counterexample at n ≥ 5.
+1. Prove C5, or find a counterexample at n ≥ 5. (§6 proves the one-sided bound for the polar complex, S7; the transfer from $I_\Gamma$ to $P(J_{\mathcal C})$ is the open step.)
 2. Under the noise model M1 with rates ε, δ, what is the probability that reg or pdim of the denoised code is wrong? By S6 it is at most the probability that the code is wrong.
-3. Robust summaries: by S2, the Betti numbers in multidegrees that avoid the variables of poorly sampled neurons are unchanged by their noise. Make this precise as a "restricted Betti table" that depends only on well-certified relations, and test it on the CA1 and taste codes.
+3. ~~Robust summaries: a "restricted Betti table" that depends only on well-certified relations, tested on CA1 and taste codes.~~ Done in §7 (R1, R3, R5) and [`results-restricted-betti.md`](../results-restricted-betti.md).
+4. Is $\mathrm{reg}\,I_{\Gamma}$ two-sidedly stable up to a constant (the worst drop seen is 2 at $n=4$)? It is a candidate noise-robust homological summary of a code.
+5. Sharper noise-aware calls for small atoms (sample size needed to certify the overlap atoms that carry the nonzero Betti numbers; pooling across sessions).
+
+## 6. The polar complex is one-sidedly stable (a step toward C5)
+
+*Added 8 December 2026.* By S1, $P(J_{\mathcal C})+B=I_{\Gamma(\mathcal C)}$, where $B=\langle x_1y_1,\dots,x_ny_n\rangle$ and $\Gamma(\mathcal C)$ is the polar complex. Adding a word adds one facet to $\Gamma$, so the natural first question is how much $\mathrm{reg}\,I_\Gamma$ can move. Here $\mathrm{reg}\,I_\Gamma=2+\max\{j:\tilde H_j(\Gamma_W)\ne0 \text{ for some } W\}$ by Hochster's formula, and since $\Gamma$ lies in the boundary of the $n$-dimensional cross-polytope, $2\le\mathrm{reg}\,I_\Gamma\le n+1$.
+
+**Proposition S7** (*Proved here*, checked numerically). For every nonempty code $\mathcal C$ and word $w\notin\mathcal C$, $\mathrm{reg}\,I_{\Gamma(\mathcal C\cup\{w\})}\le\mathrm{reg}\,I_{\Gamma(\mathcal C)}+1$. Equivalently, removing one word lowers $\mathrm{reg}\,I_\Gamma$ by at most 1.
+
+*Proof.* Write $\Gamma=\Gamma(\mathcal C)$, $\Gamma'=\Gamma\cup\langle F_w\rangle$, and fix $W$. Then $\Gamma'_W=\Gamma_W\cup\Sigma$ with $\Sigma$ the full simplex on $W\cap F_w$, and $\Gamma_W\cap\Sigma=\Gamma_{W\cap F_w}$ because every subset of $F_w$ that is a face of $\Gamma$ lies in $\Gamma_{W\cap F_w}$. The Mayer–Vietoris sequence of augmented chain complexes (exact also when $\Gamma_{W\cap F_w}=\{\emptyset\}$) gives $\tilde H_j(\Gamma_W)\oplus\tilde H_j(\Sigma)\to\tilde H_j(\Gamma'_W)\to\tilde H_{j-1}(\Gamma_{W\cap F_w})$. $\Sigma$ is acyclic (or empty, when $\Gamma'_W=\Gamma_W$). So $\tilde H_j(\Gamma'_W)\ne0$ forces $\tilde H_j(\Gamma_W)\ne0$ or $\tilde H_{j-1}(\Gamma_{W'})\ne0$ with $W'=W\cap F_w$, and in both cases $j+2\le\mathrm{reg}\,I_\Gamma+1$. $\square$
+
+The reverse inequality fails by 2: for the star code $\mathcal C=\{\emptyset,\{1,2\},\{1,3\},\{1,4\}\}$ ($n=4$), adding $\{1\}$ lowers $\mathrm{reg}\,I_\Gamma$ from 4 to 2. Over all 400 symmetry classes at $n=4$ and every added word, the change in $\mathrm{reg}\,I_\Gamma$ takes the values $-2$ (once), $-1$ (56), $0$ (2,626) and $+1$ (517); at $n=3$ it lies in $[-1,1]$ (*checked numerically*, `check_polar_reg_bound`).
+
+**What this says about C5.** The polar complex is far more stable than the polarized ideal: one added word raises $\mathrm{reg}\,I_\Gamma$ by at most 1, while it can raise or lower $\mathrm{reg}\,P(J_{\mathcal C})$ by $n-1$ (S3). All of the instability therefore comes from the non-transversal faces of $\Delta_{\mathcal C}$, i.e. from removing $B$. The two regularities are not related by a constant: at $n=4$, $\mathrm{reg}\,P(J_{\mathcal C})-\mathrm{reg}\,I_{\Gamma(\mathcal C)}$ ranges over $[-2,3]$ on sampled classes. C5 remains open; a proof has to control the passage from $I_\Gamma$ to $P(J_{\mathcal C})$, for instance through the colon ideals $(P+\langle x_iy_i\rangle_{i<k}):x_ky_k$, which are links of the edges $\{x_k,y_k\}$ in intermediate complexes.
+
+## 7. Restricted (certified) Betti tables
+
+*Added 8 December 2026.* This section turns S2 into a summary that can be computed from noisy data and is correct with a stated probability. It answers next question 3 of §5. The data test is in [`results-restricted-betti.md`](../results-restricted-betti.md).
+
+### 7.1 Definitions
+
+Fix a code $\mathcal C\subseteq\mathbb F_2^n$ and a set $U\subseteq[n]$ of $k$ neurons.
+
+- The **local variables** of $U$ are $V_U=\{x_i,y_i:i\in U\}$. A **multidegree** is a subset $W$ of the $2n$ variables; its **support** is $\mathrm{supp}(W)=\{i: x_i\in W\text{ or }y_i\in W\}$.
+- The **projection** of $\mathcal C$ to $U$ is $\mathcal C|_U=\{c|_U:c\in\mathcal C\}\subseteq\mathbb F_2^U$, the set of activity patterns of the cells in $U$ that ever occur.
+- A **local call** on $U$ is a partition of $\mathbb F_2^U$ into *present* words $\mathrm{Pr}$, *absent* words $\mathrm{Ab}$ and *ambiguous* words $\mathrm{Am}$. It is **correct for** a code $\mathcal D\subseteq\mathbb F_2^U$ if $\mathrm{Pr}\subseteq\mathcal D\subseteq\mathrm{Pr}\cup\mathrm{Am}$.
+- **Definition R2.** A multidegree $W\subseteq V_U$ is **certified** by the call if the induced complexes $(\Delta_{\mathrm{Pr}})_W$ and $(\Delta_{\mathrm{Pr}\cup\mathrm{Am}})_W$ are equal. Equivalently, the minimal generators of $P(J_{\mathrm{Pr}})$ that divide $x_W$ (the product of the variables in $W$) are exactly those of $P(J_{\mathrm{Pr}\cup\mathrm{Am}})$.
+- The **restricted Betti table** of a family of calls (one per examined set $U$) lists $\beta_{i,W}(P(J_{\mathrm{Pr}}))$ for the certified $W$; aggregated, $\beta^{\mathrm{cert}}_{i,j}=\sum\beta_{i,W}$ over certified $W$ with $|W|=j$, each $W$ counted once (by its own support). The **certified regularity and projective dimension** are $\mathrm{reg}^{\mathrm{cert}}=\max\{|W|-i:\beta_{i,W}\ne0,\ W\text{ certified}\}$ and $\mathrm{pdim}^{\mathrm{cert}}=\max\{i:\beta_{i,W}\ne0,\ W \text{ certified}\}$. A set $U$ is **fully certified** when every $W\subseteq V_U$ is certified; its **local** reg and pdim are those of $P(J_{\mathrm{Pr}})$.
+
+### 7.2 Results
+
+**Proposition R1** (restriction; *proved here*, checked numerically). If $W\subseteq V_U$ then $(\Delta_{\mathcal C})_W=(\Delta_{\mathcal C|_U})_W$, so $\beta_{i,W}(P(J_{\mathcal C}))=\beta_{i,W}(P(J_{\mathcal C|_U}))$ for all $i$ (the right side computed in $k[V_U]$).
+
+*Proof.* A subset $f\subseteq W$ is a face of $\Delta_{\mathcal C}$ iff it contains no generator, i.e. iff every transversal $T\subseteq f$ satisfies $Q(T)\cap\mathcal C\ne\emptyset$ (§0, S1). For $T\subseteq V_U$ the subcube condition only involves the coordinates in $U$, so $Q(T)\cap\mathcal C\neq\emptyset$ iff the subcube of $\mathbb F_2^U$ cut out by $T$ meets $\mathcal C|_U$. Hochster's formula finishes. $\square$
+
+Consequences: the Betti table of $P(J_{\mathcal C})$ is the sum over neuron sets $U$ of the full-support parts of the tables of the projected codes; and $\mathrm{reg}\,P(J_{\mathcal C|_U})\le\mathrm{reg}\,P(J_{\mathcal C})$, $\mathrm{pdim}\,P(J_{\mathcal C|_U})\le\mathrm{pdim}\,P(J_{\mathcal C})$ whenever $\mathcal C|_U$ is proper. Local invariants are lower bounds for global ones, and a set of $k$ cells needs only the $2^k$ projected word counts, which are far better sampled than the $2^n$ global ones.
+
+**Theorem R3** (sandwich; *proved here*, checked numerically). If a call on $U$ is correct for $\mathcal C|_U$, then $\beta_{i,W}(P(J_{\mathcal C}))=\beta_{i,W}(P(J_{\mathrm{Pr}}))$ for every certified $W\subseteq V_U$ and all $i$.
+
+*Proof.* By S1(c), $\mathcal D\subseteq\mathcal D'$ implies $\Delta_{\mathcal D}\subseteq\Delta_{\mathcal D'}$. So $(\Delta_{\mathrm{Pr}})_W\subseteq(\Delta_{\mathcal C|_U})_W\subseteq(\Delta_{\mathrm{Pr}\cup\mathrm{Am}})_W$, and the two ends are equal. Apply R1 and Hochster's formula. $\square$
+
+**Theorem R5** (when the calls are correct; *proved here*). Model M1 on $U$: in each bin the noise-free local word is $v$ with probability $p(v)$, and then each cell $j$ independently fires falsely with probability at most $\varepsilon_j$ and drops out with probability at most $\delta_j$. Write $K(v\to u)$ for the flip probability and $\kappa_u=K(u\to u)$, so the observed word has probability $\tilde p(u)=\sum_v p(v)K(v\to u)$. Let $\tilde p^{\pm}(u)$ be simultaneous upper and lower confidence bounds at level $1-\alpha$ (Chernoff bounds over $b$-dependent bins, as in [`margin-certificates.md`](margin-certificates.md), Lemma B), and $\lambda(u)=\sum_{v\neq u}\min\{1,\tilde p^+(v)/\kappa_v\}K(v\to u)$. Call
+
+$$u\in\mathrm{Pr}\iff\tilde p^-(u)>\lambda(u)+m_0,\qquad u\in\mathrm{Ab}\iff\tilde p^+(u)<\kappa_u m_0,\qquad \mathrm{Am}=\text{the rest}.$$
+
+Then with probability at least $1-\alpha$ the call is correct for the **code at resolution $m_0$**, $\mathcal C^{m_0}_U=\{v:p(v)\ge m_0\}$, and so (R3) every reported $\beta_{i,W}$ equals that of $P(J_{\mathcal C^{m_0}_U})$, $\mathrm{reg}^{\mathrm{cert}}\le\mathrm{reg}$ and $\mathrm{pdim}^{\mathrm{cert}}\le\mathrm{pdim}$ of the code at resolution $m_0$. If in addition no word of $\mathcal C|_U$ has probability in $(0,m_0)$ (the **local margin condition**), the same holds for the noise-free code $\mathcal C|_U$ itself.
+
+*Proof.* On the event that all bounds hold: $\tilde p(v)\ge p(v)\kappa_v$ gives $p(v)\le\tilde p^+(v)/\kappa_v$, so the noise mass $\tilde p(u)-p(u)\kappa_u$ sent to $u$ by other words is at most $\lambda(u)$. If $u\in\mathrm{Pr}$ then $p(u)\ge p(u)\kappa_u\ge\tilde p^-(u)-\lambda(u)>m_0$. If $u\in\mathrm{Ab}$ then $p(u)\kappa_u\le\tilde p^+(u)<\kappa_u m_0$. Hence $\mathrm{Pr}\subseteq\mathcal C^{m_0}_U\subseteq\mathrm{Pr}\cup\mathrm{Am}$. Under the margin condition $\mathcal C^{m_0}_U=\mathcal C|_U$. $\square$
+
+With $\varepsilon=\delta=0$ the rule reduces to the **plain calls** ($u$ present if $\tilde p^-(u)>m_0$, absent if $\tilde p^+(u)<m_0$), which are correct for the *observed* code at resolution $m_0$, $\{u:\tilde p(u)>m_0\}$; noise words above $m_0$ then count as real. The proviso is the same as for W4's certificates: a true atom smaller than $m_0$ is invisible to both rules.
+
+### 7.3 Worked example
+
+Two cells that are usually silent together or active together: in the data the words $00$ and $11$ are clearly frequent (present), and $10$ (cell 1 on, cell 2 off) is seen a few times, too often to call absent and too rarely to call present (ambiguous); $01$ is never seen (absent). So $\mathrm{Pr}=\{00,11\}$, $\mathrm{Am}=\{10\}$.
+
+1. *Generators.* For $\mathrm{Pr}$, the pseudo-monomials vanishing on $\{00,11\}$ are generated by $x_1(1-x_2)$ and $x_2(1-x_1)$, so $P(J_{\mathrm{Pr}})=\langle x_1y_2,\ x_2y_1\rangle$. For $\mathrm{Pr}\cup\mathrm{Am}=\{00,11,10\}$ only $x_2(1-x_1)$ survives: $P=\langle x_2y_1\rangle$.
+2. *Betti numbers.* $\langle x_1y_2,x_2y_1\rangle$ is a complete intersection: $\beta_{0,\{x_1,y_2\}}=\beta_{0,\{x_2,y_1\}}=1$ and $\beta_{1,\{x_1,x_2,y_1,y_2\}}=1$, so pdim 1 and reg 3 − 1 = 2. The principal ideal $\langle x_2y_1\rangle$ has only $\beta_{0,\{x_2,y_1\}}=1$: pdim 0, reg 2.
+3. *Certification.* A multidegree $W$ is certified iff the generators dividing $x_W$ agree. $x_2y_1$ divides $x_W$ in both or neither, so the only disagreement is $x_1y_2$: the multidegrees containing both $x_1$ and $y_2$ ($\{x_1,y_2\}$, $\{x_1,x_2,y_2\}$, $\{x_1,y_1,y_2\}$, $\{x_1,x_2,y_1,y_2\}$) are uncertified; the other 11 of the 15 nonempty multidegrees are certified.
+4. *Restricted table.* The only nonzero certified entry is $\beta_{0,\{x_2,y_1\}}=1$: the relation "cell 2 never fires without cell 1" is certified, so $\mathrm{reg}^{\mathrm{cert}}=2$ and $\mathrm{pdim}^{\mathrm{cert}}=0$. Whether "cell 1 never fires without cell 2" holds, and with it whether pdim is 1 or 0, is left open, as it should be: it depends on whether $10$ is a real word.
+
+The example is computed by `check_sandwich`'s functions (`restricted_table`) and matches the hand computation.
+
+### 7.4 Simulation (calibration)
+
+`python docs/theory/polarized_stability.py --sim`: 8 cells with random interval fields on a line (lengths 0.15–0.5), uniform position, M1 noise with $\varepsilon=0.02$, $\delta=0.15$, $m_0=0.012$, $\alpha=0.05$ Bonferroni over every bound of every 3-cell set; all 56 sets of $k=3$ cells per session. *Checked numerically*:
+
+| setting | multidegrees certified | certified wrong vs code at resolution $m_0$ | certified wrong vs noise-free code | fully certified sets | raw observed code |
+|---|---|---|---|---|---|
+| noise-aware calls, 20 sessions × 4,000 bins | 32.4% of 30,240 | 0 | 0 (margin holds on 950 of 1,120 sets) | 0 of 1,120 | wrong on all 1,321 nonzero true entries; local reg wrong on 1,120 of 1,120 sets |
+| plain calls, same data | 58.7% | 0 | 369 (367 of the 410 certified nonzero entries) | 152 | same |
+| noise-aware calls, 10 sessions × 20,000 bins | 40.8% of 15,120 | 0 | 0 (26 certified nonzero entries) | 20 of 560, local reg right on all 20 | wrong on all 631 nonzero entries |
+
+Reading: the raw observed code is useless for these invariants (with this much noise every local code is nearly the full cube, whose ideal is 0). The plain calls are exactly right about the observed code at resolution $m_0$, but dropout makes words like $110$ out of $111$ often enough to exceed $m_0$, so they get the noise-free code wrong. The noise-aware calls of R5 never erred, but they are conservative: the nonzero Betti numbers sit on small overlap atoms whose calls stay ambiguous until there are many more bins (20,000 bins gave 26 certified nonzero entries and 20 fully certified sets).
 
 ## What this changes in the pipeline
 
