@@ -1,0 +1,39 @@
+{
+ "run_id": "20261208T171546Z-data-survey-hd-gap-simulations",
+ "name": "data-survey-hd-gap-simulations",
+ "command": "python examples/data_survey_hd_gap_simulations.py --workers 3",
+ "git_commit": "fd03271c8d1bce8d42db2388c53ea7dbc181531e",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [],
+ "seed": "0",
+ "started_utc": "20261208T171546Z",
+ "output_patterns": [
+  "docs/results/data_survey_hd_gap_simulations.json",
+  "results/hd_gap_simulations_rows.json"
+ ],
+ "notes": "ring vs arc simulations (ring_gap.simulate_gap), 5 reps",
+ "exit_code": 0,
+ "seconds": 1157.5,
+ "outputs": {
+  "docs/results/data_survey_hd_gap_simulations.json": {
+   "sha256": "0f7cb486303b5e3a7e1d36227fc4a14a72ecfc5a45f2a6c5b2ed7d9bcace7d44",
+   "bytes": 68082
+  },
+  "results/hd_gap_simulations_rows.json": {
+   "sha256": "f925202e92a107221345d6aade5c54c1aa84bcd76f916cfd2925da169e5efb10",
+   "bytes": 455155
+  }
+ },
+ "log_dir": "results/runs/20261208T171546Z-data-survey-hd-gap-simulations"
+}
