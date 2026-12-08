@@ -42,6 +42,25 @@ If place fields are convex regions of the environment, the co-activity complex o
 3. **Same-bin bounds overshoot.** Searched and reported on the same bins, the open field gives 3 (empty tetrahedra) and the tracks 2–3. Held-out testing removes all of these except one empty tetrahedron in 220118 at r = 0.1 (the consensus over thresholds is still 2). This matches W4's experience with local obstructions.
 4. **Multi-field cells matter.** Without the single-field filter (all place cells, second table), the held-out bound on the e15-13f1 220118 track is 2 in both directions, from empty triangles and cycles. Cells with two fields on a track are expected (theory note §8), and they are exactly the cells the convex model excludes.
 
+## Finite-sample face test (Proposition E6, run 20261208T061159Z-w8-evalue-face-test-000552)
+
+The whole-session evidence above rests on a block bootstrap for faces, which is only asymptotically valid. The theory note's Proposition E6 gives a finite-sample alternative: an averaged betting e-value on a lag-paired co-activity statistic, valid when the cells' patterns are stationary and independent at lags of `spacing` bins or more (the cells' median autocorrelation time). Same witnesses, same cross-fitting, same Bonferroni correction over about 20 witnesses (r = 0.3); only the face test changes. Numbers from [docs/results/embedding_dimension_evalue_000552.json](results/embedding_dimension_evalue_000552.json).
+
+| Recording | Witness p for 2, bootstrap (asymptotic) | Block KL (finite-sample) | **E-value (finite-sample)** | E-value, best witness before correction |
+|---|---|---|---|---|
+| e15-13f1 220119 open field | 0.0125 | 1 | **0.45** | 0.023 (cycle 12–211–274–133–142) |
+| e15-13f1 220118 open field | 0.24 | 1 | 1 | 0.72 |
+| e16-3m2 211211 open field | 1 | 1 | 1 | 0.51 |
+| e13-26m1 211124 open field | 1 | 1 | 1 | 0.33 |
+| e16-3m2 211212 open field | 1 | 1 | 1 | 0.95 |
+| 4 linear-track directions | 1 | 1 | 1 | 0.78–1 |
+
+Pooled over the 5 open-field recordings, the e-value version gives min-p × 5 = 1 and Fisher 0.999 (bootstrap: 0.0625 and 0.311; KL: 1 and 1).
+
+**Reading.** The e-value test is the first finite-sample face test here with real power: for the best witness of 220119 it gives 0.023 where the KL bounds give 1, and in simulation its median p-value is 0.012 where KL gives 1 (theory note, check C7). It is still not enough: after correcting for the 20 witnesses tested, no recording confirms 2 with finite-sample tests (220119: 0.45). On that witness the faces are no longer uniformly the bottleneck; one edge (211–274) carries the 0.023. So the calibrated open-field result remains "2 at the asymptotic level in one recording, not yet at a finite-sample level".
+
+**Caveat on the assumption.** The test needs cells to be independent at lag `spacing` (13–40 bins here). `lagged_independence_ratio` estimates how far this fails: for the faces of the best witnesses it ranges from 0.39 to 2.49 (JSON, `lag_ratio_faces`), so lagged co-activity of place cells is far from the independent baseline at 1–2 s, as expected when the animal's position links the cells. A ratio below 1 makes the test anti-conservative for that edge (it tests ν ≤ ratio × r). Since nothing is confirmed, this does not change a conclusion here, but a positive finding from this test on place cells would need a larger lag or a correction for it.
+
 ## Results (all place cells, no single-field filter)
 
 | Session | Environment | Cells | Same bins | Held out |
