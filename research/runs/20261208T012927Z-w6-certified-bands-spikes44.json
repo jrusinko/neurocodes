@@ -1,0 +1,36 @@
+{
+ "run_id": "20261208T012927Z-w6-certified-bands-spikes44",
+ "name": "w6-certified-bands-spikes44",
+ "command": "python examples/ca1_certified_bands.py --cache cache --spikes --boot 200 --out results/ca1_certified_bands_spikes44.json",
+ "git_commit": "9a67b103ce52d244dd8cf146f47e223f5ff997bd",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044"
+ ],
+ "seed": null,
+ "started_utc": "20261208T012927Z",
+ "output_patterns": [
+  "results/ca1_certified_bands_spikes44.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 75.8,
+ "outputs": {
+  "results/ca1_certified_bands_spikes44.json": {
+   "sha256": "3499664041e1ca311a849b21dd9314aefbbda912363159e70baea7bff054fac3",
+   "bytes": 1025848
+  }
+ },
+ "log_dir": "results/runs/20261208T012927Z-w6-certified-bands-spikes44"
+}
