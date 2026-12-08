@@ -53,9 +53,40 @@ No raw spike code is an interval code (as expected: noise adds words, Propositio
 2. The rejected CA1 triples are real departures from 1-D in a typical form: each pair co-fires in 50–160 bins, but all three in 0 or 1. Their measured fields are not 1-D 2–3 times more often than for the triples tested (0.42 vs 0.12 and 0.35 vs 0.17 in Achilles): two-component fields account for part of them. The rest are cells whose averaged fields overlap but which fire on different laps or at different moments in the same place, the same phenomenon that showed up as "spurious" relations in the place-cell results. The test sees it from spikes alone.
 3. In Gatsby "out" the 6 rejections fit the picture of the track ends being glued together by cells that fire at both ends.
 
+## How many fields does each cell have? (7 December 2026)
+
+*Run `20261207T204435Z-w5-fields-per-cell` (record in `research/runs/`; output [`results/interval_fields_000044.json`](results/interval_fields_000044.json)); `python examples/interval_codes_dandi_000044.py --all --fields`. Theory: [`interval-codes.md`](theory/interval-codes.md) §3c.*
+
+The exact test fails for the measured fields in 7 of 10 runs because some fields have two components at the 30%-of-peak threshold. Here we ask the spikes, not the averaged map, whether a second field is real. Along the true track position (5 cm bins), each place cell's binary spike code (50 ms bins, as above) is fitted with "firing probability $p_{\rm in}$ on at most $k$ intervals, $p_{\rm out}$ elsewhere" for $k=1,2,3$ (`fit_piecewise_rate`), on the even laps and scored on the odd laps, and the other way round. The chosen $\hat k$ starts at 0 (a constant rate) and moves to $k$ only when $k$ intervals beat the current choice in held-out log-likelihood **on both halves**.
+
+**Controls (simulated tracks, 20 laps per direction, 30% lap dropout, 0.5 Hz noise, 3 seeds).** Single-field cells: $\hat k=1$ for 48 of 48. Cells made by merging the spikes of two cells with distant fields: $\hat k=2$ for 22 of 24 (the other 2 give $\hat k=1$). No control cell got $\hat k=0$ or 3.
+
+**CA1 (DANDI 000044, 10 direction-runs, 182 place cells).**
+
+| | cells |
+|---|---|
+| $\hat k=1$ (one field) | 128 |
+| $\hat k=2$ (two fields) | 15 |
+| $\hat k=3$ | 0 |
+| $\hat k=0$ (one field does not beat a constant rate on both halves) | 39 |
+| measured map field split (≥ 2 components at 30% of peak) | 54 |
+| split map and $\hat k\ge2$ | 10 |
+| split map but $\hat k\le1$ | 44 |
+| single map field but $\hat k\ge2$ | 5 |
+
+Per-run counts and per-cell values are in the JSON; the largest run (Achilles "out", 55 cells) has 23 split map fields and 3 cells with $\hat k=2$.
+
+**What this shows.**
+1. Most split map fields are not supported as two fields by held-out spikes: for 44 of the 54 cells with a split map field, a second interval does not improve prediction of the other half of the laps on both halves. The controls show the procedure finds a genuine second field in 22 of 24 simulated cases with fewer laps (20) than any CA1 run has (31–76), so low power is not the main explanation, although real fields are smaller and noisier than the simulated ones. So much of the "measured fields are not 1-D" verdict of the table above comes from the 30% threshold cutting a noisy map, not from cells with two reproducible fields.
+2. A minority of cells (15 of 182, about 8%) have two fields that reproduce across laps; 10 of them also have a split map. These are the cells that make the true code a 2-interval code rather than an interval code, and they are where the one-interval methods (PQ-tree, Helly test) should be expected to fail.
+3. For 39 cells even one interval does not beat a constant rate on both halves of the laps: their field is not stable between even and odd laps (lap-to-lap variability, drift or remapping within the session). They were selected as place cells from all laps together.
+
+**Caveats.** Time bins within a lap are dependent, so the held-out log-likelihood differences are not calibrated tests; the "both halves" rule is a consistency requirement, not a level-α test. Even/odd laps interleave in time, so slow drift is shared by both halves. The map-split count uses the threshold of the main pipeline; a different threshold would change it.
+
 ## Takeaways for the project
 
 - The exact test works and is fast; use `is_interval_code` (and `dense=True` for the continuous notion) on any denoised code before calling it 1-D.
 - "Recover the stimulus order from the code alone" is a stronger and more useful readout than a yes/no convexity verdict on noisy data. It works with ~15+ place cells.
 - For taste (W7, OP8) the same consecutive-ones machinery orders tastes, and trials are closer to independent than time bins, so Theorem 5 and Proposition 7 should apply better there.
-- The Helly test is the first 1-D test here that tolerates CA1-sized dropout. Its open issue is the dependence correction for real bins (W1). Further next steps are in the theory note (§5): a likelihood fit for dropout above ½, and codes with up to two intervals per cell.
+- The Helly test is the first 1-D test here that tolerates CA1-sized dropout. Its open issue is the dependence correction for real bins (W1). Further next steps are in the theory note (§5).
+- Cells with two fields: there is no exact test (NP-complete for at most two intervals per cell), but along the track the fit is exact and consistent; on CA1 only about 8% of place cells have two fields that reproduce across laps, while most split map fields do not (section above).
