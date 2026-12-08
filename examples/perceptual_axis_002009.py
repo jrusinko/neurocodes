@@ -158,8 +158,10 @@ def field_stats(Mf):
     interior = ~(R[:, 0] | R[:, 3])
     ex_int = np.array([INTERIOR_NULL[int(k)] for k in sizes])
     sets = {"up": [(3,), (2, 3), (1, 2, 3)], "down": [(0,), (0, 1), (0, 1, 2)]}
+
     def count(fam):
         return int(sum(any(tuple(np.flatnonzero(r)) == f for f in fam) for r in R))
+
     return dict(
         n_resp=int(len(R)),
         size_counts=[int((sizes == k).sum()) for k in range(1, M + 1)],
@@ -197,6 +199,7 @@ def session_result(s, mode, B, rng, labels=None, with_best=False, seed=0):
         lab = labels
     # fields on this (possibly relabelled) data
     from neurocodes.taste import sign_flip_pvalues
+
     P = np.ones((X.shape[1], M))
     E = np.zeros_like(P)
     for k in range(M):
@@ -235,15 +238,23 @@ def pool(rows):
     return dict(
         n_sessions=len(rows),
         n_resp=int(sum(r["n_resp"] for r in rows)),
-        holes=holes, holes_expected=float(qs.sum()), holes_p_lower=lo, holes_p_upper=up,
+        holes=holes,
+        holes_expected=float(qs.sum()),
+        holes_p_lower=lo,
+        holes_p_upper=up,
         known_rank_pooled=int(1 + (viol < viol[known]).sum()),
         known_tied_pooled=int((viol == viol[known]).sum()),
         viol_by_order_pooled={str(o): int(v) for o, v in zip(ORDERS, viol)},
         best_pooled_order=str(ORDERS[int(np.argmin(viol))]),
-        interior_only=ni, interior_expected=float(ex_int.sum()), interior_p_lower=ilo, interior_p_upper=iup,
+        interior_only=ni,
+        interior_expected=float(ex_int.sum()),
+        interior_p_lower=ilo,
+        interior_p_upper=iup,
         end_touching=int(sum(r["end_touching"] for r in rows)),
-        upsets=int(sum(r["upsets"] for r in rows)), downsets=int(sum(r["downsets"] for r in rows)),
-        peaks=int(sum(r["peaks"] for r in rows)), dips=int(sum(r["dips"] for r in rows)),
+        upsets=int(sum(r["upsets"] for r in rows)),
+        downsets=int(sum(r["downsets"] for r in rows)),
+        peaks=int(sum(r["peaks"] for r in rows)),
+        dips=int(sum(r["dips"] for r in rows)),
         frac_resp_by_pos=np.mean([r["frac_resp_by_pos"] for r in rows], axis=0).tolist() if rows else None,
     )
 
@@ -251,17 +262,49 @@ def pool(rows):
 def bootstrap(rows, subjects, null_pk, null_dp, rng, nb=5000):
     """Session and mouse-level bootstrap of pooled per-responsive-neuron fractions."""
     n = len(rows)
-    A = np.array([[r["n_resp"], r["holes"], r["holes_expected"], r["interior_only"], r["interior_expected"],
-                   r["peaks"], r["dips"]] for r in rows], dtype=float)
+    A = np.array(
+        [
+            [
+                r["n_resp"],
+                r["holes"],
+                r["holes_expected"],
+                r["interior_only"],
+                r["interior_expected"],
+                r["peaks"],
+                r["dips"],
+            ]
+            for r in rows
+        ],
+        dtype=float,
+    )
     A = np.column_stack([A, null_pk, null_dp])
 
     def stats(idx):
         t = A[idx].sum(0)
         nr = max(t[0], 1.0)
-        return np.array([t[1] / nr, (t[1] - t[2]) / nr, t[3] / nr, (t[3] - t[4]) / nr,
-                         t[5] / nr, (t[5] - t[7]) / nr, t[6] / nr, (t[6] - t[8]) / nr])
-    names = ["holes_frac", "holes_excess_frac", "interior_frac", "interior_excess_frac",
-             "peaks_frac", "peaks_excess_frac", "dips_frac", "dips_excess_frac"]
+        return np.array(
+            [
+                t[1] / nr,
+                (t[1] - t[2]) / nr,
+                t[3] / nr,
+                (t[3] - t[4]) / nr,
+                t[5] / nr,
+                (t[5] - t[7]) / nr,
+                t[6] / nr,
+                (t[6] - t[8]) / nr,
+            ]
+        )
+
+    names = [
+        "holes_frac",
+        "holes_excess_frac",
+        "interior_frac",
+        "interior_excess_frac",
+        "peaks_frac",
+        "peaks_excess_frac",
+        "dips_frac",
+        "dips_excess_frac",
+    ]
     est = stats(np.arange(n))
     subj = sorted(set(subjects))
     by = {u: [i for i, x in enumerate(subjects) if x == u] for u in subj}
@@ -271,11 +314,14 @@ def bootstrap(rows, subjects, null_pk, null_dp, rng, nb=5000):
         pick = rng.integers(0, len(subj), len(subj))
         mb.append(stats(np.array([i for p in pick for i in by[subj[p]]])))
     sb, mb = np.array(sb), np.array(mb)
+
     def q(b):
         return np.quantile(b, [0.025, 0.975], axis=0).T
 
-    return {nm: dict(est=float(e), session_ci=q(sb)[k].tolist(), mouse_ci=q(mb)[k].tolist())
-            for k, (nm, e) in enumerate(zip(names, est))}
+    return {
+        nm: dict(est=float(e), session_ci=q(sb)[k].tolist(), mouse_ci=q(mb)[k].tolist())
+        for k, (nm, e) in enumerate(zip(names, est))
+    }
 
 
 # ---------------------------------------------------------------- main
@@ -331,13 +377,30 @@ def main():
     for s in sessions:
         assert [str(t) for t in s.tastes] == SERIES[a.series], s.tastes
     print(f"{a.series}: {len(sessions)} sessions, {sum(s.n_neurons for s in sessions)} neurons", flush=True)
-    out = dict(dandiset="002009", series=a.series, stimuli=SERIES[a.series], files=[os.path.basename(f) for f in files],
-               subjects=[s.subject for s in sessions], groups=[s.group for s in sessions],
-               n_neurons=[s.n_neurons for s in sessions], seed=a.seed, perm=a.perm, shuffles=a.shuffles,
-               orders=[list(o) for o in ORDERS], analyses={})
+    out = dict(
+        dandiset="002009",
+        series=a.series,
+        stimuli=SERIES[a.series],
+        files=[os.path.basename(f) for f in files],
+        subjects=[s.subject for s in sessions],
+        groups=[s.group for s in sessions],
+        n_neurons=[s.n_neurons for s in sessions],
+        seed=a.seed,
+        perm=a.perm,
+        shuffles=a.shuffles,
+        orders=[list(o) for o in ORDERS],
+        analyses={},
+    )
     for mode in ("all", "control"):
-        obs, null = analyse(sessions, mode, a.perm, a.shuffles if mode == "all" else max(a.shuffles // 2, 1),
-                            rng, a.seed, with_best=True)
+        obs, null = analyse(
+            sessions,
+            mode,
+            a.perm,
+            a.shuffles if mode == "all" else max(a.shuffles // 2, 1),
+            rng,
+            a.seed,
+            with_best=True,
+        )
         res = {"all": summarise(sessions, obs, null, rng)}
         chi = [i for i, s in enumerate(sessions) if not s.is_control_animal]
         tdt = [i for i, s in enumerate(sessions) if s.is_control_animal]
@@ -347,12 +410,14 @@ def main():
         out["analyses"][mode] = res
         r = res["all"]
         g = r.get
-        print(f"[{mode}] resp={r['n_resp']} holes={r['holes']} exp={r['holes_expected']:.1f} "
-              f"pLow={r['holes_p_lower']:.3g} knownRank={r['known_rank_pooled']} "
-              f"interior={r['interior_only']}/{r['interior_expected']:.1f} "
-              f"peaks={r['peaks']} (null {g('peaks_null_mean', np.nan):.1f}, p {g('peaks_p_upper', np.nan):.3g}) "
-              f"dips={r['dips']} (null {g('dips_null_mean', np.nan):.1f}, p {g('dips_p_upper', np.nan):.3g})",
-              flush=True)
+        print(
+            f"[{mode}] resp={r['n_resp']} holes={r['holes']} exp={r['holes_expected']:.1f} "
+            f"pLow={r['holes_p_lower']:.3g} knownRank={r['known_rank_pooled']} "
+            f"interior={r['interior_only']}/{r['interior_expected']:.1f} "
+            f"peaks={r['peaks']} (null {g('peaks_null_mean', np.nan):.1f}, p {g('peaks_p_upper', np.nan):.3g}) "
+            f"dips={r['dips']} (null {g('dips_null_mean', np.nan):.1f}, p {g('dips_p_upper', np.nan):.3g})",
+            flush=True,
+        )
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     with open(a.out, "w") as f:
         json.dump(out, f, indent=1, default=float)

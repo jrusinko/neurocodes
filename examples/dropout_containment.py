@@ -61,7 +61,13 @@ def simulations(n_seeds: int = 5) -> list[dict]:
                     laps = s.laps[d::2]
                     r = analyze_place_cells(s.spike_times, s.times, s.positions, laps, edges)
                     _, rep = dropout_containment(
-                        r, s.spike_times, s.times, s.positions, laps, conditional=conditional, robust=robust,
+                        r,
+                        s.spike_times,
+                        s.times,
+                        s.positions,
+                        laps,
+                        conditional=conditional,
+                        robust=robust,
                         paired=robust == "auto",
                     )
                     reps.append(rep)

@@ -152,7 +152,7 @@ def pooled_tests(units, B, rng):
         vals = []
         for X, _c, g1, g2 in wunits:
             allg = rng.permutation(np.concatenate([g1, g2]))
-            a, w = corr_blocks(X, allg[: len(g1)], allg[len(g1):])
+            a, w = corr_blocks(X, allg[: len(g1)], allg[len(g1) :])
             vals.append(a - w)
         null2[b] = np.nanmean(vals) if vals else np.nan
     boot = np.array([cross[rng.integers(0, len(cross), len(cross))].mean() for _ in range(5000)])
@@ -256,13 +256,23 @@ def main():
             units.append((X, cond, np.arange(len(g1)), np.arange(len(g1), len(keep))))
             sizes.append([len(g1), len(g2)])
         res = pooled_tests(units, a.B, rng)
-        res.update(target=target, eval_taste=eval_taste, window=list(window), trials=trial_mode, subset=subset,
-                   binary=binary, eval_window=list(eval_window) if eval_window else None)
+        res.update(
+            target=target,
+            eval_taste=eval_taste,
+            window=list(window),
+            trials=trial_mode,
+            subset=subset,
+            binary=binary,
+            eval_window=list(eval_window) if eval_window else None,
+        )
         out["analyses"][label] = res
-        print(f"{label:42s} n={res.get('n_sessions', 0):2d} cross={res.get('cross_mean', np.nan):+.4f} "
-              f"CI={np.round(res.get('cross_ci95', [np.nan, np.nan]), 4)} p={res.get('p_trial_shuffle', np.nan):.4f} "
-              f"contrast={res.get('contrast_mean', np.nan):+.4f} pL={res.get('p_label_shuffle', np.nan):.4f} "
-              f"mde80={res.get('mde80', np.nan):.4f}", flush=True)
+        print(
+            f"{label:42s} n={res.get('n_sessions', 0):2d} cross={res.get('cross_mean', np.nan):+.4f} "
+            f"CI={np.round(res.get('cross_ci95', [np.nan, np.nan]), 4)} p={res.get('p_trial_shuffle', np.nan):.4f} "
+            f"contrast={res.get('contrast_mean', np.nan):+.4f} pL={res.get('p_label_shuffle', np.nan):.4f} "
+            f"mde80={res.get('mde80', np.nan):.4f}",
+            flush=True,
+        )
 
     late, whole = CALCIUM_EPOCHS["late"], CALCIUM_EPOCHS["whole"]
     # primary
@@ -296,7 +306,10 @@ def main():
         diff = np.array(rows[0]["cross_per_session"]) - np.mean([r["cross_per_session"] for r in rows[1:]], axis=0)
         boot = np.array([diff[rng_b.integers(0, len(diff), len(diff))].mean() for _ in range(5000)])
         out["analyses"][f"taste specificity: {target} minus other tastes"] = dict(
-            target=target, n_sessions=len(diff), diff_per_session=diff.tolist(), diff_mean=float(diff.mean()),
+            target=target,
+            n_sessions=len(diff),
+            diff_per_session=diff.tolist(),
+            diff_mean=float(diff.mean()),
             diff_ci95=[float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))],
             frac_sessions_negative=float(np.mean(diff < 0)),
         )

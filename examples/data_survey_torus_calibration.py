@@ -62,8 +62,13 @@ def main() -> None:
         what="Betti numbers of the estimated complex on simulated grid modules (torus by construction)",
         ratios=ratios,
         duration_s=a.duration,
-        pipeline=dict(bin_size=p["bin_size"], smooth_sigma=p["smooth_sigma"], active_fraction=p["active_fraction"],
-                      alpha=p["alpha"], max_size=4),  # fmt: skip
+        pipeline=dict(
+            bin_size=p["bin_size"],
+            smooth_sigma=p["smooth_sigma"],
+            active_fraction=p["active_fraction"],
+            alpha=p["alpha"],
+            max_size=4,
+        ),  # fmt: skip
         simulation=dict(spacing=0.5, box=1.5, peak_rate=15.0, gain=1.0, base_rate=0.2, speed=0.2),
         rows=rows,
         summary=summary,

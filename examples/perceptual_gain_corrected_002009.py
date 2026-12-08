@@ -120,8 +120,15 @@ def main():
     files = sorted(glob.glob(os.path.join(a.data_dir, "*palatability*.nwb")))
     sessions = [load_taste_session(f) for f in files]
     print(f"{len(sessions)} sessions", flush=True)
-    out = dict(dandiset="002009", files=[os.path.basename(f) for f in files], subjects=[s.subject for s in sessions],
-               groups=[s.group for s in sessions], seed=a.seed, B=a.B, analyses={})
+    out = dict(
+        dandiset="002009",
+        files=[os.path.basename(f) for f in files],
+        subjects=[s.subject for s in sessions],
+        groups=[s.group for s in sessions],
+        seed=a.seed,
+        B=a.B,
+        analyses={},
+    )
 
     def run(label, target, method, subset="all", trial_mode="both", eval_taste=None, eval_window=None):
         left, right = TARGETS[target]
@@ -156,18 +163,34 @@ def main():
             null[b] = np.nanmean([unit_stat(permute_within(X, c, rng), n1, n2, method) for X, c, n1, n2 in units])
         sci, mci = boot_ci(per, subj, rng)
         sd0 = float(null.std(ddof=1))
-        res = dict(target=target, method=method, subset=subset, trials=trial_mode, eval_taste=eval_taste,
-                   eval_window=list(eval_window) if eval_window else None, n_sessions=len(per),
-                   n_mice=len(set(subj)), subjects=subj, cross_per_session=per.tolist(), cross_mean=obs,
-                   session_ci95=sci, mouse_ci95=mci, frac_sessions_negative=float(np.mean(per < 0)),
-                   p_lower=float((1 + np.sum(null <= obs)) / (a.B + 1)),
-                   p_upper=float((1 + np.sum(null >= obs)) / (a.B + 1)),
-                   null_mean=float(null.mean()), null_sd=sd0,
-                   null_q025_q975=np.quantile(null, [0.025, 0.975]).tolist(),
-                   mde80=float((ND.inv_cdf(0.95) + ND.inv_cdf(0.80)) * sd0))
+        res = dict(
+            target=target,
+            method=method,
+            subset=subset,
+            trials=trial_mode,
+            eval_taste=eval_taste,
+            eval_window=list(eval_window) if eval_window else None,
+            n_sessions=len(per),
+            n_mice=len(set(subj)),
+            subjects=subj,
+            cross_per_session=per.tolist(),
+            cross_mean=obs,
+            session_ci95=sci,
+            mouse_ci95=mci,
+            frac_sessions_negative=float(np.mean(per < 0)),
+            p_lower=float((1 + np.sum(null <= obs)) / (a.B + 1)),
+            p_upper=float((1 + np.sum(null >= obs)) / (a.B + 1)),
+            null_mean=float(null.mean()),
+            null_sd=sd0,
+            null_q025_q975=np.quantile(null, [0.025, 0.975]).tolist(),
+            mde80=float((ND.inv_cdf(0.95) + ND.inv_cdf(0.80)) * sd0),
+        )
         out["analyses"][label] = res
-        print(f"{label:48s} n={len(per):2d} cross={obs:+.4f} sCI={np.round(sci, 4)} mCI={np.round(mci, 4)} "
-              f"pL={res['p_lower']:.4f} null={res['null_mean']:+.4f}+-{sd0:.4f}", flush=True)
+        print(
+            f"{label:48s} n={len(per):2d} cross={obs:+.4f} sCI={np.round(sci, 4)} mCI={np.round(mci, 4)} "
+            f"pL={res['p_lower']:.4f} null={res['null_mean']:+.4f}+-{sd0:.4f}",
+            flush=True,
+        )
         return res
 
     run("uncorrected (B reproduced): sucrose", "sucrose", "none")
@@ -180,17 +203,25 @@ def main():
     run("sucrose, pool mean, tdTomato", "sucrose", "mean", subset="tdTomato")
     run("sucrose, pool mean, control trials only", "sucrose", "mean", trial_mode="control")
     spec = {}
-    for target, base, others in (("sucrose", prim, ("NaCl", "citric acid", "quinine")),
-                                 ("citric acid", sec, ("sucrose", "NaCl", "quinine"))):
-        rows = [run(f"specificity: {target} camps on {t} trials, pool mean", target, "mean", eval_taste=t)
-                for t in others]
+    for target, base, others in (
+        ("sucrose", prim, ("NaCl", "citric acid", "quinine")),
+        ("citric acid", sec, ("sucrose", "NaCl", "quinine")),
+    ):
+        rows = [
+            run(f"specificity: {target} camps on {t} trials, pool mean", target, "mean", eval_taste=t) for t in others
+        ]
         if target == "sucrose":
             run("specificity: sucrose camps, baseline window, pool mean", "sucrose", "mean", eval_window=BASELINE)
         if all(r["subjects"] == base["subjects"] for r in rows):
             diff = np.array(base["cross_per_session"]) - np.mean([r["cross_per_session"] for r in rows], axis=0)
             sci, mci = boot_ci(diff, base["subjects"], rng)
-            spec[target] = dict(diff_mean=float(diff.mean()), session_ci95=sci, mouse_ci95=mci,
-                                frac_sessions_negative=float(np.mean(diff < 0)), diff_per_session=diff.tolist())
+            spec[target] = dict(
+                diff_mean=float(diff.mean()),
+                session_ci95=sci,
+                mouse_ci95=mci,
+                frac_sessions_negative=float(np.mean(diff < 0)),
+                diff_per_session=diff.tolist(),
+            )
             print(f"taste specificity {target}: {diff.mean():+.4f} sCI={np.round(sci, 4)} mCI={np.round(mci, 4)}")
     out["taste_specificity"] = spec
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)

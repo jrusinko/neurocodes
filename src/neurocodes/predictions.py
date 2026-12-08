@@ -874,3 +874,143 @@ def certify_relation(values: np.ndarray, pm: PseudoMonomial, eps: float, thetas:
     if (c < -eps).all():
         return "out", 0.0
     return "undetermined", 0.0
+
+
+# ------------------------------------------------ per-relation bands (W6, 8 Dec 2026, second round)
+def _pair_theta_star(V: np.ndarray, pairs: np.ndarray) -> np.ndarray:
+    """``theta*_ij = max_x min(V_i, V_j)`` for each row (i, j) of ``pairs``."""
+    return np.minimum(V[:, pairs[:, 0]], V[:, pairs[:, 1]]).max(axis=0)
+
+
+def _containment_g(V: np.ndarray, ordered: np.ndarray, thetas: np.ndarray, chunk: int = 256) -> np.ndarray:
+    """Violation margin ``g(theta) = max_x min(V_i - theta, theta - V_j)`` of ``U_i ⊆ U_j``; (pairs, thetas)."""
+    out = np.empty((len(ordered), len(thetas)))
+    for s in range(0, len(ordered), chunk):
+        o = ordered[s : s + chunk]
+        a = V[:, o[:, 0]][:, :, None] - thetas[None, None, :]
+        b = thetas[None, None, :] - V[:, o[:, 1]][:, :, None]
+        out[s : s + chunk] = np.minimum(a, b).max(axis=0)
+    return out
+
+
+def _clipped_margins(theta_star: np.ndarray, g: np.ndarray, thetas: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Positive parts of the canonical margins on the grid: pairs ``min(theta - theta*, 1 - theta)``,
+    containments ``min(-g, 1 - theta)``."""
+    top = 1 - thetas[None, :]
+    c1 = np.maximum(np.minimum(thetas[None, :] - theta_star[:, None], top), 0.0)
+    c2 = np.maximum(np.minimum(-g, top), 0.0)
+    return c1, c2
+
+
+@dataclass
+class RelationBands:
+    """Lap-bootstrap bands for the canonical margins of pairwise relations, simultaneous over all of them.
+
+    ``theta_star[k]`` is the plug-in critical threshold of pair ``pairs[k]``,
+    ``g[k]`` the plug-in violation margin of the containment ``ordered[k]`` on
+    ``thetas``; ``c1``, ``c2`` the positive parts of their canonical margins and
+    ``eps1``, ``eps2`` their bands.  ``crit`` is the shared studentised critical value.
+    """
+
+    pairs: np.ndarray
+    ordered: np.ndarray
+    thetas: np.ndarray
+    theta_star: np.ndarray
+    g: np.ndarray
+    c1: np.ndarray
+    c2: np.ndarray
+    eps1: np.ndarray
+    eps2: np.ndarray
+    crit: float
+    level: float
+
+    def certified1(self) -> np.ndarray:
+        """(pairs, thetas): ``x_i x_j`` certified in the canonical form (margin above its band)."""
+        return self.c1 > self.eps1[:, None]
+
+    def certified2(self) -> np.ndarray:
+        """(ordered pairs, thetas): ``x_i (1 - x_j)`` certified in the canonical form."""
+        return self.c2 > self.eps2[:, None]
+
+
+def relation_bands(
+    spike_counts: np.ndarray,
+    positions: np.ndarray,
+    bin_duration: float,
+    edges: Sequence[np.ndarray],
+    segment: np.ndarray,
+    thetas: Sequence[float] | None = None,
+    n_boot: int = 100,
+    level: float = 0.9,
+    smooth_bins: float = 1.0,
+    seed: int = 0,
+    scale_quantile: float = 0.9,
+    min_scale: float = 0.025,
+    containment: bool = True,
+) -> RelationBands:
+    """Bands for the margins of all pairwise relations of the normalised rate maps, simultaneous over relations.
+
+    :func:`cell_bands` bounds each map in sup norm and charges every relation
+    the largest band among its cells.  A relation's canonical margin moves much
+    less: for a pair (Type 1) it is ``c(theta) = min(theta - theta*_ij, 1 - theta)``
+    with ``theta*_ij = max_x min(V_i, V_j)``, which depends only on the maps
+    where the two fields cross; for a containment ``U_i ⊆ U_j`` (Type 2,
+    divisor ``x_i`` only, as in :func:`certify_relation`) it is
+    ``min(-g(theta), 1 - theta)`` with ``g(theta) = max_x min(V_i - theta, theta - V_j)``.
+
+    A certificate "f is in the canonical form at theta" is wrong only if the
+    true margin is <= 0 there while the estimate exceeds the band, so only the
+    positive part ``c+ = max(c, 0)`` matters: if ``|c+_hat - c+| <= eps_f`` at
+    every grid threshold, no certificate of f is wrong.  The lap bootstrap is
+    applied to that error, ``e_bf = max_theta |c+_b - c+_hat|``; each relation's
+    scale ``s_f`` is the ``scale_quantile`` quantile of its errors, ``crit`` the
+    ``level`` quantile of ``max_f e_bf / s_f`` over all relations whose errors
+    are not all zero, and ``eps_f = crit * s_f``.  (Relations whose margin is
+    zero in every resample get ``eps = 0`` and are never certified, since their
+    estimate is zero too.)  Errors far from where a relation holds, such as the
+    background level of a cell well outside another's field, do not enter.
+
+    Validity is checked numerically only (``examples/ca1_cell_band_coverage.py
+    --relations``): the margins are maxima of non-smooth functions of the
+    maps, and normalising by a tied peak is not smooth either (W3, Theorem 9).
+    """
+    from .place import rate_maps
+
+    thetas = np.round(np.arange(0.05, 0.951, 0.05), 4) if thetas is None else np.asarray(thetas, float)
+    counts = np.asarray(spike_counts)
+    pos = np.asarray(positions, dtype=float)
+    segment = np.asarray(segment)
+    n = counts.shape[1]
+    maps = rate_maps(counts, pos, bin_duration, edges, smooth_bins=smooth_bins)
+    vis = maps.visited.ravel()
+
+    def values(mp):
+        r = mp.rates.reshape(n, -1).T[vis]
+        pk = np.nanmax(np.where(np.isnan(r), -np.inf, r), axis=0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.nan_to_num(np.where(pk > 0, r / pk, 0.0))
+
+    V = values(maps)
+    pairs = np.array([(i, j) for i in range(n) for j in range(i + 1, n)], dtype=int).reshape(-1, 2)
+    ordered = np.array([(i, j) for i in range(n) for j in range(n) if i != j], dtype=int).reshape(-1, 2)
+    if not containment:
+        ordered = ordered[:0]
+    ts = _pair_theta_star(V, pairs)
+    g = _containment_g(V, ordered, thetas)
+    c1, c2 = _clipped_margins(ts, g, thetas)
+    labels = np.unique(segment)
+    rows_of = {s: np.flatnonzero(segment == s) for s in labels}
+    rng = np.random.default_rng(seed)
+    E = np.empty((n_boot, len(pairs) + len(ordered)))
+    for k in range(n_boot):
+        pick = rng.choice(labels, size=len(labels), replace=True)
+        rows = np.concatenate([rows_of[s] for s in pick])
+        Vb = values(rate_maps(counts[rows], pos[rows], bin_duration, edges, smooth_bins=smooth_bins))
+        b1, b2 = _clipped_margins(_pair_theta_star(Vb, pairs), _containment_g(Vb, ordered, thetas), thetas)
+        E[k, : len(pairs)] = np.abs(b1 - c1).max(axis=1) if len(pairs) else 0.0
+        E[k, len(pairs) :] = np.abs(b2 - c2).max(axis=1) if len(ordered) else 0.0
+    scale = np.maximum(np.quantile(E, scale_quantile, axis=0), min_scale)
+    T = (E / scale).max(axis=1) if E.shape[1] else np.zeros(n_boot)
+    crit = float(np.quantile(T, level))
+    eps = crit * scale
+    return RelationBands(pairs, ordered, thetas, ts, g, c1, c2, eps[: len(pairs)], eps[len(pairs) :], crit, level)
