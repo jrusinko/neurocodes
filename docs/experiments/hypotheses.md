@@ -14,6 +14,8 @@ The list has three parts.
 
 Section 7 collects design rules that follow from the theory and apply to every entry; Section 8 is a worked example.
 
+A companion page, [brainstorm-model-space.md](brainstorm-model-space.md) (7 December 2026), brainstorms what the map could mean for other senses (including senses humans lack) and for non-sensory activity, with a dictionary for reading the report when there is no natural space, new math questions Q1–Q12 and proposed experiments E-ori to E-sleep.
+
 ---
 
 ## 1. Definitions
@@ -209,7 +211,7 @@ What this means for design: a test that relies on the *sign* of trial-to-trial c
 
 ### Later: non-sensory maps
 
-Mental navigation among landmarks (DANDI 000897 and 001275, no sorted units in the files read) and working-memory datasets are listed in the [data survey](../data-survey-hd-grid.md) §5. Entries can be added here once the sensory cases are settled.
+Mental navigation among landmarks (DANDI 000897 and 001275, no sorted units in the files read) and working-memory datasets are listed in the [data survey](../data-survey-hd-grid.md) §5. Entries can be added here once the sensory cases are settled. A first brainstorm of non-sensory cases (time cells, evidence accumulation, working memory, concepts, task state spaces, sleep) is in [brainstorm-model-space.md](brainstorm-model-space.md) §5.3 and §7.
 
 ---
 
@@ -254,3 +256,4 @@ Take a 1-dimensional map $X=\mathbb R$ with the four tastes at the points W7's b
 | Date | Change |
 |---|---|
 | 2026-12-04 | First version: G1–G6, T-a–T-g, O-a, O-b; design rules; worked example for T-c. |
+| 2026-12-07 | Links to the companion brainstorm [brainstorm-model-space.md](brainstorm-model-space.md) (other senses, non-sensory data, Q1–Q12, E-entries). |
