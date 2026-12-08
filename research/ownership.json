@@ -54,7 +54,10 @@
                "docs/theory/loop_review_adversarial.py", "docs/theory/intrinsic-dimension.md",
                "docs/theory/intrinsic_dimension_checks.py",
                "research/reviews/2026-12-05-math-intrinsic-dimension-review.md", "docs/theory/intrinsic_dimension_review_adversarial.py", "docs/theory/barcode-band.md",
-               "docs/theory/barcode_band_checks.py", "research/checkpoints/*-math-*.md"]},
+               "docs/theory/barcode_band_checks.py", "research/checkpoints/*-math-*.md",
+               "docs/theory/persistent-varieties.md", "docs/theory/persistent_varieties_checks.py",
+               "src/neurocodes/varieties.py", "tests/test_varieties.py", "examples/persistent_variety_simulated.py",
+               "docs/figures/persistent_varieties/*"]},
     "EXP": {"name": "Proposed experiments: hypotheses about map geometry (a list, not run by the project)", "claims": "",
       "owns": ["docs/experiments/*"]}
   }

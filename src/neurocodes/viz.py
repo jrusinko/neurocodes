@@ -463,3 +463,87 @@ def plot_track_topology(tt, suptitle=None):
     if suptitle:
         fig.suptitle(suptitle, x=0.01, ha="left", color=INK, fontsize=13)
     return fig
+
+
+_DIM_COLOURS = {0: INK_2, 1: ORANGE, 2: BLUE, 3: AQUA}
+
+
+def plot_variety_barcode(pv, ax=None, eps=None, reference=None, max_bars: int = 30, order=None,
+                         title="Persistent variety: components and their thresholds"):
+    """Barcode of a :class:`~neurocodes.varieties.PersistentVariety`, one row per component.
+
+    Each row is a pattern ``Q`` (a cube of codewords, an affine subspace ``L_Q``
+    of dimension ``dim Q``), drawn over the thresholds where ``L_Q`` is an
+    irreducible component of ``V(theta)``; colour = dimension.  With ``eps``,
+    the part with component margin above ``eps`` (certified under any
+    eps-perturbation, docs/theory/persistent-varieties.md Theorem 5) is drawn
+    solid and the rest faded.  With ``reference`` (e.g. the variety of the true
+    tuning curves), components that never occur there are marked with a cross.
+    The threshold axis runs from 1 down to ``theta_min``, as in the other barcodes.
+    ``order`` (a list of patterns) fixes the rows, e.g. to align two panels;
+    components not in it follow.
+    """
+    plt = _plt()
+    if ax is None:
+        _, ax = plt.subplots(figsize=(5, 4.5))
+    bars = pv.barcode()
+    if order is not None:
+        rank = {q: k for k, q in enumerate(order)}
+        bars = sorted(bars, key=lambda b: rank.get(b.pattern, len(rank)))
+    bars = bars[:max_bars]
+    ticks, names = [], []
+    for row, b in enumerate(bars):
+        col = _DIM_COLOURS.get(b.dim, INK)
+        solid = pv.robust(b.pattern, eps) if eps is not None else b.component
+        if eps is not None:
+            for lo, hi in b.component:
+                ax.plot([lo, hi], [row, row], color=col, lw=2.5, alpha=0.25, solid_capstyle="butt")
+        for lo, hi in solid:
+            ax.plot([lo, hi], [row, row], color=col, lw=2.5, solid_capstyle="butt")
+        if reference is not None and reference.bar(b.pattern) is None:
+            ax.plot([b.component[0][1]], [row], marker="x", color=INK, ms=5)
+        ticks.append(row)
+        names.append(b.pattern.symbol())
+    ax.set_yticks(ticks)
+    ax.set_yticklabels(names, fontsize=6, family="monospace")
+    ax.invert_yaxis()
+    ax.set_xlim(pv.theta_max + 0.02, pv.theta_min - 0.02)
+    ax.set_xlabel("field threshold θ (falls →)")
+    for d in sorted({b.dim for b in bars}):
+        ax.plot([], [], color=_DIM_COLOURS.get(d, INK), lw=2.5, label=f"dim {d}")
+    if reference is not None:
+        ax.plot([], [], ls="none", marker="x", color=INK, label="not a true component")
+    ax.legend(frameon=False, fontsize=7, loc="lower left")
+    ax.set_title(title, loc="left", color=INK)
+    return ax
+
+
+def plot_variety_dimension(pv, ax=None, reference=None, n_grid: int = 400, title="Dimension of V(θ)"):
+    """``dim V(theta)`` (left axis) and the number of components (right axis) against the threshold.
+
+    Solid lines: ``pv``; dashed: ``reference`` (e.g. the truth), if given.
+    """
+    plt = _plt()
+    if ax is None:
+        _, ax = plt.subplots(figsize=(4.5, 3))
+    th = np.linspace(pv.theta_min, pv.theta_max, n_grid + 2)[1:-1]
+    ax2 = ax.twinx()
+    ax2.spines["right"].set_visible(True)
+    ax.step(th, pv.dimension_profile(th), where="mid", color=BLUE, lw=2, label="dimension")
+    ax2.step(th, pv.n_components(th), where="mid", color=ORANGE, lw=1.4, label="components")
+    if reference is not None:
+        ax.step(th, reference.dimension_profile(th), where="mid", color=BLUE, lw=1, ls="--", label="dimension (truth)")
+        ax2.step(th, reference.n_components(th), where="mid", color=ORANGE, lw=1, ls="--", label="components (truth)")
+    top = max(int(pv.dimension_profile(th).max()), 1)
+    ax.set_ylim(-0.3, top + 0.6)
+    ax.set_yticks(range(top + 1))
+    ax.set_ylabel("dim V(θ)", color=BLUE)
+    ax2.set_ylabel("number of components", color=ORANGE)
+    ax2.set_ylim(0, None)
+    ax.set_xlim(pv.theta_max, pv.theta_min)
+    ax.set_xlabel("field threshold θ (falls →)")
+    h1, l1 = ax.get_legend_handles_labels()
+    h2, l2 = ax2.get_legend_handles_labels()
+    ax.legend(h1 + h2, l1 + l2, frameon=False, fontsize=7, loc="lower center")
+    ax.set_title(title, loc="left", color=INK)
+    return ax

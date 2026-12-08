@@ -35,6 +35,7 @@ Where every finding of the project lives. Rules for working on the project are i
 | [loop-recovery.md](theory/loop-recovery.md) | MATH | Loops and hollows from noisy codes (T1), dropout invariance (P3) | `loop_recovery_checks.py` |
 | [intrinsic-dimension.md](theory/intrinsic-dimension.md) | MATH | Intrinsic dimension from a noisy code (T2) | `intrinsic_dimension_checks.py` |
 | [barcode-band.md](theory/barcode-band.md) | MATH | Which loops in a co-firing barcode are real: a confidence band (T4) | `barcode_band_checks.py` |
+| [persistent-varieties.md](theory/persistent-varieties.md) | MATH | Persistent varieties: the variety of the neural ideal across thresholds, its components, margins and stability | `persistent_varieties_checks.py` |
 
 ## Results pages (`results/`)
 
