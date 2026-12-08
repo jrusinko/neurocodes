@@ -122,26 +122,27 @@ def summarise(rows: list[dict]) -> dict:
         d: dict = dict(sessions=len(ok), n_cells_median=float(np.median([r["n_cells"] for r in ok])))
         base = [next(g for g in r["gap_sweep"] if g["width_deg"] == 0)["loop"] for r in ok]
         d["loop_without_gap"] = int(sum(base))
-        by_w = {}
-        for w in WIDTHS[1:]:
-            rows_w = [(r, g) for r in ok for g in r["gap_sweep"] if g["width_deg"] == w]
-            pred = np.array([g["predicted_loop"] for _, g in rows_w])
-            obs = np.array([g["loop"] for _, g in rows_w])
-            # restricted to sessions with the loop before any gap
-            base_ok = np.array([next(x for x in r["gap_sweep"] if x["width_deg"] == 0)["loop"] for r, _ in rows_w])
-            by_w[str(w)] = dict(
-                cases=int(len(obs)),
-                loop=int(obs.sum()),
-                predicted=int(pred.sum()),
-                agree=int((pred == obs).sum()),
-                loop_given_baseline=int(obs[base_ok].sum()),
-                cases_given_baseline=int(base_ok.sum()),
-                predicted_given_baseline=int(pred[base_ok].sum()),
-                agree_given_baseline=int((pred == obs)[base_ok].sum()),
-                false_loop=int((obs & ~pred).sum()),
-                lost_loop=int((~obs & pred).sum()),
-            )
-        d["gap_sweep"] = by_w
+        for key in ("gap_sweep", "gap_sweep_margin"):
+            by_w = {}
+            for w in WIDTHS[1:]:
+                rows_w = [(r, g) for r in ok for g in r[key] if g["width_deg"] == w]
+                pred = np.array([g["predicted_loop"] for _, g in rows_w])
+                obs = np.array([g["loop"] for _, g in rows_w])
+                # the same, restricted to sessions whose complex has the loop before any gap
+                base_ok = np.array([next(x for x in r[key] if x["width_deg"] == 0)["loop"] for r, _ in rows_w])
+                by_w[str(w)] = dict(
+                    cases=int(len(obs)),
+                    loop=int(obs.sum()),
+                    predicted=int(pred.sum()),
+                    agree=int((pred == obs).sum()),
+                    false_loop=int((obs & ~pred).sum()),
+                    lost_loop=int((~obs & pred).sum()),
+                    cases_given_baseline=int(base_ok.sum()),
+                    loop_given_baseline=int(obs[base_ok].sum()),
+                    predicted_given_baseline=int(pred[base_ok].sum()),
+                    agree_given_baseline=int((pred == obs)[base_ok].sum()),
+                )
+            d[key] = by_w
         fw = np.array([r["field_width_deg"]["median"] for r in ok])
         d["field_width_median_deg"] = float(np.median(fw))
         win = [r["winding"] for r in ok if r["winding"]["dissimilarity_winding_median"] is not None]
@@ -205,9 +206,12 @@ def main() -> None:
     rows.sort(key=lambda r: (r["dandiset"], r["session"]))
     compact = []
     for r in rows:
-        c = {k: v for k, v in r.items() if k not in ("gap_sweep", "winding", "sleep")}
+        c = {k: v for k, v in r.items() if k not in ("gap_sweep", "gap_sweep_margin", "winding", "sleep")}
         if r.get("status") == "ok":
             c["loop_by_width"] = {str(w): [g["loop"] for g in r["gap_sweep"] if g["width_deg"] == w] for w in WIDTHS}
+            c["loop_by_width_margin"] = {
+                str(w): [g["loop"] for g in r["gap_sweep_margin"] if g["width_deg"] == w] for w in WIDTHS
+            }
             c["predicted_by_width"] = {
                 str(w): [g["predicted_loop"] for g in r["gap_sweep"] if g["width_deg"] == w] for w in WIDTHS
             }
@@ -216,7 +220,9 @@ def main() -> None:
                 c["sleep"] = {k: dict(seconds=v["seconds"], loop=v["loop"], betti=v["betti"])
                               for k, v in r["sleep"].items()}  # fmt: skip
         compact.append(c)
-    summary = dict(widths_deg=list(WIDTHS), centers_per_width=8, seed=a.seed, totals=summarise(rows), sessions=compact)
+    summary = dict(widths_deg=list(WIDTHS), centers_per_width=8, margin_s=MARGIN, seed=a.seed,
+                   loop_rule="beta (1,1) at >= 2 neighbouring thresholds r in 0.1..0.9 (no shuffle null)",
+                   totals=summarise(rows), sessions=compact)  # fmt: skip
     sp = Path(a.summary)
     sp.parent.mkdir(parents=True, exist_ok=True)
     sp.write_text(json.dumps(summary, indent=1, default=str) + "\n")
