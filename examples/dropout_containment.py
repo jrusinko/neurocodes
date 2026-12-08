@@ -61,11 +61,13 @@ def simulations(n_seeds: int = 5) -> list[dict]:
                     laps = s.laps[d::2]
                     r = analyze_place_cells(s.spike_times, s.times, s.positions, laps, edges)
                     _, rep = dropout_containment(
-                        r, s.spike_times, s.times, s.positions, laps, conditional=conditional, robust=robust
+                        r, s.spike_times, s.times, s.positions, laps, conditional=conditional, robust=robust,
+                        paired=robust == "auto",
                     )
                     reps.append(rep)
             row = dict(lap_dropout=lap, shared_dropout=shared, conditional=conditional, robust=robust)
-            row.update({k: float(np.nanmean([x[k] for x in reps])) for k in KEYS})
+            keys = KEYS + [k for k in reps[0] if k.startswith("paired_")]
+            row.update({k: float(np.nanmean([x[k] for x in reps])) for k in keys})
             rows.append(row)
             print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in row.items()})
     return rows
@@ -95,7 +97,8 @@ def dandi() -> list[dict]:
                 continue
             modes = [("activity", False), ("field", False)] + [("activity", m) for m in (True, "edge", "auto")]
             for ref, robust in modes:
-                table, rep = dropout_containment(r, spikes, t, x, laps, reference=ref, robust=robust)
+                paired = ref == "activity" and robust == "auto"  # exact paired tests once per run
+                table, rep = dropout_containment(r, spikes, t, x, laps, reference=ref, robust=robust, paired=paired)
                 row = dict(session=Path(asset.path).stem.split("_ses-")[1].split("_")[0], direction=direction)
                 row.update(reference=ref, robust=robust, n_cells=len(r.labels), n_laps=len(laps), **rep)
                 rows.append(row)

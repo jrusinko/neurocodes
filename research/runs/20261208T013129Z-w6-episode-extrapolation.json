@@ -1,0 +1,36 @@
+{
+ "run_id": "20261208T013129Z-w6-episode-extrapolation",
+ "name": "w6-episode-extrapolation",
+ "command": "python examples/ca1_episode_extrapolation.py --predictions /mnt/project-files/repro/2026-12-04/ca1_thinned/predictions.json --cache cache",
+ "git_commit": "51dff0e4318da360946684b36c718c8be023bd76",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044; predictions.json from project files repro/2026-12-04/ca1_thinned (thinned-test run of ca1_theory_predictions.py)"
+ ],
+ "seed": null,
+ "started_utc": "20261208T013129Z",
+ "output_patterns": [
+  "results/ca1_episode_extrapolation.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 3.0,
+ "outputs": {
+  "results/ca1_episode_extrapolation.json": {
+   "sha256": "2abef360053a72a1a9d98b5e33033625e11f90f6393747ee0a141306db3e0b1f",
+   "bytes": 5634
+  }
+ },
+ "log_dir": "results/runs/20261208T013129Z-w6-episode-extrapolation"
+}

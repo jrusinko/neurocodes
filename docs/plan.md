@@ -68,7 +68,7 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
-*Status: PRs #7, #16, #19, #26, #34, #48 merged; checkpoint `research/checkpoints/2026-12-03-w2-symmetry-auto.md` (3 Dec 2026). Next: edge correction past a_i ≤ a_j/2, paired-design p-value.* Math and software.
+*Status: PRs #7, #16, #19, #26, #34, #48 merged; H6, D5, D6, D2p in review (8 Dec 2026, checkpoint `research/checkpoints/2026-12-08-w2-h6-paired.md`). Next: exact paired test with W1's calibration study; H5/H6 under mild asymmetry; triples under shared dropout.* Math and software.
 
 - [x] Estimator of each cell's dropout δ̂_j from reference bins (field passes on laps, or trials); conditional on the other cell's laps when dropout is shared.
 - [x] Corrected ratio κ̃ (Theorem D1): equals the fields' noise-free ratio, removes the barrier δ_j < r(1 − p_j); true containment gives κ̃ = ε_i/p_i.
@@ -79,10 +79,12 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [x] Conjecture H4 (interval fields + unimodal reliability) refuted by an asymmetric counterexample.
 - [x] Conjecture H4′ proved (Theorem H5): edge dropout makes containment identifiable for symmetric unimodal reliability on interval fields; `robust="edge"`. On CA1 it keeps recall (0.43) but lowers precision (0.39), so it is not the default.
 - [x] Per-cell symmetry test (`profile_asymmetry`, best mirror axis) and `robust="auto"` (edge only where symmetric and a_i ≤ a_j/2). Few CA1 pairs qualify, so auto ≈ min (recall 0.28, precision 0.58); no consistent skew against running direction (note 7.6).
-- [ ] Edge correction past a_i ≤ a_j/2 (H5 needs the covering share ≤ 1).
-- [ ] Exact or conservative p-value using the lap pairing (with W1); minimax rate for the paired design.
-- [ ] Extend the conditional correction to |τ| ≥ 2 (U_i ⊆ U_j ∪ U_k) and to triples under shared dropout.
-- [ ] Hand to W7 (taste): trials give reference bins directly (responsive tastant trials); hand to W6: re-run Type-2 predictions with `dropout_containment`.
+- [x] Edge correction past a_i ≤ a_j/2: Theorem H6 (a_j/2 < a_i ≤ a_j; note 8.1). The H5 separation does not extend and the old field-mean fallback was unsound there. On CA1 edge mode recall 0.33, auto ≈ min (0.27 vs 0.26): no recall gain.
+- [x] Exact lap-paired tests (Theorem D6: Fisher, zone-stratified, Berger–Boos certification; `paired_exact_test`) and the paired sample size (Prop. D2p: rate set by within-lap dropout η_j). CA1 exact certified recall 0.23 at precision 0.55 (bootstrap-certified min: 0.03).
+- [x] Conditional correction for |τ| ≥ 2 under shared dropout (Theorem D5, back-substitution, `union_violation_share`); the conditional product formula is biased where fields of τ overlap.
+- [ ] Triples under shared dropout in the disjointness direction (D4 for overlapping pairs).
+- [x] Hand to W7 (taste) and W6 (CA1): both re-ran with W2's test (W6 item 'Re-run with W1's calibrated test and W2's containment test'; W7 `containment_recovery`). New hand-off: `paired_exact_test(..., share=b)` is the composite-null (κ̃ ≥ r) test in W7's next action.
+- [ ] Calibrate the exact paired test against W1's study; H5/H6 under mild asymmetry and in 2-D.
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
@@ -134,20 +136,21 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 
-*Status: re-runs with W1 and W2 and the threshold-free comparison done (PRs #14, #22, #29; [results](results-ca1-predictions.md)); laps of the same cells pooled across a day on DANDI 001958, and W4's certificates tried on CA1 (PR for 3 December). Next: certificates at the level of field passes (with W4), W3's relative band.* Data analysis.
+*Status: re-runs with W1 and W2 and the threshold-free comparison done (PRs #14, #22, #29; [results](results-ca1-predictions.md)); laps of the same cells pooled across a day on DANDI 001958, and W4's certificates tried on CA1 (PR for 3 December); per-cell certified bands and the episode extrapolation (8 December). Next: a per-relation band; certificates at the level of field passes (with W4); the boundary-layer theory item.* Data analysis.
 
 - [x] Pool laps across sessions on the same track. Cells cannot be matched across sessions in DANDI 000044, so laps are subsampled within sessions and relations are pooled across the four 1.6 m sessions. Result: Type-1 recall rises with laps (0.31 → 0.46; ceiling 0.63) and Type-2 does not (0.17 flat; ceiling 0.22). Prediction confirmed.
 - [x] Estimate ε_i and δ_i per cell from the measured fields; compare predicted κ with observed κ̂ for every true relation (`neurocodes.predictions`). The Type-2 barrier separates recoverable containments (strict recall 0.36) from the rest (0.05). The bit-flip model overstates Type-1 noise, because false positives sit at field edges. Independence given position matches the pooled ratios.
 - [x] Strict recall (implied by *true* inferred relations only) added. About half of the lenient recall came through spurious divisors.
 - [x] Re-run with W1's calibrated test and W2's containment test. Calibrated Type-1 recall falls to 0.04 (strict 0.03; 115 relations, precision 0.89) and still rises with laps; these sessions are short of violation episodes. With W2's test, pairwise containment recall rises with laps (0.13 → 0.45, precision 0.47), so the dropout barrier is removed, as Theorem D1 predicts. Robust mode: 0.05 → 0.27, precision 0.58.
 - [x] Re-run with W1's exact conditional p-values (PR #21): 227 relations, precision 0.88, strict Type-1 recall 0.04 (still rising with laps); plain Type-2 unchanged (barrier), W2 numbers unchanged.
-- [ ] Re-run the plug-in extrapolation with the calibrated test's effective sample size (episodes, not bins).
+- [x] Re-run the plug-in extrapolation with the calibrated test's effective sample size (episodes, not bins). With E/m (m = autocorrelation spacing, median 13 bins) the plug-in rule predicts calibrated Type-1 recall 0.036 at full data against 0.044 observed (strict); the bin rule said 0.28. Predicted 0.15 at 4× and 0.31 at 16× the laps (`examples/ca1_episode_extrapolation.py`, 8 Dec 2026).
 - [x] Comparison across thresholds with W3's sweep (`threshold_free_comparison`, `examples/ca1_threshold_free.py`): map θ* ranks spike disjointness (AUC 0.86), map containment persistence ranks W2 acceptances (AUC 0.84), and 79% of W2 containments hold at some map threshold (base rate 26%). The lap-bootstrap band is 0.5–1.0 on CA1, so nothing is certified yet.
 - [x] Pool laps of the *same* cells across run epochs (DANDI 001958, open CC-BY; shared loader `neurocodes.data.trajectories` for W5 and W8). Over 4 rats × 4 routes (636 cells), calibrated strict Type-1 recall rises tenfold with traversals, 0.012 → 0.119 (26–47 → 102–189 laps), in all 16 runs; plain Type-2 flat at 0.10; W2 recall 0.29 → 0.36 (precision 0.4). Epochs differ in visual condition (caveat).
 - [x] W4's `certify_convexity` on 000044 (local stars around the 51 two-field cells, plus controls): all 87 obstructions inconclusive (m̄ = 1, γ_L = 0). Per-bin dropout bounds 0.4–0.9 make the Proposition C bounds vacuous; whole sessions exceed the link-size limits. Field-pass certificates might help for reliable cells only (pass dropout median 0.43). Re-run with W4's round 6 (PR #32): with pruning on, the data support no word at all (only the empty word is kept), so no obstruction remains; a code with small δ and ε is needed first.
 - [x] Maps at the spike time scale (W3, PR #38: `threshold_free_comparison(scale_correction=True)`): CA1 field crossings take τ ≈ 0.9 s ≫ 0.2 s smoothing, so the correction is small (exponents 0.89–0.98) and changes the comparison by less than 0.01 AUC; the spike–map threshold gap is not from time smoothing. **Corrected:** that τ (within-lap SD) is inflated ~3× by out-of-field spikes; with a robust τ (IQR) the correction is large (1/κ 0.42–0.80) and makes agreement worse (Gaussian tails don't fit).
 - [x] W3's Gaussian pass model (PR #41, `examples/ca1_pass_model.py`): with a robust τ, θ* from spike timing alone matches map θ* for single-field pairs without bias (`robust=True`, PR #47: mean −0.03 / +0.00, median error 0.14 / 0.11 on 000044 / 001958); the SD-based τ biases it by +0.34 / +0.52.
-- [ ] Certified intervals with W3's relative band (PR #24) once merged; likely needs more laps or a per-field band.
+- [x] Certified intervals with W3's relative band (PR #24): the global relative band certifies nothing on either dataset (0.6–3.2). A per-cell band, simultaneous over cells (`cell_bands`, coverage 1.00 at nominal 0.90 in simulation), certifies 201 disjoint pairs and 3 containments on DANDI 001958 (102–189 laps) and none on 000044 (31–76 laps); the calibrated spike test accepts 80% of the certified pairs (`examples/ca1_certified_bands.py`, 8 Dec 2026).
+- [ ] Next for certificates: a band valid per relation with a multiplicity correction (narrower than simultaneous over all cells); precision against certified truth needs relations certified *out*, which the current three-way rule almost never gives. The hybrid band (normalised error for single-peak cells) certifies 2,898 pairs on 001958 but its coverage is only checked numerically (0.89 at 150 laps, 0.79 at 40).
 - [ ] Theory follow-up: a version of Theorem 3(a) with ε_i measured on U_j (boundary layer), and an interval for the small "shared variability helps containment" effect (OP3).
 
 ## W7. Taste (DANDI 002009) and Boolean-matrix structure (OP8)
@@ -185,12 +188,14 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W9. Stability of homological invariants of polarized neural ideals (OP9)
 
-*Status: first result in [`theory/polarized-stability.md`](theory/polarized-stability.md). Open, next question listed.* Pure math, lower priority.
+*Status: first result in [`theory/polarized-stability.md`](theory/polarized-stability.md); polar-complex bound and restricted Betti tables added 8 Dec 2026. Open, next questions listed.* Pure math, lower priority.
 
 - [x] Are regularity and projective dimension of the polarized neural ideal (Kara–Lew 2026) stable under adding rare words and removing small atoms? **No.** One word can move reg by n − 1 and pdim by n − 2 (proved families, including a large nondegenerate code and a distance-1 word); about half of one-word changes at n = 4 and 73% of noise words added to n = 5 interval codes change them. Multigraded Betti numbers are stable away from the flipped neurons' variables (proved). Computations: exhaustive n = 3, 4, search at n = 5.
 - [x] Pipeline rule: compute homological invariants only on the denoised code after the T4 margin check (no code change needed today).
-- [ ] Prove or refute the conjecture |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 for one-word changes.
-- [ ] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes.
+- [ ] Prove or refute the conjecture |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 for one-word changes. *Progress 8 Dec 2026 (note §6, S7): for the polar complex, one added word raises reg(P(J_C) + ⟨x_i y_i⟩) by at most 1 (proved); it can lower it by 2 (n = 4). The open step is the passage from P + B to P.*
+- [x] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes. *Done 8 Dec 2026 (note §7, R1–R5; [results-restricted-betti.md](results-restricted-betti.md)): exact on certified multidegrees for the code at resolution m0 (0 errors in simulation); on CA1 (bin level, median dropout 0.70) and taste (48 control trials) it certifies no nonzero Betti number.*
+- [ ] Is reg I_Γ(C) two-sidedly stable up to a constant? (candidate noise-robust homological summary)
+- [ ] Restricted Betti tables on better-sampled codes: lap- or episode-level CA1 codes, pooled sessions, or a larger taste dataset.
 
 ## W10. The perceptual map of a sense: taste as a space, not only channels (OP13)
 

@@ -724,3 +724,153 @@ def threshold_free_comparison(
             contain_accepted_any=any2.tolist(),
         ),
     )
+
+
+# ------------------------------------------------ per-cell certified bands (W6 with W3, Theorem 9)
+@dataclass
+class CellBands:
+    """Simultaneous lap-bootstrap band with one width per cell.
+
+    ``values`` are the normalised rate maps at the visited spatial bins (rows)
+    and ``eps[i]`` the band of cell *i*: with probability about ``level`` (to the
+    extent the bootstrap is valid) ``sup_x |V_i(x) - lam_i(x)| <= eps[i]`` for
+    *all* cells at once.  ``errors`` holds the per-cell bootstrap errors on the
+    normalised scale (resamples × cells), ``scale`` the per-cell scale and
+    ``crit`` the studentised critical value, so ``eps = crit * scale``.
+    ``single_peak[i]`` says whether cell *i*'s peak stayed within one spatial
+    bin in at least 95% of resamples; ``use_normalized[i]`` whether its band
+    uses the normalised error (see :func:`cell_bands`).
+    """
+
+    values: np.ndarray
+    weights: np.ndarray
+    eps: np.ndarray
+    errors: np.ndarray
+    scale: np.ndarray
+    crit: float
+    level: float
+    method: str
+    single_peak: np.ndarray
+    use_normalized: np.ndarray
+
+    def relation_eps(self, pm: PseudoMonomial) -> float:
+        """Band for one relation: the largest band among the cells it involves."""
+        cells = sorted(pm.sigma | pm.tau)
+        return float(np.max(self.eps[cells])) if cells else 0.0
+
+
+def cell_bands(
+    spike_counts: np.ndarray,
+    positions: np.ndarray,
+    bin_duration: float,
+    edges: Sequence[np.ndarray],
+    segment: np.ndarray,
+    n_boot: int = 200,
+    level: float = 0.9,
+    smooth_bins: float = 1.0,
+    seed: int = 0,
+    method: str = "relative",
+    scale_quantile: float = 0.9,
+) -> CellBands:
+    """Lap-bootstrap band per cell, simultaneous over cells (studentised maximum).
+
+    W3's :func:`neurocodes.threshold.bootstrap_band` gives one width for all
+    cells, set by the noisiest cell.  Here each resample *b* gives an error
+    ``e_bi`` per cell on the normalised scale:
+
+    * ``method="relative"`` (default; valid with tied peaks, W3 Theorem 9(b)):
+      ``e_bi = 2 sup_x |r*_i(x) - r_i(x)| / max_x r_i(x)`` (W3 Lemma 3: the
+      normalised error is at most twice the relative error);
+    * ``method="normalized"``: ``e_bi = sup_x |V*_i(x) - V_i(x)|`` (W3
+      Theorem 9(a): asymptotically exact for cells with one peak bin, can
+      under-cover with tied peaks);
+    * ``method="hybrid"``: the normalised error for cells whose bootstrap peak
+      stays within one spatial bin of the observed peak in at least 95% of
+      resamples, the relative error otherwise.  The peak check is a data-driven
+      heuristic for Theorem 9(a)'s hypothesis, not a proved pre-test.
+
+    Each cell's scale ``s_i`` is the ``scale_quantile`` quantile of its
+    ``e_bi``; the critical value ``c`` is the ``level`` quantile of
+    ``max_i e_bi / s_i``; the band is ``eps_i = c s_i``.
+
+    A relation's canonical margin depends only on the columns of the cells it
+    involves, so a sup-norm error of at most ``eps_i`` on each cell moves it by
+    at most ``max_{i in f} eps_i`` (W3 Theorem 1 applied to those columns).
+    Cells with no spikes get ``eps = inf``.
+    """
+    from .place import rate_maps
+
+    if method not in ("normalized", "relative", "hybrid"):
+        raise ValueError("method must be 'normalized', 'relative' or 'hybrid'")
+    counts = np.asarray(spike_counts)
+    pos = np.asarray(positions, dtype=float)
+    segment = np.asarray(segment)
+    n = counts.shape[1]
+    maps = rate_maps(counts, pos, bin_duration, edges, smooth_bins=smooth_bins)
+    vis = maps.visited.ravel()
+    grid = np.stack([g.ravel() for g in np.meshgrid(*[np.arange(len(e) - 1) for e in edges], indexing="ij")], axis=1)
+    grid = grid[vis]
+
+    def raw(mp):
+        return mp.rates.reshape(n, -1).T[vis]
+
+    def peaks_of(r):
+        return np.nanmax(np.where(np.isnan(r), -np.inf, r), axis=0)
+
+    def norm(r):
+        pk = peaks_of(r)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return np.where(pk > 0, r / pk, 0.0)
+
+    R = raw(maps)
+    V = norm(R)
+    pk = peaks_of(R)
+    live = pk > 0
+    denom = np.where(live, pk, np.inf)
+    arg0 = np.nanargmax(np.where(np.isnan(R), -np.inf, R), axis=0)
+    labels = np.unique(segment)
+    rows_of = {s: np.flatnonzero(segment == s) for s in labels}
+    rng = np.random.default_rng(seed)
+    E_rel = np.empty((n_boot, n))
+    E_norm = np.empty((n_boot, n))
+    moved = np.zeros(n)
+    for k in range(n_boot):
+        pick = rng.choice(labels, size=len(labels), replace=True)
+        rows = np.concatenate([rows_of[s] for s in pick])
+        Rb = raw(rate_maps(counts[rows], pos[rows], bin_duration, edges, smooth_bins=smooth_bins))
+        E_rel[k] = 2 * np.nanmax(np.abs(Rb - R) / denom, axis=0)
+        E_norm[k] = np.nanmax(np.abs(norm(Rb) - V), axis=0)
+        argb = np.nanargmax(np.where(np.isnan(Rb), -np.inf, Rb), axis=0)
+        moved += np.abs(grid[argb] - grid[arg0]).max(axis=1) > 1
+    single = moved / n_boot <= 0.05
+    use_norm = np.full(n, method == "normalized") | ((method == "hybrid") & single)
+    E = np.where(use_norm[None, :], E_norm, E_rel)
+    scale = np.quantile(E, scale_quantile, axis=0)
+    scale = np.where(live & (scale > 0), scale, np.nan)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        T = np.nanmax(E / scale, axis=1) if np.isfinite(scale).any() else np.zeros(n_boot)
+    crit = float(np.quantile(T, level))
+    eps = np.where(np.isfinite(scale), crit * scale, np.inf)
+    w = maps.occupancy.ravel()[vis]
+    return CellBands(V, w / w.sum(), eps, E, scale, crit, level, method, single, use_norm)
+
+
+def certify_relation(values: np.ndarray, pm: PseudoMonomial, eps: float, thetas: np.ndarray) -> tuple[str, float]:
+    """Three-way verdict for one relation of the maps under a band ``eps``.
+
+    ``"in"``: the relation is in the canonical form, with margin above ``eps``,
+    at some threshold of the grid (certified true there); ``"out"``: its
+    canonical margin is below ``-eps`` at every threshold (certified never in
+    the canonical form); ``"undetermined"`` otherwise.  Also returns the length
+    of the certified threshold set (grid spacing × number of grid points).
+    """
+    from .threshold import canonical_margin
+
+    thetas = np.asarray(thetas, dtype=float)
+    c = canonical_margin(values, pm, thetas)
+    step = float(np.median(np.diff(thetas))) if len(thetas) > 1 else 0.0
+    if (c > eps).any():
+        return "in", step * int((c > eps).sum())
+    if (c < -eps).all():
+        return "out", 0.0
+    return "undetermined", 0.0

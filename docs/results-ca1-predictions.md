@@ -2,6 +2,69 @@
 
 *December 2026. To reproduce: `python examples/ca1_theory_predictions.py` (calibrated "thinned" test, about an hour; add `--cache DIR` to keep a local copy of the tables, `--relation-test poisson` for the original test, about 6 minutes). The first pass below the update used the original per-bin Poisson test; its κ comparisons do not depend on the test, but its recall numbers do.*
 
+## Update, 8 December: certified relations with per-cell bands, and recall extrapolated in episodes
+
+Two open W6 items. Numbers are copied from runs `20261208T013012Z-w6-cell-band-coverage` (simulation), `20261208T012927Z-w6-certified-bands-spikes44` (000044), `20261208T061158Z-w6-certified-bands-1958` (001958) and `20261208T013129Z-w6-episode-extrapolation`.
+
+### Certified relations of the measured fields
+
+**Definitions.** For a cell *i*, write λᵢ for its true normalised rate map (rate divided by the peak rate, so its maximum is 1) and Vᵢ for the map estimated from the recorded laps. A **band** for cell *i* is a number εᵢ such that sup over positions of |Vᵢ − λᵢ| ≤ εᵢ. A band is **simultaneous at level 0.9** when, with probability about 0.9, this holds for every cell at once. The **canonical margin** c_f(θ) of a relation f at threshold θ (W3, [persistent canonical form](theory/persistent-canonical-form.md)) is positive when f is in the canonical form of the thresholded fields {λ ≥ θ} and negative when it is not; its size says how far the maps would have to move to change that. A relation is **certified in** when c_f(θ) > ε_f at some threshold of the grid 0.05, 0.075, …, 0.95, **certified out** when c_f(θ) < −ε_f at every threshold, and **undetermined** otherwise. Here ε_f is the largest band among the cells f involves.
+
+**Why a per-cell band is enough.** A relation's margin depends only on the maps of the cells it involves. So if each of those maps moves by at most εᵢ in sup norm, the margin moves by at most ε_f = max over i in f of εᵢ (W3's Theorem 1 applied to those columns). W3's bands use one ε for all cells, set by the noisiest cell. On CA1 that was 0.5–1.0 (update of 2 December, late), which certifies nothing.
+
+**The new band** (`neurocodes.predictions.cell_bands`). Resample laps with replacement *B* = 200 times. In each resample *b* record every cell's error eᵦᵢ: with `method="relative"`, twice the largest change of its raw rate map divided by its peak rate. That error bounds the normalised error even when two fields tie for the peak (W3, Lemma 3 and Theorem 9(b)). Scale each cell by sᵢ, the 90% quantile of its own errors. Take c as the 90% quantile over resamples of the largest scaled error, maxᵢ eᵦᵢ / sᵢ, and set εᵢ = c·sᵢ. Well-measured cells get narrow bands and noisy cells wide ones, but the 0.9 is for all cells together. `method="hybrid"` uses the normalised error (without the factor 2) for cells whose bootstrap peak stays within one spatial bin in at least 95% of resamples. That check is a heuristic test of Theorem 9(a)'s single-peak condition, not a proved pre-test.
+
+**Worked example (one pair).** Take two cells with single fields at 0.2 m and 0.8 m on a 1.6 m track, both of width 5 cm. Their maps never exceed 0.01 together, so the critical threshold θ*₀₁ = maxₓ min(λ₀, λ₁) is about 0. At θ = 0.5 the relation x₀x₁ (fields disjoint) holds with margin 0.5 − θ* ≈ 0.5. Its divisors x₀ and x₁ are violated with margin 1 − θ = 0.5 (each field reaches 1). So c(0.5) ≈ 0.5. With bands ε₀ = 0.2 and ε₁ = 0.35, ε_f = 0.35 < 0.5, so the pair is **certified disjoint** at θ = 0.5, and at every θ with c(θ) > 0.35. With one band of 0.6 for all cells (the size of the global relative band on these data) the same pair is undetermined. `tests/test_predictions.py::test_certify_relation_three_way` checks this case, and also a pair of overlapping fields that comes out "certified out".
+
+**Coverage in simulation** (6 cells, peak rates 2.5–20 Hz, one cell with two equal fields; 200 sessions; nominal 0.90):
+
+| band | 40 laps: coverage | band per cell (strongest → weakest) | 150 laps: coverage | band per cell |
+|---|---|---|---|---|
+| per cell, relative | 1.00 | 0.30 … 0.80 | 1.00 | 0.16 … 0.42 |
+| per cell, hybrid | 0.79 | 0.11 … 0.42 | 0.89 | 0.06 … 0.22 |
+| global, relative (W3) | 1.00 | 0.63 for all | 1.00 | 0.33 for all |
+| global, normalised (W3) | 0.90 | 0.27 for all | 0.90 | 0.14 for all |
+
+The per-cell relative band is valid and conservative, and about half as wide as W3's relative band for the well-measured cells. The hybrid band under-covers at 40 laps (0.79; the normalised per-cell band alone, on the five untied cells, gives 0.83). It is close to nominal at 150 laps (0.89). So I use it only on DANDI 001958 (102–189 laps per route), and as supporting evidence only.
+
+**On CA1:**
+
+| | pairs (Type 1) | certified disjoint: global normalised / global relative / **per cell relative** / per cell hybrid | ordered pairs (Type 2) | certified containment: same four bands |
+|---|---|---|---|---|
+| 000044 (8 runs, 31–76 laps, 165 cells) | 2,888 | 0 / 0 / **0** / 98 | 5,776 | 0 / 0 / **0** / 6 |
+| 001958 (16 routes, 102–189 laps, 636 cells) | 14,502 | 54 / 0 / **201** / 2,898 | 29,004 | 2 / 0 / **3** / 52 |
+
+- **With per-cell bands and 100–190 laps, relations of the true fields can be certified for the first time.** On 001958 the valid band certifies 201 disjoint pairs in 12 of the 16 routes, where W3's relative band certifies none. W3's normalised band certifies 54, all in one route, and it is not valid for tied peaks. At 31–76 laps (000044) the valid band still certifies nothing. Its median width there is 1.37, against 0.93 on 001958.
+- **The calibrated spike test agrees with the certified relations.** Of the 201 certified-disjoint pairs, the calibrated test (degree 2, any spike threshold 0.1–0.6) accepts 161 (**recall 0.80**). All 3 certified containments are accepted by W2's test. This is recall against ground truth that is itself certified, rather than against the noisy 30% fields used so far. It is far above the overall strict recall (0.012–0.119), because certified pairs are the clearly separated pairs of well-measured cells.
+- **Nothing is certified out**, so these runs cannot certify a spike acceptance as false. "Out" needs the margin to stay below −ε_f at every threshold. For a pair of cells that includes thresholds above both fields' overlap, where the pair *is* disjoint. So precision against certified truth is not measured here.
+- **Where the width comes from.** Rarely visited spatial bins are not the cause. In a diagnostic on one route (L14, 139 laps, not a recorded run), dropping bins with less than 0.5 s of occupancy changed the median per-cell relative error only from 0.12 to 0.11. Each cell's own error is modest (median about 0.1). Simultaneity across 40–60 cells with heavy-tailed errors makes a typical band about 3–4 times that median, and the relative method doubles it again. A band valid relation by relation, with a multiplicity correction over the relations tested, may be cheaper; that is not tried here.
+
+### Recall extrapolated with the calibrated test's effective sample size
+
+**Definitions.** For a true relation, E is the number of violating time bins expected if the cells fired independently, and κ̂ = O/E the observed ratio. The calibrated "thinned" test (W1) keeps every m-th bin, with m the largest autocorrelation time of the cells involved (`autocorrelation_times`, level ρ₀ = 0.1). Its **effective expected count** is therefore E/m, the number of independent *episodes* rather than bins. The plug-in rule of Theorem 1 predicts acceptance with s times the data when κ̂ < r = 0.3 and the Poisson test at level α = 10⁻³ passes with κ̂·sE/m violations against sE/m expected. The first pass used m = 1 (independent bins).
+
+**Worked example.** One Type-1 pair from the table: E = 15.2 bins, κ̂ = 0. The bin rule asks P(Poisson(15.2) ≤ 0) = e^(−15.2) ≈ 2.5·10⁻⁷ ≤ 10⁻³, so it predicts acceptance now. With m = 13 (the median spacing), the effective count is 15.2/13 ≈ 1.2, and e^(−1.2) ≈ 0.31 > 10⁻³, so it predicts rejection now. With 8× the laps, e^(−9.4) ≈ 8·10⁻⁵, so it predicts acceptance. Acceptance needs about ln(1/α) ≈ 6.9 effective episodes, that is E ≥ 6.9·m ≈ 90 bins.
+
+`examples/ca1_episode_extrapolation.py` reads the relation table of the thinned-test run of `ca1_theory_predictions.py` (the 4 December reproduction, `repro/2026-12-04/ca1_thinned/predictions.json` in the project files). It recomputes each cell's autocorrelation time and checks that the analysed cells are the same. Spacings m: median 13 bins (quartiles 11–17) for Type 1 and 14 (12–17) for Type 2. Pooled over the 1.6 m sessions (2,466 Type-1 and 12,299 Type-2 true relations):
+
+| laps | Type 1: bin rule | **Type 1: episode rule** | Type 1 observed (strict) | Type 2: bin rule | Type 2: episode rule | Type 2 observed (strict) |
+|---|---|---|---|---|---|---|
+| 25% | 0.12 | 0.00 | 0.004 (0.003) | 0.08 | 0.00 | 0.021 (0.002) |
+| 50% | 0.20 | 0.006 | 0.024 (0.017) | 0.12 | 0.010 | 0.022 (0.004) |
+| 75% | 0.25 | 0.024 | 0.045 (0.030) | 0.14 | 0.020 | 0.023 (0.005) |
+| 100% | 0.28 | **0.036** | 0.061 (**0.044**) | 0.16 | 0.028 | 0.023 (0.005) |
+| 2× | 0.38 | 0.083 | | 0.20 | 0.048 | |
+| 4× | 0.46 | 0.15 | | 0.21 | 0.088 | |
+| 8× | | 0.22 | | | 0.13 | |
+| 16× | | 0.31 | | | 0.16 | |
+| unlimited (κ̂ < r) | 0.63 | 0.63 | | 0.22 | 0.22 | |
+
+- **Counting episodes instead of bins makes the plug-in prediction match the calibrated test.** At full data the episode rule predicts Type-1 recall 0.036, against 0.044 observed (strict), and it rises with laps in the same way. The bin rule predicted 0.28, about 6× too high. The plug-in rows count only relations that pass the test themselves, so they are compared with the strict column.
+- **The calibrated test needs many more laps on this track.** Type-1 recall is predicted to reach 0.15 at 4× the laps and 0.31 at 16×. The ceiling of 0.63 is reached only far beyond that. 4× the laps (about 160–200) is the range of DANDI 001958, where calibrated strict recall was 0.119. That is consistent with the prediction, although the two datasets differ in track, cells and noise.
+- **For Type 2 the episode rule over-predicts the plain test** (0.028 against 0.005 strict). The dropout barrier, which the plug-in rule ignores at finite data, explains the gap. W2's containment test, not the plain test, is the one to extrapolate for Type 2.
+
+**Reproduce:** `python examples/ca1_cell_band_coverage.py` (about 4 minutes); `python examples/ca1_certified_bands.py --cache cache/ --spikes` (000044, about 2 minutes) and `--w-track cache1958/ --only-w-track --spikes` (001958, about 15 minutes); `python examples/ca1_episode_extrapolation.py --predictions PATH/predictions.json --cache cache/` (about 2 minutes). `ca1_pooled_epochs.py` now picks the session file of each rat in DANDI 001958 as the largest NWB asset, because the dandiset has since gained small per-object files.
+
 ## Update, 3 December (night): field thresholds from spike timing alone (W3, PR #41), and a correction to the evening update
 
 W3's Gaussian pass model fits each cell's field from spike times within laps. It needs no position, no smoothing and no binarisation. It uses differences of mean spike times between cells in the same lap, and the spread τᵢ of each cell's spike times within a lap. For two Gaussian fields the critical threshold is then θ*ᵢⱼ = exp(−(tᵢ − tⱼ)² / 2(τᵢ + τⱼ)²). `examples/ca1_pass_model.py` compares it with θ*ᵢⱼ of the rate maps, for pairs of single-field cells (one connected 30% field) that fire in at least 10 laps.
