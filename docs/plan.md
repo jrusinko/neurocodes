@@ -227,7 +227,8 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 - [ ] PyPI: Joe wants it there once the package is complete, not before.
 - [x] Second source (done by DATA/TOOL, 4–5 Dec 2026): head-direction ring report (DANDI 000939, 000056; user guide §7a) and open-field torus report (Figshare 16764508, `simulated-torus`; §7b).
 - [x] Loop counts with confidence, both options of T4 (`docs/theory/barcode-band.md`) side by side (Joe, 7 Dec 2026: show both until their mathematics is better understood): exact KL box (independent bins) and lap/block bootstrap, certified and possible counts and matched bars, for the ratio filtration of groups ≤ 3 cells; track maps and ring report; figure, table, summary sentence, all labelled provisional (`neurocodes.report.bands`, guide §7c, checked against `barcode_band_checks.py`).
-- [ ] Bands for the lift barcode of the map figure (lap-conditioned estimator; needs MATH) and for the open-field report; a loop test that keeps the track's structure.
+- [x] Bands for the map figure's own barcode (lap-conditioned lift, flag complex; note Section 10, MATH PR 94), both options, with the two conditions of Theorem B4-F labelled (8 Dec 2026).
+- [ ] Bands for the open-field report; a loop test that keeps the track's structure.
 - [ ] Sources and sections for other senses (taste trials instead of laps, W7/W10) once those results are settled; non-sensory tasks last.
 - [ ] A single-file HTML rendering of the report, and a progress bar for long runs.
 
