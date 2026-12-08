@@ -1,6 +1,6 @@
 # Which loops in a co-firing barcode are real? A confidence band (T4)
 
-*Math track, 4 December 2026. Written by the thread that proved these results; **not yet independently reviewed** (the review goes to a separate thread). Status labels follow `research/EVIDENCE.md`. Checks: `docs/theory/barcode_band_checks.py` (B1–B7, about 25 s, prints ALL PASS). Builds on [loop-recovery.md](loop-recovery.md) (T1, the window, P3), [intrinsic-dimension.md](intrinsic-dimension.md) (T2) and W8's estimator ([embedding-dimension.md](embedding-dimension.md) §2); answers T4 of [embeddability-framing.md](embeddability-framing.md) §5.2.*
+*Math track, 4 December 2026. Written by the thread that proved these results; **not yet independently reviewed** (the review goes to a separate thread). Status labels follow `research/EVIDENCE.md`. Checks: `docs/theory/barcode_band_checks.py` (B1–B12, about 30 s, prints ALL PASS). Section 10 (8 December 2026) extends the results to the report's lap-conditioned lift and flag complex. Builds on [loop-recovery.md](loop-recovery.md) (T1, the window, P3), [intrinsic-dimension.md](intrinsic-dimension.md) (T2) and W8's estimator ([embedding-dimension.md](embedding-dimension.md) §2); answers T4 of [embeddability-framing.md](embeddability-framing.md) §5.2.*
 
 ---
 
@@ -14,6 +14,8 @@
 
 **Answer 3: dropout costs data, not correctness; rare groups cost the most.** Independent dropout does not move the population barcode at all (P3), but it shrinks the counts, so the band widens: with 70% dropout the band half-width at 50,000 bins was 0.55 instead of 0.19 (log scale). The band is widest for groups of cells that rarely fire together, which is why we use a band whose width depends on the level (a box) rather than a single width: on the torus, a single width was nearly useless at 40,000 bins (half-width 4.26 out of a maximum 4.61), while the box pinned the torus at 500,000 bins.
 
+**Answer 4 (added 8 December 2026): the report's own score.** The report's barcode uses a different score: co-firing counted only on laps where both cells fired, then a "flag" complex built from pairs. Three findings (Section 10). First, a cell that is silent on whole laps does not move this score at all. On full laps the score equals the ordinary co-firing ratio. On short runs that cross only some fields it is a different number, off by as much as 36% in the torus simulation. Second, the flag complex can miss a loop that is really there: three head-direction cells whose fields cover the circle look like a filled triangle, not a loop. Its loops are guaranteed only when the fields' overlaps are "pairwise", and the report's cutoff at co-firing ratio 1 adds a further condition. Third, for this score the lap bootstrap is sharp (half-width 0.12 on the simulated ring, loop pinned in 200 of 200 runs, coverage 0.865 to 0.900 at nominal 0.90). The exact option is valid but, provably, needs on the order of 10,000 laps before it can certify anything. So in the report the exact column will usually say "not certified".
+
 **What this means for the project.**
 
 1. The tool's barcode figure can carry, next to each long bar, a certified count with a stated probability, valid at any recording length for independent bins.
@@ -21,7 +23,7 @@
 3. Recordings in laps need the lap bootstrap (approximate) or many laps (the exact lap version, Theorem B2′, is valid but very conservative at realistic sizes).
 4. False positives change the population barcode itself (they narrow the window); dropout does not.
 
-**Status.** Lemma S, Theorems B1, B2, B2′, B4 and Corollary B5: informal proofs (project), unreviewed. Corollary B1′ (bottleneck): cited stability theorem. Proposition B3 (bootstrap): asymptotic validity argued from cited bootstrap theory, finite-sample coverage computational. Proposition P5 and all numbers: computational, from the check script.
+**Status.** Lemma S, Theorems B1, B2, B2′, B4, Corollary B5 and Section 10 (P6, Lemma F, F1, B4-F, B6, Proposition L, prior lemma): informal proofs (project), unreviewed. Corollary B1′ (bottleneck): cited stability theorem. Proposition B3 (bootstrap): asymptotic validity argued from cited bootstrap theory, finite-sample coverage computational. Proposition P5 and all numbers: computational, from the check script.
 
 ---
 
@@ -39,6 +41,12 @@
 | B5 | On the box event, W8's witnesses built from decided sets are valid for $\Delta_r$ simultaneously | informal proof (project); not checked numerically |
 | P5 | Four intervals on a line: a false loop $[0.479,1.073)$ above the window is certified; 16-disc torus: 15 false loops certified | computational (exact population on a grid, simulation) |
 | — | Dropout leaves the population barcode unchanged and widens the band | P3 (proof-reviewed) plus computation (B6) |
+| P6 | Lap-conditioned lift: whole-lap silence cancels exactly; $\lambda=\ell'\,w_A/((1-a_i)(1-a_j))$ | informal proof (project); checked exactly (B8, B7b) |
+| F, F1, B4-F | Flag filtration equals the nerve in the pair window iff the nerve is flag; arcs; window reading for the report's barcode | informal proof (project); checked, including the 3-arc failure (B9) |
+| B6 | Exact KL box for the lap-conditioned lift from i.i.d. laps | informal proof (project) from Hoeffding (cited); checked (B10b) |
+| L | Any exact upper bound on all-zero data is $\ge1-\alpha'^{1/\Lambda}$; exact lap boxes need $\sim10^4$ laps here | informal proof (project); lap count heuristic (B11) |
+| B7 | Lap bootstrap for the lap-conditioned lift | asymptotic, as B3; coverage computational (B10a, B10c) |
+| — | Prior $\pi$ moves the report's log-score by at most $\pi/\min(N,E)$ | informal proof (project); checked (B12) |
 
 ---
 
@@ -197,15 +205,111 @@ This is a simultaneous alternative to W8's per-witness tests. It inherits the co
 | B4 | Theorem B4: spanning bars = $\beta_k(R)$; box pins it | wrong window, wrong rank, too-wide box |
 | B5a–b | Proposition P5: certified false loops | if the false loop were not certified or were inside the window |
 | B6 | P3 for the barcode; band widens with dropout | any dependence of $g$ on dropout |
-| B7a | worked example 1 numbers | arithmetic |
+| B7a, B7b | worked examples 1 and 3 | arithmetic |
+| B8 | P6: lap silence cancels; exact bias identity; zero pattern | any dependence on lap silence; the identity is asserted to $10^{-10}$ |
+| B9 | Lemma F, F1, B4-F | 3 arcs must lose the loop in the flag filtration; spanning bars must equal $\beta_k$ |
+| B10a–c | B7 coverage, B6 coverage, certification | undercoverage below 0.80; control: the band must miss the per-bin lift on torus runs |
+| B11 | Proposition L floor | an exact bound below the floor |
+| B12 | equality with `lap_lift(prior=0)`; prior lemma | any mismatch with the package |
 
 **Not done, and open.**
 
 1. *Level-adaptive band for lap data.* The uniform lap bootstrap is nearly vacuous on the torus; the exact lap box (B2′) is very conservative. A bootstrap box (per-set ranges) needs care: a studentized version undercovered badly near the floor $c$ in exploratory runs (not in the check script).
-2. *The tool's filtration.* The report draws the barcode of the *flag* complex of the lap-conditioned lift (`neurocodes.topology.nerve_persistence`). Theorem B1 applies verbatim with $\mathcal F_m$ replaced by pairs (and the flag closure); B2 needs only $n+\binom n2$ intervals; but the lap-conditioned estimator is a different estimator and its band is not done.
+2. *The tool's filtration.* Done in Section 10 (8 December 2026). Still open there: an exact lap box that is informative at realistic lap counts would need assumptions beyond i.i.d. bounded laps (Proposition L), and the bias of P6 on short episodes is only computed, not bounded in terms of the fields.
 3. *Window from data.* B4 needs the window, which is a property of unknown fields. Finding conditions under which no false bar can appear above a data-visible level is T5.
 4. *Sample size.* Remark (iii) after B2 is a heuristic.
 5. *Review.* All informal proofs here await an independent review in another thread; the van der Vaart theorem numbers and Hoeffding's Theorem 1 were not re-read.
+
+## 10. The report's co-firing score (extension, 8 December 2026)
+
+Sections 1–9 treat W8's ratio $\nu$. The report (`neurocodes report`, via `neurocodes.topology.track_topology`) draws a different barcode: the **flag complex** of the **lap-conditioned lift** (`lap_lift`, then `nerve_persistence`), filtered down to log-lift 0. Joe asked (7 December 2026) that the report show both kinds of band, the exact one and the lap bootstrap, so this section works out what that score estimates, when its barcode shows the true shape, and which bands are valid for it.
+
+### 10.1 Definitions
+
+**Definition 10.1 (laps, the lap-conditioned lift).** The recording is cut into laps $\ell=1,\dots,\Lambda$ of $n_\ell$ bins. For cells $i\ne j$ and lap $\ell$ let $N^\ell_i$, $N^\ell_j$ be the numbers of active bins of each cell, $N^\ell_{ij}$ the number of bins where both are active, and $B^\ell_{ij}=\{N^\ell_i>0\text{ and }N^\ell_j>0\}$ ("both cells fired on this lap"). The **lap-conditioned lift** is
+$$\hat\lambda_{ij}=\frac{\sum_\ell N^\ell_{ij}\,\mathbf 1_{B^\ell}\ \cdot\ \sum_\ell n_\ell\,\mathbf 1_{B^\ell}}{\sum_\ell N^\ell_i\,\mathbf 1_{B^\ell}\ \cdot\ \sum_\ell N^\ell_j\,\mathbf 1_{B^\ell}}$$
+($0$ if the denominator is 0). The report's score is $\log\big((N_{ij}+\pi)/(E_{ij}+\pi)\big)$ with the four sums above as $N_{ij}=\sum N^\ell_{ij}\mathbf 1_B$, $E_{ij}=\sum N^\ell_i\mathbf 1_B\sum N^\ell_j\mathbf 1_B/\sum n_\ell\mathbf 1_B$ and prior $\pi=1$; with $\pi=0$ it is $\log\hat\lambda_{ij}$ (checked against the package to $2\times10^{-16}$, B12).
+
+**Definition 10.2 (population targets).** If the laps are i.i.d., the **target** of $\hat\lambda_{ij}$ is
+$$\lambda_{ij}=\frac{\mathbb E[N_{ij}\mathbf 1_B]\ \mathbb E[n\mathbf 1_B]}{\mathbb E[N_i\mathbf 1_B]\ \mathbb E[N_j\mathbf 1_B]},$$
+expectations over one lap. The **per-bin lift** is $\ell_{ij}=\mathbb E[N_{ij}]\,\mathbb E[n]/(\mathbb E[N_i]\,\mathbb E[N_j])$; for bins with the same law it is $q_{ij}/(p_ip_j)=\nu_{ij}$ of Section 1.
+
+**Definition 10.3 (flag filtration, flag nerve, pair window).** The **flag entry level** of $\sigma\in\mathcal F_m$ is $g^F(\sigma)=\min\{\lambda_{ij}:\{i,j\}\subseteq\sigma\}$ (vertices $+\infty$), and $K^F(r)=\{\sigma:g^F(\sigma)>r\}$; this is the clique complex of the graph of pairs with $\lambda>r$, which is what `flag_filtration` builds. A complex $\Delta$ is **flag up to $m$** if every minimal non-face of size $\le m$ has size 2. For the nerve $\Delta$, the **pair window** is $(\lambda^{\rm out},\lambda^{\rm in})$ with $\lambda^{\rm out}=\max\{\lambda_{ij}:\{i,j\}\notin\Delta\}$ ($0$ if none) and $\lambda^{\rm in}=\min\{\lambda_{ij}:\{i,j\}\in\Delta\}$.
+
+### 10.2 What the score estimates
+
+**Proposition P6 (informal proof, project).** Let the laps be i.i.d. Suppose the recorded activity is $X_{t,i}=X'_{t,i}Z^\ell_i$ for $t$ in lap $\ell$, where the **whole-lap silence** variables $Z^\ell_i\in\{0,1\}$ are independent across cells and laps, independent of $X'$, with $\Pr(Z^\ell_i=1)=k_i>0$. Write $N'$ for the counts of $X'$, $A=\{N'_i>0,\ N'_j>0\}$, and
+$$w_A=\frac{\mathbb E[n\mathbf 1_A]}{\mathbb E[n]},\qquad a_i=\frac{\mathbb E[N'_i\mathbf 1\{N'_j=0\}]}{\mathbb E[N'_i]},\qquad a_j=\frac{\mathbb E[N'_j\mathbf 1\{N'_i=0\}]}{\mathbb E[N'_j]} .$$
+Then, whenever $\mathbb E[N'_{ij}]>0$:
+
+- (a) whole-lap silence cancels exactly: $\lambda_{ij}$ is the same for $X$ and for $X'$;
+- (b) $\displaystyle\lambda_{ij}=\ell'_{ij}\cdot\frac{w_A}{(1-a_i)(1-a_j)}$, where $\ell'_{ij}$ is the per-bin lift of $X'$; in particular $\lambda_{ij}=\ell'_{ij}$ when every cell that is not silenced fires at least once on every lap;
+- (c) $\lambda_{ij}=0$ if and only if $\ell'_{ij}=0$.
+
+*Proof.* $N_{ij}>0$ forces both cells to fire, so $N_{ij}\mathbf 1_B=N_{ij}$; also $B=\{Z_i=Z_j=1\}\cap A$. Since $Z$ is independent of $X'$: $\mathbb E[N_{ij}\mathbf 1_B]=k_ik_j\mathbb E[N'_{ij}]$, $\mathbb E[n\mathbf 1_B]=k_ik_j\mathbb E[n\mathbf 1_A]$, $\mathbb E[N_i\mathbf 1_B]=k_ik_j\mathbb E[N'_i\mathbf 1_A]$, and the same for $j$. The factor $(k_ik_j)^2$ cancels in $\lambda_{ij}$, which proves (a) and gives $\lambda_{ij}=\mathbb E[N'_{ij}]\mathbb E[n\mathbf 1_A]/(\mathbb E[N'_i\mathbf 1_A]\mathbb E[N'_j\mathbf 1_A])$. For (b): $N'_i\mathbf 1_{A^c}=N'_i\mathbf 1\{N'_j=0\}$ (on $\{N'_i=0\}$ both sides vanish), so $\mathbb E[N'_i\mathbf 1_A]=(1-a_i)\mathbb E[N'_i]$, and likewise for $j$; divide by $\ell'_{ij}$. If every non-silenced cell fires on every lap, $A$ holds always, so $w_A=1$ and $a_i=a_j=0$. (c) If $\mathbb E[N'_{ij}]=0$ both are 0. Otherwise $\ell'_{ij}>0$, and $\mathbb E[N'_{ij}]>0$ forces $\Pr(A)>0$, so $w_A>0$ and $\lambda_{ij}>0$. $\square$
+
+*Reading.* $w_A$ is the share of time spent on laps where both cells fire; $a_i$ is the share of cell $i$'s activity that falls on laps where $j$ is silent. Two consequences. (1) **Dropout.** Whole-lap silence is removed exactly. Independent bin-level dropout leaves $\ell'$ unchanged (P3) but can change $w_A$ and $a_i$, since a cell may then miss a whole lap by chance; that effect is negligible when a cell has many in-field bins per lap. (2) **Laps must cross every field.** On full laps of a ring the factor is exactly 1 (B8). On the torus with straight runs of 40 bins, most runs cross only some fields, and $\lambda/\ell'$ ranged from 0.768 to 1.359 (B8). The score is then a different number from the per-bin lift: the band of 10.4 covers $\lambda$ (coverage 0.90) and almost never covers $\ell'$ (0 of 40 runs, B10a). So for episodes that do not cross every field, the lap-conditioned score should be read as its own quantity, or the per-bin lift (Sections 1–5) used instead.
+
+### 10.3 When the flag barcode shows the true shape
+
+**Lemma F (informal proof, project).** Let $\Delta$ be a complex on $[n]$ with all vertices, $m\ge2$, and any pair scores $\lambda$. Then $K^F(r)^{\le m}=\Delta^{\le m}$ if and only if (i) $\Delta$ is flag up to $m$ and (ii) $\lambda^{\rm out}\le r<\lambda^{\rm in}$.
+
+*Proof.* ($\Leftarrow$) By (ii) the graph $\{\lambda>r\}$ is the 1-skeleton of $\Delta$. A face of $\Delta$ has all its pairs in that graph. Conversely, if a set of size $\le m$ has all its pairs in the graph but is not a face, it contains a minimal non-face of size between 3 and $m$, contradicting (i). ($\Rightarrow$) Equality on pairs gives (ii). A minimal non-face of size $3..m$ would have all its pairs in $\Delta$, hence in the graph, hence be in $K^F(r)$, a contradiction. $\square$
+
+**Corollary F1 (arcs; informal proof, project).** Open arcs on a circle whose pairwise-intersecting subfamilies never cover the circle have a nerve that is flag.
+
+*Proof.* Let $\sigma$ be pairwise intersecting. Its union misses some point $x$. Cut the circle at $x$: each arc becomes an open interval $(a_k,b_k)$ of a line, and pairwise intersection means $a_k<b_l$ for all $k,l$, so $\max_ka_k<\min_lb_l$ and the intervals share a point. So every pairwise-intersecting set is a face. $\square$
+
+*Where it fails.* Three arcs of $150°$ (worked example 1) pairwise overlap and cover the circle with no common point, so $\{1,2,3\}$ is a minimal non-face of size 3. The $\nu$-filtration keeps the loop (bar $[0.2,0.48)$); the flag filtration fills the triangle as soon as the three edges enter, and **the loop is lost** (no $H_1$ bar, B9). In the plane, convex sets have Helly number 3, so discs can fail in the same way; the 16-disc torus of Section 5 happens to be flag (B9).
+
+**Theorem B4-F (informal proof, project).** Assume (G) of T1, that $\Delta$ is flag up to $m$, and that the pair window is nonempty. Then every critical value of $g^F$ lies outside $(\lambda^{\rm out},\lambda^{\rm in})$; for $\lambda^{\rm out}\le t\le s<\lambda^{\rm in}$ and $k\le m-2$ the flag persistent Betti number from $s$ to $t$ equals $\beta_k(R)$; and on the event that a box covers $g^F$, the certified and possible counts bound $\beta_k(R)$.
+
+*Proof.* As for Theorem B4. For $\sigma\in\Delta^{\le m}$ every pair is a face, so $g^F(\sigma)\ge\lambda^{\rm in}$. For $\sigma\notin\Delta$, $\sigma$ contains a minimal non-face, which is a pair by flagness, so $g^F(\sigma)\le\lambda^{\rm out}$. The rest is Lemma F with Theorems T1 and B1. $\square$
+
+*Checked (B9):* the pair windows are $(0.123,0.610)$ for 8 equal arcs of length 0.3 and $(0.162,0.741)$ for the 16-disc torus (both with false positives, dropout 0.5 and lap silence 0.5). The flag bars spanning them are $H_1=1$ for the ring and $H_1=2$, $H_2=1$ for the torus.
+
+*The report's floor.* The report stops its barcode at log-lift 0, i.e. at $\lambda=1$. Theorem B4-F needs a level inside the window, so it needs $\lambda^{\rm in}>1$: every true overlap must co-fire above chance. In the ring example the second-neighbour overlaps have $\lambda=0.61<1$. Above 1 the report's complex is then the 8-cycle, not the nerve. Its loop happens to be the right one, but no theorem guarantees that. The report's floor should be lowered, or shown as an assumption.
+
+### 10.4 Bands for the report's score
+
+Lemma S and Theorem B1 hold verbatim for $g^F$ (a minimum over pairs is a minimum over a fixed family). What changes is the box.
+
+**Theorem B6 (exact box for laps; informal proof, project).** Suppose the laps are i.i.d. with $n_\ell\le L_{\max}$ for a bound $L_{\max}$ fixed before seeing the data. For each pair, the per-lap values $Y_1=N_{ij}\mathbf 1_B/L_{\max}$, $Y_2=N_i\mathbf 1_B/L_{\max}$, $Y_3=N_j\mathbf 1_B/L_{\max}$ and $Y_4=n\mathbf 1_B/L_{\max}$ lie in $[0,1]$. Let $[l_k,h_k]$ be the KL interval of Theorem B2 for the mean of $Y_k$ over $\Lambda$ laps, at level $\alpha/(4P)$ where $P=\binom n2$. Then, with probability at least $1-\alpha$, simultaneously for all pairs,
+$$\frac{l_1l_4}{h_2h_3}\le\lambda_{ij}\le\frac{h_1h_4}{l_2l_3}.$$
+
+*Proof.* Hoeffding's inequality in relative-entropy form holds for i.i.d. variables with values in $[0,1]$, not only Bernoulli ones (**cited**: Hoeffding 1963, Theorem 1, not re-read). So each interval fails with probability at most $\alpha/(4P)$. Apply the union bound over $4P$ intervals; $\lambda_{ij}=\mathbb E Y_1\mathbb EY_4/(\mathbb EY_2\mathbb EY_3)$ is increasing in the first two means and decreasing in the others. $\square$
+
+**Proposition L (the limit of any exact lap box; informal proof, project).** Let $U$ be any upper confidence bound at level $1-\alpha'$ for the mean of i.i.d. $[0,1]$-valued variables that is valid for every such law. On a sample of $\Lambda$ zeros, $U\ge1-\alpha'^{1/\Lambda}$ (which is about $\log(1/\alpha')/\Lambda$).
+
+*Proof.* Suppose $U(0,\dots,0)<p<1-\alpha'^{1/\Lambda}$ for some $p$. Under the law Bernoulli($p$) the all-zero sample has probability $(1-p)^\Lambda>\alpha'$, and on it $U<p=$ the mean, so the coverage is below $1-\alpha'$. $\square$
+
+*Consequence (heuristic).* For a pair that never co-fires, any box built from per-quantity intervals gives $\lambda_{ij}$ an upper bound of roughly $\log(1/\alpha')/(\Lambda\,\bar y_i\bar y_j)$, where $\bar y_i$ is the per-lap firing fraction. To push such a pair below a level $t$ takes about $\log(4P/\alpha)/(t\,\bar y_i\bar y_j)$ laps. For the ring this is about 16,700 laps at $t=0.3$ (B11). With 444 laps the exact box covered every time but certified no loop in 200 runs (B10b). **So on realistic lap counts the exact option for the report's score is valid but uninformative.** The reason is the rarely co-firing pairs (the non-edges), not the loop's edges.
+
+**Proposition B7 (lap bootstrap for the lift; asymptotic, from cited theory; coverage computational).** Each $\hat\lambda_{ij}$ is a smooth function of four lap means, so Proposition B3's argument applies with $\nu$ replaced by $\lambda$ and sets replaced by pairs. *Measured:* on the ring (444 laps of 90 bins, lap silence 0.3, dropout 0.5, $\varepsilon=0.01$), coverage was 0.865 to 0.900 at nominal 0.90 (four seeds, 200 runs each). The median half-width was $\eta=0.122$, about eight times narrower than the $\nu$ band of Section 4, because only pairs enter. With this band, certified = possible = 1 loop on $[0.3,0.45]$ in 200 of 200 runs (B10c). On the torus (1000 runs of 40 bins), restricted to the 32 strongly co-firing pairs, coverage was 0.85 to 0.95 with $\eta=0.187$.
+
+**Lemma (prior; informal proof, project).** For $N,E>0$ and $\pi\ge0$: $\big|\log\frac{N+\pi}{E+\pi}-\log\frac NE\big|\le\frac{\pi}{\min(N,E)}$.
+
+*Proof.* The difference is $\log(1+\pi/N)-\log(1+\pi/E)$, which lies between $-\log(1+\pi/E)$ and $\log(1+\pi/N)$, and $\log(1+x)\le x$. $\square$
+
+So a band for the prior-free score becomes a band for the report's score after widening each pair by $\pi/\min(N_{ij},E_{ij})$ (at most 0.069 on the ring at $\pi=1$, B12). A pair that never co-fires has score $\log(\pi/(E+\pi))<0$, below the report's floor, so it never enters.
+
+**Worked example 3 (Proposition P6 by hand).** Laps of 10 bins come in two equally likely types. Type 1 crosses both fields: $N'_i=3$, $N'_j=3$, $N'_{ij}=2$. Type 2 crosses only cell $i$'s field: $N'_i=1$, $N'_j=0$, $N'_{ij}=0$.
+
+1. *Per-bin lift.* $\mathbb E N'_{ij}=1$, $\mathbb En=10$, $\mathbb EN'_i=2$, $\mathbb EN'_j=1.5$, so $\ell'_{ij}=1\cdot10/(2\cdot1.5)=3.333$.
+2. *Lap-conditioned lift.* Only type-1 laps have both cells firing ($A$ = type 1): $\mathbb E[N'_{ij}\mathbf1_A]=1$, $\mathbb E[n\mathbf1_A]=5$, $\mathbb E[N'_i\mathbf1_A]=\mathbb E[N'_j\mathbf1_A]=1.5$, so $\lambda_{ij}=1\cdot5/(1.5\cdot1.5)=2.222$.
+3. *Identity.* $w_A=5/10=0.5$, $a_i=\mathbb E[N'_i\mathbf1\{N'_j=0\}]/\mathbb EN'_i=0.5/2=0.25$, $a_j=0$, so the factor is $0.5/0.75=0.667$, and $3.333\times0.667=2.222$, as P6(b) says.
+4. *Lap silence.* If cell $i$ is silent on 40% of laps and cell $j$ on 20%, independently, each of the four expectations in step 2 is multiplied by $0.6\times0.8=0.48$, and $\lambda_{ij}$ stays $2.222$ (P6(a)).
+
+Conditioning on laps where both cells fired drops the type-2 laps. Those laps carry cell $i$'s activity but no chance of co-firing, so the conditioned score is lower than the per-bin lift. (Numbers checked in B7b.)
+
+### 10.5 What to show in the report (Joe's "both options", 7 December 2026)
+
+| Option | Valid when | On realistic data |
+|---|---|---|
+| Exact box (Theorem B6, KL on laps; or Theorem B2 for the ratio $\nu$ on independent bins) | i.i.d. laps of bounded length (B6) | covers always; certifies nothing until roughly $10^4$ laps (Prop. L) |
+| Lap bootstrap (Proposition B7) | i.i.d. laps, many of them (asymptotic) | ring: coverage 0.865–0.900 at 0.90, the loop pinned in every run |
+
+Both should be labelled with what they certify: loops of the population flag filtration of $\lambda$, which are loops of the stimulus space only under Theorem B4-F (good cover, flag nerve, a level inside the pair window, and therefore $\lambda^{\rm in}>1$ given the report's floor).
 
 ## References
 

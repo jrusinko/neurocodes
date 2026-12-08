@@ -23,6 +23,8 @@ B5  Proposition P5 (certified is not true): the four-interval code has the false
     population; with enough data the band certifies it, and it lies outside the window (0, 0.479).
 B6  Dropout: the population barcode is identical with and without independent dropout (P3), the band is wider.
 B7  Worked examples of the note (numbers quoted there).
+B8-B12  Section 10, the report's score (neurocodes.topology.lap_lift, flag complex): P6 (whole-lap silence cancels;
+    exact bias identity), Lemma F (flag nerve), lap bootstrap and exact lap box, Proposition L, prior slack.
 """
 
 import sys
@@ -456,6 +458,117 @@ def possible_rank(fam, glo, ghi, s, t, k):
     return persistent_rank_pair(fam, ghi, s, glo, t, k)
 
 
+# =============================================================== the report's score: lap-conditioned lift (Section 10)
+def pairs_of(n):
+    return [(i, j) for i in range(n) for j in range(i + 1, n)]
+
+
+def lap_pair_sums(X, lap_len):
+    """Per-lap quantities of the lap-conditioned lift for every pair (i < j).
+
+    Returns (Y1, Y2, Y3, Y4), each (laps, pairs): N_ij 1_B, N_i 1_B, N_j 1_B, n 1_B, where B = both cells active
+    at least once in the lap and n = lap length.  lap_lift(prior=0) = sum Y1 * sum Y4 / (sum Y2 * sum Y3).
+    """
+    n = X.shape[1]
+    Lm = len(X) // lap_len
+    A = X[: Lm * lap_len].reshape(Lm, lap_len, n).astype(float)
+    s = A.sum(1)  # (laps, n)
+    co = np.einsum("lti,ltj->lij", A, A)
+    Ii, Jj = np.array(pairs_of(n)).T
+    B = (s[:, Ii] > 0) & (s[:, Jj] > 0)
+    return co[:, Ii, Jj] * B, s[:, Ii] * B, s[:, Jj] * B, lap_len * B.astype(float)
+
+
+def lift_from_sums(Y1, Y2, Y3, Y4):
+    a, b, c_, d = Y1.sum(0), Y2.sum(0), Y3.sum(0), Y4.sum(0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(b * c_ > 0, a * d / np.where(b * c_ > 0, b * c_, 1), 0.0)
+
+
+def exact_lap_targets(model, paths, n_keep=None):
+    """Exact population quantities of the lap-conditioned lift for laps drawn uniformly from `paths`.
+
+    paths: (P, L) grid indices.  Returns dict with, per pair: target (lap-conditioned lift), bin_lift (the
+    unconditioned per-bin lift), wA, a_i, a_j (Proposition P6) for the process before whole-lap silence.
+    """
+    S = model.s[paths]  # (P, L, n) firing probability given the stimulus, before whole-lap silence
+    k = 1 - model.lap_drop
+    n = model.n
+    Ii, Jj = np.array(pairs_of(n)).T
+    EN = S.sum(1)  # E[N_i | path]
+    fire = 1 - np.prod(1 - S, axis=1)  # P(i fires at least once | path)
+    ENij = np.einsum("pti,ptj->pij", S, S)[:, Ii, Jj]
+    Lp = paths.shape[1]
+    # with whole-lap silence (keep k per cell, independent): every term carries k_i k_j
+    E1 = (k * k * ENij).mean(0)
+    E2 = (k * k * EN[:, Ii] * fire[:, Jj]).mean(0)
+    E3 = (k * k * EN[:, Jj] * fire[:, Ii]).mean(0)
+    E4 = (k * k * Lp * fire[:, Ii] * fire[:, Jj]).mean(0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        target = np.where(E2 * E3 > 0, E1 * E4 / np.where(E2 * E3 > 0, E2 * E3, 1), 0.0)
+        bin_lift = ENij.mean(0) * Lp / (EN[:, Ii].mean(0) * EN[:, Jj].mean(0))
+        wA = (fire[:, Ii] * fire[:, Jj]).mean(0)
+        a_i = (EN[:, Ii] * (1 - fire[:, Jj])).mean(0) / EN[:, Ii].mean(0)
+        a_j = (EN[:, Jj] * (1 - fire[:, Ii])).mean(0) / EN[:, Jj].mean(0)
+    return dict(target=target, bin_lift=bin_lift, wA=wA, a_i=a_i, a_j=a_j, E=(E1, E2, E3, E4))
+
+
+def all_paths_ring(G, step, length):
+    return (np.arange(G)[:, None] + step * np.arange(length)[None, :]) % G
+
+
+def all_paths_torus(G, length):
+    dirs = np.array([[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]])
+    out = []
+    for v in dirs:
+        for a in range(G):
+            for b in range(G):
+                pts = (np.array([a, b])[None, :] + np.arange(length)[:, None] * v[None, :]) % G
+                out.append(pts[:, 0] * G + pts[:, 1])
+    return np.array(out)
+
+
+def flag_entry(fam, pair_vals):
+    """Entry levels of the flag filtration: g(sigma) = min over the pairs in sigma (vertices +inf)."""
+    pv = {p: pair_vals[k] for k, p in enumerate(pairs_of(fam.n))}
+    g = np.empty(fam.N)
+    for j, s in enumerate(fam.sets):
+        g[j] = np.inf if len(s) == 1 else min(pv[p] for p in combinations(s, 2))
+    return g
+
+
+def kl_interval_bounded(Y, level):
+    """Hoeffding (1963, Thm 1) KL interval for the mean of i.i.d. values in [0, 1] (Y: (laps, k))."""
+    n = len(Y)
+    return kl_interval(Y.mean(0) * n, n, level)
+
+
+def lap_lift_box(Y, L_max, alpha):
+    """Theorem B6: simultaneous box for the lap-conditioned lift of every pair from i.i.d. laps (lengths <= L_max)."""
+    Y1, Y2, Y3, Y4 = (y / L_max for y in Y)
+    P = Y1.shape[1]
+    lev = alpha / (4 * P)
+    (l1, h1), (l2, h2), (l3, h3), (l4, h4) = (kl_interval_bounded(y, lev) for y in (Y1, Y2, Y3, Y4))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        lo = np.where(h2 * h3 > 0, l1 * l4 / np.where(h2 * h3 > 0, h2 * h3, 1), 0.0)
+        hi = np.where(l2 * l3 > 0, h1 * h4 / np.where(l2 * l3 > 0, l2 * l3, 1), np.inf)
+    return lo, hi
+
+
+def lap_lift_bootstrap(Y, alpha, c, C, B=400, rng=None, mask=None):
+    """Proposition B7: lap bootstrap half-width for max_pairs |phi(l*) - phi(l_hat)| (over the pairs in mask)."""
+    rng = np.random.default_rng(rng)
+    Lm = len(Y[0])
+    W = rng.multinomial(Lm, np.full(Lm, 1.0 / Lm), size=B).astype(float)
+    a, b, c_, d = (W @ y for y in Y)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ls = np.where(b * c_ > 0, a * d / np.where(b * c_ > 0, b * c_, 1), 0.0)
+    lh = lift_from_sums(*Y)
+    mask = np.ones(len(lh), bool) if mask is None else mask
+    dev = np.abs(phi(ls[:, mask], c, C) - phi(lh[mask], c, C)).max(1)
+    return float(np.quantile(dev, 1 - alpha)), lh
+
+
 def window_of(fam, nu, face):
     """(nu_out, nu_in) of T1's window for the complex given by the boolean mask face (sizes 2..m)."""
     nin = min(nu[j] for j in range(fam.N) if face[j] and fam.size[j] >= 2)
@@ -707,6 +820,157 @@ if __name__ == "__main__":
            f"{b1[0][0] - b1[0][1]:.3f}")
     print(f"     worked example 2 numbers: four-interval eta (T = 1000000, dropout 0.3, alpha 0.05) = {eta4:.3f}; "
           f"false bar log-length = {np.log(1.073 / 0.479):.3f}; certified when eta < {np.log(1.073 / 0.479) / 2:.3f}")
+
+    # ================================================================== Section 10: the report's score
+    from neurocodes.topology import lap_lift
+
+    ring8 = ring_member(360, np.arange(8) / 8, [0.3] * 8)
+    P8 = pairs_of(8)
+    face8 = Model(ring8).population_q(fam_ring) > 0
+    pf8 = np.array([face8[fam_ring.index[p]] for p in P8])
+    ring_paths = all_paths_ring(360, 4, 90)
+    tor_paths = all_paths_torus(60, 40)
+    P16 = pairs_of(16)
+    face16 = Model(tor_mem).population_q(fam_tor) > 0
+    pf16 = np.array([face16[fam_tor.index[p]] for p in P16])
+
+    # ------------------------------------------------------------------ B8 what the lap-conditioned lift estimates
+    T_ring = {ld: exact_lap_targets(Model(ring8, 0.01, 0.5, lap_drop=ld), ring_paths) for ld in (0.0, 0.5)}
+    T_tor = {ld: exact_lap_targets(Model(tor_mem, 0.005, 0.5, lap_drop=ld), tor_paths) for ld in (0.0, 0.5)}
+    cancel = all(np.allclose(T[0.0]["target"], T[0.5]["target"], rtol=1e-12, atol=0) for T in (T_ring, T_tor))
+    bounds_ok, ratios = True, {}
+    for name, T in (("ring", T_ring[0.5]), ("torus", T_tor[0.5])):
+        pos = T["bin_lift"] > 0
+        r = T["target"][pos] / T["bin_lift"][pos]
+        factor = T["wA"][pos] / ((1 - T["a_i"][pos]) * (1 - T["a_j"][pos]))
+        bounds_ok &= bool(np.allclose(r, factor, rtol=1e-10, atol=0))
+        ratios[name] = (float(r.min()), float(r.max()), float(T["wA"].min()))
+    zero_ok = all(np.array_equal(T[0.5]["target"] == 0, T[0.5]["bin_lift"] == 0) for T in
+                  (T_ring, {0.5: exact_lap_targets(Model(tor_mem, 0.0, 0.5, lap_drop=0.3), tor_paths)}))
+    report("B8 Prop. P6: whole-lap silence cancels exactly; target = bin-lift * w_A / ((1 - a_i)(1 - a_j))",
+           cancel and bounds_ok and zero_ok and abs(ratios["ring"][0] - 1) < 1e-9 and abs(ratios["ring"][1] - 1) < 1e-9
+           and ratios["torus"][1] - ratios["torus"][0] > 0.3,
+           f"lap silence 0 vs 0.5: identical targets (ring laps, torus runs): {cancel}; identity holds: {bounds_ok}; "
+           f"zero pattern = bin-lift zero pattern: {zero_ok}; target/bin-lift: full ring laps "
+           f"{ratios['ring'][0]:.4f}-{ratios['ring'][1]:.4f} (w_A >= {ratios['ring'][2]:.3f}), torus runs of 40 bins "
+           f"{ratios['torus'][0]:.3f}-{ratios['torus'][1]:.3f} (w_A >= {ratios['torus'][2]:.3f})")
+
+    # worked example 3 (two lap types, by hand)
+    n_lap, Ni_, Nj_, Nij_ = np.array([10, 10]), np.array([3, 1]), np.array([3, 0]), np.array([2, 0])
+    A_ = (Ni_ > 0) & (Nj_ > 0)
+    bin_l = Nij_.mean() * n_lap.mean() / (Ni_.mean() * Nj_.mean())
+    lam = (Nij_ * A_).mean() * (n_lap * A_).mean() / ((Ni_ * A_).mean() * (Nj_ * A_).mean())
+    wA_, ai_, aj_ = (n_lap * A_).mean() / n_lap.mean(), (Ni_ * (Nj_ == 0)).mean() / Ni_.mean(), 0.0
+    report("B7b worked example 3 (two lap types): per-bin lift 3.333, lap-conditioned lift 2.222, factor 0.667",
+           abs(bin_l - 10 / 3) < 1e-12 and abs(lam - 20 / 9) < 1e-12
+           and abs(bin_l * wA_ / ((1 - ai_) * (1 - aj_)) - lam) < 1e-12,
+           f"per-bin {bin_l:.3f}, lap-conditioned {lam:.3f}, w_A = {wA_:.2f}, a_i = {ai_:.2f}")
+
+    # ------------------------------------------------------------------ B9 the flag complex
+    def big_mnf(fam, face):
+        return [fam.sets[j] for j in range(fam.N) if not face[j] and fam.size[j] >= 3
+                and all(face[f] for f in fam.facets[j])]
+
+    face3 = Model(arcs).population_q(fam3) > 0
+    pv3 = np.array([nu3[fam3.index[p]] for p in pairs_of(3)])
+    flag3 = bars(barcode(fam3, flag_entry(fam3, pv3), c, C), 1)
+    nu8 = fam_ring.nu(Model(ring8, 0.01, 0.5).population_q(fam_ring))
+    t8 = T_ring[0.5]["target"]
+    w8 = (t8[~pf8].max(), t8[pf8].min())
+    D8 = barcode(fam_ring, flag_entry(fam_ring, t8), c, C)
+    t16 = T_tor[0.5]["target"]
+    w16 = (t16[~pf16].max(), t16[pf16].min())
+    D16 = barcode(fam_tor, flag_entry(fam_tor, t16), c, C)
+    sp8 = spanning(D8, 1, np.log(max(w8[0], c)) + 1e-9, np.log(w8[1]) - 1e-9)
+    sp16 = {k: spanning(D16, k, np.log(max(w16[0], c)) + 1e-9, np.log(w16[1]) - 1e-9) for k in (1, 2)}
+    report("B9 Lemma F: flag filtration = nerve in the pair window iff the nerve is flag; 3 arcs on a circle fail",
+           big_mnf(fam3, face3) == [(0, 1, 2)] and len(bars(D3, 1)) == 1 and flag3 == []
+           and big_mnf(fam_ring, face8) == [] and big_mnf(fam_tor, face16) == [] and sp8 == 1 and sp16 == {1: 2, 2: 1},
+           f"3 arcs: minimal non-face {{0,1,2}}, nu-filtration H1 bars 1, flag H1 bars {len(flag3)} (loop lost); "
+           f"8 arcs and 16 discs: nerve flag; lap-lift pair windows ({w8[0]:.3f}, {w8[1]:.3f}) and "
+           f"({w16[0]:.3f}, {w16[1]:.3f}); flag bars spanning them: ring {sp8}, torus {sp16}")
+
+    # ------------------------------------------------------------------ B10 bands for the lap-conditioned lift
+    M = Model(ring8, 0.01, 0.5, lap_drop=0.3)
+    hit_kl = hit_bs = 0
+    eta_bs, cert_bs, cert_kl = [], [], []
+    tl, sl = 0.3, 0.45  # inside the pair window (0.123, 0.610) and above c * e^(2 eta) for the floor c = 0.2
+    R = 200
+    for _ in range(R):
+        X = M.laps(444, ring_path(360, 4, 90), rng)
+        Y = lap_pair_sums(X, 90)
+        lo, hi = lap_lift_box(Y, 90.0, 0.05)
+        hit_kl += bool(np.all((lo <= t8 * (1 + 1e-9)) & (t8 <= hi * (1 + 1e-9))))
+        glo, ghi = flag_entry(fam_ring, lo), flag_entry(fam_ring, hi)
+        cert_kl.append(certified_rank(fam_ring, glo, ghi, sl, tl, 1))
+        eta, lh = lap_lift_bootstrap(Y, alpha, c, C, B=300, rng=rng)
+        dev = np.abs(phi(lh, c, C) - phi(t8, c, C)).max()
+        hit_bs += dev <= eta
+        eta_bs.append(eta)
+        gb = flag_entry(fam_ring, lh)
+        blo, bhi = np.exp(phi(gb, c, C) - eta), np.exp(phi(gb, c, C) + eta)
+        blo[np.isinf(gb)] = np.inf
+        bhi[np.isinf(gb)] = np.inf
+        cert_bs.append((certified_rank(fam_ring, blo, bhi, sl, tl, 1), possible_rank(fam_ring, blo, bhi, sl, tl, 1)))
+    # control: on torus runs the band targets the lap-conditioned lift, not the per-bin lift (Prop. P6 bias)
+    Mt = Model(tor_mem, 0.005, 0.5, lap_drop=0.3)
+    tt, tb = T_tor[0.5]["target"], T_tor[0.5]["bin_lift"]
+    big = tt > 1.0  # the strongly co-firing pairs (true overlaps), where counts are large
+    hit_t = hit_b = 0
+    eta_tor = []
+    for _ in range(40):
+        Yt = lap_pair_sums(Mt.laps(1000, torus_path(60, 40), rng), 40)
+        eta_t, lht = lap_lift_bootstrap(Yt, alpha, c, C, B=300, rng=rng, mask=big)
+        hit_t += np.abs(phi(lht[big], c, C) - phi(tt[big], c, C)).max() <= eta_t
+        hit_b += np.abs(phi(lht[big], c, C) - phi(tb[big], c, C)).max() <= eta_t
+        eta_tor.append(eta_t)
+    cov_bs = hit_bs / R
+    lo95, hi95 = wilson(hit_bs, R)
+    report("B10a Prop. B7 lap bootstrap for the lap-conditioned lift (ring laps, lap silence 0.3, eps 0.01, 444 laps)",
+           cov_bs >= 1 - 2 * alpha and hit_t / 40 >= 1 - 2 * alpha and hit_b / 40 <= 0.5,
+           f"ring coverage {cov_bs:.3f} (95% CI {lo95:.2f}-{hi95:.2f}, {R} runs) at nominal {1 - alpha:.2f}, median "
+           f"eta {np.median(eta_bs):.3f}; torus runs (1000 x 40 bins), the {big.sum()} pairs with target > 1: "
+           f"coverage of "
+           f"the lap-conditioned target {hit_t / 40:.2f} (median eta {np.median(eta_tor):.3f}); control: of the "
+           f"per-bin lift {hit_b / 40:.2f} (the bias of P6 is real)")
+    report("B10b Theorem B6 (exact KL box on laps) covers; Prop. L: it cannot certify the ring loop at 444 laps",
+           hit_kl == R and max(cert_kl) == 0,
+           f"box missed {R - hit_kl}/{R}; certified H1 count on [{tl:.3f}, {sl:.3f}] = 0 in all runs")
+    n_pinned = sum(1 for a, b in cert_bs if a == 1 and b == 1)
+    report("B10c with the bootstrap band (approximate), the ring loop is pinned inside the pair window",
+           n_pinned >= 0.8 * R,
+           f"certified = possible = 1 in {n_pinned}/{R} runs (level-{1 - alpha:.2f} bootstrap band)")
+
+    # ------------------------------------------------------------------ B11 Proposition L: the limit of exact lap boxes
+    # all-zero data: any valid upper bound must be >= 1 - level^(1/n); the KL interval attains this order
+    ok_L = True
+    for nlap in (100, 444, 2000):
+        lev = 0.05 / (4 * len(P8))
+        _, hiZ = kl_interval_bounded(np.zeros((nlap, 1)), lev)
+        floor_ = 1 - (lev / 2) ** (1 / nlap)  # two-point law p: P(all zero) = (1 - p)^n must be < lev/2 for p > U
+        ok_L &= hiZ[0] >= floor_ * (1 - 1e-6)
+    pi_ring = float(T_ring[0.5]["E"][1].min() / 90)  # smallest per-lap fraction N_i 1_B / L among pairs
+    need = np.log(4 * len(P8) / 0.05) / (tl * pi_ring**2)
+    report("B11 Prop. L: an exact upper bound for a never-co-firing pair is >= 1 - (alpha')^(1/laps); laps needed",
+           ok_L and need > 444,
+           f"KL upper bound on all-zero data respects the floor at 100, 444, 2000 laps; to push a non-face below "
+           f"t = {tl:.3f} with p_i, p_j ~ {pi_ring:.3f} needs about {need:.0f} laps (heuristic from Prop. L)")
+
+    # ------------------------------------------------------------------ B12 consistency with the package and the prior
+    X = Model(ring8, 0.01, 0.5, lap_drop=0.3).laps(200, ring_path(360, 4, 90), rng)
+    seg = np.repeat(np.arange(200), 90)
+    Ii, Jj = np.array(P8).T
+    L0, Nij, E = lap_lift(X.astype(float), seg, prior=0.0)
+    mine = lift_from_sums(*lap_pair_sums(X, 90))
+    same_pkg = np.allclose(np.exp(L0[Ii, Jj]), mine, rtol=1e-12, atol=1e-300)
+    L1, _, _ = lap_lift(X.astype(float), seg, prior=1.0)
+    m = (Nij[Ii, Jj] > 0) & (E[Ii, Jj] > 0)
+    slack = np.abs(L1[Ii, Jj] - L0[Ii, Jj])[m]
+    bound = 1.0 / np.minimum(Nij[Ii, Jj], E[Ii, Jj])[m]
+    report("B12 the check's lap-conditioned lift equals neurocodes.topology.lap_lift(prior=0); prior slack lemma",
+           same_pkg and bool(np.all(slack <= bound + 1e-12)) and slack.max() > 0,
+           f"max |difference| {np.max(np.abs(np.exp(L0[Ii, Jj]) - mine)):.1e}; prior 1 moves log-scores by at most "
+           f"{slack.max():.4f}, always within 1/min(N_ij, E_ij)")
 
     print(f"\n({time.time() - T0:.0f} s)")
     print("ALL PASS" if not FAILED else f"SOME FAILED: {FAILED}")
