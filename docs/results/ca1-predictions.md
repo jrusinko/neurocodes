@@ -8,7 +8,7 @@ Two open W6 items. Numbers are copied from runs `20261208T013012Z-w6-cell-band-c
 
 ### Certified relations of the measured fields
 
-**Definitions.** For a cell *i*, write λᵢ for its true normalised rate map (rate divided by the peak rate, so its maximum is 1) and Vᵢ for the map estimated from the recorded laps. A **band** for cell *i* is a number εᵢ such that sup over positions of |Vᵢ − λᵢ| ≤ εᵢ. A band is **simultaneous at level 0.9** when, with probability about 0.9, this holds for every cell at once. The **canonical margin** c_f(θ) of a relation f at threshold θ (W3, [persistent canonical form](theory/persistent-canonical-form.md)) is positive when f is in the canonical form of the thresholded fields {λ ≥ θ} and negative when it is not; its size says how far the maps would have to move to change that. A relation is **certified in** when c_f(θ) > ε_f at some threshold of the grid 0.05, 0.075, …, 0.95, **certified out** when c_f(θ) < −ε_f at every threshold, and **undetermined** otherwise. Here ε_f is the largest band among the cells f involves.
+**Definitions.** For a cell *i*, write λᵢ for its true normalised rate map (rate divided by the peak rate, so its maximum is 1) and Vᵢ for the map estimated from the recorded laps. A **band** for cell *i* is a number εᵢ such that sup over positions of |Vᵢ − λᵢ| ≤ εᵢ. A band is **simultaneous at level 0.9** when, with probability about 0.9, this holds for every cell at once. The **canonical margin** c_f(θ) of a relation f at threshold θ (W3, [persistent canonical form](../theory/persistent-canonical-form.md)) is positive when f is in the canonical form of the thresholded fields {λ ≥ θ} and negative when it is not; its size says how far the maps would have to move to change that. A relation is **certified in** when c_f(θ) > ε_f at some threshold of the grid 0.05, 0.075, …, 0.95, **certified out** when c_f(θ) < −ε_f at every threshold, and **undetermined** otherwise. Here ε_f is the largest band among the cells f involves.
 
 **Why a per-cell band is enough.** A relation's margin depends only on the maps of the cells it involves. So if each of those maps moves by at most εᵢ in sup norm, the margin moves by at most ε_f = max over i in f of εᵢ (W3's Theorem 1 applied to those columns). W3's bands use one ε for all cells, set by the noisiest cell. On CA1 that was 0.5–1.0 (update of 2 December, late), which certifies nothing.
 
@@ -121,7 +121,7 @@ Pooled over 4 rats × 4 routes (16 runs, 636 cells), strict recall:
 **W4's `certify_convexity` on 000044.** On a whole session it does not run: with 40–50 cells the denoised code has hundreds of local obstructions (461 in Achilles "in") with links of 20–40 vertices, beyond the 20-vertex limit for minimal non-faces, and some links are too large for the homology computation. So `examples/ca1_certify_convexity.py` certifies local stars: each of the 51 cells whose 30% field has two components, with the six cells whose fields overlap most with its span, and as a control 51 single-field cells with their neighbours (7 direction-runs with two-field cells; holdout 861–1,964 bins).
 
 - 29 two-field stars and 12 control stars have local obstructions (87 in all). **Every one is inconclusive, with m̄ = 1 and γ_L = 0**; none is refuted.
-- The cause is the per-bin dropout bound. The cross-fitted bounds of Proposition F′ are δ = 0.41 / 0.71 / 0.93 (quartiles) and ε = 0.03 / 0.05 / 0.10. With δ that large the noise factors (1−δ)^|σ| of Proposition C push every upper bound to 1, and the crude lower bound of Proposition C(d) is positive only when a region's probability exceeds η = max δ, which no region of a 7-cell star does; the sharper bound C(e) is also zero because its neighbour upper bounds are 1. So **at 50 ms bins on CA1 the certificates are vacuous, and stay so with more laps**: the obstacle comes before the noise floor of Proposition G. **Correction (4 December 2026).** This bullet used to add that the noise floor of Proposition G is about δμ/(1−δ), about 2.3μ at δ = 0.7, so that no number of laps certifies finer than the neighbouring atoms. The independent proof review ([record](../research/reviews/2026-12-04-w4-w1-proof-review.md)) refuted that formula: the keep factor cancels the survival of the obstruction's own cells, so the dropout term is about δμ, and false positives add about ε·μ(∅)/(1−δ), which can dominate (margin note §5, check M12). Recomputed with the software's own plug-in floor (`noise_floor`) on the same 87 obstructions, pruning off as in PR #35 (run `20261204T160659Z-w4-ca1-noise-floor-noprune`; it reproduces 87 obstructions, all inconclusive with m̄ = 1 and γ_L = 0, and the rate quartiles above): the floor is 0 for 56 (no pattern behind m̄ occurs in the holdout), at or above the resolution m₀ for 27 (17 at the cap 1), and positive but below m₀ for 4 (median m₀ 0.059). So the floor rules out finer certification with more laps of this coding for about a third of the obstructions, and does not decide the rest (a zero count on 861–1,964 holdout bins is a point estimate, not a bound). The "however many laps" statement is withdrawn. The finding of this bullet, that the certificates are vacuous because the bounds are, stands.
+- The cause is the per-bin dropout bound. The cross-fitted bounds of Proposition F′ are δ = 0.41 / 0.71 / 0.93 (quartiles) and ε = 0.03 / 0.05 / 0.10. With δ that large the noise factors (1−δ)^|σ| of Proposition C push every upper bound to 1, and the crude lower bound of Proposition C(d) is positive only when a region's probability exceeds η = max δ, which no region of a 7-cell star does; the sharper bound C(e) is also zero because its neighbour upper bounds are 1. So **at 50 ms bins on CA1 the certificates are vacuous, and stay so with more laps**: the obstacle comes before the noise floor of Proposition G. **Correction (4 December 2026).** This bullet used to add that the noise floor of Proposition G is about δμ/(1−δ), about 2.3μ at δ = 0.7, so that no number of laps certifies finer than the neighbouring atoms. The independent proof review ([record](../../research/reviews/2026-12-04-w4-w1-proof-review.md)) refuted that formula: the keep factor cancels the survival of the obstruction's own cells, so the dropout term is about δμ, and false positives add about ε·μ(∅)/(1−δ), which can dominate (margin note §5, check M12). Recomputed with the software's own plug-in floor (`noise_floor`) on the same 87 obstructions, pruning off as in PR #35 (run `20261204T160659Z-w4-ca1-noise-floor-noprune`; it reproduces 87 obstructions, all inconclusive with m̄ = 1 and γ_L = 0, and the rate quartiles above): the floor is 0 for 56 (no pattern behind m̄ occurs in the holdout), at or above the resolution m₀ for 27 (17 at the cap 1), and positive but below m₀ for 4 (median m₀ 0.059). So the floor rules out finer certification with more laps of this coding for about a third of the obstructions, and does not decide the rest (a zero count on 861–1,964 holdout bins is a point estimate, not a bound). The "however many laps" statement is withdrawn. The finding of this bullet, that the certificates are vacuous because the bounds are, stands.
 - The thinned relation test also finds almost nothing on half the data of a 7-cell star (median 0 relations for two-field stars), so the denoised code keeps the noisy observed words.
 - What might help (for W4): certify at the level of field passes (one word per spatial bin per lap), where the dropout is the share of passes with no activity at all. On these cells that is lower but still large (quartiles 0.17 / 0.43 / 0.69, against 0.47 / 0.70 / 0.82 per bin), so it would help only for stars of reliable cells. Pass-level words also multiply the false-positive rate by the pass length. At ε = 0.03–0.10 per bin and about 16 bins per pass, that gives ε_pass ≈ 0.4–0.8, so out-of-field firing has to be handled first, probably through rate thresholds (W3). For whole sessions, certificates would need the link only up to the faces that matter.
 
@@ -160,7 +160,7 @@ The thinned test now uses exact conditional (Fisher-type) p-values by default. R
 
 ## Update, 2 December: re-run with W1 (calibrated test) and W2 (dropout-aware containment)
 
-![Recall vs. laps, calibrated test and dropout-aware containment](figures/ca1_recall_vs_laps_calibrated.png)
+![Recall vs. laps, calibrated test and dropout-aware containment](../figures/ca1_recall_vs_laps_calibrated.png)
 
 Pooled over the four 1.6 m sessions (8 direction-runs):
 
@@ -190,7 +190,7 @@ For comparison, the original Poisson test reaches Type-1 recall 0.46 (strict 0.2
 
 ## What was tested
 
-The theory notes ([statistical-canonical-form.md](theory/statistical-canonical-form.md)) make three predictions about the noise-tolerant relation test:
+The theory notes ([statistical-canonical-form.md](../theory/statistical-canonical-form.md)) make three predictions about the noise-tolerant relation test:
 
 1. **Theorem 1.** With enough data a relation *f* is accepted exactly when its violation ratio κ_f (violations observed / expected if the cells fired independently) is below r = 0.3.
 2. **Theorem 3.** Under bit-flip noise (false-positive rate ε_i outside the field, dropout δ_i inside it), disjointness (Type 1) depends on false positives, and containment (Type 2) depends on the dropout of the *containing* cell. A containment U_i ⊆ U_j can never be certified if δ_j ≥ r(1 − p_j) (Corollary 3.1).
@@ -212,7 +212,7 @@ Two recall columns are reported. **Recall** is the existing metric: a true relat
 
 ### 1. More data: Type 1 rises, Type 2 does not ✔
 
-![Recall vs. laps](figures/ca1_recall_vs_laps.png)
+![Recall vs. laps](../figures/ca1_recall_vs_laps.png)
 
 | laps used | Type-1 recall (strict) | Type-2 recall (strict) |
 |---|---|---|
@@ -232,7 +232,7 @@ Of the 477 single containments U_i ⊆ U_j, only **5%** have the containing cell
 
 ### 3. The bit-flip model is right in kind but wrong in size; position tuning fits
 
-![Predicted vs. observed κ](figures/ca1_kappa_predicted_vs_observed.png)
+![Predicted vs. observed κ](../figures/ca1_kappa_predicted_vs_observed.png)
 
 | | observed κ̂ (pooled ΣO/ΣÊ) | bit-flip κ | tuning κ | share with κ < r: observed / bit-flip / tuning |
 |---|---|---|---|---|

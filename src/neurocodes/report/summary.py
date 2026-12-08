@@ -3,7 +3,7 @@
 Nothing here computes a statistic.  Every sentence is a template whose numbers
 are copied from the section results, and the few yes/no readings use the rules
 in :data:`RULES`, which the report prints under "How to read the summary".
-The wording follows ``docs/results-track-topology.md``: the reliable readouts
+The wording follows ``docs/results/track-topology.md``: the reliable readouts
 today are the reconstruction and the layout; the H1 bar against a shuffle null
 is weak evidence and is never turned into a claim that the map "is a loop".
 """
@@ -18,7 +18,7 @@ from .sources import Run, TrackRecording
 
 #: the rules behind the yes/no readings, printed in the report
 RULES = {
-    "min_cells_map": 40,  # docs/results-track-topology.md, point 5: "about 40 or more cells seem to be needed"
+    "min_cells_map": 40,  # docs/results/track-topology.md, point 5: "about 40 or more cells seem to be needed"
     "alpha_relations": 0.05,  # recall counts as above chance when the shuffle p-value is at most this
     "good_error_share": 0.5,  # reconstruction error at most this share of the error of guessing
 }
@@ -109,7 +109,7 @@ def _map_text(run: Run, res: SectionResult) -> list[str]:
     if run.name == "both":
         lines.append(
             "  For the two directions together, whether the map closes into a loop depends on the scale; see "
-            "`docs/results-track-topology.md`."
+            "`docs/results/track-topology.md`."
         )
     return lines
 

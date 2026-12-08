@@ -1,6 +1,6 @@
 # Chapter 7. Dimension: interval codes and Leray witnesses (W5, W8)
 
-*Sources: [theory/interval-codes.md](../../theory/interval-codes.md) (W5; PRs #9, #17, #23), [theory/embedding-dimension.md](../../theory/embedding-dimension.md) (W8; PRs #15, #27, #31). Data: [results-interval-codes.md](../../results-interval-codes.md), [results-embedding-dimension.md](../../results-embedding-dimension.md). Labels as in the [manuscript README](../README.md#status-labels).*
+*Sources: [theory/interval-codes.md](../../theory/interval-codes.md) (W5; PRs #9, #17, #23), [theory/embedding-dimension.md](../../theory/embedding-dimension.md) (W8; PRs #15, #27, #31). Data: [results/interval-codes.md](../../results/interval-codes.md), [results/embedding-dimension.md](../../results/embedding-dimension.md). Labels as in the [manuscript README](../README.md#status-labels).*
 
 This chapter asks the question closest to "what space does the brain map?": from the code alone, what is the dimension of the stimulus space?
 
@@ -62,7 +62,7 @@ In simulation it rejects none of about 1,700–2,100 triples per session on a tr
 
 ### 7.4a Drawing the map
 
-The same question can be asked with pictures (`neurocodes.topology`, [results-track-topology.md](../../results-track-topology.md)). Score each pair of cells by its *lift*, observed co-firing over the co-firing expected under independence, computed only on laps on which both cells fired.
+The same question can be asked with pictures (`neurocodes.topology`, [results/track-topology.md](../../results/track-topology.md)). Score each pair of cells by its *lift*, observed co-firing over the co-firing expected under independence, computed only on laps on which both cells fired.
 
 > **Worked example 7.E (a lift).** In $N=4000$ bins cell $i$ is on in 200 and cell $j$ in 150; independence predicts $E_{ij}=200\times150/4000=7.5$ bins of co-firing. They co-fire in 30, a lift of 4. The software's log-lift with prior 1 is $\log(31/8.5)=1.294$. Two cells with overlapping fields have large positive log-lift; cells with distant fields have log-lift near $\log(1/(E+1))<0$; the layout places cells close when their lift is high. If dropout is independent of the other cells and of position, the lift is unchanged by it, and skipped laps (shared or not) are removed by the restriction; dropout shared within a lap is not corrected (module docstring; unit tests **[numerical, simulation]**). The co-firing nerve over cells, and the *population manifold* of 50 ms population vectors, then use neither position nor the order of the bins.
 

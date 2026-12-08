@@ -67,11 +67,11 @@ Each term below gets an everyday description and then the definition used in the
 | Lower bounds from convexity (Helly, Leray, witnesses) | Used throughout | [embedding-dimension.md](embedding-dimension.md) §1 | cited (read) |
 | Estimating the complex from noisy spikes; consistency; conditions for recovering the true complex | Theorems E1, E2 | [embedding-dimension.md](embedding-dimension.md) §3 | informal proof (project) |
 | Thresholding can create a false witness (a 4-cycle from intervals) | Proposition E4 | same, §4 | informal proof (project, explicit example) |
-| Open field 2, linear track 1 (place cells) | Data | [results-embedding-dimension.md](../results-embedding-dimension.md) | computational |
+| Open field 2, linear track 1 (place cells) | Data | [results/embedding-dimension.md](../results/embedding-dimension.md) | computational |
 | Exact 1-D (interval) and circular tests | `neurocodes.interval` | [interval-codes.md](interval-codes.md) | cited (read) + computational |
 | Stability of threshold persistence (sup-norm) | Theorems 1, 2 | [persistent-canonical-form.md](persistent-canonical-form.md) §2 | informal proof (project) / cited |
 | Taste as a map; dimension witnesses from noise correlations | S1–S7 | [perceptual-space.md](perceptual-space.md) | informal proof (project) / cited |
-| Track picture: co-firing nerve, barcode, manifold, dropout-robust lift | VIZ | [results-track-topology.md](../results-track-topology.md) | computational |
+| Track picture: co-firing nerve, barcode, manifold, dropout-robust lift | VIZ | [results/track-topology.md](../results/track-topology.md) | computational |
 | Certified *non*-convexity (local obstructions) | W4 | [margin-certificates.md](margin-certificates.md) | informal proof (project) |
 
 The weak spots for Joe's goals: (a) everything is lower bounds; (b) finite-sample error control for faces (W8 §8); (c) no theory yet for spaces with loops (ring, torus), only for convex fields in $\mathbb R^d$; (d) barcodes have a shuffle null but no theorem saying which bars are real.
@@ -105,7 +105,7 @@ Joe asked whether all such models might have to embed in some fixed dimension. T
 | Open, closed and "non-degenerate" embedding dimensions can be chosen almost independently: every triple $(a,b,c)$ with $2\le\min\{a,b\}$, $\max\{a,b\}\le c\le\infty$ occurs. | Jeffs, DCG 2023 | cited (abstract) |
 | Codes with up to 3 maximal codewords are convex iff they have no local obstruction (Johnston, Shiu, Spinner); with 4, convexity is characterised for 15 of 20 nerve types. | Ahmed et al. 2025 (introduction and Table 1) | cited (read) |
 | Every binary code can be realised by convex sets that are neither required to be open nor closed. | Franke and Muthiah 2018 (title; the abstract did not load) | cited (title only) |
-| Deciding convexity is NP-hard and ∃ℝ-hard; planar convexity is decidable. | Kunin, Lienkaemper, Rosen 2023; Bukh and Jeffs (as summarised in [research-update-2026-12.md](../research-update-2026-12.md)) | cited (abstract) |
+| Deciding convexity is NP-hard and ∃ℝ-hard; planar convexity is decidable. | Kunin, Lienkaemper, Rosen 2023; Bukh and Jeffs (as summarised in [theory/research-update-2026-12.md](research-update-2026-12.md)) | cited (abstract) |
 
 **What this means for us.** Upper bounds that hold for *all* codes do not exist, and the structured ones are large: in CA1 dozens of fields overlap at a point, so $2d+1$ or $k-1$ is far above 2. A sharp general theorem of the form "the brain's code embeds in $\mathbb R^3$" is therefore not available from combinatorics alone. Two realistic routes:
 
@@ -219,7 +219,7 @@ The Betti numbers in step 1 come from a one-off computation in the thread that w
 | 7 | **T8** upper bounds: software "fit and check" now; theorems later | Weak as theorems | software | Tool |
 | 8 | **T9** exact dimension, identifiability from finite stimuli ([perceptual-space.md](perceptual-space.md) §9) | Hard | long-term | — |
 
-Each proof task should go to a fresh thread with its success and failure criteria written first (`research/ASSIGNMENTS.md`), and each proof gets an independent review in another thread before the article cites it.
+Each proof task should go to a fresh thread with its success and failure criteria written first (`research/archive/2026-12-03-assignments.md`), and each proof gets an independent review in another thread before the article cites it.
 
 **Decisions for Joe.**
 
@@ -248,7 +248,7 @@ Read (statements quoted or checked in the source):
   Fasy et al. 2014 (arXiv 1303.7117), setup, Thm 2, methods I–IV (first half read)
   Gardner et al. 2022 (Nature PDF), results on topology and methods (first ~40% read)
 Abstract only: Curto et al. 2017 (SIAGA); Jeffs 2022 (Selecta); Jeffs 2023 (DCG);
-  Kunin–Lienkaemper–Rosen 2023 (via research-update-2026-12.md)
+  Kunin–Lienkaemper–Rosen 2023 (via theory/research-update-2026-12.md)
 Title only: Franke–Muthiah 2018; Dabaghian et al. 2012; Giusti et al. 2015;
   Rybakken–Baas–Dunn 2019; Chaudhuri et al. 2019 (abstract page did not load).
 Blocked: export.arxiv.org and arxiv.org from the container (proxy 403); the sub-agents

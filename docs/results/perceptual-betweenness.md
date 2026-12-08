@@ -1,6 +1,6 @@
 # Is sucrose "between" NaCl and citric acid? A noise-correlation test on DANDI 002009 (W10 analysis B)
 
-*Workstream W10, 4 December 2026. First data test of the map model of [theory/perceptual-space.md](theory/perceptual-space.md), Section 5. Runs `20261204T210029Z-w10-betweenness-002009` (pre-registered analyses) and `20261204T210458Z-w10-betweenness-002009-reqtarget` (sensitivity, added after the first run), records in `research/runs/`, summary numbers in [results/perceptual_betweenness_002009.json](results/perceptual_betweenness_002009.json). Script: `examples/perceptual_betweenness_002009.py` (the test is pre-registered in its docstring); figure: `examples/perceptual_betweenness_figure.py`.*
+*Workstream W10, 4 December 2026. First data test of the map model of [theory/perceptual-space.md](../theory/perceptual-space.md), Section 5. Runs `20261204T210029Z-w10-betweenness-002009` (pre-registered analyses) and `20261204T210458Z-w10-betweenness-002009-reqtarget` (sensitivity, added after the first run), records in `research/runs/`, summary numbers in [results/perceptual_betweenness_002009.json](perceptual_betweenness_002009.json). Script: `examples/perceptual_betweenness_002009.py` (the test is pre-registered in its docstring); figure: `examples/perceptual_betweenness_figure.py`.*
 
 ## Summary
 
@@ -19,7 +19,7 @@
 
 ## Definitions
 
-- **Trial response.** For neuron *i* on trial *k*: the mean calcium activity (CNMF-E, ΔF/noise) in the calcium-late window 1.0–2.5 s after delivery minus the mean in the baseline −3 to −1 s, as in W7 ([results-taste.md](results-taste.md)).
+- **Trial response.** For neuron *i* on trial *k*: the mean calcium activity (CNMF-E, ΔF/noise) in the calcium-late window 1.0–2.5 s after delivery minus the mean in the baseline −3 to −1 s, as in W7 ([results/taste.md](taste.md)).
 - **Noise residual.** The trial response minus its mean over the trials of the same taste *and the same stimulation condition* (12 control and 12 locus-coeruleus trials per taste), so a shift caused by stimulation is not counted as co-variation.
 - **Noise correlation** of neurons *i, j* on taste *t*: the Pearson correlation of their noise residuals over the 24 trials of *t*.
 - **Camps around a target taste.** In the order NaCl – sucrose – citric acid – quinine (W7's best interval order), the target's *left* neighbour is the taste before it and the *right* neighbour the taste after it. A neuron's taste field is measured on the **other three tastes only** (exact sign-flip test, BH-FDR 0.05 over neurons × 3 tastes, all 24 trials of each taste). The *left camp* responds to the left neighbour and not to the right one; the *right camp* the reverse. Target sucrose: NaCl versus citric acid camps (the primary test). Target citric acid: sucrose versus quinine camps (secondary).
@@ -41,7 +41,7 @@ Take a 1-dimensional map with sucrose at 0, NaCl to the left and citric acid to 
 
 ## Results
 
-![Cross-camp noise correlations against the trial-shuffle null](figures/perceptual/betweenness_002009.png)
+![Cross-camp noise correlations against the trial-shuffle null](../figures/perceptual/betweenness_002009.png)
 
 *Grey: one dot per session. Blue: pooled mean with 95% session-bootstrap interval. Shaded: 95% band of the trial-shuffle null for the pooled mean. The map model predicts the top ("test") row of each panel to lie left of 0, and lower than the other rows.*
 

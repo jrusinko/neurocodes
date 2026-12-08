@@ -1,6 +1,6 @@
 # Embedding dimension from noisy codes: Leray and Helly bounds (W8, OP7)
 
-Status labels as in the other theory notes: *Known* (cited, not re-proved), *Proved here*, *Checked numerically* (in `docs/theory/dimension_checks.py`, run by CI), *Conjecture*. Notation and the observation model M1 are those of `statistical-canonical-form.md` §0. Code: `src/neurocodes/dimension.py`. Data: `examples/embedding_dimension_dandi_000552.py`, results in `docs/results-embedding-dimension.md`.
+Status labels as in the other theory notes: *Known* (cited, not re-proved), *Proved here*, *Checked numerically* (in `docs/theory/dimension_checks.py`, run by CI), *Conjecture*. Notation and the observation model M1 are those of `statistical-canonical-form.md` §0. Code: `src/neurocodes/dimension.py`. Data: `examples/embedding_dimension_dandi_000552.py`, results in `docs/results/embedding-dimension.md`.
 
 ## Summary
 
@@ -9,7 +9,7 @@ Status labels as in the other theory notes: *Known* (cited, not re-proved), *Pro
 3. The ratio $\hat\kappa_\sigma=O_\sigma/(T\prod\hat p_i)$ used by `significant_relations` is the wrong scale for sets of three or more neurons: with any false-positive rate it calls high-order non-faces faces (Remark E3). This also affects Type-1 relations of degree ≥ 3 in the statistical canonical form. *Proved here; checked numerically.*
 4. Thresholding can create witnesses that the fields do not have: two large fields with a moderate overlap lose their edge, and four intervals can then give a chordless cycle, i.e. a false bound of 2 on a line (Proposition E4). It needs a large threshold ($r=0.5$) and was rare in random searches; no false bound of 3 appeared for convex sets in the plane. *Proved here (explicit example); frequencies checked numerically.*
 5. The Leray number of the whole estimated complex is not a usable statistic: it is a maximum over exponentially many induced subcomplexes, and a single misjudged high-order set can create a sphere. In simulation it ranged up to 4 for both an open field and a linear track, depending on the threshold. Bounds from small, fully decided witnesses gave 2 and 1. *Checked numerically.* Witnesses found by searching should be confirmed on held-out bins.
-6. Data (DANDI 000552, CA1): with held-out confirmation and single-field cells, the open field gives **2** in every session with at least 37 such cells (3 of 3), and linear tracks give **1** in every direction with enough cells, including the same cells that give 2 in the open field. Searched and reported on the same bins, the bound overshoots to 3. These held-out tests are Poisson tests that treat bins as independent; with W1's calibrated tests (thinning and circular shifts) no session confirms more than 1, for lack of effective sample size. See §7 and `docs/results-embedding-dimension.md`.
+6. Data (DANDI 000552, CA1): with held-out confirmation and single-field cells, the open field gives **2** in every session with at least 37 such cells (3 of 3), and linear tracks give **1** in every direction with enough cells, including the same cells that give 2 in the open field. Searched and reported on the same bins, the bound overshoots to 3. These held-out tests are Poisson tests that treat bins as independent; with W1's calibrated tests (thinning and circular shifts) no session confirms more than 1, for lack of effective sample size. See §7 and `docs/results/embedding-dimension.md`.
 
 ## 1. Background: bounds from the complex (*Known*)
 
@@ -128,7 +128,7 @@ Background (not relied on; the proof above is self-contained): testing by bettin
 
 ## 7. Data
 
-Full tables: `docs/results-embedding-dimension.md`. DANDI 000552, CA1 pyramidal place cells, 7 open-field sessions (3 mice), 3 of them with a linear track in the same recording. Single-field cells only; held-out confirmation on alternating 30 s blocks.
+Full tables: `docs/results/embedding-dimension.md`. DANDI 000552, CA1 pyramidal place cells, 7 open-field sessions (3 mice), 3 of them with a linear track in the same recording. Single-field cells only; held-out confirmation on alternating 30 s blocks.
 
 - **Open field:** bound 2 in the three sessions with 37, 86 and 109 single-field cells, from chordless cycles of 4–6 cells; 1 in the sessions with 13–32 cells (too few for a confirmed cycle).
 - **Linear track:** bound 1 in all four directions with 23–84 cells, including e15-13f1 220118, whose cells give 2 in the open field.

@@ -1,4 +1,4 @@
-"""Adversarial computations for the independent review of T2 (docs/theory/intrinsic-dimension-review.md).
+"""Adversarial computations for the independent review of T2 (research/reviews/2026-12-05-math-intrinsic-dimension-review.md).
 
 Not a check script of the note and not run by CI (the file name has no "check").  Run from the repository root:
 

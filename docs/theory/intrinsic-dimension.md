@@ -205,4 +205,4 @@ In D5 the estimate equalled $\Delta_r$ exactly in 4 of 6 annulus runs and 3 of 6
 - Nerve theorem: as cited in [loop-recovery.md](loop-recovery.md) (Borsuk 1948; McCord 1967; Hatcher Cor. 4G.3).
 - Kalai and Meshulam (2008), link criterion for Leray numbers (via [embedding-dimension.md](embedding-dimension.md); used only in Remark 3).
 - Curto, Gross, Jeffries, Morrison, Omar, Rosen, Shiu, Youngs (2017), *What makes a neural code convex?*, SIAGA (local obstructions; via the framing note, abstract level).
-- Theorems T1, P3, Lemmas N and W: [loop-recovery.md](loop-recovery.md) (independently reviewed, [loop-recovery-review.md](loop-recovery-review.md)).
+- Theorems T1, P3, Lemmas N and W: [loop-recovery.md](loop-recovery.md) (independently reviewed, [research/reviews/2026-12-04-math-loop-recovery-review.md](../../research/reviews/2026-12-04-math-loop-recovery-review.md)).

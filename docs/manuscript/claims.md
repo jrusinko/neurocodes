@@ -15,7 +15,7 @@ Paths are relative to `docs/`.
 | F5 | Convex open fields in $\mathbb R^d$: the code's complex is their nerve and is $d$-Leray; witnesses bound the dimension | cited | `theory/embedding-dimension.md` Summary 1 |
 | F6 | Persistence diagrams are stable in bottleneck distance under sup-norm perturbation | cited (applied) | `theory/persistent-canonical-form.md` T2 |
 | F7 | Relations of a taste code are the containments and disjointnesses of the neurons' taste sets | cited (specialisation of Curto et al. 2013) | `theory/taste-boolean-structure.md` P1 |
-| F8 | Kara–Lew bounds and extremal values for reg and pdim of polarized neural ideals | cited | `research-update-2026-12.md` §2; `theory/polarized-stability.md` S3 |
+| F8 | Kara–Lew bounds and extremal values for reg and pdim of polarized neural ideals | cited | `theory/research-update-2026-12.md` §2; `theory/polarized-stability.md` S3 |
 
 ## Statistical canonical form (theory notes T1–T9)
 
@@ -23,7 +23,7 @@ Paths are relative to `docs/`.
 |---|---|---|---|
 | S1 | The scan returns exactly the minimal accepted relations | proved | `theory/statistical-canonical-form.md` Lemma 1 |
 | S2 | Consistency: accepted w.p. → 1 if $\kappa_f<r$, → 0 if $\kappa_f>r$, exponentially in $T$ (i.i.d. bins) | proved | same, Theorem 1 |
-| S3 | Noise-free, a true relation is accepted iff $T\hat\pi_f\ge\ln(1/\alpha)$; optimal among count-based tests; ≈ 690 independent bins for two 10% fields at $\alpha=10^{-3}$ | proved | same, Proposition 2; `research-update-2026-12.md` §1 |
+| S3 | Noise-free, a true relation is accepted iff $T\hat\pi_f\ge\ln(1/\alpha)$; optimal among count-based tests; ≈ 690 independent bins for two 10% fields at $\alpha=10^{-3}$ | proved | same, Proposition 2; `theory/research-update-2026-12.md` §1 |
 | S4 | Type 1 driven by false positives ($\kappa\le\varepsilon_i/p_i+\varepsilon_j/p_j$); containment $\kappa=\delta_j/(1-p_j)$ when $\varepsilon=0$; barrier $\delta_j<r(1-p_j)$, ≈ 28% at $r=0.3$ | proved | same, Theorem 3, Corollary 3.1 |
 | S5 | Small noise and $r<\gamma$: output = canonical form (degree ≤ D), denoised code = true code | proved | same, Theorem 4 |
 | S6 | Any false-positive and dropout noise makes the raw code the full Boolean cube | proved | same, Proposition 5 |
@@ -87,7 +87,7 @@ Paths are relative to `docs/`.
 | W4.5 | Estimated and cross-fitted noise-rate bounds; same-data marking biases dropout down (0.228 vs 0.296 at truth 0.30) | proved; bias numerical, simulation | same, F, F′, check M9 |
 | W4.6 | Power and noise floor (fixed rate bounds and star); family-wise control; per-cell episode lengths (dependence range assumed); pruning keeps only true codewords w.p. ≥ 1 − α when the candidate list is fixed in advance (gap for the software's data-dependent list) | proved | same, G, H, I, J |
 | W4.7 | Simulated 2 m track, 800 laps, δ = 0.1, ε = 0.001: non-convex cell certified at $m_0=0.047$, $\bar m=0.035$ | numerical, simulation | same, check M10 |
-| W4.8 | Noise floor = max over the patterns behind $\bar m$ of $q_i/\kappa_i$; for a non-convex star with one-cell obstruction, ≈ δμ + ε·μ(∅)/(1 − δ). The earlier δμ/(1 − δ) is refuted and is not to be quoted. On CA1 (87 obstructions) the software's floor is 0 for 56, ≥ m₀ for 27 | plug-in estimate (not a confidence statement); derivation in note §5; CA1 numerical, data | same, §5 (corrected 4 Dec 2026), check M12; run `20261204T160659Z-w4-ca1-noise-floor-noprune`; `results-ca1-predictions.md` |
+| W4.8 | Noise floor = max over the patterns behind $\bar m$ of $q_i/\kappa_i$; for a non-convex star with one-cell obstruction, ≈ δμ + ε·μ(∅)/(1 − δ). The earlier δμ/(1 − δ) is refuted and is not to be quoted. On CA1 (87 obstructions) the software's floor is 0 for 56, ≥ m₀ for 27 | plug-in estimate (not a confidence statement); derivation in note §5; CA1 numerical, data | same, §5 (corrected 4 Dec 2026), check M12; run `20261204T160659Z-w4-ca1-noise-floor-noprune`; `results/ca1-predictions.md` |
 
 ## W5 Interval codes
 
@@ -140,31 +140,31 @@ Proofs not yet read by a separate session or a person (note header).
 
 | ID | Claim | Status | Source |
 |---|---|---|---|
-| D1 | Simulation: ≈ 90% recall at ≤ 0.5 Hz noise; exact CF recall 0.00 from 0.25 Hz | numerical, simulation | `results-place-cells.md`, simulated table |
-| D2 | 000044: recall above shift null in 8 of 10 runs (p ≤ 0.015); precision 0.69–1.00 vs null 0.39–0.65; Type-1 recall 0.25–0.53 | numerical, data | `results-place-cells.md`, CA1 table and "What this shows" |
-| D3 | 477 single containments; 5% below barrier; strict recall 0.36 vs 0.05 | numerical, data | `results-ca1-predictions.md`, First pass §2 |
+| D1 | Simulation: ≈ 90% recall at ≤ 0.5 Hz noise; exact CF recall 0.00 from 0.25 Hz | numerical, simulation | `results/place-cells.md`, simulated table |
+| D2 | 000044: recall above shift null in 8 of 10 runs (p ≤ 0.015); precision 0.69–1.00 vs null 0.39–0.65; Type-1 recall 0.25–0.53 | numerical, data | `results/place-cells.md`, CA1 table and "What this shows" |
+| D3 | 477 single containments; 5% below barrier; strict recall 0.36 vs 0.05 | numerical, data | `results/ca1-predictions.md`, First pass §2 |
 | D4 | Poisson test: Type-1 recall 0.31 → 0.46 with laps; Type-2 0.17 flat; plug-in ceilings 0.63, 0.22 | numerical, data | same, First pass §1 |
 | D5 | Bit-flip model: 5% certifiable predicted vs 63% observed; P(active) 0.36 / 0.14 / 0.06 / 0.02; tuning model 0.34 vs 0.34, 0.74 vs 0.71 | numerical, data | same, First pass §3 |
 | D6 | Calibrated: 115 vs 5,761 accepted relations; precision 0.89 vs 0.82; strict Type-1 0.25 → 0.03; exact p: 227 relations, 0.88, strict 0.04 | numerical, data | same, 2 December updates |
 | D7 | W2 recall 0.14 (25% laps) → 0.45 (100%), precision 0.47; robust 0.27 / 0.58; plain 0.03–0.07. Prose gives 0.13 for the first value | numerical, data | same, 2 December table and item 3 |
 | D8 | 001958 (636 cells, 16 runs): calibrated strict Type-1 0.012 → 0.119, rising in all 16 runs; plain Type-2 0.099–0.108; W2 0.29 → 0.36 at ≈ 0.4 | numerical, data | same, 3 December update |
 | D9 | Threshold-free: AUC 0.86 (calibrated disjointness), 0.84 (containment); 79% of W2 containments hold at some map threshold vs 26%; band 0.5–1.0 | numerical, data | same, 2 December (late) |
-| D9′ | Scale correction on CA1: within-pass SD overstates τ ≈ 3×; robust τ (IQR/1.349) quartiles 0.19 / 0.27 / 0.40 s, exponents 0.42 / 0.64 / 0.80; correction worsens agreement (Spearman 0.53 → 0.31, containment AUC 0.84 → 0.77). Supersedes the PR #39 reading (SD τ 0.57 / 0.87 / 1.27 s, AUC change < 0.01) | numerical, data | `results-ca1-predictions.md`, 3 December (night) (PR #45) and (evening) (PR #39) |
+| D9′ | Scale correction on CA1: within-pass SD overstates τ ≈ 3×; robust τ (IQR/1.349) quartiles 0.19 / 0.27 / 0.40 s, exponents 0.42 / 0.64 / 0.80; correction worsens agreement (Spearman 0.53 → 0.31, containment AUC 0.84 → 0.77). Supersedes the PR #39 reading (SD τ 0.57 / 0.87 / 1.27 s, AUC change < 0.01) | numerical, data | `results/ca1-predictions.md`, 3 December (night) (PR #45) and (evening) (PR #39) |
 | D9″ | Pass model, robust τ: map θ* recovered from spike timing, mean difference −0.01 / +0.02, median abs. error 0.14 / 0.12, Spearman 0.77 / 0.59 (000044 1,221 pairs / 001958 4,707 pairs) | numerical, data | same, 3 December (night) table |
 | D10 | Certificates on 000044: 87 obstructions all inconclusive; δ quartiles 0.41 / 0.71 / 0.93; pass-level 0.17 / 0.43 / 0.69 | numerical, data | same, 3 December update |
 | D10′ | Re-run with pruning (8 whole runs, 102 stars): pruning keeps only the empty word (424 words pruned in Achilles "in"); "no obstruction" is vacuous; δ quartiles 0.43 / 0.75 / 0.93 | numerical, data | same, 3 December (later) update (PR #36) |
-| D11 | Fields' code not interval in 7 of 10 runs; track order recovered, \|ρ\| 0.51–0.89 vs null 0.13–0.25, p = 0.01 in 3 runs; Helly rejects 62 / 60 in Achilles at block 1, none after thinning | numerical, data | `results-interval-codes.md` |
-| D13 | Track map from spikes (lift on present laps): Achilles manifold median error 9 / 8 cm, \|ρ\| 0.92 / 0.95; 93–100% of certified co-firing pairs overlap, 8–43% of overlapping pairs certified; small sessions at chance (31–41 cm) except two; Achilles H1 bar 0.68–0.73 vs shuffle 95% 0.57–0.58; pooled directions 42 vs 978 links | numerical, data | `results-track-topology.md` (PR #43) |
-| D12 | 000552: dimension 2 in 3 of 3 open-field sessions with ≥ 37 single-field cells (Poisson held-out), 1 on tracks; calibrated: 220119 alone p = 0.012; pooled 0.062 / 0.31 | numerical, data | `results-embedding-dimension.md` |
+| D11 | Fields' code not interval in 7 of 10 runs; track order recovered, \|ρ\| 0.51–0.89 vs null 0.13–0.25, p = 0.01 in 3 runs; Helly rejects 62 / 60 in Achilles at block 1, none after thinning | numerical, data | `results/interval-codes.md` |
+| D13 | Track map from spikes (lift on present laps): Achilles manifold median error 9 / 8 cm, \|ρ\| 0.92 / 0.95; 93–100% of certified co-firing pairs overlap, 8–43% of overlapping pairs certified; small sessions at chance (31–41 cm) except two; Achilles H1 bar 0.68–0.73 vs shuffle 95% 0.57–0.58; pooled directions 42 vs 978 links | numerical, data | `results/track-topology.md` (PR #43) |
+| D12 | 000552: dimension 2 in 3 of 3 open-field sessions with ≥ 37 single-field cells (Poisson held-out), 1 on tracks; calibrated: 220119 alone p = 0.012; pooled 0.062 / 0.31 | numerical, data | `results/embedding-dimension.md` |
 
 ## Data: taste
 
 | ID | Claim | Status | Source |
 |---|---|---|---|
-| T1 | 1,896 / 4,200 ChrimsonR neurons responsive (45%); 37% of responsive tuned to 3–4 tastes | numerical, data | `results-taste.md` §1 |
+| T1 | 1,896 / 4,200 ChrimsonR neurons responsive (45%); 37% of responsive tuned to 3–4 tastes | numerical, data | `results/taste.md` §1 |
 | T2 | Best interval order NaCl–sucrose–citric–quinine in every epoch, condition, group; late ChrimsonR control 285 vs 428 ± 9, p ≤ 0.002; margin ≈ 16 sd late, ≈ 4 sd early; best or tied in 7 of 20 sessions | numerical, data (pooled p assumes independent neurons) | same, §2 |
 | T3 | Boolean rank 4 generic on 4 columns (30,780 of 32,767 row families) | numerical (exhaustive) | `theory/taste-boolean-structure.md` Remark R |
-| T4 | Rank profile 44% / 25% / 12%; best rank-2 {sucrose} + {NaCl, citric, quinine} in 9 of 20 sessions (late) | numerical, data | `results-taste.md` §3 |
+| T4 | Rank profile 44% / 25% / 12%; best rank-2 {sucrose} + {NaCl, citric, quinine} in 9 of 20 sessions (late) | numerical, data | `results/taste.md` §3 |
 | T5 | Single trials: median δ 0.48, ε 0.20; W1 exact 1,483 at 88% vs Poisson 52; W2 cross-fitted 2,544 at 84%; recall 2.4%; persistent W2 1,282 at 91%; combined 3,803 at 73% | numerical, data | same, §5–6 |
 | T6 | Combined test (W1 p-value + W2 ratio) level α under independence; consistent when $\delta_j<1-p_j$ | proved | `theory/taste-boolean-structure.md` P8 |
 | T7 | Interval order ⇔ realisable by intervals on a line through the tastes; order recovery under noise; statistical Boolean rank | proved | same, P2, P6, P7 |

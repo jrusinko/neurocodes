@@ -36,7 +36,7 @@ from .code import NeuralCode
 
 # Windows in seconds relative to tastant delivery.  The baseline ends 1 s
 # before delivery because phasic LC stimulation starts ~0.5-1 s before it
-# and depresses activity (see docs/results-taste.md).
+# and depresses activity (see docs/results/taste.md).
 BASELINE = (-3.0, -1.0)
 EPOCHS = {
     "early": (0.0, 0.5),  # nominal epochs from the spiking literature

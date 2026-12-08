@@ -56,7 +56,7 @@ What we found, over every session of two public datasets (64 sessions analysed, 
 
 ## 3. Every session
 
-![survey figure](figures/head_direction/survey_sessions.png)
+![survey figure](../figures/head_direction/survey_sessions.png)
 
 *a: error of the ring coordinate against the number of sharp cells, marker = whether the co-firing complex has one loop. b: share of sessions with $\beta=(1,1)$ at each threshold.*
 
@@ -69,7 +69,7 @@ What we found, over every session of two public datasets (64 sessions analysed, 
 | 000056, sharp, without the exploratory session | 32 | 4 / 23 / 5 | 4 | 27 | 26.1° (14.1°–54.0°) | 10 |
 | 000056, flagged | 33 | 10 / 19 / 4 | 11 | 28 | 23.0° (13.3°–52.1°) | 11 |
 
-Of the 42 sessions of 000056, 3 have no head-direction series under `processing/behavior` (Mouse28-140314, Mouse32-140820, Mouse32-140822; the known loader gap, `docs/data-survey-hd-grid.md` §3) and 6 have fewer than 4 sharp cells. All 31 sessions of 000939 were analysed.
+Of the 42 sessions of 000056, 3 have no head-direction series under `processing/behavior` (Mouse28-140314, Mouse32-140820, Mouse32-140822; the known loader gap, `docs/surveys/head-direction-grid.md` §3) and 6 have fewer than 4 sharp cells. All 31 sessions of 000939 were analysed.
 
 **Reading.** (1) The ring coordinate is reliable: in 000939 every session passes, with errors of 12°–31° against shuffles of 60° or more (the smallest shuffled median over all sessions). (2) The loop count needs cells: in 000939, sessions with 20–40 sharp cells give the loop in 14 of 22, sessions with 10–19 in 6 of 8; in 000056, where most sessions have under 20 sharp cells, 5 of 33. (3) The best threshold is near $r=0.5$ (17 of 31 sessions of 000939 have $(1,1)$ there, 8 of 31 at the project's usual $r=0.3$). (4) In 000056, shuffled spikes gave a loop at some threshold in 3 sessions, all with 4–6 sharp cells; in 000939, never.
 
@@ -86,7 +86,7 @@ Of the 42 sessions of 000056, 3 have no head-direction series under `processing/
 
 ## 5. Worked example: DANDI 000939, session A5801-200924
 
-![ring figure, sharp cells](figures/head_direction/000939_A5801-200924_ring_sharp.png)
+![ring figure, sharp cells](../figures/head_direction/000939_A5801-200924_ring_sharp.png)
 
 *Panels: a tuning curves sorted by preferred direction, field arcs in orange; b arcs on the circle; c Betti curve (spikes) and the largest $\beta_1$ in 20 shuffles; d H1 bars of the lift nerve against the shuffle; e cells laid out by co-firing, coloured by preferred direction; f population activity (Isomap) coloured by true head direction; g angle read off f against true head direction; h conditions of T1, estimated.*
 
@@ -98,11 +98,11 @@ Of the 42 sessions of 000056, 3 have no head-direction series under `processing/
 6. **Cell layout.** The spectral layout of the co-firing lift keeps 8 of the 15 cells in one connected graph; their angles match preferred directions within 15° (median). The H1 bar of the lift nerve (0.13) is *below* the shuffle's 95th percentile (0.30): this readout, built for place cells, does not see the ring with 15 cells.
 7. **Controls on the same session.** *Flagged cells* (26): ring coordinate 16.3°, but $\beta_1=0$ up to $r=0.3$ and 2–7 loops above; 8 of 26 tuning curves have side lobes. *All units* (46, of which 8 have arcs over 180°): $\beta=(1,0)$ at every $r$ in the whole session and in every quarter: the untuned cells co-fire with everyone and fill the loop, as L1 predicts when fields exceed half the circle; the ring coordinate (14.1°) is unaffected.
 
-![ring figure, all units](figures/head_direction/000939_A5801-200924_ring_all.png)
+![ring figure, all units](../figures/head_direction/000939_A5801-200924_ring_all.png)
 
 **Second example: DANDI 000056, session Mouse28-140312** (epoch `open_field`, 2021 s). 18 sharp cells, arcs none over 180°, arc nerve $\beta=(1,1)$, window $(1.49, 0.00)$ closed. Betti curve: $(1,0)$ at $r=0.1,0.2$, $(1,1)$ at $0.3$–$0.5$, $(1,2)$ from $0.6$: here the loop sits in a band of thresholds below the one in 000939. Ring coordinate 19.6° (17.5°–22.2°; shuffles 75.7° or more). Verdict **recovered**. The 24 flagged cells give $(1,1)$ only at $r=0.7$–$0.9$; all 61 units (14 with arcs over 180°) give $(1,0)$ at every $r$, again filled, with the ring coordinate at 17.7°.
 
-![ring figure, 000056 sharp cells](figures/head_direction/000056_Mouse28-140312_ring_sharp.png)
+![ring figure, 000056 sharp cells](../figures/head_direction/000056_Mouse28-140312_ring_sharp.png)
 
 ## 6. Dimension
 
@@ -117,7 +117,7 @@ On the 000056 example (18 sharp cells) the bound is 2 at every threshold on the 
 | 000939 A5801-200924 | 2, 1, 2, 1 | 1, 1, 1, 1 | 2 (19 of 20), 0 (1) |
 | 000056 Mouse28-140312 | 2, 2, 2, 2 | 1, 2, 1, 2 | 3 (20 of 20) |
 
-![dimension, 000939](figures/head_direction/000939_A5801-200924_dimension.png) ![dimension, 000056](figures/head_direction/000056_Mouse28-140312_dimension.png)
+![dimension, 000939](../figures/head_direction/000939_A5801-200924_dimension.png) ![dimension, 000056](../figures/head_direction/000056_Mouse28-140312_dimension.png)
 
 ## 7. Limits
 
