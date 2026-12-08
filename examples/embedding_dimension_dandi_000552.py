@@ -22,6 +22,8 @@ For each environment the script
    half are tested on the other half and vice versa (all bins are used), the
    smallest p-value is Bonferroni-corrected, and the recordings' p-values are
    combined by Fisher's method, separately for open fields and linear tracks.
+   Faces are tested three ways: block bootstrap (asymptotic), block KL bounds
+   and the betting e-value of Proposition E6 (both finite-sample).
 
 Theory: docs/theory/embedding-dimension.md.  The convex-field prediction is a
 bound of 2 in the open field and 1 on the track.
@@ -48,7 +50,14 @@ from neurocodes.calibrated import autocorrelation_times
 from neurocodes.compare import circular_shift
 from neurocodes.data.dandi import asset_url
 from neurocodes.data.nwb import load_session
-from neurocodes.dimension import dimension_lower_bound, fisher_combine, session_evidence, split_code
+from neurocodes.dimension import (
+    dimension_lower_bound,
+    fisher_combine,
+    lagged_independence_ratio,
+    session_evidence,
+    split_code,
+    witness_tests,
+)
 from neurocodes.pipeline import DEFAULTS, select_place_cells, spike_code
 from neurocodes.place import place_fields, rate_maps
 
@@ -144,7 +153,22 @@ def analyse(spikes, t, pos, intervals, edges, n_shuffles, rng, single_field=None
     held_t = dimension_lower_bound(search, RATIOS, holdout=hold_m, holdout_alpha=0.05, holdout_spacing=spacing)
     # pooled-evidence ingredient: cross-fitted p-value that some witness of 2 is real (r = 0.3)
     ev = session_evidence(A, bound=2, max_ratio=0.3, spacing=spacing, labels=labels)
+    # the same with finite-sample face tests: block KL bounds, and the betting e-value (Proposition E6)
+    ev_kl = session_evidence(A, bound=2, max_ratio=0.3, spacing=spacing, labels=labels, face_test="kl")
+    ev_e = session_evidence(A, bound=2, max_ratio=0.3, spacing=spacing, labels=labels, face_test="evalue")
+    lag_ratio = {}
+    if ev_e.best is not None:  # E6's assumption: cells independent at lag `spacing` (ratio near 1)
+        for sg, want in witness_tests(ev_e.best):
+            if want == "face":
+                lag_ratio[str(sorted(labels[i] for i in sg))] = lagged_independence_ratio(A, frozenset(sg), spacing)
     row = dict(
+        evidence_kl_p=ev_kl.p_value,
+        evidence_kl_best_p=ev_kl.best_p,
+        evidence_evalue_p=ev_e.p_value,
+        evidence_evalue_n_tested=ev_e.n_tested,
+        evidence_evalue_best_p=ev_e.best_p,
+        evidence_evalue_best=ev_e.best.describe(labels) if ev_e.best else None,
+        evidence_evalue_lag_ratio=lag_ratio,
         evidence_p=ev.p_value,
         evidence_n_tested=ev.n_tested,
         evidence_best_p=ev.best_p,
@@ -250,6 +274,8 @@ def run_session(path, cache, n_shuffles, rng):
             r["calibrated_consensus"],
             "evidence p",
             f"{r['evidence_p']:.3g} ({r['evidence_n_tested']} tested)",
+            f"KL {r['evidence_kl_p']:.3g}, e-value {r['evidence_evalue_p']:.3g}",
+            f"(best {r['evidence_evalue_best_p']:.3g})",
             "null",
             r.get("null_consensus"),
             flush=True,
@@ -272,10 +298,13 @@ def main():
         rows += run_session(p, args.cache, args.shuffles, rng)
     pooled = {}
     for kind in ("open field", "linear track"):
-        ps = [r["evidence_p"] for r in rows if r["kind"] == kind and r["evidence_n_tested"] > 0]
-        bonf = min(1.0, min(ps) * len(ps)) if ps else 1.0
-        pooled[kind] = dict(n_recordings=len(ps), fisher_p=fisher_combine(ps), bonferroni_min_p=bonf, p_values=ps)
-        print(f"pooled {kind}: Fisher p = {pooled[kind]['fisher_p']:.3g}, min-p x n = {bonf:.3g} over {len(ps)}")
+        for key, tag in (("evidence_p", ""), ("evidence_kl_p", "kl_"), ("evidence_evalue_p", "evalue_")):
+            ps = [r[key] for r in rows if r["kind"] == kind and r["evidence_n_tested"] > 0]
+            bonf = min(1.0, min(ps) * len(ps)) if ps else 1.0
+            pooled[tag + kind] = dict(
+                n_recordings=len(ps), fisher_p=fisher_combine(ps), bonferroni_min_p=bonf, p_values=ps
+            )
+            print(f"pooled {tag}{kind}: Fisher p = {fisher_combine(ps):.3g}, min-p x n = {bonf:.3g} over {len(ps)}")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(dict(rows=rows, pooled=pooled), indent=1, default=str))
 

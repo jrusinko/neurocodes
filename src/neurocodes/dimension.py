@@ -804,8 +804,102 @@ def _face_p_bootstrap(B: np.ndarray, sg: frozenset, r: float, block_len: int, n_
     return float((1 + np.sum(nu <= r)) / (n_boot + 1))
 
 
+def _face_e_value(
+    B: np.ndarray, sg: frozenset, r: float, spacing: int, lag: int | None = None, c: float = 0.95, n_grid: int = 64
+) -> float:
+    r"""Finite-sample p-value for ``ν_σ <= r`` from an averaged betting e-value (theory note, Proposition E6).
+
+    Assumes the bins of the cells in ``σ`` are stationary and
+    ``(spacing-1)``-dependent *jointly* (patterns ``spacing`` or more bins
+    apart are independent), with lag ``D = lag`` (default ``spacing``,
+    at least ``spacing``).  With ``k = |σ|``, ``X_i`` cell i's activity and
+    ``Y_i`` the indicator that ``σ - i`` is all active, the statistic
+
+    .. math:: Z_t = \tfrac12\bigl(1_σ(t) + 1_σ(t+D)\bigr)
+              - \tfrac{r}{2k}\sum_{i∈σ}\bigl(X_i(t)Y_i(t+D) + X_i(t+D)Y_i(t)\bigr)
+
+    lies in ``[-r, 1]`` and has mean ``q_σ - r e_σ``, which is ``<= 0`` under
+    the null.  Along each residue class ``t ≡ j (mod D + spacing)`` the product
+    ``E_j = ∏ (1 + λ_t Z_t)`` is an e-value, because ``λ_t ∈ [0, c/r]`` is
+    chosen from the bins up to ``t - spacing`` only (the bet that would have
+    grown most on every ``Z_u`` complete by then, plus two mean-zero pseudo
+    observations), and those bins are independent of ``(t, t + D)``.  The
+    average of the ``E_j`` is an e-value whatever their dependence, so
+    ``min(1, 1 / mean_j E_j)`` is a valid p-value (Markov's inequality).
+
+    Compared with the KL bounds of :func:`_face_p` there is no union bound over
+    ``1 + 2k`` intervals, no product of two upper bounds and no
+    ``ln(spacing)`` penalty, and the bet adapts to how sparse the firing is.
+    The lag is the price: cross-dependence between cells at lag ``D`` biases
+    ``Z`` (see :func:`lagged_independence_ratio`).
+    """
+    B = np.asarray(B).astype(bool)
+    T = len(B)
+    S = max(1, int(spacing))
+    D = max(S, int(lag or S))
+    s = sorted(sg)
+    k = len(s)
+    if k < 2 or T <= 2 * (D + S) or not 0 < r:
+        return 1.0
+    ind = B[:, s].all(1).astype(np.int64)
+    a, b = slice(0, T - D), slice(D, T)
+    i2 = ind[a] + ind[b]  # 0, 1 or 2
+    m = np.zeros(T - D, dtype=np.int64)  # 0 .. 2k
+    for i in s:
+        x = B[:, i].astype(np.int64)
+        y = B[:, [j for j in s if j != i]].all(1).astype(np.int64)
+        m += x[a] * y[b] + x[b] * y[a]
+    width = 2 * k + 1
+    code = i2 * width + m
+    vals = np.array([0.5 * (v // width) - (r / (2 * k)) * (v % width) for v in range(3 * width)])
+    Z = vals[code]
+    N = len(Z)
+    grid = np.linspace(0.0, c / r, n_grid)
+    log_growth = np.log1p(np.outer(vals, grid))  # value x bet
+    prior = np.zeros(3 * width)
+    prior[2 * width] = 2 * r / (1 + r)  # Z = +1
+    prior[2 * k] = 2 / (1 + r)  # Z = -r; the two pseudo observations have mean 0
+    counts = np.zeros((N + 1, 3 * width))
+    np.add.at(counts, (np.arange(1, N + 1), code), 1.0)
+    counts = np.cumsum(counts, axis=0)  # counts[n]: values of Z_0 .. Z_{n-1}
+    usable = np.clip(np.arange(N) - D - S + 1, 0, N)  # Z_u with u + D <= t - S
+    lam = grid[np.argmax((counts[usable] + prior) @ log_growth, axis=1)]
+    logf = np.log1p(lam * Z)
+    g = D + S
+    logE = np.array([logf[j::g].sum() for j in range(min(g, N))])
+    top = logE.max()
+    log_mean = top + math.log(np.exp(logE - top).mean())
+    return float(min(1.0, math.exp(-log_mean)))
+
+
+def lagged_independence_ratio(B: np.ndarray, sg: frozenset, lag: int) -> float:
+    """Diagnostic for :func:`_face_e_value`: ``mean_i E[X_i(t) Y_i(t+D)] / mean_i p_i q_{σ-i}`` (estimated).
+
+    Near 1 when cells in σ are independent at lag ``D``.  Below 1, the lagged
+    products underestimate ``e_σ`` and the e-value test is anti-conservative,
+    as if ``r`` were multiplied by this ratio; above 1 it is conservative.
+    """
+    B = np.asarray(B).astype(bool)
+    T = len(B)
+    D = int(lag)
+    s = sorted(sg)
+    num = den = 0.0
+    for i in s:
+        x = B[:, i].astype(float)
+        y = B[:, [j for j in s if j != i]].all(1).astype(float)
+        num += 0.5 * (np.mean(x[: T - D] * y[D:]) + np.mean(x[D:] * y[: T - D]))
+        den += x.mean() * y.mean()
+    return float(num / den) if den > 0 else float("nan")
+
+
 def witness_p_value(
-    w: Witness, B: np.ndarray, max_ratio: float, spacing: int, rng=0, face_test: str = "bootstrap"
+    w: Witness,
+    B: np.ndarray,
+    max_ratio: float,
+    spacing: int,
+    rng=0,
+    face_test: str = "bootstrap",
+    lag: int | None = None,
 ) -> float:
     """A p-value for "the witness is false" under stationary, autocorrelated activity.
 
@@ -815,10 +909,13 @@ def witness_p_value(
     ``O <= r Ê`` (else 1). Faces use a circular block bootstrap of ``ν`` with
     blocks of ``4 * spacing`` bins (``face_test="bootstrap"``, asymptotic), or
     the level at which block KL bounds show ``ν > r`` (``face_test="kl"``,
-    finite-sample, as in :func:`verify_witness_calibrated`).
+    finite-sample, as in :func:`verify_witness_calibrated`), or the averaged
+    betting e-value of :func:`_face_e_value` (``face_test="evalue"``, with
+    lag ``lag``; finite-sample for jointly ``(spacing-1)``-dependent bins, and
+    far more powerful than the KL bounds).
     """
-    if face_test not in ("bootstrap", "kl"):
-        raise ValueError("face_test must be 'bootstrap' or 'kl'")
+    if face_test not in ("bootstrap", "kl", "evalue"):
+        raise ValueError("face_test must be 'bootstrap', 'kl' or 'evalue'")
     from .calibrated import shift_p, thinned_p
 
     B = np.asarray(B).astype(bool)
@@ -832,6 +929,8 @@ def witness_p_value(
             if face_test == "kl":
                 ps = [(_count(full, frozenset([i])), _count(full, sg - {i})) for i in sg]
                 pv = _face_p(o, T, ps, max_ratio, spacing)
+            elif face_test == "evalue":
+                pv = _face_e_value(B, sg, max_ratio, spacing, lag=lag)
             else:
                 pv = _face_p_bootstrap(B, sg, max_ratio, 4 * spacing, rng=rng)
         else:
@@ -867,6 +966,7 @@ def session_evidence(
     spacing: int | None = None,
     labels=None,
     face_test: str = "bootstrap",
+    lag: int | None = None,
 ) -> SessionEvidence:
     """Evidence from one recording that some witness of ``bound`` is real, using all its bins.
 
@@ -895,7 +995,7 @@ def session_evidence(
         wit = [w for w in est.witnesses() if w.bound == bound]
         wit = sorted(wit, key=lambda w: -_evidence(est, w, max_ratio))[:max_verify]
         for w in wit:
-            tested.append((witness_p_value(w, A[halves[h_half]], max_ratio, spacing, face_test=face_test), w))
+            tested.append((witness_p_value(w, A[halves[h_half]], max_ratio, spacing, face_test=face_test, lag=lag), w))
     if not tested:
         return SessionEvidence(1.0, 0, None, 1.0)
     best_p, best = min(tested, key=lambda t: t[0])

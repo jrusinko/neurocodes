@@ -189,3 +189,42 @@ def test_bootstrap_face_test():
     B = np.column_stack([a, a | (rng.random(20000) < 0.05), rng.random(20000) < 0.2])
     assert _face_p_bootstrap(B, F({0, 1}), 0.3, 20, n_boot=999) < 0.01  # strongly co-active
     assert _face_p_bootstrap(B, F({0, 2}), 1.5, 20, n_boot=999) > 0.5  # independent: nu ~ 1 < 1.5
+
+
+def test_evalue_face_test():
+    from neurocodes.dimension import _face_e_value, lagged_independence_ratio
+
+    rng = np.random.default_rng(11)
+    a = rng.random(20000) < 0.2
+    B = np.column_stack([a, a | (rng.random(20000) < 0.05), rng.random(20000) < 0.2])
+    assert _face_e_value(B, F({0, 1}), 0.3, 5) < 1e-6  # strongly co-active
+    assert _face_e_value(B, F({0, 2}), 1.5, 5) > 0.5  # independent: nu ~ 1 < 1.5
+    assert _face_e_value(B, F({0}), 0.3, 5) == 1.0  # a single cell is never tested
+    assert _face_e_value(B[:20], F({0, 1}), 0.3, 5) == 1.0  # too few bins
+    assert lagged_independence_ratio(B, F({0, 2}), 5) == pytest.approx(1.0, abs=0.1)
+    # independent bins exactly at the null boundary nu = r: a valid p-value rejects at most ~alpha
+    p, r = 0.1, 0.3
+    p11 = r * p * p
+    rej = 0
+    for _ in range(200):
+        u = rng.random(5000)
+        C = np.column_stack([u < p, (u < p11) | ((u >= p) & (u < 2 * p - p11))])
+        rej += _face_e_value(C, F({0, 1}), r, 1) <= 0.05
+    assert rej <= 20
+
+
+def test_witness_p_value_face_tests():
+    from neurocodes.dimension import witness_p_value
+
+    ind = _ring_of_intervals()
+    rng = np.random.default_rng(3)
+    x = rng.integers(0, ind.shape[0], 20000)
+    s = ind[x] * 0.9 + (1 - ind[x]) * 0.01
+    B = rng.random(s.shape) < s
+    est = estimate_complex(NeuralCode.from_binary_matrix(B), 0.3, 1e-3, max_size=4)
+    w = [w for w in est.witnesses() if w.bound == 2][0]
+    pe = witness_p_value(w, B, 0.3, 1, face_test="evalue")
+    pk = witness_p_value(w, B, 0.3, 1, face_test="kl")
+    assert pe < 0.01 and pe <= pk
+    with pytest.raises(ValueError):
+        witness_p_value(w, B, 0.3, 1, face_test="nope")
