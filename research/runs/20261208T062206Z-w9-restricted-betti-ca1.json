@@ -1,0 +1,36 @@
+{
+ "run_id": "20261208T062206Z-w9-restricted-betti-ca1",
+ "name": "w9-restricted-betti-ca1",
+ "command": "python examples/w9_restricted_betti.py ca1 --out results/w9_restricted_betti_ca1_k3.json",
+ "git_commit": "70b7e4bd998ea2c78b636e1b4caa6a547189622e",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044 (1.6 m track sessions, streamed)"
+ ],
+ "seed": null,
+ "started_utc": "20261208T062206Z",
+ "output_patterns": [
+  "results/w9_restricted_betti_ca1_k3.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 247.4,
+ "outputs": {
+  "results/w9_restricted_betti_ca1_k3.json": {
+   "sha256": "203a3f19a2c25e9888b1a2f4c7656ceb0958183ded6d1fb6880506fd5ca010b8",
+   "bytes": 19774
+  }
+ },
+ "log_dir": "results/runs/20261208T062206Z-w9-restricted-betti-ca1"
+}

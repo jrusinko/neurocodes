@@ -186,12 +186,14 @@ All of W1–W5 and W7–W9 can start now. W6 can start now with the current pipe
 
 ## W9. Stability of homological invariants of polarized neural ideals (OP9)
 
-*Status: first result in [`theory/polarized-stability.md`](theory/polarized-stability.md). Open, next question listed.* Pure math, lower priority.
+*Status: first result in [`theory/polarized-stability.md`](theory/polarized-stability.md); polar-complex bound and restricted Betti tables added 8 Dec 2026. Open, next questions listed.* Pure math, lower priority.
 
 - [x] Are regularity and projective dimension of the polarized neural ideal (Kara–Lew 2026) stable under adding rare words and removing small atoms? **No.** One word can move reg by n − 1 and pdim by n − 2 (proved families, including a large nondegenerate code and a distance-1 word); about half of one-word changes at n = 4 and 73% of noise words added to n = 5 interval codes change them. Multigraded Betti numbers are stable away from the flipped neurons' variables (proved). Computations: exhaustive n = 3, 4, search at n = 5.
 - [x] Pipeline rule: compute homological invariants only on the denoised code after the T4 margin check (no code change needed today).
-- [ ] Prove or refute the conjecture |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 for one-word changes.
-- [ ] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes.
+- [ ] Prove or refute the conjecture |Δreg| ≤ n − 1, |Δpdim| ≤ n − 2 for one-word changes. *Progress 8 Dec 2026 (note §6, S7): for the polar complex, one added word raises reg(P(J_C) + ⟨x_i y_i⟩) by at most 1 (proved); it can lower it by 2 (n = 4). The open step is the passage from P + B to P.*
+- [x] Define a "restricted Betti table" over well-certified multidegrees and test it on CA1 and taste codes. *Done 8 Dec 2026 (note §7, R1–R5; [results-restricted-betti.md](results-restricted-betti.md)): exact on certified multidegrees for the code at resolution m0 (0 errors in simulation); on CA1 (bin level, median dropout 0.70) and taste (48 control trials) it certifies no nonzero Betti number.*
+- [ ] Is reg I_Γ(C) two-sidedly stable up to a constant? (candidate noise-robust homological summary)
+- [ ] Restricted Betti tables on better-sampled codes: lap- or episode-level CA1 codes, pooled sessions, or a larger taste dataset.
 
 ## W10. The perceptual map of a sense: taste as a space, not only channels (OP13)
 
