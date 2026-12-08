@@ -388,3 +388,66 @@ def test_robust_pass_time_scales_resist_stray_spikes():
     assert pass_time_scales(clean, iv, robust=True)[0] == pytest.approx(0.3, rel=0.1)
     assert pass_time_scales(dirty, iv)[0] > 0.6
     assert pass_time_scales(dirty, iv, robust=True)[0] == pytest.approx(0.3, rel=0.15)
+
+
+def _laps(rng, laps, c, w, bg=0.0, second=None, peak=15.0, skew=False):
+    """Laps at 0.4 m/s on a 1 m track; Gaussian (or skewed) fields, optional second field and background."""
+    st, iv, t0 = [[] for _ in c], [], 0.0
+    T = 2.5
+    for _ in range(laps):
+        for i in range(len(c)):
+            t = rng.uniform(0, T, rng.poisson(peak * T))
+            d = 0.4 * t - c[i]
+            lam = np.exp(-0.5 * (d / (np.where(d < 0, 1.5, 0.75) * w[i] if skew else w[i])) ** 2)
+            if second is not None and second[i] is not None:
+                dc, ww, h = second[i]
+                lam = np.maximum(lam, h * np.exp(-0.5 * ((d - dc) / ww) ** 2))
+            stray = rng.uniform(0, T, rng.poisson(bg * T))
+            st[i].append(t0 + np.sort(np.concatenate([t[rng.uniform(size=len(t)) < lam], stray])))
+        iv.append((t0, t0 + T))
+        t0 += T + 1
+    return [np.concatenate(z) for z in st], iv
+
+
+def test_mixture_pass_model_resists_background():
+    from neurocodes.threshold import gaussian_pass_model, pass_mixture_fit, pass_time_scales
+
+    c, w = np.array([0.3, 0.4, 0.6]), np.array([0.06, 0.08, 0.07])
+    st, iv = _laps(np.random.default_rng(1), 60, c, w, bg=1.0, peak=30.0)
+    F = pass_mixture_fit(st, iv)
+    assert np.allclose([f.tau[0] for f in F], w / 0.4, rtol=0.1)
+    assert np.allclose([f.b for f in F], 1.0, rtol=0.3)
+    G = gaussian_pass_model(st, iv, robust="mixture")
+    x = np.linspace(0, 1, 4001)[:, None]
+    lam = np.exp(-0.5 * ((x - c) / w) ** 2)
+    assert abs(G.type1_critical((0, 1)) - lam[:, [0, 1]].min(1).max()) < 0.06
+    assert pass_time_scales(st, iv)[0] > 1.5 * 0.06 / 0.4  # the plain estimate is far off
+
+
+def test_two_field_cell_is_detected_and_used():
+    from neurocodes.threshold import gaussian_pass_model, pass_mixture_fit
+
+    c, w = np.array([0.3, 0.55]), np.array([0.07, 0.06])
+    second = [(0.25, 0.06, 0.8), None]  # cell 0 has a second field at 0.55 m, on top of cell 1
+    st, iv = _laps(np.random.default_rng(2), 60, c, w, second=second)
+    F = pass_mixture_fit(st, iv, max_fields=2)
+    assert F[0].n_fields == 2 and F[1].n_fields == 1
+    assert F[0].delta[1] == pytest.approx(0.25 / 0.4, rel=0.1)
+    G1 = gaussian_pass_model(st, iv, robust="mixture")
+    G2 = gaussian_pass_model(st, iv, robust="mixture", max_fields=2)
+    assert 0 in G2.extra and G2.type1_critical((0, 1)) > 0.7  # true value 0.8 (the second field's peak)
+    assert G1.tau[0] > 1.5 * 0.07 / 0.4  # one Gaussian stretches over both fields
+    with pytest.raises(ValueError):
+        gaussian_pass_model(st, iv, max_fields=2)
+
+
+def test_pass_model_check_flags_skewed_fields_only():
+    from neurocodes.threshold import pass_model_check
+
+    c, w = np.array([0.3, 0.6]), np.array([0.07, 0.07])
+    st, iv = _laps(np.random.default_rng(3), 100, c, w)
+    ok = pass_model_check(st, iv, n_boot=49)
+    assert not ok.flagged().any() and np.all(np.abs(ok.skewness) < 0.15)
+    st, iv = _laps(np.random.default_rng(4), 100, c, w, skew=True)
+    bad = pass_model_check(st, iv, n_boot=49)
+    assert bad.flagged().all() and np.all(bad.skewness < -0.15)
