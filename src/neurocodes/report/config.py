@@ -94,6 +94,9 @@ class ReportConfig:
     ratios: tuple = (0.1, 0.2, 0.3, 0.5)  # thresholds r of the dimension bound
     dimension_max_size: int = 4  # largest co-active set tested for the dimension bound
     single_field_only: bool = True  # dimension: keep cells whose field has one connected piece
+    band_level: float = 0.95  # confidence level of both loop-count options (docs/theory/barcode-band.md)
+    band_resamples: int = 400  # lap (or block) bootstrap resamples for the approximate option
+    band_max_cells: int = 60  # loop counts are computed for runs with at most this many cells (cost of triples)
     seed: int = 0
 
     # --- output ---------------------------------------------------------------
@@ -163,6 +166,8 @@ class ReportConfig:
             raise ConfigError("max_cells >= 4, subsets >= 1 and min_speed >= 0 are required")
         if self.track_length is not None and self.track_length <= 0:
             raise ConfigError("track_length must be positive")
+        if not 0.5 <= self.band_level < 1 or self.band_resamples < 20 or self.band_max_cells < 3:
+            raise ConfigError("band_level in [0.5, 1), band_resamples >= 20 and band_max_cells >= 3 are required")
 
     # ------------------------------------------------------------------------
     def pipeline_params(self) -> dict:

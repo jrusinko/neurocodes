@@ -1,6 +1,6 @@
 """Numerical checks for docs/theory/margin-certificates.md.
 
-Run: python docs/theory/margin_checks.py   (about 10 seconds)
+Run: python docs/theory/margin_checks.py   (about 45 seconds)
 Each check prints PASS/FAIL with the numbers compared, then ALL PASS.
 """
 
@@ -343,5 +343,49 @@ for eps12, dlt12 in [(0.0, 0.3), (0.0, 0.7), (0.05, 0.7)]:
         f"eps={eps12}, delta={dlt12}: noise_floor {cert12.noise_floor:.4f}, exact {ex:.4f}, old rule {old:.4f}"
     )
 report("M12 noise floor", good12, "; ".join(rows12))
+
+# --- Check M13 (round 7): Proposition J' (size-weighted family of bounds, neighbours to distance 2).
+# 20 cells with interval fields on the 2 m track, positions uniform (independent bins), eps=0.005, dropout
+# 0.1 known, 20000 bins, 20 runs; true words from a 400001-point grid. (a) every word kept by the default
+# supported_words is a true codeword in >= 19/20 runs; (b) the check can fail: with the dropout bound
+# understated as 0.02 false words are kept in >= 15/20 runs; (c) power, share of true words with atom
+# >= 0.5% kept: the fixed family costs little against the unproved round-5 rule at depth 1 (within 0.05),
+# and depth 2 keeps at least 0.2 more. ---
+n13, T13 = 20, 20000
+
+
+def fields13(x):
+    c = np.linspace(0.1, 1.9, n13)
+    return np.abs(x[:, None] - c[None, :]) < 0.125 + 0.02 * np.sin(np.arange(n13))[None, :]
+
+
+grid13 = fields13(np.linspace(0, TRACK, 400001))
+atoms13 = Counter(F(np.flatnonzero(r).tolist()) for r in grid13)
+truth13 = set(atoms13)
+big13 = {w for w, c in atoms13.items() if w and c / len(grid13) >= 0.005}
+rules13 = {"J' depth 2": {}, "J' depth 1": {"depth": 1}, "round-5 rule": {"family": "observed", "depth": 1}}
+share13 = {k: [] for k in rules13}
+all_true13, fooled13 = 0, 0
+for _ in range(20):
+    ind = fields13(rng.uniform(0, TRACK, T13))
+    code = code_from(flip(ind, 0.005, 0.1))
+    code.n = n13
+    for name, kw in rules13.items():
+        kept = supported_words(code, 0.005, 0.1, alpha=0.05, **kw) - {F()}
+        share13[name].append(len(kept & big13) / len(big13))
+        if name == "J' depth 2":
+            all_true13 += kept <= truth13
+    fooled13 += bool(supported_words(code, 0.005, 0.02, alpha=0.05) - {F()} - truth13)
+mean13 = {k: float(np.mean(v)) for k, v in share13.items()}
+report(
+    "M13 Proposition J'",
+    all_true13 >= 19
+    and fooled13 >= 15
+    and abs(mean13["J' depth 1"] - mean13["round-5 rule"]) <= 0.05
+    and mean13["J' depth 2"] >= mean13["round-5 rule"] + 0.2,
+    f"kept words all true in {all_true13}/20 runs; with the dropout bound understated (0.02) false words "
+    f"kept in {fooled13}/20; share of the {len(big13)} true words with atom >= 0.5% kept: "
+    + ", ".join(f"{k} {v:.3f}" for k, v in mean13.items()),
+)
 
 print("ALL PASS" if ok else "SOME CHECK FAILED")

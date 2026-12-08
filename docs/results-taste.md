@@ -102,8 +102,83 @@ Precision counts every accepted relation (for W1 including disjoint pairs). Stim
 - **Persistence across thresholds is a strong filter.** For every test, the relations accepted at most thresholds are more precise (W1 93%, W2 91%) than those at any single threshold. W2's persistent set is the best trade-off: 1,282 containments at 91%.
 - **The threshold matters.** W1 peaks at θ = 0.2 and W2 at θ = 0.3–0.4; all tests lose precision as θ rises above 0.4, where only the strongest trials count and dropout grows. Disjoint pairs (Type 1) are found only at low θ (W1: 253 at θ = 0.2, about 1 at θ ≥ 0.5).
 
+## 7. Testing "nearly a containment" instead of independence (composite null, P9)
+
+**Question.** The combined test of §6 accepts many dependent pairs whose fields overlap without nesting. Does a test whose null is "the corrected ratio κ̃ is at least r" (theory note, P9) remove them?
+
+**Definitions.** For a pair (i, j), κ̃ is the dropout-corrected ratio of §6 (0 for a containment, 1 for independence). The *composite test* rejects κ̃ ≥ r = 0.3 at α = 10⁻³ using the noncentral hypergeometric law of the violation count at the boundary κ̃ = r; δ̂_j comes from the same cross-fitted reference as §6 (*plug-in*) or from a one-sided lower confidence bound at level α (*lower*). *Precision* is the share of accepted relations that hold in the truth code; *persistent* means accepted at more than half of the six thresholds. Everything else is as in §6 (calcium-late epoch, all 26 sessions, θ = 0.1, …, 0.6). Run `20261208T011809Z-w7-taste-composite-null` (`examples/taste_composite_null.py`); the W1 + W2 row reproduces §6.
+
+Control trials (107,985 true containments):
+
+| Test | Best θ: containments (precision) | Persistent: containments (precision) |
+|---|---|---|
+| W1 + W2 combined (null: independence) | 3,803 at θ = 0.2 (73%) | 806 (79%) |
+| Composite, plug-in δ̂ | 831 at θ = 0.3 (79%) | 88 (87%) |
+| Composite, lower bound on δ | 43 at θ = 0.4 (96%) | 1 (100%) |
+
+Stimulation trials (100,113): combined 3,466 at θ = 0.2 (72%), persistent 656 (73%); composite 731 at θ = 0.3 (76%), persistent 83 (83%); lower bound 47 at θ = 0.4 (84%).
+
+**Worked example (one pair).** In the theory note's P9 example (40 trials, i on in 10, one violation, δ̂_j = 0.2), Fisher's p is 3.3·10⁻⁴ and κ̃ = −0.25, so the combined test accepts; the composite p is 0.095, so the composite test does not. The composite test asks for enough of i's trials to rule out a 30% overlap, which 10 trials cannot do. Across the data this is why it accepts 4–9× fewer containments.
+
+**Findings.**
+
+- **The composite null helps precision only a little.** In control trials it is 1–16 points more precise than the combined test at every threshold (77–82% vs 64–76%); in stimulation trials 4–15 points more at θ ≥ 0.2 but 4 points less at θ = 0.1. Persistent relations go from 79% to 87% (control). About a fifth of its acceptances still disagree with the truth code.
+- **So testing the wrong null was not the main source of false acceptances.** §6's explanation (overlap that looks like containment once δ is subtracted) accounts for part of them. The rest has another source. Two candidates, not yet separated: the trial-averaged truth code misses weak responses, or the cross-fitted reference inflates δ̂_j, which moves the boundary and makes the plug-in test lenient (theory note, open problem 5).
+- **W2's persistent set is still the best trade-off** (1,282 at 91%, §6). The lower-bound variant reaches 90–96% at θ = 0.3–0.5 but finds only about 40 containments.
+- **Level check.** In simulations of the bit-flip model at the boundary κ̃ = r, the plug-in test rejected at most 3.5% at nominal 5% (theory note, P9d, Check 8). Power is low when j's dropout is high: at δ = 0.5 and 160 trials, 18–25% for an exact containment.
+
+## 8. Fields along a known stimulus axis, and order tests that keep the dependence between neurons
+
+**Question.** (i) In the sucrose-concentration and sucrose:NaCl mixture sessions of DANDI 002009 the four stimuli lie on a known line. Are taste fields intervals of that line, as a place field is an interval of the track? (ii) Do the order results of §2 survive a test that does not treat neurons as independent?
+
+**Data.** 16 *sucrose* sessions (50, 100, 250, 500 mM) and 20 *mixture* sessions (sucrose:NaCl 10:90, 35:65, 65:35, 90:10), all ChrimsonR mice, 96 trials each (24 per stimulus, half with LC stimulation), and the 26 palatability sessions for (ii). Fields as in §1 (sign-flip test, BH-FDR 0.05) in the calcium-early (0.5–1.0 s) and calcium-late (1.0–2.5 s) epochs. Run `20261208T012228Z-w7-taste-graded-axis` (`examples/taste_graded_axis.py`).
+
+**Definitions.** A field is an *interval* of the axis when its stimuli are consecutive. An interval field is *up* when it contains the top of the axis (500 mM; 90% sucrose) but not all four, *down* when it contains the bottom, *interior* when it touches neither end, and *all* when it has all four. Two tests of the hypothesised order:
+
+- *Same-sizes test* (P4b): each neuron's field is replaced by a random set of the same size, independently across neurons. Exact, but it treats neurons as independent.
+- *Column-permutation test* (P4d): each session's four stimulus labels are shuffled together, so whole matrices are compared and the dependence between neurons is kept. Null: the labels carry no order information. Exact, but one session can give at best p = 1/12.
+- *Best common order* (P4e): the single order with fewest non-intervals over all sessions, against the same column-permutation null (2,000 draws).
+
+**Worked example (P4d vs P4b).** With two sessions, one holding the fields {a,b}, {b,c}, {c,d} and the other two copies of the same neuron {a,b}, every field is an interval in the order a<b<c<d. The column-permutation p-value is 1/12 · 1/2 = 1/24. The same-sizes test counts the copied neuron twice and gives 1/32; with k copies it gives 2^−(3+k), however many copies there are, while the permutation test stays at 1/24. Correlated neurons make the same-sizes test overconfident in exactly this way (theory note, P4d).
+
+Non-interval fields in the axis order (observed / expected under both nulls; the means agree by the averaging identity P4c):
+
+| Sessions, condition, epoch | Responsive | Fields: up / down / interior / all / non-interval | Same-sizes p | Column-perm. p | Axis best in |
+|---|---|---|---|---|---|
+| Sucrose, control, late | 1,287 | 239 / 221 / 219 / 367 / 241 (exp. 272) | 0.0044 | 0.24 | 5 of 16 |
+| Sucrose, stim, late | 1,269 | 235 / 256 / 195 / 354 / 229 (exp. 266) | 7.6·10⁻⁴ | 0.098 | 4 of 16 |
+| Sucrose, control, early | 851 | 96 / 204 / 167 / 178 / 206 (exp. 178.5) | 1 | 0.85 | 5 of 16 |
+| Mixture, control, late | 1,385 | 284 / 229 / 268 / 317 / 287 (exp. 287.5) | 0.5 | 0.5 | 4 of 20 |
+| Mixture, stim, late | 1,415 | 391 / 163 / 278 / 364 / 219 (exp. 303) | 4.3·10⁻¹² | **0.0048** | 7 of 20 |
+| Mixture, control, early | 1,022 | 178 / 262 / 238 / 142 / 202 (exp. 237) | 7.5·10⁻⁴ | 0.19 | 7 of 20 |
+| Mixture, stim, early | 1,009 | 192 / 174 / 325 / 174 / 144 (exp. 212) | 1.9·10⁻¹¹ | **0.004** | 8 of 20 |
+| Palatability order, control, late | 2,334 | — / — / — / 392 / 499 (exp. 550) | 0.0012 | 0.18 | 7 of 26 |
+| Palatability order, stim, late | 2,270 | — / — / — / 385 / 460 (exp. 505) | 0.0025 | 0.18 | 6 of 26 |
+
+("Responsive" counts neurons with a non-empty field; "axis best" counts sessions where the hypothesised order has the fewest non-intervals, ties included. The sucrose stim-early row is in the run output: column-permutation p = 0.70.)
+
+Best common order against the column-permutation null:
+
+| Sessions, condition, epoch | Best common order | Non-intervals (null mean ± sd) | p |
+|---|---|---|---|
+| Palatability, control, late | NaCl – sucrose – citric – quinine | 329 (463 ± 30) | 0.001 |
+| Palatability, stim, late | NaCl – sucrose – citric – quinine | 325 (430 ± 26) | 0.0005 |
+| Palatability, control, early | NaCl – sucrose – citric – quinine | 227 (232 ± 20) | 0.39 |
+| Mixture, stim, early | the axis, 10:90 – 35:65 – 65:35 – 90:10 | 144 (170 ± 15) | 0.055 |
+| Sucrose, stim, late | 100 – 50 – 250 – 500 mM | 184 (222 ± 15) | 0.009 |
+
+**Findings.**
+
+- **Sucrose concentration is not an interval axis for these fields.** Pooled with neurons treated as independent, late fields look interval-like (p = 0.004), but the dependence-preserving test does not support it (p = 0.24 control, 0.098 stim), and the concentration order is the best order in only 4–5 of 16 sessions. Many neurons respond to all four concentrations (29%).
+- **Sucrose:NaCl mixtures are an interval axis in stimulation trials only.** With LC stimulation, the mixture order beats relabelled orders in both epochs (column-permutation p = 0.004 and 0.005); in control trials it does not (0.19, 0.5). These are 2 of the 8 graded-axis tests in the table; Bonferroni over 8 gives 0.03 and 0.04. Provisional: control and stimulation trials come from the same sessions, and this needs a replication (another dataset or a held-out half of trials) before it is read as an effect of LC.
+- **The palatability-order result of §2 does not survive the dependence-preserving test** (p = 0.18 in both conditions, against 0.0012 and 0.0025 when neurons are treated as independent). Register claim T2 already flags this assumption.
+- **The best common order NaCl–sucrose–citric–quinine does survive it** in the late epoch (p = 0.001 control, 0.0005 stim), but the margin is about 4–4.5 null sd, not the 16 sd of §2 (whose null resamples neurons independently). It does not hold in the early epoch (p = 0.39).
+- **Shapes.** Along the mixture axis in stimulation trials, "up" fields (containing 90% sucrose) outnumber "down" fields 391 to 163 in the late epoch; along the concentration axis up and down are balanced (239 vs 221, control late). Interior (band) fields are common everywhere (15–32% of responsive neurons), so monotone "more sucrose, more response" coding is not the only pattern.
+
+This is a statement about which stimuli share neurons, with fields measured from trial averages. It does not measure tuning curves, and with four stimuli per axis an interval test has little room: only fields of 2 or 3 stimuli can fail it.
+
 ## Next
 
-1. A containment test of the composite null κ̃ ≥ r (dropout-corrected), to remove the overlapping-but-not-nested false acceptances of the combined test (open problem for W1/W2).
-2. Mixture and sucrose-concentration sessions: interval fields along a known 1-D stimulus (OP6/OP8).
-3. A trial-permutation null that keeps the dependence between neurons for the pooled order and rank tests (theory note, open problem 2).
+1. Separate the two candidate sources of the composite test's remaining false acceptances (theory note, open problem 5): re-score with stricter and looser truth codes, and estimate δ̂_j on held-out trials.
+2. Replicate the mixture-axis result in stimulation trials on held-out halves of trials, and model graded fields (monotone vs band) with dropout.
+3. A dependence-preserving test for the Boolean-rank profile (§3), as P4d does for orders; entry error rates for log-odds weights and τ (open problem 1).

@@ -18,6 +18,8 @@ from neurocodes.threshold import (
     canonical_margin,
     contains,
     normalize_rates,
+    pass_mixture_fit,
+    pass_model_check,
     pass_time_scales,
     rescale_values,
     scale_exponents,
@@ -310,6 +312,7 @@ report(
     f"acceptance bound tested at {n_acc} (u, theta) pairs, rejection bound at {n_rej}; violations {viol}",
 )
 
+
 # --- Check 11: Theorem 9 (bootstrap validity; tied peaks break the normalised band) -------
 def lam11(pos, tie):
     cc, ww = np.array([0.3, 0.8, 1.3]), np.array([0.08, 0.1, 0.09])
@@ -583,6 +586,104 @@ report(
     f"theta* from spike times, (max |bias|, max sd) over 5 pairs: 20 laps {tuple(round(a, 3) for a in err15[20])}, "
     f"40 laps {tuple(round(a, 3) for a in err15[40])}; containment threshold (40 laps) {model_cont:.3f} vs "
     f"{grid_cont:.2f} on a grid; skewed fields (200 laps): max error {skew_err:.3f}",
+)
+
+# ---------------------------------------------------------------- check 17
+# Section 13 (C3'): the mixture fit (Gaussian field(s) + uniform background, EM),
+# two-field cells, and the spike-only model check.  Same laps as check 15.
+second17 = [None, None, (0.22, 0.06, 0.8), None, None]  # cell 2: second field 22 cm ahead, 6 cm wide, 0.8 high
+
+
+def sim17(rg, laps, shape="gauss", bg=0.0, second=None):
+    st, iv, t0 = [[] for _ in c14], [], 0.0
+    for _ in range(laps):
+        vL = rg.uniform(0.3, 0.5)
+        TL = 1 / vL
+        for i in range(len(c14)):
+            t = rg.uniform(0, TL, rg.poisson(15.0 * TL))
+            d = vL * t - c14[i]
+            wd = np.where(d < 0, 1.5 * w14[i], 0.75 * w14[i]) if shape == "skew" else w14[i]
+            lamb = np.exp(-0.5 * (d / wd) ** 2)
+            if second is not None and second[i] is not None:
+                dc, ww, h = second[i]
+                lamb = np.maximum(lamb, h * np.exp(-0.5 * ((d - dc) / ww) ** 2))
+            stray = rg.uniform(0, TL, rg.poisson(bg * TL))
+            st[i].append(t0 + np.sort(np.concatenate([t[rg.uniform(size=len(t)) < lamb], stray])))
+        iv.append((t0, t0 + TL))
+        t0 += TL + 1.0
+    return [np.concatenate(z) for z in st], iv
+
+
+# (a) background: trimmed (robust=True) vs mixture, max |bias| of theta* over the five pairs
+bias17 = {}
+for bg in (0.0, 0.5, 1.0, 2.0):
+    for mode in (True, "mixture"):
+        E = []
+        for r in range(20):
+            G = gaussian_pass_model(*sim17(np.random.default_rng(300 + r), 40, bg=bg), robust=mode)
+            E.append([G.type1_critical(p) for p in pairs15] - true15)
+        bias17[bg, mode] = float(np.abs(np.mean(E, 0)).max())
+report(
+    "check17a mixture fit vs trimming",
+    all(bias17[bg, "mixture"] <= bias17[bg, True] + 0.01 for bg in (0.0, 0.5, 1.0, 2.0))
+    and bias17[2.0, "mixture"] < 0.15
+    and bias17[2.0, True] > 0.3,
+    "40 laps, max |bias| of theta*, trimmed / mixture: "
+    + "; ".join(f"{bg} Hz {bias17[bg, True]:.3f} / {bias17[bg, 'mixture']:.3f}" for bg in (0.0, 0.5, 1.0, 2.0)),
+)
+
+# (b) a cell with two fields: detection by BIC, false detections, and theta* of the pair it creates
+xs = np.linspace(0, 1.2, 4801)
+lam2 = np.exp(-0.5 * ((xs[:, None] - c14) / w14) ** 2)
+lam2[:, 2] = np.maximum(lam2[:, 2], 0.8 * np.exp(-0.5 * ((xs - c14[2] - 0.22) / 0.06) ** 2))
+pairs17 = [(0, 2), (2, 4), (1, 2)]
+true17 = np.array([lam2[:, list(p)].min(1).max() for p in pairs17])
+det17, fp17, e1, e2 = {}, {}, {}, {}
+for bg in (0.0, 0.5):
+    d, fp, E1, E2 = [], 0, [], []
+    for r in range(20):
+        st, iv = sim17(np.random.default_rng(600 + r), 40, bg=bg, second=second17)
+        G2 = gaussian_pass_model(st, iv, robust="mixture", max_fields=2)
+        G1 = gaussian_pass_model(st, iv, robust="mixture")
+        d.append(2 in G2.extra)
+        fp += sum(i in G2.extra for i in (0, 1, 3, 4))
+        E1.append([G1.type1_critical(p) for p in pairs17] - true17)
+        E2.append([G2.type1_critical(p) for p in pairs17] - true17)
+    det17[bg], fp17[bg] = float(np.mean(d)), fp
+    e1[bg], e2[bg] = np.abs(np.mean(E1, 0)), np.abs(np.mean(E2, 0))
+report(
+    "check17b two-field cells",
+    all(det17[bg] >= 0.7 and fp17[bg] <= 10 for bg in det17) and max(e2[0.0].max(), e2[0.5].max()) < 0.1,
+    "40 laps, second field detected in "
+    + ", ".join(f"{det17[bg]:.0%} ({bg} Hz)" for bg in det17)
+    + "; false second fields "
+    + ", ".join(f"{fp17[bg]}/80" for bg in fp17)
+    + f"; |bias| of theta* for pairs {pairs17} (true {np.round(true17, 2).tolist()}): one field "
+    + ", ".join(f"{np.round(e1[bg], 3).tolist()}" for bg in e1)
+    + "; up to two fields "
+    + ", ".join(f"{np.round(e2[bg], 3).tolist()}" for bg in e2),
+)
+
+
+# (c) the model check: false flags on Gaussian fields, power on skewed and two-field cells
+def flag_rate(shape, laps, n, seed, second=None, max_fields=1):
+    F = []
+    for r in range(n):
+        st, iv = sim17(np.random.default_rng(seed + r), laps, shape=shape, second=second)
+        F.append(pass_model_check(st, iv, n_boot=49, seed=r, max_fields=max_fields).flagged())
+    return np.mean(F, 0)
+
+
+size17 = flag_rate("gauss", 40, 10, 700)
+pow40 = flag_rate("skew", 40, 10, 720)
+pow100 = flag_rate("skew", 100, 5, 800)
+two17 = flag_rate("gauss", 40, 10, 900, second=second17)
+report(
+    "check17c model check",
+    size17.mean() <= 0.12 and pow100.min() >= 0.8 and two17[2] >= 0.8,
+    f"flag rate at alpha 0.05 (49 bootstrap fits): Gaussian fields, 40 laps {np.round(size17, 2).tolist()}; "
+    f"skewed fields (2:1), 40 laps {np.round(pow40, 2).tolist()}, 100 laps {np.round(pow100, 2).tolist()}; "
+    f"two-field cell 2 under a one-field fit, 40 laps {two17[2]:.2f} (other cells {np.round(np.delete(two17, 2), 2).tolist()})",
 )
 
 # ---------------------------------------------------------------- check 16

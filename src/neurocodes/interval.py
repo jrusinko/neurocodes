@@ -20,7 +20,8 @@ Noisy codes are never exactly interval codes, because noise adds stray words.
 :func:`greedy_interval_subcode` keeps the most frequent words that are
 jointly an interval code, and :func:`fit_intervals` fits one interval per
 neuron along a fixed word order with the fewest bit flips (exact, by a
-maximum-subarray scan).  ``docs/theory/interval-codes.md`` gives the
+maximum-subarray scan); :func:`fit_k_intervals` allows up to k intervals
+per neuron (cells with two place fields).  ``docs/theory/interval-codes.md`` gives the
 consistency results and why the exact "fewest changes" problems are hard.
 """
 
@@ -577,6 +578,164 @@ def fit_intervals(
         inside[lo:hi] = True
         flips += float((w * (B[:, i] != inside)).sum())
     return OrderedIntervalFit(intervals=iv, flips=flips, weight=float(w.sum()), n=n)
+
+
+def max_k_subarrays(scores: np.ndarray, k: int) -> tuple[list[tuple[int, int]], float]:
+    """Best set of at most ``k`` disjoint, non-adjacent blocks of a sequence (largest total score).
+
+    Returns ``(blocks, value)`` with blocks ``(start, stop)`` (stop exclusive), in
+    order along the sequence; two returned blocks are always separated by at
+    least one position.  ``k = 1`` is :func:`max_subarray`.  Exact dynamic
+    programme in O(len(scores) * k) time (``interval-codes.md``, Proposition 12).
+    """
+    s = np.asarray(scores, dtype=float)
+    m = len(s)
+    if k < 1 or m == 0:
+        return [], 0.0
+    NEG = -np.inf
+    # out[j]: best value with j blocks used, currently outside a block; inn[j]: inside block j
+    out = np.full(k + 1, NEG)
+    out[0] = 0.0
+    inn = np.full(k + 1, NEG)
+    # back-pointers: for inn, whether block j was opened at this position (True) or continued
+    opened = np.zeros((m, k + 1), dtype=bool)
+    # for out, whether the state came from closing a block (True) or staying outside
+    closed = np.zeros((m, k + 1), dtype=bool)
+    for t in range(m):
+        new_inn = np.full(k + 1, NEG)
+        new_out = np.full(k + 1, NEG)
+        for j in range(1, k + 1):
+            cont, start = inn[j], out[j - 1]
+            if start > cont:
+                new_inn[j], opened[t, j] = start + s[t], True
+            else:
+                new_inn[j] = cont + s[t]
+        for j in range(k + 1):
+            stay, close = out[j], inn[j]
+            if close > stay:
+                new_out[j], closed[t, j] = close, True
+            else:
+                new_out[j] = stay
+        inn, out = new_inn, new_out
+    # final: best of out[j] and inn[j] (a block may run to the end)
+    best_j, best_v, best_in = 0, 0.0, False
+    for j in range(k + 1):
+        if out[j] > best_v + 1e-12:
+            best_j, best_v, best_in = j, float(out[j]), False
+        if inn[j] > best_v + 1e-12:
+            best_j, best_v, best_in = j, float(inn[j]), True
+    # backtrack
+    blocks: list[tuple[int, int]] = []
+    j, inside, stop = best_j, best_in, m
+    for t in range(m - 1, -1, -1):
+        if inside:
+            if opened[t, j]:
+                blocks.append((t, stop))
+                j -= 1
+                inside = False
+        else:
+            if closed[t, j]:
+                inside, stop = True, t
+    return blocks[::-1], best_v
+
+
+@dataclass
+class MultiIntervalFit:
+    """At most ``k`` intervals per neuron along a fixed order, from :func:`fit_k_intervals`."""
+
+    blocks: list  # per neuron, list of (start, stop) blocks (stop exclusive)
+    k: int
+    flips: float  # total weighted bit changes against the fitted blocks
+    weight: float
+    n: int = 0
+
+    @property
+    def flips_per_observation(self) -> float:
+        return self.flips / self.weight if self.weight else float("nan")
+
+    @property
+    def n_components(self) -> np.ndarray:
+        return np.array([len(b) for b in self.blocks], dtype=int)
+
+    def masks(self, m: int) -> np.ndarray:
+        """(m, n) 0/1 matrix: is position ``x`` in a fitted block of neuron ``i``."""
+        M = np.zeros((m, self.n), dtype=bool)
+        for i, bl in enumerate(self.blocks):
+            for lo, hi in bl:
+                M[lo:hi, i] = True
+        return M
+
+
+def fit_k_intervals(
+    B: np.ndarray, k: int, weights: np.ndarray | None = None, log_odds: np.ndarray | None = None
+) -> MultiIntervalFit:
+    """At most ``k`` intervals per neuron along the row order of a 0/1 matrix.
+
+    Like :func:`fit_intervals` (``k = 1``), but each neuron may have up to ``k``
+    separated blocks: the exact fewest-flip (or, with ``log_odds``, maximum
+    bit-flip likelihood) fit, by :func:`max_k_subarrays`.  Deciding whether a
+    code *has* an order with at most ``k >= 2`` blocks per neuron is NP-complete
+    (Goldberg, Golumbic, Kaplan and Shamir 1995), so the order must be given.
+    """
+    B = np.asarray(B, dtype=bool)
+    m, n = B.shape
+    w = np.ones(m) if weights is None else np.asarray(weights, dtype=float)
+    blocks, flips = [], 0.0
+    for i in range(n):
+        if log_odds is None:
+            s = np.where(B[:, i], 1.0, -1.0) * w
+        else:
+            s = np.where(B[:, i], log_odds[i, 0], log_odds[i, 1]) * w
+        bl, _ = max_k_subarrays(s, k)
+        blocks.append(bl)
+        inside = np.zeros(m, dtype=bool)
+        for lo, hi in bl:
+            inside[lo:hi] = True
+        flips += float((w * (B[:, i] != inside)).sum())
+    return MultiIntervalFit(blocks=blocks, k=k, flips=flips, weight=float(w.sum()), n=n)
+
+
+def fit_piecewise_rate(
+    on: np.ndarray, total: np.ndarray, k: int, n_iter: int = 20, floor: float = 1e-3
+) -> tuple[list[tuple[int, int]], float, float]:
+    """One neuron along a fixed order of positions: at most ``k`` blocks with rate ``p_in``, rate ``p_out`` elsewhere.
+
+    ``on[x]`` and ``total[x]`` are the number of active and of all observations
+    at position ``x``.  Alternates the exact block fit for given rates (bit-flip
+    log-likelihood scores, :func:`max_k_subarrays`) with the pooled rates for
+    given blocks; the profile likelihood never decreases, so the loop stops at a
+    fixed point.  Returns ``(blocks, p_in, p_out)``.  Rates are clipped to
+    ``[floor, 1 - floor]``.
+    """
+    on = np.asarray(on, dtype=float)
+    total = np.asarray(total, dtype=float)
+    off = total - on
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r = np.where(total > 0, on / np.maximum(total, 1), 0.0)
+    p_out = float(np.clip(on.sum() / max(total.sum(), 1), floor, 1 - floor))
+    p_in = float(np.clip(np.quantile(r[total > 0], 0.9) if (total > 0).any() else 0.5, floor, 1 - floor))
+    blocks: list[tuple[int, int]] = []
+    for _ in range(n_iter):
+        if p_in <= p_out:
+            return [], p_out, p_out
+        a, b = np.log(p_in / p_out), np.log((1 - p_in) / (1 - p_out))
+        new, _ = max_k_subarrays(on * a + off * b, k)
+        inside = np.zeros(len(on), dtype=bool)
+        for lo, hi in new:
+            inside[lo:hi] = True
+        tin, tout = total[inside].sum(), total[~inside].sum()
+        q_in = float(np.clip(on[inside].sum() / tin, floor, 1 - floor)) if tin else p_in
+        q_out = float(np.clip(on[~inside].sum() / tout, floor, 1 - floor)) if tout else p_out
+        if new == blocks and abs(q_in - p_in) < 1e-9 and abs(q_out - p_out) < 1e-9:
+            break
+        blocks, p_in, p_out = new, q_in, q_out
+    return blocks, p_in, p_out
+
+
+def bernoulli_loglik(on: np.ndarray, total: np.ndarray, rate: np.ndarray) -> float:
+    """Log-likelihood of ``on`` successes in ``total`` trials at each position under per-position ``rate``."""
+    on, total, rate = (np.asarray(a, dtype=float) for a in (on, total, rate))
+    return float((on * np.log(rate) + (total - on) * np.log1p(-rate)).sum())
 
 
 def decode_positions(

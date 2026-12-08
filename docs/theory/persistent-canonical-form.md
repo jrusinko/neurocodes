@@ -24,6 +24,7 @@
 | P12 | For Gaussian fields, in coordinates u = log(−log θ) a change of scale is a per-cell shift by log(1 + s²/τᵢ²). τᵢ, the spread of a cell's spike times within a pass, is **estimable from spikes alone** (3% error at 20 laps) | Proved here, checked numerically | Rescaling each cell's normalised rates by κᵢ = 1 + s²/τᵢ² puts spike-scale maps on the rate-map scale. In simulation, profile error at s = 0.2 s fell from 0.28 to 0.05. Making test-based onsets scale-free remains open. |
 | P13 | Round 7: under a **Gaussian pass model** (each pass crosses each field once), θ*_ij = exp(−Δ²/2(w_i+w_j)²), θ*_σ = min over pairs, and containment holds below exp(−Δ²/2(w_j−w_i)²). All of these are estimable from spike times alone (centroid differences and spreads within a pass): no smoothing, no binarisation, robust to changes of speed between laps | Proved here, checked numerically | Scale-free spike-only θ*: bias ≤ 0.02, sd ≤ 0.04 at 40 laps (`gaussian_pass_model`). Skewed fields bias it (0.07). |
 | P14 | The binarise-and-test onset converges to the onset of a noise-blurred ratio κ_s(θ), which depends on s. Calibrating the test cannot remove this | Proved here (limit); checked numerically (s-dependence) | Do not read test-based onsets as θ*. Report them as a non-parametric check alongside P13. |
+| P15 | Round 8 (C3′): a **pass mixture model** (Gaussian field(s) plus uniform background, fitted by EM) replaces trimming; up to two fields per cell (BIC); θ*_σ = max_t min_i f_i(t) for any curves (Lemma 15); a spike-only **model check** (PIT and skewness, parametric bootstrap) | Lemma 15 proved here; the fit and the check checked numerically (check 17) | `gaussian_pass_model(..., robust="mixture", max_fields=2)` plus `pass_model_check`. Bias of θ* at most 0.08 up to 2 Hz background (trimming: 0.56); second fields found in 20 of 20 sessions; false flags about 0.06 at α = 0.05. |
 
 **Literature.** The threshold filtration is close in spirit to the clique-topology method of Giusti, Pastalkova, Curto and Itskov (PNAS 2015), which filters a correlation matrix by its entries; the canonical-form version here is, as far as the December 2026 search went (alphaXiv and OpenAlex; see the research update), not in the literature. No further search was done for this note, so this is not a novelty claim.
 
@@ -419,3 +420,77 @@ W6's earlier conclusion that time smoothing barely matters on CA1 used the plain
 - A model check that tells, from spikes alone, when the Gaussian model is too far off. Candidates: the within-pass skewness, or agreement with the test-based onset at large $s$.
 - A non-parametric version: deconvolving $\pi_i$ in Proposition 14, using the known Poisson noise of $\hat R_{i,s}$.
 - Cells with two fields in one pass: they break the model, and they inflate $\tau$, as W6 observed on CA1.
+
+## 13. Round 8 (8 December 2026): a background mixture, two-field cells and a model check (C3′)
+
+Section 12.1 left three practical gaps in the pass model: trimming trades resistance to stray spikes against bias with few spikes per pass; a cell with two fields on the path breaks the model; and nothing tells the user, from spikes alone, when the Gaussian shape is wrong. This round closes the first two with one model and adds a check for the third. The fourth item of C3′, a non-parametric (deconvolution) version of the onset limit in Proposition 14, is still open.
+
+**Definitions.**
+- A *pass* is a time interval $[a_L,b_L)$, $L=1,\dots,P$, such as one lap, in which the animal crosses each field at most once.
+- The *pass mixture model* for one cell says that its spikes in pass $L$ form a Poisson process with intensity
+$$\lambda_L(t)=\sum_{k=1}^{K}A_k\,\varphi\!\left(t;\ \mu_L+\delta_k,\ \tau_k^2\right)+b,\qquad t\in[a_L,b_L),$$
+where $\varphi(\cdot;m,s^2)$ is the normal density. Here $K\in\{1,2\}$ is the number of fields, $A_k$ the expected number of spikes per pass from field $k$, $\tau_k$ the field's crossing time (seconds), $\delta_k$ its time offset from field 1 ($\delta_1=0$, field 1 is the earlier one), $b$ the rate of *background* spikes (Hz, spikes unrelated to the field), and $\mu_L$ the time at which pass $L$ reaches field 1's centre. The $\mu_L$ are free, one per pass, so only spike times within the same pass are compared.
+- The *normalised tuning curve* of a cell in pass time is $f_i(t)=g_i(t)/\max g_i$ with $g_i(t)=\sum_k h_k\exp(-(t-t_i-\delta_k)^2/2\tau_k^2)$ and peak heights $h_k=A_k/(\sqrt{2\pi}\tau_k)$. For $K=1$ this is the Gaussian of Section 12.
+- The *probability integral transform* (PIT) of a spike at time $t$ in pass $L$ is $u=F_L(t)$, where $F_L$ is the distribution function of the density $\lambda_L/\int_{a_L}^{b_L}\lambda_L$. Given the number of spikes in a pass, a Poisson process has i.i.d. spike times with that density, so under the model the PIT values are i.i.d. uniform on $[0,1]$ (when the parameters are known).
+
+**Fitting (`pass_mixture_fit`).** For each cell, expectation–maximisation (EM) on the Poisson-process likelihood $\sum_t\log\lambda_{L(t)}(t)-P\sum_kA_k-b\sum_L(b_L-a_L)$:
+1. *E step.* Each spike gets responsibilities $r_k(t)=A_k\varphi_k(t)/\lambda_L(t)$ for the fields and $r_0(t)=b/\lambda_L(t)$ for the background.
+2. *M step.* $A_k=\sum_tr_k/P$; $b=\sum_tr_0/\sum_L(b_L-a_L)$; $\mu_L$ is the responsibility-weighted mean of $t-\delta_k$ over the pass (weights $r_k/\tau_k^2$); $\delta_2$ is the $r_2$-weighted mean of $t-\mu_L$; $\tau_k^2$ is the $r_k$-weighted sum of squared residuals divided by $\sum_L R_{kL}(1-\ell_L/R_L)$, where $R_{kL}$ is field $k$'s total responsibility in pass $L$, $R_L=\sum_kR_{kL}$, and $\ell_L=\sum_{t\in L}(\sum_kr_k(t))^2/R_L$ is the leverage of the fitted pass centre. This replaces the usual $n-1$: with hard responsibilities ($r\in\{0,1\}$) it is exactly $n-1$ per pass.
+3. *Start.* $\tau$ from the robust estimate of Section 12.1, pass centres from trimmed means.
+4. *Two fields.* With `max_fields=2` the two-field model is started from ten splits of the one-field fit (separations 1, 1.5, 2, 3 and 4 robust $\tau$, two starting widths) and from the cluster of spikes the one-field fit calls background. A two-field fit is kept only if both fields carry at least a tenth of the larger field's spikes, the fields are separated by more than the larger $\tau$, neither width is at the floor of $0.2\,\hat\tau_{\rm robust}$ (the likelihood is unbounded when a field shrinks onto one spike), and its Bayesian information criterion (BIC, $-2\log\text{lik}+p\log n$ with $p$ the number of parameters and $n$ the number of spikes) is lower than the one-field fit's.
+
+`gaussian_pass_model(spikes, passes, robust="mixture")` then fits the cell centres $t_i$ by the same weighted two-way least squares as Proposition 13, with each pass weighted by its expected number of field spikes $R_L$. With `max_fields=2`, a cell's second field is stored in `extra` and enters every threshold through $f_i$.
+
+**Lemma 15 (Proved here).** For any continuous normalised tuning curves $f_i$ on a pass that vanish at $\pm\infty$, $\theta^*_\sigma=\max_t\min_{i\in\sigma}f_i(t)$.
+
+*Proof.* $\theta^*_\sigma$ is the largest $\theta$ at which the superlevel sets $U_i(\theta)=\{f_i\ge\theta\}$, $i\in\sigma$, have a common point. A point $t$ lies in all of them iff $\min_if_i(t)\ge\theta$. So the common intersection is non-empty iff $\theta\le\sup_t\min_if_i(t)$. The function $\min_if_i$ is continuous and tends to 0 at $\pm\infty$, so the supremum is attained when it is positive. $\square$
+
+For one Gaussian per cell this gives the closed form of Proposition 13(a). For a two-field cell, `type1_critical` evaluates it on a grid of 4001 times covering every field to four widths. `containment_threshold` uses a grid of thresholds with step 0.005.
+
+**What is not proved.** The pass centres $\mu_L$ are incidental parameters: their number grows with the data. Maximum likelihood with incidental parameters is in general inconsistent for the shared parameters (the Neyman–Scott problem; Known). The leverage correction removes the leading term of that bias when responsibilities are hard, but with background spikes it is a heuristic. With 15 Hz peaks (about 5–12 field spikes per pass) and 1 Hz background at constant speed, $\hat\tau$ was 4–6% too large; with 60 Hz peaks the error was below 1%. Speed changes between passes enter as in Proposition 13(c). For a two-field cell they also smear the time offset $\delta_2=\Delta/v_L$, which the model treats as fixed.
+
+**Worked example (one cell, one pass).** Take a pass with field spikes at 4.9, 5.0 and 5.1 s, one stray spike at 8.0 s, $\tau=0.1$ s, $A=3$ and $b=0.5$ Hz. At $\mu_L=5.0$ the field intensity at 8.0 s is $3\varphi(8.0;5.0,0.01)\approx3\cdot3.99\,e^{-450}\approx0$, so $r_0(8.0)\approx1$: the stray spike gets no field weight. At 5.1 s the field intensity is $3\cdot3.99\,e^{-0.5}\approx7.26$, so $r_1(5.1)=7.26/7.76\approx0.94$, and at 5.0 s $r_1=11.97/12.47\approx0.96$. The pass centre stays at 5.0, while the plain mean of all four spikes would be 5.75 and their standard deviation 1.5 s instead of 0.1 s. That is why one stray spike per pass gave the plain estimate in Section 12.1 a bias of 0.5 in $\theta^*$. Trimming at $k\hat\tau$ also drops this spike, but it must choose $k$ in advance; the mixture weighs each spike by how likely it is under the field and under the background, with $b$ estimated from the data. For two cells with $\hat t_j-\hat t_i=0.25$ s and $\hat\tau_i=\hat\tau_j=0.15$ s, Proposition 13(a) gives $\hat\theta^*_{ij}=\exp(-0.25^2/(2\cdot0.3^2))=\exp(-0.347)\approx0.71$.
+
+**Check 17 (checked numerically, not proved).** Same laps as check 15: speed drawn per lap from [0.3, 0.5] m/s, 15 Hz peaks, widths 5–11 cm, 40 laps. Numbers are copied from `persistent_checks.py` (run of 8 December 2026).
+
+(a) *Background spikes.* Largest $|$bias$|$ of $\hat\theta^*$ over the five pairs, 20 sessions:
+
+| Background rate | Trimmed (`robust=True`, $k=2.5$) | Mixture (`robust="mixture"`) |
+|---|---|---|
+| None | 0.023 | 0.014 |
+| 0.5 Hz | 0.080 | 0.046 |
+| 1 Hz | 0.173 | 0.050 |
+| 2 Hz | 0.557 | 0.078 |
+
+The mixture has no trimming parameter, so the trade-off of Section 12.1 is gone: it is at least as good as trimming at every rate tried and degrades slowly.
+
+(b) *A cell with two fields.* Cell 2 (9 cm wide at 0.5 m) has a second field 22 cm ahead, 6 cm wide and 0.8 as high. This creates a strong overlap with cell 4 at 0.7 m (true $\theta^*$ 0.80). In 20 sessions per row:
+
+| Background | Second field found | False second fields (other 4 cells) | $|$bias$|$ for pairs (0,2), (2,4), (1,2), one field | same, up to two fields |
+|---|---|---|---|---|
+| None | 100% | 3 of 80 | 0.016, 0.005, 0.116 | 0.004, 0.030, 0.009 |
+| 0.5 Hz | 100% | 2 of 80 | 0.028, 0.021, 0.087 | 0.003, 0.004, 0.006 |
+
+With one field, the fit stretches a single wide Gaussian over both fields. Here that happens to get pair (2,4) about right but misses pair (1,2) by about 0.1, and it would miss any cell that overlaps only one of the two fields. With up to two fields every bias is at most 0.03. In development runs with the same cells (20 sessions each, not part of the check), the detection rate was 70–90% with 1 Hz background and false second fields were 2–7 of 80.
+
+(c) *The model check* (`pass_model_check`). For each cell it computes two statistics: the Cramér–von Mises distance of the pooled PIT values from uniform (any misfit), and the field-weighted skewness of the residuals $(t-\mu_L)/\tau_1$ (a directional statistic: negative when the field trails behind its centre). Both are calibrated by a parametric bootstrap: data are simulated from the fitted cell on the same passes and refitted, so the p-values account for the fitted pass centres. `flagged(alpha)` uses the smaller p-value with a Bonferroni factor 2. Flag rates at $\alpha=0.05$ with 49 bootstrap fits:
+
+| Cells | Laps | Sessions | Flag rate per cell |
+|---|---|---|---|
+| Gaussian fields | 40 | 10 | 0.1, 0.0, 0.0, 0.1, 0.1 |
+| Skewed fields (2:1, as in check 15) | 40 | 10 | 0.5, 0.5, 0.6, 0.7, 0.4 |
+| Skewed fields (2:1) | 100 | 5 | 1.0 for every cell |
+| Two-field cell under a one-field fit | 40 | 10 | 1.0 (the other four cells: 0.1, 0.0, 0.1, 0.1) |
+
+The false-flag rate (0.06 averaged over cells) is close to the nominal 0.05, though 50 cell-sessions cannot tell 0.05 from 0.1. A skew of 2:1 caused a $\theta^*$ error of 0.067 in check 15, so a check that catches it half the time at 40 laps and always at 100 is a useful warning, not a guarantee. A cell that is not flagged may still be mildly skewed. During development, a two-field cell was still flagged 40% of the time *after* the two-field fit, because varying speeds smear the offset between its fields.
+
+**How to use this on data.**
+1. Fit with `gaussian_pass_model(spikes, passes, robust="mixture", max_fields=2)`.
+2. Run `pass_model_check(spikes, passes, max_fields=2, n_boot=99)` and report its flags with the thresholds. The smallest p-value is $1/(n_\text{boot}+1)$, so flags at $\alpha=0.05$ need at least 39 bootstrap fits.
+3. For flagged cells, report $\hat\theta^*$ with the warning, and compare with the rate-map $\theta^*$ where positions exist (W6), or with the test-based onset as a non-parametric check (Proposition 14 says what that onset estimates).
+
+**Still open after this round.**
+- The non-parametric version (deconvolving $\pi_i$ in Proposition 14).
+- A consistency result for the mixture fit with incidental pass centres, or a conditional likelihood that removes them.
+- Speed-dependent offsets for two-field cells: if passes have measured durations, $\delta_{2,L}=\delta_2\bar T/T_L$ would remove the smear.
+- Running the mixture fit and the check on CA1 (W6's data) and reporting how many cells are flagged.

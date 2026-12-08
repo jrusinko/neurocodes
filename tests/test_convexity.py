@@ -23,6 +23,7 @@ from neurocodes.convexity import (
     required_bins,
     resolution_length,
     resolution_mass,
+    size_weighted_levels,
     split_bins,
     supported_words,
 )
@@ -410,3 +411,65 @@ def test_summary_flags_vacuous_pruning():
     rep = convexity_report(raw, [], 0.1, 0.8, prune=True)
     assert rep.denoised == {F()} and rep.pruned
     assert "no conclusion about convexity" in rep.summary()
+
+
+# ----------------------------------------------- Proposition J' (size-weighted family)
+
+
+@pytest.mark.parametrize("max_size", [None, 2])
+def test_size_weighted_levels_total_at_most_alpha(max_size):
+    from math import comb, exp
+
+    n, alpha = 7, 0.05
+    lo, up = size_weighted_levels(n, alpha, max_size)
+    total = sum(comb(n, s) * exp(-lo(s)) for s in range(1, n + 1)) + sum(comb(n, s) * exp(-up(s)) for s in range(n + 1))
+    assert total <= alpha * (1 + 1e-9)
+    assert total >= 0.99 * alpha  # the default weights use the whole level
+    if max_size is not None:
+        assert lo(3) == float("inf") and up(3) < float("inf") and up(4) == float("inf")
+
+
+def test_size_weights_must_sum_to_at_most_one():
+    with pytest.raises(ValueError):
+        size_weighted_levels(3, 0.05, weights=([0, 0.6, 0, 0], [0.5, 0, 0, 0]))
+
+
+def _track_code(n, T, eps, dlt, seed):
+    def fields(x):
+        c = np.linspace(0.1, 1.9, n)
+        return np.abs(x[:, None] - c[None, :]) < 0.125 + 0.02 * np.sin(np.arange(n))[None, :]
+
+    rng = np.random.default_rng(seed)
+    ind = fields(rng.uniform(0, 2, T))
+    noisy = np.where(ind, rng.random(ind.shape) >= dlt, rng.random(ind.shape) < eps)
+    code = NeuralCode.from_binary_matrix(noisy)
+    code.n = n
+    truth = {F(np.flatnonzero(r).tolist()) for r in fields(np.linspace(0, 2, 400_001))}
+    return code, truth
+
+
+def test_depth_two_keeps_more_true_words_and_no_false_ones():
+    code, truth = _track_code(20, 20_000, 0.005, 0.1, seed=3)
+    k2 = supported_words(code, 0.005, 0.1) - {F()}
+    k1 = supported_words(code, 0.005, 0.1, depth=1) - {F()}
+    assert k2 <= truth and k1 <= truth
+    assert k1 <= k2 and len(k2) >= len(k1) + 5
+
+
+def test_understated_rates_keep_false_words():
+    # the guarantee needs valid rate bounds: with the dropout bound far below the truth, false words survive
+    code, truth = _track_code(20, 20_000, 0.005, 0.1, seed=3)
+    assert supported_words(code, 0.005, 0.0) - {F()} - truth
+
+
+def test_candidate_family_keeps_only_listed_words():
+    code = _interval_words(5000, np.random.default_rng(1))
+    assert supported_words(code, family="candidates", candidates=[{0}, {0, 1}]) == {F(), F({0}), F({0, 1})}
+    with pytest.raises(ValueError):
+        supported_words(code, family="candidates")
+
+
+def test_max_size_drops_larger_words():
+    code = _interval_words(5000, np.random.default_rng(1))
+    assert supported_words(code, max_size=1) == {F(), F({0}), F({1})}
+    assert supported_words(code, max_size=2) == {F(), F({0}), F({1}), F({0, 1})}
