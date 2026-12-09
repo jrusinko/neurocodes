@@ -1,0 +1,81 @@
+{
+ "run_id": "20261208T222518Z-math-time-persistence-000044",
+ "name": "math-time-persistence-000044",
+ "command": "python examples/time_persistence_dandi_000044.py --cache cache044/ --out docs/results/time_persistence_000044.json --figures docs/figures/time-persistence --n-perm 199",
+ "git_commit": "a61916c5cbee7c506c607abe6f936bde710cf44f",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044 (5 sessions with lap tables)"
+ ],
+ "seed": "1",
+ "started_utc": "20261208T222518Z",
+ "output_patterns": [
+  "docs/results/time_persistence_000044.json",
+  "docs/figures/time-persistence/*.png"
+ ],
+ "notes": "windows of 5 laps, theta 0.3, 199 lap permutations",
+ "exit_code": 0,
+ "seconds": 189.9,
+ "outputs": {
+  "docs/results/time_persistence_000044.json": {
+   "sha256": "9457065f2d0ab6d7fcd0de1e6133d9528115c50d815aeef9fb77763d9246b05d",
+   "bytes": 80298
+  },
+  "docs/figures/time-persistence/Achilles-10252013_in.png": {
+   "sha256": "b019db31eba8833897b4d00bc8a5a0bd946693f43c50b45711a379de2604149a",
+   "bytes": 161545
+  },
+  "docs/figures/time-persistence/Achilles-10252013_out.png": {
+   "sha256": "6bd9cdedb1452c2c5f76c304ed51208851da668c12312f63dbb829eb88a9a832",
+   "bytes": 154143
+  },
+  "docs/figures/time-persistence/Buddy-06272013_in.png": {
+   "sha256": "340a10f76e58fb1dc140e6771555d05dfd11c3feb0792d0ef3c46c218e6a01ab",
+   "bytes": 134045
+  },
+  "docs/figures/time-persistence/Buddy-06272013_out.png": {
+   "sha256": "50de724b143d1301885d03bbd01f1a91e536f3a3de733fd45c4c09e06e973770",
+   "bytes": 136798
+  },
+  "docs/figures/time-persistence/Cicero-09012014_in.png": {
+   "sha256": "9c8025394720f7580c4bcd3105981e81cd1aef187040b3f02ed1fdf87d3667c5",
+   "bytes": 142793
+  },
+  "docs/figures/time-persistence/Cicero-09012014_out.png": {
+   "sha256": "21701a4c7e9de4c82cc5d24c93937b0dec422537a57352c5a51f6b56e85a1b73",
+   "bytes": 145094
+  },
+  "docs/figures/time-persistence/Cicero-09172014_in.png": {
+   "sha256": "aed732a2ab5bde3d329b6d7450f84a12a0d96beb2d05e425ec2823d655514f77",
+   "bytes": 147842
+  },
+  "docs/figures/time-persistence/Cicero-09172014_out.png": {
+   "sha256": "dc0031a0a04247dbc3883531ea7503d5994cdcb7d515eab1b7534afe48c68ae0",
+   "bytes": 152429
+  },
+  "docs/figures/time-persistence/Gatsby-08022013_in.png": {
+   "sha256": "5f8b382a7cd88cacb01d333881b8ab26d57cb6f352e4ddc199d5009a26ab6ef5",
+   "bytes": 148948
+  },
+  "docs/figures/time-persistence/Gatsby-08022013_out.png": {
+   "sha256": "56e773e1e6f6af638484b73caf7525948551823d62f9f1e3aa322bfa3b1e09cf",
+   "bytes": 148162
+  },
+  "docs/figures/time-persistence/drift_summary.png": {
+   "sha256": "3bde2ebe4447dec60911ff417c150a04b313e43ce1b0f0adc978e4735a6c1f77",
+   "bytes": 108449
+  }
+ },
+ "log_dir": "results/runs/20261208T222518Z-math-time-persistence-000044"
+}
