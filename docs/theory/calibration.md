@@ -1,6 +1,6 @@
 # Calibrated relation tests for autocorrelated activity
 
-*Research note, 1 December 2026, workstream W1 (open problems OP1 and OP10 of the [research update](research-update-2026-12.md)). Notation follows [`statistical-canonical-form.md`](statistical-canonical-form.md) (Theorems 1–9); the results here are numbered 10–16. Code: [`neurocodes.calibrated`](../../src/neurocodes/calibrated.py). Numerical checks: [`calibration_checks.py`](calibration_checks.py) (about 20 s; `--full` for the numbers quoted below, about 10 minutes); CI runs the short version.*
+*Research note, 1 December 2026, workstream W1 (open problems OP1 and OP10 of the [research update](research-update-2026-12.md)). Notation follows [`statistical-canonical-form.md`](statistical-canonical-form.md) (Theorems 1–9); the results here are numbered 10–17. Code: [`neurocodes.calibrated`](../../src/neurocodes/calibrated.py). Numerical checks: [`calibration_checks.py`](calibration_checks.py) (about 20 s; `--full` for the numbers quoted below, about 10 minutes); CI runs the short version.*
 
 Status labels are as in the theory notes: *Proved here*, *Known* (cited, used as stated), *Checked numerically*, *Conjecture*.
 
@@ -15,6 +15,7 @@ Status labels are as in the theory notes: *Proved here*, *Known* (cited, used as
 | T14 | For degree ≥ 3, a *leave-one-out* baseline (each factor against the product of the others; the facet ratio ν of the [embedding-dimension note](embedding-dimension.md)) gives valid p-values under every method that has a proof above, against the larger null "some factor is independent of the rest". | Proved here; checked numerically | `baseline="facets"` (default) certifies that three sparse cells never fire together despite false positives, which the independence baseline cannot (Remark E3 there). |
 | T15 | Under the hypotheses of Theorems 10, 11 and 14, the exact conditional tail of the violation count given the margins (Fisher's exact test for pairs; a recursion of hypergeometric laws for three or more factors) is a valid p-value. | Proved here; checked numerically | `method="thinned"` now uses it by default (`exact=True`): same validity, much more power (disjoint pair at 40 laps: 0.60 → 0.84; containment at 10 laps: 0.01 → 0.56). |
 | P16 | For the leave-one-out test the maximum of the per-factor p-values cannot be replaced by their mean: under "some factor is independent of the rest" the mean can reject with probability near dα. | Proved here by example; checked numerically | The maximum stays. |
+| T17 | Thinning under β-mixing: level at most $\alpha+(n-1)\beta(s)$; with the spacing chosen on a separate stretch of data, $\alpha+\beta(g)+\mathbb E[(n-1)\beta(\hat s)]$. For two-state Markov cells the default $\rho_0=0.1$ spacing is not covered (bound > 1); about four times that spacing gives excess ≤ 10⁻³. | Proved here; Markov case checked exactly; default rule checked numerically | Gives `spacing=` a proved rule for mixing activity; the default stays numerical. |
 | — | Counting violation *episodes* instead of bins. | Conjecture (Poisson clumping heuristic), checked numerically | `method="episodes"`: conservative in every simulation, the most powerful on short recordings. |
 
 **Recommendation.** Use `relation_tests(..., method="thinned")` (or `relation_test="thinned"` in `analyze_place_cells`). Use `"episodes"` as a second opinion, and `"shift"` for long recordings without a clear episode length. The bin-level Poisson test should no longer be used to report per-relation p-values on binned spike data.
@@ -76,6 +77,50 @@ $$\mathbb E[O\mid N]=\sum_t\prod_c\Pr(t\in S_c)=T\prod_c\frac{N_c}T=\hat E.$$
 
 The price is power: only $T/s$ bins are used, so the expected count drops from $\hat E$ to about $\hat E/s$. Since the activity is autocorrelated over about $s$ bins anyway, the effective information loss is smaller than the factor $s$ suggests (Section 3).
 
+### Thinning under mixing, and with a data-chosen spacing
+
+Theorem 11 needs exact $m$-dependence with $m$ known in advance. Real activity is at best *mixing* (dependence fades but never stops), and the code picks the spacing from the data. Both gaps are closed here with a quantitative bound; the price is that the bound is honest only for a spacing well above what the code chooses.
+
+**Definition (β-mixing).** For the process $(W_t)$ restricted to the cells of $f$, let
+$$\beta(k)=\sup_u\ d_{\rm TV}\Big(\mathcal L\big((W_t)_{t\le u},(W_t)_{t\ge u+k}\big),\ \mathcal L\big((W_t)_{t\le u}\big)\otimes\mathcal L\big((W_t)_{t\ge u+k}\big)\Big),$$
+where $d_{\rm TV}(P,Q)=\sup_A|P(A)-Q(A)|$. The process is $m$-dependent exactly when $\beta(k)=0$ for all $k\ge m+1$.
+
+**Theorem 17 (Proved here).** Assume $(W_t)$ is strictly stationary with coefficients $\beta(k)$ and that within each row the factors of $f$ are independent (or, for the leave-one-out $p_c$, that $H_0^{(c)}$ holds within each row). Let $\phi$ be any of the tests on i.i.d. rows that Theorems 10, 14 and 15 show have level at most $\alpha$ (Poisson bound with the cap, exact conditional, leave-one-out maximum).
+
+(a) For a spacing $s$ and offset fixed in advance, with $n$ kept rows $Y_i=W_{c+(i-1)s}$, $d_{\rm TV}\big(\mathcal L(Y_1,\dots,Y_n),\mathcal L(Y_1)^{\otimes n}\big)\le(n-1)\beta(s)$, so the thinned test rejects with probability at most $\alpha+(n-1)\beta(s)$.
+
+(b) *Split rule.* Choose $\hat s$ by any rule from the bins $t\le T_A$ only, with values in a set $S$, and run the thinned test with spacing $\hat s$ and a fixed offset on the bins $t\ge T_A+g$, where $n_B(s)$ rows are kept. Then the test rejects with probability at most $\alpha+\beta(g)+\mathbb E\big[(n_B(\hat s)-1)\beta(\hat s)\big]$.
+
+(c) *Same-data rule.* If $\hat s$ is any function of all the data with values in a finite set $S$, the test rejects with probability at most $\sum_{s\in S}\big(\alpha+(n(s)-1)\beta(s)\big)$.
+
+(d) For $m$-dependent activity: (a) is Theorem 11; in (b), if $g\ge m+1$ and every value of $\hat s$ is at least $m+1$, the level is at most $\alpha$.
+
+*Proof.* (a) Write $P_j=\mathcal L(Y_1,\dots,Y_j)$ and $\mu=\mathcal L(Y_1)$, which is also the law of every $Y_i$ by stationarity. By the triangle inequality,
+$$d_{\rm TV}(P_n,\mu^{\otimes n})\le d_{\rm TV}(P_n,P_{n-1}\otimes\mu)+d_{\rm TV}(P_{n-1}\otimes\mu,\mu^{\otimes(n-1)}\otimes\mu).$$
+The second term equals $d_{\rm TV}(P_{n-1},\mu^{\otimes(n-1)})$ (a common product factor does not change the distance: couple the common coordinate identically for "$\le$", and use events $A\times\Omega$ for "$\ge$"). In the first term, $(Y_1,\dots,Y_{n-1})$ is a function of $(W_t)_{t\le u}$ with $u=c+(n-2)s$ and $Y_n=W_{u+s}$ is a function of $(W_t)_{t\ge u+s}$; a measurable map cannot increase total variation, so the first term is at most $\beta(s)$. Induction from $d_{\rm TV}(P_1,\mu)=0$ gives $(n-1)\beta(s)$. Under $\mu^{\otimes n}$ the kept rows are i.i.d. with independent factors within a row (the within-row hypothesis is about $\mu$), so $\Pr_{\mu^{\otimes n}}(\phi\text{ rejects})\le\alpha$, and the true probability differs by at most the total variation distance.
+
+(b) Let $A=(W_t)_{t\le T_A}$ and $B=(W_t)_{t\ge T_A+g}$. Replacing the joint law of $(A,B)$ by $\mathcal L(A)\otimes\mathcal L(B)$ changes the probability of any event by at most $\beta(g)$. Under the product law $\hat s$ (a function of $A$) is independent of $B$, so the rejection probability is $\sum_s\Pr(\hat s=s)\Pr(\phi_s(B)\text{ rejects})\le\sum_s\Pr(\hat s=s)\big(\alpha+(n_B(s)-1)\beta(s)\big)$ by (a) applied to $B$, which is stationary with the same coefficients. The law of $\hat s$ is the same under both laws because the marginal of $A$ is unchanged.
+
+(c) $\{\phi_{\hat s}\text{ rejects}\}\subseteq\bigcup_{s\in S}\{\phi_s\text{ rejects}\}$; apply (a) to each $s$.
+
+(d) $\beta(k)=0$ for $k\ge m+1$. $\square$
+
+**Example (two-state Markov cells).** Let each cell of $f$ be an independent stationary two-state Markov chain with $\Pr(\text{on})=\pi_1$, switching rates $a$ (on→off) and $b$ (off→on), mean on-dwell $1/a$, and $\lambda=1-a-b$, so its autocorrelation at lag $k$ is $\lambda^k$. For a Markov chain, the future after $u+k$ depends on the past only through $W_{u+k}$, whose conditional law given the past is $P^k(W_u,\cdot)$; so $\beta(k)=\mathbb E_\pi d_{\rm TV}(P^k(W_u,\cdot),\pi)$. With $P^k(x,y)=\pi_y+\lambda^k(\mathbf 1\{x=y\}-\pi_y)$ this gives
+$$\beta_{\rm cell}(k)=2\pi_0\pi_1|\lambda|^k,$$
+and for $d$ independent cells $\beta(k)\le\sum_c\beta_c(k)$ (total variation is subadditive over independent coordinates). Check 7 computes the exact total variation distance between the thinned chain and its i.i.d. version for 288 cases ($n\le10$): it never exceeds $(n-1)\beta(s)$, with equality at $n=2$.
+
+*Worked numbers* (check 7). Two such cells with $\pi_1=0.15$ and $T=4000$; the spacing at which the excess level $(n-1)\beta(s)$ falls to $10^{-3}$, compared with the code's default rule (first lag where the autocorrelation is at most $\rho_0=0.1$):
+
+| mean on-dwell | default spacing | bound at default spacing | spacing for excess ≤ 10⁻³ | kept rows |
+|---|---|---|---|---|
+| 5 bins | 9 | 20.2 (vacuous) | 41 | 97 |
+| 20 bins | 38 | 5.30 (vacuous) | 156 | 25 |
+| 50 bins | 97 | 2.03 (vacuous) | 359 | 11 |
+
+**What this means.** (i) Theorem 17 gives the first validity statement for thinning without exact $m$-dependence: with a spacing about four times the default, the thinned test has a proved level of $\alpha+10^{-3}$ for Markov-type activity. (ii) The default spacing is *not* covered: the bound there exceeds 1. The bound is a worst case over all events, and the test statistic is far less sensitive to residual dependence than that worst case; in every simulation so far the default rule is calibrated (§3, and check 8 below), so its validity remains *checked numerically*, not proved. (iii) Choosing the spacing from the data adds only $\beta(g)$ if it is chosen on a separate stretch of the recording (part (b), with a gap $g$ between the stretches), at the cost of testing on fewer bins; choosing it from the same data is covered only by the Bonferroni bound (c), which is weak when $S$ is large. (iv) The bound needs $\beta$, which is not observed; plugging in a two-state Markov fit is a heuristic, since activity with a second, slower timescale has larger $\beta$ than the fit suggests.
+
+**Checked numerically** (check 8). A null designed to fool the default rule: each of two independent cells is a fast flicker (on-dwell 1.5 bins, $\Pr(\text{on})=0.3$) OR a rare slow state (on-dwell 8,000 bins, $\Pr(\text{on})=0.045$), so its autocorrelation drops below 0.1 within a few bins but stays near 0.09 for thousands of bins. In the full run (600 relations, Type 1 and Type 2 pairs, $T=100{,}000$; run `20261209T030233Z-w1-calibration-full-t17`) the default rule picks a median spacing of 2 bins, and the exact thinned test rejects 0.010 / 0.038 of the time at nominal 0.01 / 0.05 (ten times the spacing: 0.005 / 0.027). So even dependence that the default rule cannot see did not inflate the level here. This is one stress case, not a proof.
+
 ### Circular shifts
 
 The test keeps the first factor fixed, rotates the others, and compares $O$ with the rotated counts. With two factors it uses all $T$ rotations: $p=\#\{k\in\mathbb Z_T:S_k\le S_0\}/T$, where $S_k=\sum_tz_{1,t}z_{2,t+k}$ (indices mod $T$), computed for all $k$ at once with an FFT. With $d\ge3$ factors, let $G=\mathbb Z_T^{d-1}$ act by rotating factors $2,\dots,d$ independently and $H=\{0\}^{d-2}\times\mathbb Z_T$ (rotations of the last factor only). Draw $g_1,\dots,g_B$ i.i.d. uniform on $G$, set $g_0=0$, and use all $(B+1)T$ elements of the cosets $g_b+H$:
@@ -134,7 +179,7 @@ $G$ is computed by a recursion: $M_1=N_1$, and given $M_j$, $M_{j+1}\sim\mathrm{
 
 ## 3. Calibration and power (checked numerically)
 
-Numbers below are from `python docs/theory/calibration_checks.py --full` (script unchanged since 448f47d). The default run used by CI has fewer repetitions and a different random stream, so it prints different values for the same quantities: for example 0.182 / 0.242 for the bin-level Poisson test at on-dwell 20 bins (full run: 0.168 / 0.232), and 0.184 in check 3 (full run: 0.242). Both runs show the same qualitative result, and the CI assertions are written to hold for both.
+Numbers below are from `python docs/theory/calibration_checks.py --full` (checks 1–6 unchanged since 448f47d; checks 7–8 were appended on 9 December 2026 after all random draws of checks 1–6, so those numbers are unchanged). The default run used by CI has fewer repetitions and a different random stream, so it prints different values for the same quantities: for example 0.182 / 0.242 for the bin-level Poisson test at on-dwell 20 bins (full run: 0.168 / 0.232), and 0.184 in check 3 (full run: 0.242). Both runs show the same qualitative result, and the CI assertions are written to hold for both.
 
 **Calibration** (check 2). Independent cells; share of p-values at most 0.01 and 0.05 (nominal 0.01/0.05), 3,000 relations (Type 1 and Type 2 pairs) per row. Markov models have stationary P(on) = 0.15 and 4,000 bins; "lap-locked" is a cell firing on 20% of each lap (laps of 60–100 bins, skipped on 10% of laps) paired with an independent Markov cell with 16-bin episodes.
 
@@ -177,7 +222,7 @@ bin Poisson **0.242**; thinned, episodes and shift **0.000** (900 pairs each).
 
 - **Software.** `neurocodes.calibrated.relation_tests` implements the four methods; `analyze_place_cells(..., relation_test="thinned")` uses it in the pipeline and in `shuffle_test`. The default of `analyze_place_cells` is unchanged (`"poisson"`) so earlier results reproduce; the CA1 (W6) and taste (W7) analyses should switch to `"thinned"`.
 - **Detectability.** Proposition 2's bound $T\hat\pi\ge\ln(1/\alpha)$ should be read in episodes: $\hat E_{\rm ep}\ge\ln(1/\alpha)$.
-- **Open.** (1) A proof that the episode test is valid under a mixing condition, with a rate. (2) A validity bound for the shift test on stationary, non-cyclic processes (the junction effect), e.g. for $m$-dependent processes. (3) Thinning with a data-chosen spacing: validity when the spacing is estimated. (4) Combining the $s$ residue classes of the thinned test without losing the exactness of Theorem 11 (Bonferroni over classes is valid but weaker). (5) ~~The exact conditional test for degree ≥ 3~~ Done: Theorem 15. (6) Composite nulls $\kappa_f\ge r'$ instead of independence. (7) Power of the leave-one-out test (averaging the $p_c$ is not valid: Proposition 16).
+- **Open.** (1) A proof that the episode test is valid under a mixing condition, with a rate. (2) A validity bound for the shift test on stationary, non-cyclic processes (the junction effect), e.g. for $m$-dependent processes. (3) ~~Thinning with a data-chosen spacing~~ Partly done: Theorem 17 (mixing bound; split rule). Still open: a proof for the default $\rho_0$ rule on the same data, or an estimable upper bound on $\beta$. (4) Combining the $s$ residue classes of the thinned test without losing the exactness of Theorem 11 (Bonferroni over classes is valid but weaker). (5) ~~The exact conditional test for degree ≥ 3~~ Done: Theorem 15. (6) Composite nulls $\kappa_f\ge r'$ instead of independence. (7) Power of the leave-one-out test (averaging the $p_c$ is not valid: Proposition 16).
 
 ## 5. Audit record
 

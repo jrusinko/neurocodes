@@ -1,4 +1,4 @@
-"""Numerical checks for docs/theory/calibration.md (Theorems 10-12 and the method comparison).
+"""Numerical checks for docs/theory/calibration.md (Theorems 10-17 and the method comparison).
 
 Run: python docs/theory/calibration_checks.py          (about a minute; used in CI)
      python docs/theory/calibration_checks.py --full   (the numbers quoted in the note; ~10 minutes)
@@ -283,5 +283,85 @@ for _ in range(R6):
 print(f"[info] check6 alpha={a6:.4f}: mean of p_c rejects {mean_rej / R6:.4f}, max rejects {max_rej / R6:.4f}")
 report(mean_rej / R6 > 1.5 * a6 and max_rej / R6 <= a6 + 4 * math.sqrt(a6 / R6),
        "check6 averaging the leave-one-out p-values is anti-conservative; the maximum is not")
+# --- Check 7 (Theorem 17): thinned rows of a mixing process are within (n-1) beta(s) of i.i.d. ---------
+import itertools  # noqa: E402
+
+
+def two_state(p1, dwell):
+    """Stationary two-state chain with P(on) = p1 and mean on-dwell `dwell` bins: (P, pi, lambda)."""
+    a = 1 / dwell
+    b = a * p1 / (1 - p1)
+    return np.array([[1 - b, b], [a, 1 - a]]), np.array([1 - p1, p1]), 1 - a - b
+
+
+worst7, eq2 = 0.0, 0.0
+cases7 = 0
+for p1 in (0.05, 0.15, 0.4):
+    for dwell in (1.5, 5, 20):
+        P, pi, lam = two_state(p1, dwell)
+        for s in (1, 3, 10, 30):
+            Q = np.linalg.matrix_power(P, s)
+            beta = 2 * pi[0] * pi[1] * abs(lam) ** s
+            if beta < 1e-8:
+                continue
+            for n in range(2, 11):
+                tv = 0.0
+                for y in itertools.product((0, 1), repeat=n):
+                    pj = qj = pi[y[0]]
+                    for i in range(1, n):
+                        pj *= Q[y[i - 1], y[i]]
+                        qj *= pi[y[i]]
+                    tv += abs(pj - qj)
+                tv /= 2
+                cases7 += 1
+                worst7 = max(worst7, tv / ((n - 1) * beta))
+                if n == 2:
+                    eq2 = max(eq2, abs(tv - beta))
+report(worst7 <= 1 + 1e-9 and eq2 < 1e-12,
+       f"check7 TV(thinned rows, i.i.d.) <= (n-1) beta(s), beta(s) = 2 pi0 pi1 |lambda|^s, equality at n=2 "
+       f"(max ratio {worst7:.4f} over {cases7} exact cases)")
+print("[info] check7 spacing for an excess level <= 1e-3 (two cells, P(on)=0.15, T=4000) vs the rho0=0.1 rule:")
+for dwell in (5, 20, 50):
+    _, pi, lam = two_state(0.15, dwell)
+    s_rho = next(k for k in range(1, 10**6) if lam**k <= 0.1)
+    bnd = (4000 // s_rho - 1) * 2 * 2 * pi[0] * pi[1] * abs(lam) ** s_rho
+    s_b = next(s for s in range(1, 10**6) if (4000 // s - 1) * 2 * 2 * pi[0] * pi[1] * abs(lam) ** s <= 1e-3)
+    print(f"[info]   on-dwell {dwell}: rho0 rule s={s_rho} (bound {bnd:.2f}); "
+          f"Theorem 17 needs s={s_b} (n={4000 // s_b})")
+
+# --- Check 8: a null with hidden long memory that the rho0 rule does not see --------------------------
+R8 = 300 if FULL else 15
+T8 = 100000 if FULL else 20000
+
+
+def runs_chain(T, p1, dwell):
+    a = 1 / dwell
+    b = a * p1 / (1 - p1)
+    state, parts, n_ = rng.random() < p1, [], 0
+    while n_ < T:
+        L = int(rng.geometric(a if state else b))
+        parts.append(np.full(L, state))
+        n_ += L
+        state = not state
+    return np.concatenate(parts)[:T]
+
+
+p8 = {"rule": [], "x10": []}
+sp8 = []
+for _ in range(R8):
+    # fast flicker OR a rare slow state: autocorrelation plateaus near 0.09 out to thousands of bins
+    A = np.stack([runs_chain(T8, 0.3, 1.5) | runs_chain(T8, 0.045, 8000) for _ in range(2)], 1)
+    s8 = int(max(autocorrelation_times(A, 0.1)))
+    sp8.append(s8)
+    for sg, tu in (((0, 1), ()), ((0,), (1,))):
+        p8["rule"].append(thinned_p(A, sg, tu, s8)[0])
+        p8["x10"].append(thinned_p(A, sg, tu, 10 * s8)[0])
+res8 = {k: (np.mean(np.array(v) <= 0.01), np.mean(np.array(v) <= 0.05)) for k, v in p8.items()}
+print(f"[info] check8 hidden long memory, T={T8}, {2 * R8} relations: median rho0-rule spacing {np.median(sp8):.1f}; "
+      f"share <= 0.01 / 0.05: rule {res8['rule'][0]:.3f} / {res8['rule'][1]:.3f}, "
+      f"10x spacing {res8['x10'][0]:.3f} / {res8['x10'][1]:.3f}")
+report(res8["rule"][1] <= 0.05 + 4 * math.sqrt(0.05 * 0.95 / (2 * R8)),
+       "check8 the exact thinned test with the rho0 spacing stays within nominal level + 4 s.e. "
+       "under hidden long memory")
 print("ALL PASS" if ok else "SOME CHECK FAILED")
 sys.exit(0 if ok else 1)

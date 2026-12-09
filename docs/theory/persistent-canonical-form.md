@@ -25,6 +25,7 @@
 | P13 | Round 7: under a **Gaussian pass model** (each pass crosses each field once), θ*_ij = exp(−Δ²/2(w_i+w_j)²), θ*_σ = min over pairs, and containment holds below exp(−Δ²/2(w_j−w_i)²). All of these are estimable from spike times alone (centroid differences and spreads within a pass): no smoothing, no binarisation, robust to changes of speed between laps | Proved here, checked numerically | Scale-free spike-only θ*: bias ≤ 0.02, sd ≤ 0.04 at 40 laps (`gaussian_pass_model`). Skewed fields bias it (0.07). |
 | P14 | The binarise-and-test onset converges to the onset of a noise-blurred ratio κ_s(θ), which depends on s. Calibrating the test cannot remove this | Proved here (limit); checked numerically (s-dependence) | Do not read test-based onsets as θ*. Report them as a non-parametric check alongside P13. |
 | P15 | Round 8 (C3′): a **pass mixture model** (Gaussian field(s) plus uniform background, fitted by EM) replaces trimming; up to two fields per cell (BIC); θ*_σ = max_t min_i f_i(t) for any curves (Lemma 15); a spike-only **model check** (PIT and skewness, parametric bootstrap) | Lemma 15 proved here; the fit and the check checked numerically (check 17) | `gaussian_pass_model(..., robust="mixture", max_fields=2)` plus `pass_model_check`. Bias of θ* at most 0.08 up to 2 Hz background (trimming: 0.56); second fields found in 20 of 20 sessions; false flags about 0.06 at α = 0.05. |
+| P16 | Round 9 (C3″): **speed-aware passes.** Stretching each complete pass to the mean duration makes every cell's within-pass spike-time distribution the same in every pass, whatever the speed; the pass model's thresholds then equal the spatial ones exactly | Proved here (Poisson mapping theorem Known); checked numerically (check 18) | Use `rescale=True` on end-to-end laps. At speeds 0.2–0.6 m/s it cut the worst θ* bias from 0.22 to 0.03 and the model check's false flags from 0.36 to 0. |
 
 **Literature.** The threshold filtration is close in spirit to the clique-topology method of Giusti, Pastalkova, Curto and Itskov (PNAS 2015), which filters a correlation matrix by its entries; the canonical-form version here is, as far as the December 2026 search went (alphaXiv and OpenAlex; see the research update), not in the literature. No further search was done for this note, so this is not a novelty claim.
 
@@ -486,7 +487,7 @@ The false-flag rate (0.06 averaged over cells) is close to the nominal 0.05, tho
 
 **How to use this on data.**
 1. Fit with `gaussian_pass_model(spikes, passes, robust="mixture", max_fields=2)`.
-2. Run `pass_model_check(spikes, passes, max_fields=2, n_boot=99)` and report its flags with the thresholds. The smallest p-value is $1/(n_\text{boot}+1)$, so flags at $\alpha=0.05$ need at least 39 bootstrap fits.
+2. Run `pass_model_check(spikes, passes, max_fields=2, n_boot=99)` and report its flags with the thresholds. The smallest p-value is $1/(n_\text{boot}+1)$. With the factor 2, a flag at $\alpha=0.05$ needs $2/(n_\text{boot}+1)<0.05$, that is, at least 40 bootstrap fits. (Corrected 8 December 2026: an earlier version said 39, which can never flag.)
 3. For flagged cells, report $\hat\theta^*$ with the warning, and compare with the rate-map $\theta^*$ where positions exist (W6), or with the test-based onset as a non-parametric check (Proposition 14 says what that onset estimates).
 
 **Still open after this round.**
@@ -494,3 +495,36 @@ The false-flag rate (0.06 averaged over cells) is close to the nominal 0.05, tho
 - A consistency result for the mixture fit with incidental pass centres, or a conditional likelihood that removes them.
 - Speed-dependent offsets for two-field cells: if passes have measured durations, $\delta_{2,L}=\delta_2\bar T/T_L$ would remove the smear.
 - Running the mixture fit and the check on CA1 (W6's data) and reporting how many cells are flagged.
+
+## 14. Round 9 (8 December 2026): speed-aware passes (C3″)
+
+Proposition 13(c) assumed that the speed is the same in every pass, and treated speed changes between passes as an approximation. For a cell with two fields, Section 13 noted a second problem: the time between the two fields, $\delta_{2,L}=\Delta/v_L$, changes from pass to pass, while the model holds it fixed. This round removes both problems when every pass covers the same stretch of track.
+
+**Definitions.**
+- A pass $[a_L,b_L)$ has *duration* $T_L=b_L-a_L$, and $\bar T$ is the mean duration over passes.
+- A pass is *complete* if it runs over the same stretch of track $[x_0,x_0+D]$, from one end to the other, at a constant speed $v_L$. Then $T_L=D/v_L$.
+- The *stretch* of pass $L$ is the map $t\mapsto a_L+(t-a_L)\,\bar T/T_L$ (`rescale_passes`). It maps $[a_L,b_L)$ onto $[a_L,a_L+\bar T)$.
+
+**Proposition 16 (Proved here).** Let every pass be complete. Spikes are Poisson with intensity $\lambda_i(x(t))$ for a field $\lambda_i$ of any shape. After the stretch, the spikes of cell $i$ in pass $L$ form a Poisson process on $[a_L,a_L+\bar T)$ with intensity $(T_L/\bar T)\,\lambda_i\big(x_0+(s-a_L)D/\bar T\big)$ at stretched time $s$.
+(a) The *shape* of each cell's intensity in stretched time is the same in every pass. Only its height changes, by the factor $T_L/\bar T$. So within-pass spike-time distributions (centres, widths, offsets between two fields, skewness) are identical across passes after the stretch.
+(b) For Gaussian fields, the stretched model has $\tau_i=w_i\bar T/D$ and centres $c_i\bar T/D$ in every pass. The thresholds of Proposition 13(a) depend only on ratios of these, so they equal the spatial ones exactly, with no Jensen factor. For a two-field cell the offset is $\delta_2=\Delta\bar T/D$ in every pass, so the model of Section 13 holds exactly.
+
+*Proof.* Position at time $t$ in pass $L$ is $x_0+v_L(t-a_L)=x_0+(t-a_L)D/T_L$. Write $s=a_L+(t-a_L)\bar T/T_L$, so $x=x_0+(s-a_L)D/\bar T$, which does not depend on $L$. A Poisson process mapped by an increasing affine map with slope $\bar T/T_L$ is a Poisson process whose intensity is the old one at the preimage times $T_L/\bar T$ (the mapping theorem for Poisson processes; Known). This gives the displayed intensity, and (a) follows because a factor that is constant in $s$ does not change the normalised density. For (b), substitute the Gaussian; the ratios $\Delta_{ij}/w_k$ are unchanged by the common factor $\bar T/D$. $\square$
+
+*What it does not cover.* The proposition needs complete passes. If the animal slows down inside a pass, or a pass is cut short (a lap that starts late), the stretch is wrong for that pass. The pass mixture model's background rate $b$ also stops being constant: after the stretch it becomes $b\,T_L/\bar T$ in pass $L$, which the fit treats as one rate. With background rates small next to peak rates this is a minor model error; it is not checked here.
+
+**Worked example.** Two laps over a 1 m track, the first at 0.2 m/s ($T_1=5$ s, starting at 0) and the second at 0.6 m/s ($T_2=1.67$ s, starting at 10 s). A cell fires at the 0.5 m point: at 2.5 s in lap 1 and at $10+0.83$ s in lap 2. Then $\bar T=3.33$ s. The stretch sends 2.5 s to $0+2.5\times3.33/5=1.67$ s, and $10.83$ s to $10+0.83\times3.33/1.67=11.67$ s. Both are 1.67 s after the start of their pass, which is $0.5\,\bar T/D$. Without the stretch the cell's centre within a pass would be 2.5 s in one lap and 0.83 s in the other, and a field of width 6 cm would have $\tau=0.3$ s in lap 1 and 0.1 s in lap 2. This is the first check in `test_rescale_passes_removes_speed_changes` and check 18.
+
+**Check 18 (checked numerically, not proved).** Speeds drawn per lap from [0.2, 0.6] m/s (a threefold range), 40 laps, the cells of check 15, and cell 2 with the second field of check 17; 10 sessions for $\theta^*$, 5 for the model check (49 bootstrap fits). Numbers are copied from `persistent_checks.py` (run of 8 December 2026).
+
+| | Plain passes | Stretched passes (`rescale=True`) |
+|---|---|---|
+| $|$bias$|$ of $\theta^*$ for pairs (0,2), (2,4), (1,2), (1,3); true 0.36, 0.80, 0.82, 0.54 | 0.052, 0.216, 0.054, 0.047 | 0.008, 0.008, 0.001, 0.030 |
+| Second field found | 70% | 100% |
+| Model check flags on one-field Gaussian cells | 0.36 | 0.00 |
+
+The last row is a finding about the model check of Section 13: on plain passes it flags Gaussian cells when speeds vary a lot, because a field's width in time really does change between passes. So a flag on real data can mean "the field is not Gaussian" or "speed varies between passes". Run the check on stretched passes to tell them apart. At the narrower speed range of check 17 ([0.3, 0.5] m/s), development runs gave the same picture on a smaller scale (flag rate about 0.17 plain, 0 stretched).
+
+**How to use this on data.** Where laps run end to end (linear tracks, W6's CA1 data), pass `rescale=True` to `gaussian_pass_model`, `pass_mixture_fit` and `pass_model_check`. Times are then in units of the mean lap. Where passes are partial (open fields, a pass cut at the track ends), leave it off.
+
+**Still open after this round.** A non-parametric (deconvolution) version of Proposition 14; consistency of the mixture fit with per-pass centres (the Neyman–Scott bias of Section 13); speed changes within a pass (stretching by position needs the position, which the spike-only model avoids); running the fit and check on CA1 with W6.

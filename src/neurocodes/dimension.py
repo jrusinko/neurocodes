@@ -24,6 +24,7 @@ undetermined (too little data).  For pairs ``ν̂`` is the ratio ``κ̂`` that
 from __future__ import annotations
 
 import math
+import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from itertools import combinations
@@ -248,8 +249,22 @@ class EstimatedComplex:
     certified: set[Face] = field(default_factory=set)
 
     @property
-    def dimension(self) -> int:
+    def simplicial_dimension(self) -> int:
+        """Largest face size minus one (the *simplicial dimension*, DN3 of ``docs/theory/dimension-notions.md``).
+
+        Not an embedding dimension: for that, use :func:`dimension_lower_bound`.
+        """
         return max(len(f) for f in self.faces) - 1
+
+    @property
+    def dimension(self) -> int:
+        """Deprecated alias of :attr:`simplicial_dimension` (removed in 0.4)."""
+        warnings.warn(
+            "EstimatedComplex.dimension is deprecated; use simplicial_dimension (it is not an embedding dimension)",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return self.simplicial_dimension
 
     def leray(self, cap: int | None = 4, max_link_of: int | None = 3) -> LerayResult:
         """Leray number of ``faces`` (fragile: one misjudged set can create a high-dimensional sphere)."""

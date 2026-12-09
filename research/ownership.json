@@ -17,7 +17,7 @@
   ],
   "workstreams": {
     "W1": {"name": "Calibrated relation tests", "claims": "W1",
-      "owns": ["docs/theory/calibration.md", "docs/theory/calibration_checks.py", "src/neurocodes/calibrated.py", "tests/test_calibrated.py", "research/reviews/2026-12-08-w1-calibration-review.md"]},
+      "owns": ["docs/theory/calibration.md", "docs/theory/calibration_checks.py", "src/neurocodes/calibrated.py", "tests/test_calibrated.py", "research/reviews/2026-12-08-w1-calibration-review.md", "research/runs/*-w1-*.json"]},
     "W2": {"name": "Dropout-aware containment", "claims": "W2",
       "owns": ["docs/theory/dropout-containment.md", "docs/theory/checks_dropout.py", "src/neurocodes/dropout.py", "tests/test_dropout.py", "examples/dropout_containment.py", "research/runs/*-w2-*.json"]},
     "W3": {"name": "Threshold sweep and persistent canonical form", "claims": "W3",
@@ -25,7 +25,7 @@
     "W4": {"name": "Certified convexity obstructions", "claims": "W4",
       "owns": ["docs/theory/margin-certificates.md", "docs/theory/margin_checks.py", "src/neurocodes/convexity.py", "tests/test_convexity.py", "research/runs/*-w4-*.json"]},
     "W5": {"name": "Noisy interval codes", "claims": "W5",
-      "owns": ["docs/theory/interval-codes.md", "docs/theory/interval_checks.py", "src/neurocodes/interval.py", "tests/test_interval.py", "examples/interval_codes_dandi_000044.py", "docs/results/interval-codes.md", "docs/results/interval_*.json", "research/runs/*-w5-*.json"]},
+      "owns": ["docs/theory/interval-codes.md", "docs/theory/interval_checks.py", "src/neurocodes/interval.py", "tests/test_interval.py", "examples/interval_codes_dandi_000044.py", "docs/results/interval-codes.md", "docs/results/interval_*.json", "research/runs/*-w5-*.json", "docs/figures/interval-codes/*"]},
     "W6": {"name": "CA1 predictions", "claims": "Data: place cells",
       "owns": ["examples/ca1_*.py", "examples/place_cells_dandi_000044.py", "src/neurocodes/predictions.py", "tests/test_predictions.py", "src/neurocodes/data/trajectories.py", "tests/test_trajectories.py", "docs/results/ca1-predictions.md", "docs/results/place-cells.md", "docs/figures/ca1_*.png", "docs/figures/buddy_*.png", "research/runs/*-w6-*.json"]},
     "W7": {"name": "Taste and Boolean-matrix structure", "claims": "Data: taste",
@@ -59,7 +59,10 @@
                "docs/theory/barcode_band_checks.py", "research/checkpoints/*-math-*.md",
                "docs/theory/persistent-varieties.md", "docs/theory/persistent_varieties_checks.py",
                "src/neurocodes/varieties.py", "tests/test_varieties.py", "examples/persistent_variety_simulated.py",
-               "docs/figures/persistent_varieties/*"]},
+               "docs/figures/persistent_varieties/*",
+               "docs/theory/dimension-notions.md", "docs/theory/dimension_notions_checks.py",
+               "src/neurocodes/notions.py", "tests/test_notions.py",
+               "docs/theory/time-persistence.md", "docs/theory/time_persistence_checks.py", "docs/results/time-persistence.md", "docs/results/time_persistence_*.json", "docs/figures/time-persistence/*", "src/neurocodes/timepersist.py", "tests/test_timepersist.py", "examples/time_persistence_*.py", "research/runs/*-math-*.json"]},
     "EXP": {"name": "Proposed experiments: hypotheses about map geometry (a list, not run by the project)", "claims": "",
       "owns": ["docs/experiments/*"]}
   }

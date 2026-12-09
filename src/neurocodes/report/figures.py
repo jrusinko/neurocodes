@@ -81,7 +81,7 @@ def dimension_figure(
             ax.plot(r, np.array(y) + 0.04 * (k - 1), marker + "-", color=color, label=label, ms=5, lw=1.2)
         if dimension is not None:
             ax.axhline(dimension, color=viz.INK_2, ls="--", lw=1)
-            ax.text(r[-1], dimension + 0.12, "known dimension", color=viz.INK_2, fontsize=8, ha="right")
+            ax.text(r[-1], dimension + 0.12, "known geometry (convex)", color=viz.INK_2, fontsize=8, ha="right")
         ax.set_title(run.label, fontsize=9)
         ax.set_xlabel("threshold r")
         ax.set_xticks(r)

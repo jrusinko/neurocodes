@@ -31,6 +31,7 @@ computations on the recording, *conjectured* statements are interpretations.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from itertools import combinations
 
@@ -698,7 +699,7 @@ def ring_analysis(
 
     if dimension:
         say("    dimension lower bound")
-        data["dimension"] = ring_dimension(A, dimension_ratios, dimension_max_size, dimension_shuffles, rng)
+        data["dimension"] = ring_witness_bound(A, dimension_ratios, dimension_max_size, dimension_shuffles, rng)
 
     objects = dict(code=code, tuning=tun, idx=idx, lift=L, bars=bars, layout=lay, manifold=man, window=win)
     return RingResult(data, objects)
@@ -710,7 +711,22 @@ def _consensus(bounds) -> int:
 
 
 def ring_dimension(A: np.ndarray, ratios, max_size: int, n_shuffles: int, rng) -> dict:
-    """Lower bound on the dimension of convex fields: same bins, and found/confirmed on held-out halves."""
+    """Deprecated alias of :func:`ring_witness_bound` (removed in 0.4)."""
+    warnings.warn(
+        "ring_dimension is deprecated; use ring_witness_bound (it bounds the convex embedding dimension, "
+        "not the ring's intrinsic dimension 1)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return ring_witness_bound(A, ratios, max_size, n_shuffles, rng)
+
+
+def ring_witness_bound(A: np.ndarray, ratios, max_size: int, n_shuffles: int, rng) -> dict:
+    """Witness lower bound on the convex embedding dimension: same bins, and found/confirmed on held-out halves.
+
+    For arcs of a circle the expected bound is 2 (the circle's intrinsic dimension is 1); see
+    ``docs/theory/dimension-notions.md`` (DN13, DN16, DN20).
+    """
     code = NeuralCode.from_binary_matrix(np.asarray(A, dtype=np.uint8))
     plain = dimension_lower_bound(code, ratios, max_size=max_size)
     block = 600 if len(A) >= 2400 else max(40, len(A) // 4)

@@ -451,3 +451,30 @@ def test_pass_model_check_flags_skewed_fields_only():
     st, iv = _laps(np.random.default_rng(4), 100, c, w, skew=True)
     bad = pass_model_check(st, iv, n_boot=49)
     assert bad.flagged().all() and np.all(bad.skewness < -0.15)
+
+
+def test_rescale_passes_removes_speed_changes():
+    from neurocodes.threshold import gaussian_pass_model, rescale_passes
+
+    # exact: the same track point crossed at two speeds lands at the same stretched time
+    st, iv = rescale_passes([np.array([2.5, 10 + 0.5 / 0.6])], [(0.0, 5.0), (10.0, 10 + 1 / 0.6)])
+    assert np.allclose(st[0] - [iv[0][0], iv[1][0]], 0.5 * (5.0 + 1 / 0.6) / 2)
+    assert iv[0][1] - iv[0][0] == pytest.approx(iv[1][1] - iv[1][0])
+    # a two-field cell at speeds 0.2-0.6 m/s: the stretched fit recovers the overlap the second field makes
+    rng = np.random.default_rng(6)
+    c, w = np.array([0.3, 0.55]), np.array([0.07, 0.06])
+    spikes, passes, t0 = [[], []], [], 0.0
+    for _ in range(60):
+        v = rng.uniform(0.2, 0.6)
+        for i in range(2):
+            t = rng.uniform(0, 1 / v, rng.poisson(15 / v))
+            d = v * t - c[i]
+            lam = np.exp(-0.5 * (d / w[i]) ** 2)
+            if i == 0:
+                lam = np.maximum(lam, 0.8 * np.exp(-0.5 * ((d - 0.25) / 0.06) ** 2))
+            spikes[i].append(t0 + np.sort(t[rng.uniform(size=len(t)) < lam]))
+        passes.append((t0, t0 + 1 / v))
+        t0 += 1 / v + 1
+    spikes = [np.concatenate(z) for z in spikes]
+    G = gaussian_pass_model(spikes, passes, robust="mixture", max_fields=2, rescale=True)
+    assert 0 in G.extra and G.type1_critical((0, 1)) == pytest.approx(0.8, abs=0.08)

@@ -60,7 +60,8 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
 - [x] Exact conditional p-values for the thinned test (Fisher's exact test for pairs, a hypergeometric recursion for 3+ cells), now the default: much more power at the same validity (T15). Averaging leave-one-out p-values is invalid; the maximum stays (P16).
 - [x] Independent proof reviews of P13, T14, T15, P16 (8 December 2026): all confirmed with wording fixes, applied in the note ([review record](../research/reviews/2026-12-08-w1-calibration-review.md)). Hoeffding's comparison (used in T10) checked against a secondary statement only.
-- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; combining the s residue classes of the thinned test; composite null κ ≥ r'; primary-source check of the cited steps (K1)–(K3).
+- [x] Thinning without exact m-dependence and with a data-chosen spacing (9 December 2026): Theorem 17 bounds the level by α + (n−1)β(s) for β-mixing activity and covers a spacing chosen on a separate stretch of data. For Markov-type cells the default ρ₀ = 0.1 spacing is not covered (about 4× that spacing is); a stress test with hidden long memory found no level inflation of the default (numerical).
+- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; a proof for the default same-data spacing rule (or an estimable bound on β); combining the s residue classes of the thinned test; composite null κ ≥ r'; primary-source check of the cited steps (K1)–(K3).
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
@@ -84,7 +85,7 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: rounds 1–7 and robust τ merged (PRs #6, #13, #20, #24, #30, #38, #41, #47); round 8 (C3′: mixture fit, two-field cells, model check) in review (8 Dec 2026); open: C3″ (non-parametric version, mixture consistency, CA1 run).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: rounds 1–8 merged (PRs #6, #13, #20, #24, #30, #38, #41, #47, #87); round 9 (speed-aware passes) in review (9 Dec 2026); open: C3‴ (non-parametric version, mixture consistency, CA1 run).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
@@ -96,7 +97,8 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] C3, round 7: the test-based onsets cannot be made scale-free; their large-sample limit depends on s through spike noise, and calibration does not change the limit (Proposition 14). Instead, the Gaussian pass model estimates θ*_σ and containment thresholds from spike times alone, with no time scale (`gaussian_pass_model`; Proposition 13; bias ≤ 0.02, sd ≤ 0.04 at 40 laps).
 - [x] Robust τ and pass centres for real data with stray spikes (`robust=True`; Section 12.1; W6's CA1 bias +0.34 came from the plain τ).
 - [x] C3′, round 8 (Section 13): Gaussian-plus-background mixture fit by EM (`pass_mixture_fit`, `gaussian_pass_model(..., robust="mixture")`; θ* bias ≤ 0.08 up to 2 Hz background, trimming 0.56); cells with two fields per pass (`max_fields=2`, BIC; Lemma 15: θ*_σ = max_t min_i f_i(t)); spike-only model check (`pass_model_check`, PIT and skewness with a parametric bootstrap; false flags about 0.06 at α = 0.05, skewed fields flagged at 100 laps).
-- [ ] C3″: a non-parametric (deconvolution) version of the onset limit (Proposition 14); consistency of the mixture fit with per-pass centres; speed-dependent offsets for two-field cells; run the mixture fit and check on CA1 with W6.
+- [x] C3″ (part), round 9 (Section 14): speed-aware passes (`rescale_passes`, `rescale=True`; Proposition 16: exact for complete passes). At 0.2–0.6 m/s the worst θ* bias fell from 0.22 to 0.03 and the model check's false flags from 0.36 to 0.
+- [ ] C3‴: a non-parametric (deconvolution) version of the onset limit (Proposition 14); consistency of the mixture fit with per-pass centres; run the mixture fit and check (with `rescale=True`) on CA1 with W6.
 - **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or put spike-scale maps on the rate-map scale with `rescale_values(values, scale_exponents(pass_time_scales(spikes, laps), s))`, or compare sweeps; report each relation's margin and whether it clears the lap-bootstrap band. W7 (trials play the role of laps): use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
@@ -129,7 +131,8 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] Applied to DANDI 000044: the measured fields' code is not an interval code in 7 of 10 runs (split fields); with ≥ 15 cells the spike code alone recovers the cells' track order (|ρ| 0.51–0.89 vs null ≈ 0.2, p = 0.01); fails in Gatsby, where cells firing at both track ends glue the ends.
 - [x] Helly-type test (Lemma 11, Theorem H): level α under any dropout < 1, consistent; no false rejections on simulated tracks; on CA1 122 triples rejected in Achilles at block 1 (enriched 2–3× for non-1-D measured fields), none at block 5. With W1's thinning (`helly_test_thinned`) none survive: pairs co-fire in only 5–20 episodes, below the ~15–20 needed; needs pooled sessions (W6).
 - [x] Cells with more than one field ("at most k intervals per cell", note §3c): recognising such codes is NP-complete for k ≥ 2 (Known, Goldberg et al. 1995); along a fixed order the fewest-flip and likelihood fits are exact by an O(mk) recursion (P12) and consistent along the true order for every k ≥ the true number of fields (T13). On CA1 (DANDI 000044, 182 place cells, held-out laps): 15 cells have two fields that reproduce across laps; 44 of the 54 split map fields are not supported as two fields; 39 cells have no field stable between even and odd laps. Controls: 48/48 single-field and 22/24 merged two-field simulated cells classified right.
-- [ ] Next: consistency of the two-step estimator under dropout > ½; order recovery that tolerates two-field cells (order from one-field cells, then fit the rest); Conjecture 10 (NP-hardness of fewest flips). For W7: consecutive-ones order of tastes with trials.
+- [x] Order recovery with two-field cells, four methods on CA1 (run 20261209T030426Z-w5-order-methods): gain-pruning, circular cut, spectral seriation, one-field cells only. None beats random cell subsets of the same size (best: Gatsby "in" one-field cells 0.74 vs subsets 0.39, p = 0.07); the 5–55 cells per run cannot rank methods. Gatsby's failure is not explained by glued ends (circular 0.01 / 0.16).
+- [ ] Next: consistency of the two-step estimator under dropout > ½; order recovery with two-field cells in simulation with known truth, then on pooled sessions of the same cells (DANDI 001958); Conjecture 10 (NP-hardness of fewest flips). For W7: consecutive-ones order of tastes with trials.
 
 ## W6. Test the theory's predictions on CA1 (T3, T9)
 
@@ -164,7 +167,8 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] Composite null κ̃ ≥ r (P9, `composite_containments`): valid in simulation, but only slightly more precise than the combined test (persistent 87% vs 79%), 4–9× less recall (results-taste §7).
 - [x] Dependence-preserving column-permutation order tests (P4d–e). The palatability order no longer beats chance (p = 0.18); the best common order NaCl–sucrose–citric–quinine still does, late epoch (p = 0.001) (results-taste §8).
 - [x] Sucrose-concentration (16) and mixture (20) sessions: concentration fields are not intervals beyond chance; mixture fields are, in stimulation trials only (column-permutation p = 0.004–0.005; provisional) (results-taste §8).
-- [ ] OP8 next: why the composite test keeps ~20% false acceptances (truth code vs δ̂; theory note open problem 5); replicate the mixture/stimulation result on held-out trials; dependence-preserving test for the rank profile; entry error rates for log-odds weights and τ.
+- [x] Mixture-axis replication (results/taste §9): same direction in all 8 pre-set stimulation splits (p 0.009–0.086), none in control (0.12–0.68); phasic and tonic sessions both p < 0.04 early. Consistent but not decisive.
+- [ ] OP8 next: why the composite test keeps ~20% false acceptances (truth code vs δ̂; theory note open problem 5); a second dataset for the mixture/stimulation direction; dependence-preserving test for the rank profile; entry error rates for log-odds weights and τ.
 
 ## W8. Embedding dimension from noisy codes (OP7)
 
@@ -204,7 +208,8 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] S3–S5: under a jitter model, noise-correlation signs are signs of inner products of field-boundary normals (angles of the map); k pairwise negative neurons force dimension ≥ k − 1; a shared gain cannot create negatives; labelled lines never give negatives.
 - [x] S6: simulated level and power of the pre-specified betweenness test (pooled power 0.92 over 10 sessions in the simulation's noise model). S7: a hollow-sphere map cannot have quality fields covering all four tastes.
 - [x] **A. Known axes (mixture, 20 sessions; sucrose concentration, 16 sessions).** Interval test along the known order (W7 P4b, exact), order ranks, interior-only fields, graded peak/dip test with label-shuffle null, mouse-level bootstrap. *Done 8 Dec 2026, [results/perceptual-axis.md](results/perceptual-axis.md): fewer holes than random sets (pooled, all trials) but 13–21% of responsive neurons have one; the delivered order ranks 2nd of 12 in both series; interior-tuned fields not above chance; peaks/dips confined to 1–3 sessions (numerical). Overlaps W7 results-taste §8, with which it agrees where the pipelines coincide.*
-- [ ] **A2. Holes beyond detection noise.** Cross-fitted fields (half the trials define fields, the other half test intervals) or a W2-style dropout correction; session checks of the dip/peak sessions (LCGC005, 008, 009, 012).
+- [x] **A2. Holes beyond detection noise.** Held-out halves: holes found on half the trials, tested on the other half. *Done 9 Dec 2026, [results/perceptual-holdout-holes.md](results/perceptual-holdout-holes.md): gap fill fraction sucrose 0.720 (mouse-level 0.568, 0.903), mostly missed detections; mixture 0.605 (0.342, 0.857), undecided; two-stimulus gap fields fill least (numerical).*
+- [ ] **A3. Graded fields.** Held-out unimodality test of response profiles along each axis (graded S2); list two-stimulus gap fields stable on both halves (mixture).
 - [x] **B. Betweenness by noise correlations (26 palatability sessions).** Groups fixed by responses to the other tastes; on sucrose trials {NaCl, sucrose} versus {sucrose, citric} cells (predicted negative), likewise around citric acid; controls: taste-specificity (drift), LC stimulation versus control trials, light-only mice. *Done 4 Dec 2026, [results/perceptual-betweenness.md](results/perceptual-betweenness.md): cross-camp correlation positive in every variant, no taste-specific negative component, power ≈ 1 at the S6 effect size (numerical).*
 - [x] **B2. Gain-corrected betweenness test** (remove a per-trial shared factor without creating negatives; theory addition to S5), mouse-level bootstrap. *Done 8 Dec 2026: S5b in the note (partial covariance given a disjoint pool cannot make labelled-line pairs negative; checks pass); [results/perceptual-gain-corrected.md](results/perceptual-gain-corrected.md): corrected cross-camp mean +0.0020 (mouse-level −0.0161, 0.0275), no sucrose-specific component (numerical).*
 - [ ] **B3. NaCl-trial negatives.** Both camp pairs are negative on NaCl trials after correction (not pre-registered); find which map/order predicts this and test it on held-out data.
@@ -231,6 +236,7 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [ ] Sources and sections for other senses (taste trials instead of laps, W7/W10) once those results are settled; non-sensory tasks last.
 - [ ] A single-file HTML rendering of the report, and a progress bar for long runs.
 
+
 ## MATH. Math track: embeddability, topology and persistence under noise
 
 *Status: framing, T1, P3, T2 and T4 are tracked in [theory/embeddability-framing.md](theory/embeddability-framing.md) and the MATH row of `research/STATE.md`; items below were added here from 8 December 2026.*
@@ -240,3 +246,14 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [ ] Persistent variety on data: CA1 rate maps with W3's lap band (with W6), head-direction rings (with DATA); certified components and dimension.
 - [ ] Open problem 14 (a)–(c) of the research update: zigzag/sheaf structure and whole-barcode stability, a spike-only version, the ball dimension bound.
 
+### Time-persistent homology, relations and varieties (Joe, 8 Dec 2026)
+
+*Status: theory note [`theory/time-persistence.md`](theory/time-persistence.md) (definitions D1–D7, Z1–Z3, B1–B2, S1–S3, V3, D1), checks `time_persistence_checks.py`, module `neurocodes.timepersist`, CA1 results [`results/time-persistence.md`](results/time-persistence.md) (8 Dec 2026). Unreviewed.*
+
+- [x] Definitions: time zigzag at a fixed threshold, learning (cumulative) filtration, time × threshold object, time-persistent relations, codewords and varieties; zigzag barcode algorithm (generalised rank + Möbius inversion).
+- [x] Stability: sandwich theorem S2 (full-length bars for features with margin), instability of the fixed-threshold zigzag S3; pooling creates variety components (V3).
+- [x] Lap-permutation drift tests on DANDI 000044 (10 session-directions), with controls (first laps removed; permutations within lap-duration strata).
+- [ ] Independent review of Z2, Z3, B1, B2, S2, S3, V3 (another thread).
+- [ ] Component time bars of the persistent variety with `neurocodes.varieties` (PR #100, merged) (per-window component margins with a per-window band).
+- [ ] A stable time barcode (zigzag of ε-thickened per-window persistent images) and a converse to S2 under drift (note §9).
+- [ ] Separate learning from speed and recording drift (stratified or covariate-adjusted drift test); apply to DANDI 001958 (pooled epochs) and other lap data.

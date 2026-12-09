@@ -1,0 +1,108 @@
+{
+ "window_laps": 5,
+ "skip_laps": 10,
+ "stratum": 4,
+ "n_perm": 999,
+ "rows": [
+  {
+   "session": "Buddy-06272013",
+   "direction": "in",
+   "n_laps": 31,
+   "slope": 0.024163308005753722,
+   "p_all": 0.001,
+   "slope_late": 0.0225432241681367,
+   "p_without_first_10": 0.008,
+   "p_duration_strata": 0.001
+  },
+  {
+   "session": "Buddy-06272013",
+   "direction": "out",
+   "n_laps": 35,
+   "slope": 0.011120384051974283,
+   "p_all": 0.003,
+   "slope_late": 0.011035097123261877,
+   "p_without_first_10": 0.017,
+   "p_duration_strata": 0.002
+  },
+  {
+   "session": "Gatsby-08022013",
+   "direction": "in",
+   "n_laps": 44,
+   "slope": 0.01718444657978465,
+   "p_all": 0.001,
+   "slope_late": 0.010958320960807092,
+   "p_without_first_10": 0.001,
+   "p_duration_strata": 0.001
+  },
+  {
+   "session": "Gatsby-08022013",
+   "direction": "out",
+   "n_laps": 42,
+   "slope": 0.01772227506035898,
+   "p_all": 0.001,
+   "slope_late": 0.016947401177297754,
+   "p_without_first_10": 0.001,
+   "p_duration_strata": 0.001
+  },
+  {
+   "session": "Cicero-09172014",
+   "direction": "in",
+   "n_laps": 59,
+   "slope": 0.008085748730946828,
+   "p_all": 0.001,
+   "slope_late": 0.008056575054960418,
+   "p_without_first_10": 0.001,
+   "p_duration_strata": 0.001
+  },
+  {
+   "session": "Cicero-09172014",
+   "direction": "out",
+   "n_laps": 47,
+   "slope": 0.009266294023734927,
+   "p_all": 0.001,
+   "slope_late": 0.01158531659118959,
+   "p_without_first_10": 0.002,
+   "p_duration_strata": 0.001
+  },
+  {
+   "session": "Achilles-10252013",
+   "direction": "in",
+   "n_laps": 49,
+   "slope": 0.009197314298898142,
+   "p_all": 0.001,
+   "slope_late": 0.007383474122317783,
+   "p_without_first_10": 0.001,
+   "p_duration_strata": 0.004
+  },
+  {
+   "session": "Achilles-10252013",
+   "direction": "out",
+   "n_laps": 43,
+   "slope": 0.00952549041436436,
+   "p_all": 0.001,
+   "slope_late": 0.005300661146434482,
+   "p_without_first_10": 0.034,
+   "p_duration_strata": 0.003
+  },
+  {
+   "session": "Cicero-09012014",
+   "direction": "in",
+   "n_laps": 64,
+   "slope": 0.0059571371205729565,
+   "p_all": 0.001,
+   "slope_late": 0.004476030076495744,
+   "p_without_first_10": 0.001,
+   "p_duration_strata": 0.001
+  },
+  {
+   "session": "Cicero-09012014",
+   "direction": "out",
+   "n_laps": 76,
+   "slope": 0.005515110628487203,
+   "p_all": 0.001,
+   "slope_late": 0.004675853883112556,
+   "p_without_first_10": 0.001,
+   "p_duration_strata": 0.001
+  }
+ ]
+}
