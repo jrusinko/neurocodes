@@ -550,3 +550,34 @@ def plot_variety_dimension(pv, ax=None, reference=None, n_grid: int = 400, title
     ax.legend(h1 + h2, l1 + l2, frameon=False, fontsize=7, loc="lower center")
     ax.set_title(title, loc="left", color=INK)
     return ax
+
+
+def plot_link_scores(rows, ax=None, title="Link-split score: cells with one field vs several (rate map)"):
+    """Strip plot of :func:`neurocodes.dimension.link_conductance` per recording, split by the rate-map field count.
+
+    ``rows``: list of ``(label, scores, several)`` with ``scores`` the per-cell
+    scores and ``several`` a boolean array (True: the rate map shows two or
+    more fields; the position-based reference).  Low scores mean the cell's
+    partners split into two groups that do not co-fire.
+    """
+    plt = _plt()
+    if ax is None:
+        _, ax = plt.subplots(figsize=(7, 0.45 * len(rows) + 1.2))
+    rng = np.random.default_rng(0)
+    for k, (_label, scores, several) in enumerate(rows):
+        scores, several = np.asarray(scores, float), np.asarray(several, bool)
+        for sel, col, off in ((~several, BLUE, 0.15), (several, ORANGE, -0.15)):
+            y = k + off + rng.uniform(-0.08, 0.08, sel.sum())
+            ax.scatter(scores[sel], y, s=9, color=col, alpha=0.7, lw=0)
+            if sel.any():
+                ax.plot([np.median(scores[sel])] * 2, [k + off - 0.14, k + off + 0.14], color=col, lw=2)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([r[0] for r in rows], fontsize=7)
+    ax.set_xlim(0, 1.02)
+    ax.set_xlabel("link-split score (0: partners split into two groups that never co-fire)")
+    ax.scatter([], [], color=BLUE, s=12, label="one field on the rate map")
+    ax.scatter([], [], color=ORANGE, s=12, label="two or more fields on the rate map")
+    ax.legend(frameon=False, fontsize=7, loc="lower right")
+    ax.grid(axis="x", color=GRID, lw=0.6)
+    ax.set_title(title, loc="left", color=INK)
+    return ax

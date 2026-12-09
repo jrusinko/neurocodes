@@ -31,7 +31,7 @@
     "W7": {"name": "Taste and Boolean-matrix structure", "claims": "Data: taste",
       "owns": ["docs/theory/taste-boolean-structure.md", "docs/theory/checks_taste.py", "src/neurocodes/taste.py", "src/neurocodes/boolean.py", "src/neurocodes/data/taste.py", "tests/test_taste.py", "examples/taste_*.py", "docs/results/taste.md", "docs/surveys/taste.md", "research/runs/*-w7-*.json"]},
     "W8": {"name": "Embedding dimension", "claims": "W8",
-      "owns": ["docs/theory/embedding-dimension.md", "docs/theory/dimension_checks.py", "docs/theory/dimension_search.py", "src/neurocodes/dimension.py", "tests/test_dimension.py", "examples/embedding_dimension_dandi_000552.py", "docs/results/embedding-dimension.md", "docs/results/embedding_dimension_*.json", "research/runs/*-w8-*.json"]},
+      "owns": ["docs/theory/embedding-dimension.md", "docs/theory/dimension_checks.py", "docs/theory/dimension_search.py", "src/neurocodes/dimension.py", "tests/test_dimension.py", "examples/embedding_dimension_dandi_000552.py", "examples/embedding_dimension_multifield_000552.py", "docs/figures/embedding_dimension/*", "docs/results/embedding-dimension.md", "docs/results/embedding_dimension_*.json", "research/runs/*-w8-*.json"]},
     "W9": {"name": "Polarized neural ideals", "claims": "W9",
       "owns": ["docs/theory/polarized-stability.md", "docs/theory/polarized_stability.py", "tests/test_polarized_stability.py",
         "examples/w9_restricted_betti.py", "docs/results/restricted-betti.md", "docs/results/w9_restricted_betti_*.json", "research/runs/*-w9-*.json"]},
