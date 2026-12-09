@@ -9,7 +9,8 @@ the same questions the report asks, on trial responses instead of time bins:
    compared with a baseline window.  A unit is *responsive* if, for at least one stimulus value,
    its responses exceed its baselines (one-sided Mann-Whitney, Bonferroni over values, 0.01).
    Its *field* is the set of stimulus values where its mean evoked rate is at least half its peak.
-2. **Field nerve.**  Betti numbers (b0, b1) of the nerve of the fields: the shape the tuning
+2. **Field nerve.**  Betti numbers (b0, b1) of the nerve of the fields of the (at most 60) most strongly
+   responding units: the shape the tuning
    curves alone imply on the sampled stimulus set (a line of 5 tones cannot have a loop; a circle
    of 8 directions has one only if fields are narrower than half the circle).
 3. **Co-firing complex from single trials.**  A unit is *active* on a trial if its count exceeds the
@@ -349,13 +350,14 @@ def analyse(c: Condition, n_null: int) -> tuple[dict, dict]:
     thr = np.percentile(B, 95, axis=0)
     A = (R > thr[None, :]).astype(np.uint8)
     strength = (peak / np.maximum(B[:, idx].mean(0) / bw, 0.5)) if len(idx) else np.array([])
-    top = idx[np.argsort(-strength)[:MAX_COMPLEX_CELLS]] if len(idx) else idx
+    top_pos = np.argsort(-strength)[:MAX_COMPLEX_CELLS] if len(idx) else np.array([], int)
+    top = idx[top_pos]  # the nerve and the co-firing complex use the same (at most 60) strongest units
     bc = betti_curve(A[:, top], RATIOS) if len(top) >= 3 else []
     bd = decided_curve(A[:, top]) if len(top) >= 3 else []
     sweep, contig = {}, {}
     for th in (0.5, 0.6, 0.7, 0.8, 0.9):
         F = (tun >= th * peak[:, None]) & (tun > 0) if len(idx) else np.zeros((0, k), bool)
-        sweep[f"{th:.1f}"] = nerve_betti(F) if len(idx) else None
+        sweep[f"{th:.1f}"] = nerve_betti(F[top_pos]) if len(idx) else None
         contig[f"{th:.1f}"] = contiguous_fraction(F, c.kind)
     # population geometry
     Zall = (R - R.mean(0)) / np.maximum(R.std(0), 1e-9)
@@ -382,7 +384,7 @@ def analyse(c: Condition, n_null: int) -> tuple[dict, dict]:
         "n_responsive": int(len(idx)),
         "preferred_value_counts": np.bincount(pref, minlength=k).tolist(),
         "field_fraction_median": round(float(np.median(fields.mean(1))), 3) if len(idx) else None,
-        "field_nerve_betti": nerve_betti(fields) if len(idx) else None,
+        "field_nerve_betti": nerve_betti(fields[top_pos]) if len(idx) else None,
         "trial_active_rate_median": round(float(np.median(A[:, idx].mean(0))), 3) if len(idx) else None,
         "complex_cells": int(len(top)),
         "betti_curve": bc,
