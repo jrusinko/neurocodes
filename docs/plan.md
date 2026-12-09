@@ -235,7 +235,7 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 *Status: framing, T1, P3, T2 and T4 are tracked in [theory/embeddability-framing.md](theory/embeddability-framing.md) and the MATH row of `research/STATE.md`; items below were added here from 8 December 2026.*
 
 - [x] Persistent varieties (Joe's question 2, 8 Dec 2026): literature review, definitions, Propositions 1–3, 7, 8 and Theorem 5, worked example, `neurocodes.varieties`, figure ([note](theory/persistent-varieties.md), checks V1–V8).
-- [ ] Independent review of the persistent-varieties proofs (separate thread).
+- [x] Independent review of the persistent-varieties proofs (9 Dec 2026, separate thread): no failing step; confirmed or confirmed with fixes per result ([record](../research/reviews/2026-12-09-math-persistent-varieties-review.md)). P7(c) stays cited, not checked.
 - [ ] Persistent variety on data: CA1 rate maps with W3's lap band (with W6), head-direction rings (with DATA); certified components and dimension.
 - [ ] Open problem 14 (a)–(c) of the research update: zigzag/sheaf structure and whole-barcode stability, a spike-only version, the ball dimension bound.
 
