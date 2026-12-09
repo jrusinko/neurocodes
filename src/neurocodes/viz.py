@@ -463,3 +463,155 @@ def plot_track_topology(tt, suptitle=None):
     if suptitle:
         fig.suptitle(suptitle, x=0.01, ha="left", color=INK, fontsize=13)
     return fig
+
+
+# ------------------------------------------------------------------ overlap pictures (neurocodes.overlap)
+
+# fixed categorical order (colour-blind checked); neurons 9-12 reuse the hues with dashed outlines and hatching
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+
+
+def _series_style(i: int) -> dict:
+    return {"color": SERIES[i % len(SERIES)], "dashed": i >= len(SERIES)}
+
+
+def _word_label(R, w) -> str:
+    from .overlap import word_string
+
+    return word_string(w, R.n)
+
+
+def _place_callouts(points: dict, centre: np.ndarray, radius: float) -> dict:
+    """Spread labels for small regions on a circle around the drawing, in the order of their angles."""
+    if not points:
+        return {}
+    ang = {w: float(np.arctan2(*(p - centre)[::-1])) for w, p in points.items()}
+    order = sorted(points, key=lambda w: ang[w])
+    k = len(order)
+    gap = 2 * np.pi / max(k, 1)
+    out, prev = {}, None
+    for w in order:
+        a = ang[w] if prev is None else max(ang[w], prev + min(gap, 0.32))
+        prev = a
+        out[w] = centre + radius * np.array([np.cos(a), np.sin(a)])
+    return out
+
+
+def plot_realization(R, ax=None, title=None, label_words: bool = True, legend: bool = True, callout: float = 0.02):
+    """Draw a :class:`neurocodes.overlap.Realization`: each neuron's convex set in its own colour, each region
+    labelled with its codeword (0/1 string, neuron 0 first), as in Figure 14 of Boucher's 2022 thesis.
+
+    1-D: one interval per row, with the line they cover and its regions below.  2-D: filled polygons; regions
+    smaller than ``callout`` of the drawing area are labelled outside with a leader line.  3-D: translucent
+    polytopes with a label at a point of each region.  The status (realized / impossible / not found) and any
+    missing or extra words are written under the picture, so a picture that is not a realization says so.
+    """
+    plt = _plt()
+    from .overlap import word_string
+
+    if ax is None:
+        if R.dim == 3:
+            fig = plt.figure(figsize=(7.2, 6.2))
+            ax = fig.add_subplot(111, projection="3d")
+        else:
+            fig, ax = plt.subplots(figsize=(7.2, 5.6 if R.dim == 2 else 3.6))
+    used = [i for i, s in enumerate(R.sets) if s is not None]
+    names = [str(x) for x in R.labels]
+    handles = []
+    if R.dim == 1:
+        lo, hi = float(R.box[0, 0]), float(R.box[1, 0])
+        for row, i in enumerate(used):
+            st = _series_style(i)
+            a, b = R.sets[i].vertices[:, 0]
+            y = len(used) - row
+            ax.plot([a, b], [y, y], color=st["color"], lw=6, solid_capstyle="butt", ls="-",
+                    alpha=0.55 if st["dashed"] else 1.0)
+            ax.text(lo, y, f"neuron {names[i]}  ", ha="right", va="center", color=INK, fontsize=8)
+        ax.axhline(0, color=INK_2, lw=1)
+        if label_words:
+            for w, p in R.label_points.items():
+                ax.text(float(p[0]), -0.45, word_string(w, R.n), ha="center", va="top", rotation=90, fontsize=7,
+                        color=INK)
+        ax.set_xlim(lo, hi)
+        ax.set_ylim(-2.2, len(used) + 0.8)
+        ax.set_yticks([])
+        ax.spines["left"].set_visible(False)
+        ax.set_xlabel("position on the line (regions labelled with their codeword)")
+        legend = False
+    elif R.dim == 2:
+        from matplotlib.patches import Patch, Polygon
+
+        for i in used:
+            st = _series_style(i)
+            V = R.sets[i].vertices
+            ax.add_patch(Polygon(V, closed=True, facecolor=st["color"], alpha=0.16, edgecolor="none"))
+            ax.add_patch(Polygon(V, closed=True, fill=False, edgecolor=st["color"], lw=2,
+                                 ls="--" if st["dashed"] else "-", hatch="//" if st["dashed"] else None))
+            handles.append(Patch(facecolor=st["color"] + "33", edgecolor=st["color"], lw=2,
+                                 ls="--" if st["dashed"] else "-", label=f"neuron {names[i]}"))
+        lo, hi = R.box
+        span = float((hi - lo).max())
+        if label_words:
+            total = float(np.prod(hi - lo))
+            small = {w: np.asarray(p) for w, p in R.label_points.items() if w and R.sizes.get(w, 0) < callout * total}
+            centre = (lo + hi) / 2
+            spots = _place_callouts(small, centre, 0.62 * span)
+            for w, p in R.label_points.items():
+                txt = word_string(w, R.n)
+                if w in spots:
+                    ax.annotate(txt, xy=p, xytext=spots[w], fontsize=7, color=INK, ha="center", va="center",
+                                arrowprops={"arrowstyle": "-", "color": INK_2, "lw": 0.7})
+                elif w:
+                    ax.text(p[0], p[1], txt, fontsize=7, color=INK, ha="center", va="center")
+            ax.text(hi[0], lo[1], word_string(frozenset(), R.n), fontsize=7, color=INK_2, ha="right", va="bottom")
+        pad = 0.2 * span
+        ax.set_xlim(lo[0] - pad, hi[0] + pad)
+        ax.set_ylim(lo[1] - pad, hi[1] + pad)
+        ax.set_aspect("equal")
+        ax.axis("off")
+    else:
+        from matplotlib.patches import Patch
+        from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+        for i in used:
+            st = _series_style(i)
+            s = R.sets[i]
+            polys = [s.vertices[f] for f in s.faces]
+            ax.add_collection3d(Poly3DCollection(polys, facecolor=st["color"], alpha=0.12, edgecolor=st["color"],
+                                                 linewidths=0.4, linestyles="--" if st["dashed"] else "-"))
+            handles.append(Patch(facecolor=st["color"] + "33", edgecolor=st["color"], label=f"neuron {names[i]}"))
+        if label_words:
+            for w, p in R.label_points.items():
+                if w:
+                    ax.text(*p, word_string(w, R.n), fontsize=6, color=INK, ha="center", va="center")
+        lo, hi = R.box
+        ax.set_xlim(lo[0], hi[0])
+        ax.set_ylim(lo[1], hi[1])
+        ax.set_zlim(lo[2], hi[2])
+        ax.set_box_aspect((1, 1, 1))
+        for a in (ax.xaxis, ax.yaxis, ax.zaxis):
+            a.set_ticklabels([])
+    if legend and handles:
+        ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.0, 0.5), frameon=False, fontsize=8)
+    status = {"realized": f"{R.dim}-D realization", "impossible": f"no realization in R^{R.dim} (proved)",
+              "not found": f"no realization found in R^{R.dim} (not a proof)"}[R.status]
+    if R.status == "realized" and getattr(R, "lifted_from", None):
+        status += f" (prisms over a {R.lifted_from}-D one)"
+    ax.set_title(title or status, color=INK, fontsize=10)
+    note = []
+    if R.missing:
+        note.append("missing: " + ", ".join(word_string(w, R.n) for w in R.missing))
+    if R.extra:
+        note.append("extra: " + ", ".join(word_string(w, R.n) for w in R.extra))
+    if R.status == "realized" and R.check == "sampled":
+        note.append(f"code checked on {R.samples:,} sample points")
+    if note:
+        import textwrap
+
+        txt = "\n".join(textwrap.wrap("; ".join(note), 110))
+        if R.dim == 3:
+            ax.figure.text(0.02, 0.01, txt, fontsize=7, color=INK_2, ha="left", va="bottom")
+        else:
+            ax.text(0.0, -0.3 if R.dim == 1 else -0.02, txt, transform=ax.transAxes, fontsize=7, color=INK_2,
+                    ha="left", va="top")
+    return ax

@@ -6,6 +6,7 @@
     neurocodes report simulated --quick --out demo/
     neurocodes sections          # what can be run
     neurocodes datasets          # datasets the tool knows by name
+    neurocodes overlap 000 100 110 010 011 --out pics/   # draw a small code as overlapping convex fields
 
 Exit status: 0 on success, 1 if a section failed (the report is still written), 2 for a usage, option or data
 problem (nothing is written).
@@ -45,6 +46,13 @@ examples:
   neurocodes report dandi:000939 --out hd/                      # head direction: is the ring recovered?
   neurocodes report dandi:000056 --session Mouse12-120806 --cell-sets sharp,flagged
   neurocodes report hd.nwb --variable head_direction --angle-series head-direction
+"""
+
+OVERLAP_EXAMPLES = """\
+examples:
+  neurocodes overlap 0000 1000 0100 1100 0110 0010 --out pics/    # draw a 4-neuron code in 1-D, 2-D and 3-D
+  neurocodes overlap --file code.txt --dims 2 --out pics/          # one word per line, optionally "word count"
+  neurocodes overlap --file code.txt --min-count 5 --neurons 0,3,4,7   # drop rare words, keep four neurons
 """
 
 
@@ -207,6 +215,27 @@ def build_parser() -> argparse.ArgumentParser:
     )
     g.add_argument("--quiet", action="store_true", help="print only the report folder")
 
+    o = sub.add_parser(
+        "overlap",
+        help="draw a small code as overlapping convex receptive fields in 1-D, 2-D or 3-D",
+        description="Search for open convex sets (intervals, polygons, polytopes) whose code is the given code, "
+        "draw them with each region labelled by its codeword, and say what was shown: realized, impossible "
+        "(with the proof) or not found (no proof either way).",
+        epilog=OVERLAP_EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    o.add_argument("words", nargs="*", help="codewords as 0/1 strings, neuron 0 first (the empty word is added)")
+    o.add_argument("--file", help='file with one codeword per line, optionally followed by a count ("01101 37")')
+    o.add_argument("--dims", default="1,2,3", help="dimensions to try, from 1,2,3 (default all three)")
+    o.add_argument("--min-count", type=int, default=1, help="keep words seen at least this often (needs counts)")
+    o.add_argument("--neurons", help="keep only these neurons (comma-separated indices), e.g. the most active")
+    o.add_argument("--labels", help="names for the neurons kept, comma-separated")
+    o.add_argument("--tries", type=int, default=6, help="restarts of the search (default 6)")
+    o.add_argument("--seed", type=int, default=0, help="seed of the search (default 0)")
+    o.add_argument("--out", default="overlap", help="output folder (default ./overlap)")
+    o.add_argument("--format", default="png", choices=["png", "svg", "pdf"], help="figure format (default png)")
+    o.add_argument("--no-figures", action="store_true", help="write only overlap.json (no matplotlib needed)")
+
     sub.add_parser("sections", help="list the analyses a report can run")
     sub.add_parser("datasets", help="list the datasets the tool knows by name")
     return ap
@@ -274,6 +303,89 @@ def cmd_report(a: argparse.Namespace, argv: Sequence[str] | None = None) -> int:
     return 0 if ok else 1
 
 
+def _read_code(a: argparse.Namespace):
+    from .code import NeuralCode
+
+    counts: dict = {}
+    lines = list(a.words)
+    if a.file:
+        try:
+            with open(a.file, encoding="utf-8") as fh:
+                lines += [ln for ln in fh.read().splitlines() if ln.strip() and not ln.lstrip().startswith("#")]
+        except OSError as err:
+            raise ConfigError(f"--file: {err}") from err
+    for ln in lines:
+        parts = ln.replace(",", " ").split()
+        word = parts[0]
+        try:
+            k = int(parts[1]) if len(parts) > 1 else 1
+        except ValueError as err:
+            raise ConfigError(f"count after {word!r} is not a whole number") from err
+        counts[word] = counts.get(word, 0) + k
+    if not counts:
+        raise ConfigError("no codewords given (list them, or use --file)")
+    try:
+        code = NeuralCode(counts)
+    except ValueError as err:
+        raise ConfigError(str(err)) from err
+    if a.min_count > 1:
+        code = code.filter(min_count=a.min_count)
+    if a.neurons:
+        try:
+            keep = [int(t) for t in _csv(a.neurons)]
+        except ValueError as err:
+            raise ConfigError(f"--neurons: {err}") from err
+        if any(i < 0 or i >= code.n for i in keep):
+            raise ConfigError(f"--neurons: indices must be in 0..{code.n - 1}")
+        code = code.restrict(keep)
+    return code
+
+
+def cmd_overlap(a: argparse.Namespace) -> int:
+    import json
+    from pathlib import Path
+
+    from .overlap import MAX_NEURONS, realize_code
+
+    code = _read_code(a)
+    try:
+        dims = sorted({int(t) for t in _csv(a.dims)})
+    except ValueError as err:
+        raise ConfigError(f"--dims: {err}") from err
+    if not dims or any(d not in (1, 2, 3) for d in dims):
+        raise ConfigError("--dims: choose from 1, 2, 3 (a picture needs at most three dimensions)")
+    if code.n > MAX_NEURONS:
+        raise ConfigError(f"{code.n} neurons: at most {MAX_NEURONS} can be drawn; choose some with --neurons")
+    labels = _csv(a.labels) if a.labels else None
+    if labels is not None and len(labels) != code.n:
+        raise ConfigError(f"--labels: give {code.n} names, one per neuron kept")
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    results = {}
+    for d in dims:
+        R = realize_code(code, d, labels=labels, tries=a.tries, seed=a.seed)
+        results[str(d)] = R.as_dict()
+        print(f"dim {d}: {R.summary()}")
+        if not a.no_figures:
+            from . import viz
+
+            ax = viz.plot_realization(R)
+            path = out / f"overlap_{d}d.{a.format}"
+            ax.figure.savefig(path, dpi=150, bbox_inches="tight")
+            import matplotlib.pyplot as plt
+
+            plt.close(ax.figure)
+            print(f"        figure {path}")
+    from .overlap import word_string
+
+    counts = {word_string(w, code.n): int(k) for w, k in sorted(code.counts.items(), key=lambda t: sorted(t[0]))}
+    doc = {"labels": [str(x) for x in code.labels], "counts": counts, "seed": a.seed, "tries": a.tries,
+           "results": results}
+    (out / "overlap.json").write_text(json.dumps(doc, indent=1))
+    print(f"results written to {out}/overlap.json")
+    return 0
+
+
 def cmd_sections(_: argparse.Namespace) -> int:
     for name, text in SECTIONS.items():
         print(f"{name:<10} {text}")
@@ -313,6 +425,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if a.command == "report":
             return cmd_report(a, argv)
+        if a.command == "overlap":
+            return cmd_overlap(a)
         if a.command == "sections":
             return cmd_sections(a)
         return cmd_datasets(a)
