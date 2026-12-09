@@ -101,7 +101,7 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
 
-*Status: rounds 1–6 merged (PRs #5, #11, #18, #28, #32, #37); review fixes merged (PR #72); round 7 (Proposition J′, pruning with data-chosen words) in review. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
+*Status: rounds 1–6 merged (PRs #5, #11, #18, #28, #32, #37); review fixes merged (PR #72); round 7 (Proposition J′) merged (PR #88); round 8 (Proposition J″, pruning at high dropout) in review. Open with the next questions in [`theory/margin-certificates.md`](theory/margin-certificates.md), Section 9.* Software and math.
 
 - [x] Denoised code V(SCF) and local-obstruction check via mandatory codewords (links in the code's simplicial complex): `denoised_code`, `local_obstructions`.
 - [x] For each obstruction, the κ̂ of the relation that removed the mandatory word (flagged fragile when κ̂ > r/2), and a margin certificate: `certify_obstruction`, `convexity_report`.
@@ -117,7 +117,8 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] Usable on whole CA1 sessions: no vertex limit for links, oversized links reported as "undetermined", and a per-certificate estimated noise floor (`noise_floor`, `certifiable`) that says when more data cannot help (margin note, Section 5). On CA1 at 50 ms bins it is above useful resolutions (W6, PR #35).
 - [ ] Independent (human) review of the margin note's proofs. A fresh-AI review was done on 4 December 2026 and its fixes applied (Theorem D's "not convex" is about the abstract code; Proposition J proved for a candidate list fixed in advance, gap for the software's data-chosen list; §5 floor formula corrected, check M12; CA1 per-star floors recomputed, run `20261204T160659Z-w4-ca1-noise-floor-noprune`). Still open: a review by a person. **Outputs to:** W8 (denoised code for open-field data).
 - [x] Proposition J for a data-chosen list (round 7, 8 December 2026): Proposition J′ gives every word a bound at a level fixed in advance by its size (α·ω_s/C(n,s)), so testing the observed words is covered; neighbours at distance 2 come free and double the share of true words kept at δ = 0.1 (check M13: 0.81 vs 0.42 for the round-5 rule). Now the default of `supported_words` and `certify_convexity`; the round-5 rule stays as `family="observed"`, unproved. Independent AI review: confirmed with wording fixes ([record](../research/reviews/2026-12-08-w4-prop-jprime-review.md)).
-- [ ] Pruning power at high dropout: at δ = 0.3 no true word with atom ≥ 0.5% survives (the far term η₃ swamps it), so on CA1 (δ ≈ 0.7) pruning stays vacuous. Next: an upper bound on the far mass from the near words' lower bounds, or distance 3.
+- [x] Pruning power at high dropout (round 8, 9 December 2026): Proposition J″ charges each other word only its own observed share times the odds r/(1−r) of the needed flips, bounded class by class (margin note §4.5). At δ = 0.3 it keeps 0.567 of the true words with atom ≥ 0.5% at 20,000 bins and 0.987 at 100,000, where J′ keeps none, with no false word kept (check M14). Default of `supported_words` and `certify_convexity`. Independent AI review: no gap, wording fixes applied ([record](../research/reviews/2026-12-09-w4-prop-jdoubleprime-review.md)).
+- [ ] Pruning at CA1-level dropout (δ ≈ 0.7, odds above 1) and with dependent bins (the autocorrelation block); then rerun W6's CA1 certificate with pruning to see whether it is still vacuous.
 
 ## W5. Noisy interval codes on the track (OP6)
 
