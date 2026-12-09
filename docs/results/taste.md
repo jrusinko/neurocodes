@@ -177,8 +177,39 @@ Best common order against the column-permutation null:
 
 This is a statement about which stimuli share neurons, with fields measured from trial averages. It does not measure tuning curves, and with four stimuli per axis an interval test has little room: only fields of 2 or 3 stimuli can fail it.
 
+## 9. Does the mixture-axis result replicate?
+
+**Question.** §8 found that sucrose:NaCl mixture fields are intervals of the sucrose-share axis in LC-stimulation trials (column-permutation p = 0.004 early, 0.005 late) but not in control trials. That hypothesis was picked after looking at 8 tests. Does it hold on parts of the data analysed separately?
+
+**Definitions.** The test is the column-permutation test of §8 (theory note P4d) for the fixed order 10:90 < 35:65 < 65:35 < 90:10: *V* is the number of responsive neurons whose field is not an interval in that order, *E* its null mean, and p = P(V ≤ observed) when each session's stimulus labels are shuffled. A *split* is a part of the data chosen before this run:
+
+- *Session type:* the 12 phasic-stimulation sessions and the 8 tonic-stimulation sessions. These are different sessions (the tonic ones are later sessions of some of the same mice), with a different stimulation protocol.
+- *Trial halves:* within each session, the first and the second 6 trials of each tastant in time order. With 6 trials the smallest sign-flip p is 1/64 and BH-FDR finds no fields, so on halves a field is every taste with one-sided p ≤ 0.05, uncorrected. The same rule is used for control halves, so stimulation and control are compared at equal trial counts.
+
+Run `20261209T030453Z-w7-taste-mixture-replication` (`examples/taste_mixture_replication.py`).
+
+**Worked example.** Tonic sessions, stimulation trials, late epoch: 488 responsive neurons, of which 58 have a field that is not an interval of the sucrose-share axis. If the four labels carried no order, the 8 sessions would average 103.5 such neurons; a total of 58 or fewer happens with probability 0.0089 over the 12⁸ equally likely relabellings (exact convolution, P4d).
+
+| Split | Stimulation: V / E (p) | Control: V / E (p) |
+|---|---|---|
+| Phasic sessions, early | 88 / 128.0 (**0.031**) | 117 / 148.0 (0.20) |
+| Tonic sessions, early | 56 / 84.0 (**0.038**) | 85 / 89.0 (0.43) |
+| Phasic sessions, late | 161 / 199.5 (0.069) | 159 / 170.0 (0.34) |
+| Tonic sessions, late | 58 / 103.5 (**0.0089**) | 128 / 117.5 (0.68) |
+| First trial halves, early | 283 / 335.5 (0.075) | 287 / 331.0 (0.12) |
+| Second trial halves, early | 260 / 303.5 (0.079) | 309 / 321.5 (0.40) |
+| First trial halves, late | 335 / 397.0 (0.058) | 379 / 405.5 (0.29) |
+| Second trial halves, late | 351 / 408.5 (0.086) | 383 / 377.0 (0.57) |
+
+**Findings.**
+
+- **The direction replicates everywhere; the strength does not.** In all 8 stimulation splits V is below its null mean, by 14–44%, with p between 0.009 and 0.086. In control trials V is closer to the mean (from 21% below to 9% above) and p ranges from 0.12 to 0.68.
+- **Independent session sets agree.** Phasic and tonic sessions share no session and use different stimulation, and both show the effect in the early epoch (p = 0.031, 0.038) and the tonic sessions in the late epoch (0.0089). Each set alone is small (8 or 12 sessions, so p cannot go below 1/12 per session).
+- **Halves are weaker.** On 6-trial halves no split reaches 0.05 (0.058–0.086), as expected with fewer trials and a looser field rule. The two halves of the same sessions agree with each other, so the effect is not confined to early or late trials of a session.
+- **What this does and does not show.** The splits are not independent tests (halves and session types are cuts of the same 20 sessions), so they should not be combined into one p-value. The result is a consistent direction, not a decisive replication. A new dataset with mixtures and stimulation would decide it. Stimulation and control trials are interleaved in the same sessions, so a difference in field shape between them points to LC stimulation or to something else that differs between those trials (for example arousal after stimulation); this run cannot separate the two.
+
 ## Next
 
 1. Separate the two candidate sources of the composite test's remaining false acceptances (theory note, open problem 5): re-score with stricter and looser truth codes, and estimate δ̂_j on held-out trials.
-2. Replicate the mixture-axis result in stimulation trials on held-out halves of trials, and model graded fields (monotone vs band) with dropout.
+2. Model graded fields (monotone vs band) with dropout; look for a second dataset with taste mixtures and stimulation to test §9's direction (the internal splits agree but are weak).
 3. A dependence-preserving test for the Boolean-rank profile (§3), as P4d does for orders; entry error rates for log-odds weights and τ (open problem 1).

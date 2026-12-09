@@ -36,6 +36,7 @@ Where every finding of the project lives. Rules for working on the project are i
 | [intrinsic-dimension.md](theory/intrinsic-dimension.md) | MATH | Intrinsic dimension from a noisy code (T2) | `intrinsic_dimension_checks.py` |
 | [dimension-notions.md](theory/dimension-notions.md) | MATH | Every notion of "dimension" (DN1–DN23) with definitions, meaning and what the code computes; relations DR1–DR27 (variety of the neural ideal = union of maximal subcubes); nomenclature review | `dimension_notions_checks.py` |
 | [barcode-band.md](theory/barcode-band.md) | MATH | Which loops in a co-firing barcode are real: a confidence band (T4) | `barcode_band_checks.py` |
+| [time-persistence.md](theory/time-persistence.md) | MATH | Time-persistent homology, relations and varieties across laps: zigzags, learning filtration, sandwich and instability results, lap-permutation drift test | `time_persistence_checks.py` |
 | [persistent-varieties.md](theory/persistent-varieties.md) | MATH | Persistent varieties: the variety of the neural ideal across thresholds, its components, margins and stability | `persistent_varieties_checks.py` |
 | [ring-or-arc.md](theory/ring-or-arc.md) | DATA | Ring or horseshoe: when a code closes its circle (Theorem G) | `ring_or_arc_checks.py` |
 
@@ -54,8 +55,9 @@ Where every finding of the project lives. Rules for working on the project are i
 | [perceptual-betweenness.md](results/perceptual-betweenness.md) | W10 | DANDI 002009 | Is sucrose "between" NaCl and citric acid? (analysis B) |
 | [perceptual-gain-corrected.md](results/perceptual-gain-corrected.md) | W10 | DANDI 002009 | Betweenness after removing the shared gain (analysis B2) |
 | [perceptual-axis.md](results/perceptual-axis.md) | W10 | DANDI 002009 | Do taste fields form intervals along a mixture or concentration series? (analysis A) |
+| [perceptual-holdout-holes.md](results/perceptual-holdout-holes.md) | W10 | DANDI 002009 | Are holes along the mixture and concentration axes real or missed detections? (analysis A2) |
 | [restricted-betti.md](results/restricted-betti.md) | W9 | CA1, taste | Certified (restricted) Betti tables |
-| [overlap-pictures.md](results/overlap-pictures.md) | VIZ | simulations, thesis code (DANDI 000005) | Can a small code be drawn as convex fields in 1, 2 or 3 dimensions, and when is that impossible? |
+| [time-persistence.md](results/time-persistence.md) | MATH | DANDI 000044 | Does the CA1 code of a novel track change from lap to lap, and does its shape? |
 
 The tool's worked example report is in [`tool/example-report/`](tool/example-report/report.md).
 

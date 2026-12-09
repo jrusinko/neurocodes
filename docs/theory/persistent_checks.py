@@ -21,6 +21,7 @@ from neurocodes.threshold import (
     pass_mixture_fit,
     pass_model_check,
     pass_time_scales,
+    rescale_passes,
     rescale_values,
     scale_exponents,
     scale_profile,
@@ -684,6 +685,57 @@ report(
     f"flag rate at alpha 0.05 (49 bootstrap fits): Gaussian fields, 40 laps {np.round(size17, 2).tolist()}; "
     f"skewed fields (2:1), 40 laps {np.round(pow40, 2).tolist()}, 100 laps {np.round(pow100, 2).tolist()}; "
     f"two-field cell 2 under a one-field fit, 40 laps {two17[2]:.2f} (other cells {np.round(np.delete(two17, 2), 2).tolist()})",
+)
+
+# ---------------------------------------------------------------- check 18
+# Section 14: speed-aware passes.  Speeds per lap uniform on [0.2, 0.6] m/s (a
+# threefold range); cell 2 has the second field of check 17.  Each pass covers
+# the whole track, so stretching passes to the mean duration removes speed.
+pairs18 = [(0, 2), (2, 4), (1, 2), (1, 3)]
+true18 = np.array([lam2[:, list(p)].min(1).max() for p in pairs18])
+
+
+def sim18(rg, laps, second=None):
+    st, iv, t0 = [[] for _ in c14], [], 0.0
+    for _ in range(laps):
+        vL = rg.uniform(0.2, 0.6)
+        TL = 1 / vL
+        for i in range(len(c14)):
+            t = rg.uniform(0, TL, rg.poisson(15.0 * TL))
+            d = vL * t - c14[i]
+            lamb = np.exp(-0.5 * (d / w14[i]) ** 2)
+            if second is not None and second[i] is not None:
+                dc, ww, h = second[i]
+                lamb = np.maximum(lamb, h * np.exp(-0.5 * ((d - dc) / ww) ** 2))
+            st[i].append(t0 + np.sort(t[rg.uniform(size=len(t)) < lamb]))
+        iv.append((t0, t0 + TL))
+        t0 += TL + 1.0
+    return [np.concatenate(z) for z in st], iv
+
+
+# the stretch is exact: a noise-free field crossed at any speed lands at the same stretched time
+_st, _iv = rescale_passes([np.array([0.5 / 0.2, 10 + 0.5 / 0.6])], [(0.0, 1 / 0.2), (10.0, 10 + 1 / 0.6)])
+exact18 = np.allclose(_st[0] - np.array([_iv[0][0], _iv[1][0]]), 0.5 * (1 / 0.2 + 1 / 0.6) / 2)
+b18, d18, f18 = {}, {}, {}
+for resc in (False, True):
+    E, D = [], []
+    for r in range(10):
+        G = gaussian_pass_model(*sim18(np.random.default_rng(1000 + r), 40, second17), robust="mixture", max_fields=2, rescale=resc)
+        E.append([G.type1_critical(p) for p in pairs18] - true18)
+        D.append(2 in G.extra)
+    b18[resc], d18[resc] = np.abs(np.mean(E, 0)), float(np.mean(D))
+    F = []
+    for r in range(5):
+        st, iv = sim18(np.random.default_rng(1100 + r), 40)
+        F.append(pass_model_check(st, iv, n_boot=49, seed=r, rescale=resc).flagged())
+    f18[resc] = float(np.mean(F))
+report(
+    "check18 speed-aware passes",
+    exact18 and b18[True].max() < 0.05 and b18[False].max() > 0.1 and d18[True] >= 0.9 and f18[True] <= 0.12 and f18[False] > f18[True],
+    f"speeds 0.2-0.6 m/s, 40 laps; |bias| of theta* for pairs {pairs18} (true {np.round(true18, 2).tolist()}), "
+    f"two-field fit: plain {np.round(b18[False], 3).tolist()}, stretched {np.round(b18[True], 3).tolist()}; "
+    f"second field found {d18[False]:.0%} / {d18[True]:.0%}; model check flags on one-field Gaussian cells "
+    f"{f18[False]:.2f} / {f18[True]:.2f}",
 )
 
 # ---------------------------------------------------------------- check 16

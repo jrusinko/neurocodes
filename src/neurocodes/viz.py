@@ -468,158 +468,123 @@ def plot_track_topology(tt, suptitle=None):
     return fig
 
 
-# ------------------------------------------------------------------ overlap pictures (neurocodes.overlap)
-
-# fixed categorical order (colour-blind checked); neurons 9-12 reuse the hues with dashed outlines and hatching
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+# ------------------------------------------------------- time persistence
 
 
-def _series_style(i: int) -> dict:
-    return {"color": SERIES[i % len(SERIES)], "dashed": i >= len(SERIES)}
+def _barcode_axis(ax, bars, n_windows, title, colors=None):
+    colors = colors or {0: BLUE, 1: ORANGE}
+    bars = sorted(bars, key=lambda b: (b.dim, b.start, -b.end))
+    for k, b in enumerate(bars):
+        ax.plot([b.start - 0.4, b.end + 0.4], [k, k], color=colors.get(b.dim, INK_2), lw=3, solid_capstyle="butt")
+    ax.set_xlim(-0.6, n_windows - 0.4)
+    ax.set_ylim(-1, max(len(bars), 1))
+    ax.set_yticks([])
+    ax.set_xlabel("lap window")
+    ax.set_title(title, loc="left", fontsize=9)
+    for d, c in colors.items():
+        ax.plot([], [], color=c, lw=3, label=f"H{d}")
+    ax.legend(frameon=False, fontsize=7, loc="upper right")
 
 
-def _word_label(R, w) -> str:
-    from .overlap import word_string
+def _stacked_barcodes(ax, bars_by_theta, n_windows, title, colors=None):
+    """Barcodes for several thresholds in one panel, separated and labelled by θ."""
+    colors = colors or {0: BLUE, 1: ORANGE}
+    y, ticks, labels = 0, [], []
+    for th in sorted(bars_by_theta):
+        bars = sorted(bars_by_theta[th], key=lambda b: (b.dim, b.start, -b.end))
+        y0 = y
+        for b in bars:
+            ax.plot([b.start - 0.4, b.end + 0.4], [y, y], color=colors.get(b.dim, INK_2), lw=2.5, solid_capstyle="butt")
+            y += 1
+        if not bars:
+            y += 1
+        ticks.append((y0 + y - 1) / 2)
+        labels.append(f"θ={th:g}")
+        ax.axhline(y, color=GRID, lw=0.8)
+        y += 1
+    ax.set_xlim(-0.6, n_windows - 0.4)
+    ax.set_ylim(y, -1)
+    ax.set_yticks(ticks, labels, fontsize=7)
+    ax.set_xlabel("lap window")
+    ax.set_title(title, loc="left", fontsize=9)
 
-    return word_string(w, R.n)
 
+def plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, suptitle=None):
+    """Figure for a lap-window analysis (:mod:`neurocodes.timepersist`).
 
-def _place_callouts(points: dict, centre: np.ndarray, radius: float) -> dict:
-    """Spread labels for small regions on a circle around the drawing, in the order of their angles."""
-    if not points:
-        return {}
-    ang = {w: float(np.arctan2(*(p - centre)[::-1])) for w, p in points.items()}
-    order = sorted(points, key=lambda w: ang[w])
-    k = len(order)
-    gap = 2 * np.pi / max(k, 1)
-    out, prev = {}, None
-    for w in order:
-        a = ang[w] if prev is None else max(ang[w], prev + min(gap, 0.32))
-        prev = a
-        out[w] = centre + radius * np.array([np.cos(a), np.sin(a)])
-    return out
-
-
-def plot_realization(R, ax=None, title=None, label_words: bool = True, legend: bool = True, callout: float = 0.02):
-    """Draw a :class:`neurocodes.overlap.Realization`: each neuron's convex set in its own colour, each region
-    labelled with its codeword (0/1 string, neuron 0 first), as in Figure 14 of Boucher's 2022 thesis.
-
-    1-D: one interval per row, with the line they cover and its regions below.  2-D: filled polygons; regions
-    smaller than ``callout`` of the drawing area are labelled outside with a leader line.  3-D: translucent
-    polytopes with a label at a point of each region.  The status (realized / impossible / not found) and any
-    missing or extra words are written under the picture, so a picture that is not a realization says so.
+    (a)/(b) normalised maps of the first and last window, cells sorted by the
+    first window's peak; (c) distances between windows; (d) mean distance
+    against the lag, with the lap-permutation null band (no drift); (e) the
+    time zigzag barcode at ``theta`` (H0 blue, H1 orange) and (f) the learning
+    filtration's barcode, both for every threshold in ``tp.thetas``; (g) which Type-1 edges are present in which window.
     """
     plt = _plt()
-    from .overlap import word_string
+    fig = plt.figure(figsize=(13, 7.5))
+    gs = fig.add_gridspec(2, 4, wspace=0.6, hspace=0.45)
+    V0, V1 = tp.values[0], tp.values[-1]
+    x = np.arange(V0.shape[0]) if centres is None else np.asarray(centres)
+    present = (np.nan_to_num(V0).max(axis=0) > 0) & (np.nan_to_num(V1).max(axis=0) > 0)
+    cells = np.flatnonzero(present)
+    order = cells[np.argsort(np.nanargmax(np.nan_to_num(V0[:, cells], nan=-1), axis=0), kind="stable")]
+    for k, (V, lab) in enumerate([(V0, "first"), (V1, "last")]):
+        ax = fig.add_subplot(gs[0, k])
+        ax.imshow(np.nan_to_num(V[:, order].T), aspect="auto", cmap="Blues", vmin=0, vmax=1,
+                  extent=[x[0], x[-1], len(order), 0], interpolation="nearest")
+        ax.set_xlabel("position (m)" if centres is not None else "spatial bin")
+        ax.set_ylabel("cell (sorted by first-window peak)")
+        ax.set_title(f"({'ab'[k]}) normalised maps, {lab} window of {window} laps", loc="left", fontsize=9)
+    if drift is not None:
+        ax = fig.add_subplot(gs[0, 2])
+        im = ax.imshow(drift.distances, cmap="Blues", origin="lower")
+        cb = fig.colorbar(im, ax=ax, fraction=0.046)
+        cb.ax.tick_params(labelsize=7)
+        ax.set_xlabel("window")
+        ax.set_ylabel("window")
+        ax.set_title("(c) mean |map difference| between windows", loc="left", fontsize=9)
+        ax = fig.add_subplot(gs[0, 3])
+        lags = np.arange(1, len(drift.curve) + 1)
+        lo, hi = drift.null_band(0.95)
+        ax.fill_between(lags, lo, hi, color=OVERLAP, label="95% band, laps permuted")
+        ax.plot(lags, np.nanmedian(drift.null_curves, axis=0), color=INK_2, lw=1, ls="--", label="null median")
+        ax.plot(lags, drift.curve, color=BLUE, marker="o", ms=3, label="time order")
+        ax.set_xlabel("lag (windows)")
+        ax.set_ylabel("mean map distance")
+        ax.set_title(f"(d) drift curve: slope p = {drift.p_value:.3f}", loc="left", fontsize=9)
+        ax.legend(frameon=False, fontsize=7)
+    T = tp.n_windows
+    _stacked_barcodes(fig.add_subplot(gs[1, 0]), tp.zigzag, T, "(e) time zigzag at each θ (H0 blue, H1 orange)")
+    _stacked_barcodes(fig.add_subplot(gs[1, 1]), tp.cumulative, T, "(f) learning filtration (H0 blue, H1 orange)")
+    ax = fig.add_subplot(gs[1, 2:])
+    runs = tp.edge_runs[theta]
+    edges = sorted(runs, key=lambda e: (runs[e][0][0] if runs[e] else T, -sum(b - a + 1 for a, b in runs[e])))
+    M = np.zeros((len(edges), T))
+    for k, e in enumerate(edges):
+        for a, b in runs[e]:
+            M[k, a : b + 1] = 1
+    ax.imshow(M, aspect="auto", cmap="Blues", vmin=0, vmax=1.4, interpolation="nearest")
+    ax.set_xlabel("lap window")
+    ax.set_ylabel("Type-1 edge (overlapping pair)")
+    ax.set_title(f"(g) edges of the code's complex at θ = {theta}, by window (dark = present)", loc="left", fontsize=9)
+    if suptitle:
+        fig.suptitle(suptitle, fontsize=11, x=0.01, ha="left")
+    return fig
 
-    if ax is None:
-        if R.dim == 3:
-            fig = plt.figure(figsize=(7.2, 6.2))
-            ax = fig.add_subplot(111, projection="3d")
-        else:
-            fig, ax = plt.subplots(figsize=(7.2, 5.6 if R.dim == 2 else 3.6))
-    used = [i for i, s in enumerate(R.sets) if s is not None]
-    names = [str(x) for x in R.labels]
-    handles = []
-    if R.dim == 1:
-        lo, hi = float(R.box[0, 0]), float(R.box[1, 0])
-        for row, i in enumerate(used):
-            st = _series_style(i)
-            a, b = R.sets[i].vertices[:, 0]
-            y = len(used) - row
-            ax.plot([a, b], [y, y], color=st["color"], lw=6, solid_capstyle="butt", ls="-",
-                    alpha=0.55 if st["dashed"] else 1.0)
-            ax.text(lo, y, f"neuron {names[i]}  ", ha="right", va="center", color=INK, fontsize=8)
-        ax.axhline(0, color=INK_2, lw=1)
-        if label_words:
-            for w, p in R.label_points.items():
-                ax.text(float(p[0]), -0.45, word_string(w, R.n), ha="center", va="top", rotation=90, fontsize=7,
-                        color=INK)
-        ax.set_xlim(lo, hi)
-        ax.set_ylim(-2.2, len(used) + 0.8)
-        ax.set_yticks([])
-        ax.spines["left"].set_visible(False)
-        ax.set_xlabel("position on the line (regions labelled with their codeword)")
-        legend = False
-    elif R.dim == 2:
-        from matplotlib.patches import Patch, Polygon
 
-        for i in used:
-            st = _series_style(i)
-            V = R.sets[i].vertices
-            ax.add_patch(Polygon(V, closed=True, facecolor=st["color"], alpha=0.16, edgecolor="none"))
-            ax.add_patch(Polygon(V, closed=True, fill=False, edgecolor=st["color"], lw=2,
-                                 ls="--" if st["dashed"] else "-", hatch="//" if st["dashed"] else None))
-            handles.append(Patch(facecolor=st["color"] + "33", edgecolor=st["color"], lw=2,
-                                 ls="--" if st["dashed"] else "-", label=f"neuron {names[i]}"))
-        lo, hi = R.box
-        span = float((hi - lo).max())
-        if label_words:
-            total = float(np.prod(hi - lo))
-            small = {w: np.asarray(p) for w, p in R.label_points.items() if w and R.sizes.get(w, 0) < callout * total}
-            centre = (lo + hi) / 2
-            spots = _place_callouts(small, centre, 0.62 * span)
-            for w, p in R.label_points.items():
-                txt = word_string(w, R.n)
-                if w in spots:
-                    ax.annotate(txt, xy=p, xytext=spots[w], fontsize=7, color=INK, ha="center", va="center",
-                                arrowprops={"arrowstyle": "-", "color": INK_2, "lw": 0.7})
-                elif w:
-                    ax.text(p[0], p[1], txt, fontsize=7, color=INK, ha="center", va="center")
-            ax.text(lo[0] - 0.15 * span, hi[1] + 0.15 * span, word_string(frozenset(), R.n) + " (outside every set)",
-                    fontsize=7, color=INK_2, ha="left", va="top")
-        pad = 0.2 * span
-        ax.set_xlim(lo[0] - pad, hi[0] + pad)
-        ax.set_ylim(lo[1] - pad, hi[1] + pad)
-        ax.set_aspect("equal")
-        ax.axis("off")
-    else:
-        from matplotlib.patches import Patch
-        from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-
-        for i in used:
-            st = _series_style(i)
-            s = R.sets[i]
-            polys = [s.vertices[f] for f in s.faces]
-            ax.add_collection3d(Poly3DCollection(polys, facecolor=st["color"], alpha=0.12, edgecolor=st["color"],
-                                                 linewidths=0.4, linestyles="--" if st["dashed"] else "-"))
-            handles.append(Patch(facecolor=st["color"] + "33", edgecolor=st["color"], label=f"neuron {names[i]}"))
-        if label_words:
-            for w, p in R.label_points.items():
-                if w:
-                    ax.text(*p, word_string(w, R.n), fontsize=6, color=INK, ha="center", va="center")
-        lo, hi = R.box
-        ax.set_xlim(lo[0], hi[0])
-        ax.set_ylim(lo[1], hi[1])
-        ax.set_zlim(lo[2], hi[2])
-        ax.set_box_aspect((1, 1, 1))
-        for a in (ax.xaxis, ax.yaxis, ax.zaxis):
-            a.set_ticklabels([])
-    if legend and handles:
-        ax.legend(handles=handles, loc="center left", bbox_to_anchor=(1.0, 0.5), frameon=False, fontsize=8)
-    status = {"realized": f"{R.dim}-D realization", "impossible": f"no realization in R^{R.dim} (proved)",
-              "not found": f"no realization found in R^{R.dim} (not a proof)"}[R.status]
-    if R.status == "realized" and getattr(R, "lifted_from", None):
-        status += f" (prisms over a {R.lifted_from}-D one)"
-    ax.set_title(title or status, color=INK, fontsize=10)
-    note = []
-    if R.missing:
-        note.append("missing: " + ", ".join(word_string(w, R.n) for w in R.missing))
-    if R.extra:
-        note.append("extra: " + ", ".join(word_string(w, R.n) for w in R.extra))
-    if R.status == "realized" and R.check == "sampled":
-        note.append(f"code checked on {R.samples:,} sample points")
-    if note:
-        import textwrap
-
-        txt = "\n".join(textwrap.wrap("; ".join(note), 110))
-        if R.dim == 3:
-            ax.figure.text(0.02, 0.01, txt, fontsize=7, color=INK_2, ha="left", va="bottom")
-        else:
-            ax.text(0.0, -0.3 if R.dim == 1 else -0.02, txt, transform=ax.transAxes, fontsize=7, color=INK_2,
-                    ha="left", va="top")
-    return ax
-
+def plot_drift_summary(rows, title="Map drift across lap windows, every session and direction"):
+    """Drift curves divided by the permutation-null median (1 = no drift), one line per session-direction."""
+    plt = _plt()
+    fig, ax = plt.subplots(figsize=(6.5, 4))
+    for r in rows:
+        c = np.asarray(r["curve"]) / np.asarray(r["null_median"])
+        lags = np.arange(1, len(c) + 1)
+        ax.plot(lags, c, marker="o", ms=3, lw=1, color=BLUE if r["p_map"] <= 0.05 else INK_2,
+                label=f"{r['session'][:14]} {r['direction']} (p={r['p_map']:.3f})")
+    ax.axhline(1, color=INK_2, ls="--", lw=1)
+    ax.set_xlabel("lag between windows (windows of 5 laps)")
+    ax.set_ylabel("mean map distance / null median")
+    ax.set_title(title, loc="left", fontsize=10)
+    ax.legend(frameon=False, fontsize=6, ncol=2)
+    return fig
 
 _DIM_COLOURS = {0: INK_2, 1: ORANGE, 2: BLUE, 3: AQUA}
 

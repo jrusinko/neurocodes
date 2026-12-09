@@ -1,0 +1,36 @@
+{
+ "run_id": "20261208T222313Z-math-time-persistence-controls-000044",
+ "name": "math-time-persistence-controls-000044",
+ "command": "python examples/time_persistence_controls_000044.py --cache cache044/ --out docs/results/time_persistence_controls_000044.json",
+ "git_commit": "3b34e27e76a55814213b90ab52de9ce82f1dbaa9",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044 (5 sessions with lap tables)"
+ ],
+ "seed": "3",
+ "started_utc": "20261208T222313Z",
+ "output_patterns": [
+  "docs/results/time_persistence_controls_000044.json"
+ ],
+ "notes": "map drift without first 10 laps; permutations within lap-duration strata of 4",
+ "exit_code": 0,
+ "seconds": 72.4,
+ "outputs": {
+  "docs/results/time_persistence_controls_000044.json": {
+   "sha256": "1af9d874c63c0b99e41725fba09a2212038301559567f820ce983570c3909234",
+   "bytes": 2436
+  }
+ },
+ "log_dir": "results/runs/20261208T222313Z-math-time-persistence-controls-000044"
+}

@@ -83,6 +83,28 @@ Per-run counts and per-cell values are in the JSON; the largest run (Achilles "o
 
 **Caveats.** Time bins within a lap are dependent, so the held-out log-likelihood differences are not calibrated tests; the "both halves" rule is a consistency requirement, not a level-α test. Even/odd laps interleave in time, so slow drift is shared by both halves. The map-split count uses the threshold of the main pipeline; a different threshold would change it.
 
+## Recovering the order when some cells have two fields (9 December 2026)
+
+*Run `20261209T030426Z-w5-order-methods` (record in `research/runs/`; numbers in [`interval_orders_000044.json`](interval_orders_000044.json)); `python examples/interval_codes_dandi_000044.py --all --orders`. The figure was redrawn from that JSON with `--orders --plot-only` after moving the legend.*
+
+**Question.** In Gatsby the spike code alone does not recover the cells' track order (|ρ| 0.05 and 0.07 above). Is that because some cells have two fields, which break the one-interval order? Success criterion set at the start: some spikes-only method raises |ρ| in Gatsby clearly above the random-subset band without lowering it elsewhere.
+
+**Methods compared** (each gives an order of the cells from the spike code; |ρ| is the absolute Spearman correlation with the place-field peaks, computed per PQ-tree block as above for the greedy methods):
+- *greedy, all cells*: the method of the table above.
+- *greedy, gain-pruned*: drop, one at a time, the cell whose fewest-flip fit along the greedy order improves most with a second interval (share of its active observations explained by the second interval ≥ 0.1, at most 30% of the cells), then re-run greedy. Spikes only.
+- *circular, cut*: greedy with arcs of a circle (Tucker), cut at the widest gap between cells. Tests the "glued ends" explanation.
+- *spectral*: Fiedler vector of the cosine co-firing similarity (spectral seriation; Atkins, Boman and Hendrickson 1998, *Known*: exact for noise-free consecutive-ones data).
+- *greedy, cells with one held-out field*: greedy on the cells with $\hat k=1$ from the field count above. **This uses positions** (to count fields), so it is a diagnostic, not a spikes-only method. Null: 200 random cell subsets of the same size.
+
+![Order recovery by method](../figures/interval-codes/order_methods_000044.png)
+
+*Figure.* One row per direction-run (number of place cells in brackets). Markers: |ρ| per method. Green band: 5–95% of |ρ| over random cell subsets the size of the one-field subset, the null for the green star. Dropout and noise are not modelled here; every method works on the 30%-of-peak binary spike code.
+
+**What this shows.**
+1. **No spikes-only method fixes Gatsby or wins overall.** Gain-pruning raises Gatsby to 0.24 / 0.21 and Cicero 09-17 to 0.71 / 0.66, but drops Buddy from 0.63 / 0.89 to 0.00 / 0.17 and Achilles "out" from 0.51 to 0.26. Spectral seriation is best in Achilles "in" (0.78 vs 0.58) but worse in 6 of 10 runs. The circular order does not help in Gatsby (0.01 / 0.16), so "glued ends" is not the explanation there.
+2. **Two-field cells are not shown to be the cause.** Keeping only cells with one held-out field gives the highest Gatsby "in" value (0.74), but random subsets of the same size reach 0.39 on average, and p = 0.07; in no run is p below 0.05. Small subsets alone make |ρ| larger and more variable.
+3. The success criterion is **not met**. The strongest statement that survives: with 5–55 place cells per run, differences between these order-recovery methods are within the variation from choosing a different subset of cells, so this data set cannot rank them. Comparing methods needs more cells per run (Achilles-sized or larger) or pooled sessions of the same cells (DANDI 001958, W6's loader).
+
 ## Takeaways for the project
 
 - The exact test works and is fast; use `is_interval_code` (and `dense=True` for the continuous notion) on any denoised code before calling it 1-D.
