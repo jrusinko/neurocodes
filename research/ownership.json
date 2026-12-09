@@ -17,7 +17,7 @@
   ],
   "workstreams": {
     "W1": {"name": "Calibrated relation tests", "claims": "W1",
-      "owns": ["docs/theory/calibration.md", "docs/theory/calibration_checks.py", "src/neurocodes/calibrated.py", "tests/test_calibrated.py", "research/reviews/2026-12-08-w1-calibration-review.md"]},
+      "owns": ["docs/theory/calibration.md", "docs/theory/calibration_checks.py", "src/neurocodes/calibrated.py", "tests/test_calibrated.py", "research/reviews/2026-12-08-w1-calibration-review.md", "research/runs/*-w1-*.json"]},
     "W2": {"name": "Dropout-aware containment", "claims": "W2",
       "owns": ["docs/theory/dropout-containment.md", "docs/theory/checks_dropout.py", "src/neurocodes/dropout.py", "tests/test_dropout.py", "examples/dropout_containment.py", "research/runs/*-w2-*.json"]},
     "W3": {"name": "Threshold sweep and persistent canonical form", "claims": "W3",

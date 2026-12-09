@@ -60,7 +60,8 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] Degree ≥ 3 (hand-off from W8): leave-one-out (facet) baseline, `baseline="facets"` by default, valid against "some factor is independent of the rest" (T14).
 - [x] Exact conditional p-values for the thinned test (Fisher's exact test for pairs, a hypergeometric recursion for 3+ cells), now the default: much more power at the same validity (T15). Averaging leave-one-out p-values is invalid; the maximum stays (P16).
 - [x] Independent proof reviews of P13, T14, T15, P16 (8 December 2026): all confirmed with wording fixes, applied in the note ([review record](../research/reviews/2026-12-08-w1-calibration-review.md)). Hoeffding's comparison (used in T10) checked against a secondary statement only.
-- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; validity with a data-chosen spacing; combining the s residue classes of the thinned test; composite null κ ≥ r'; primary-source check of the cited steps (K1)–(K3).
+- [x] Thinning without exact m-dependence and with a data-chosen spacing (9 December 2026): Theorem 17 bounds the level by α + (n−1)β(s) for β-mixing activity and covers a spacing chosen on a separate stretch of data. For Markov-type cells the default ρ₀ = 0.1 spacing is not covered (about 4× that spacing is); a stress test with hidden long memory found no level inflation of the default (numerical).
+- [ ] Next: validity of the episode test under mixing; a junction bound for shifts of stationary (non-cyclic) processes; a proof for the default same-data spacing rule (or an estimable bound on β); combining the s residue classes of the thinned test; composite null κ ≥ r'; primary-source check of the cited steps (K1)–(K3).
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
