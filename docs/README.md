@@ -54,6 +54,7 @@ Where every finding of the project lives. Rules for working on the project are i
 | [perceptual-betweenness.md](results/perceptual-betweenness.md) | W10 | DANDI 002009 | Is sucrose "between" NaCl and citric acid? (analysis B) |
 | [perceptual-gain-corrected.md](results/perceptual-gain-corrected.md) | W10 | DANDI 002009 | Betweenness after removing the shared gain (analysis B2) |
 | [perceptual-axis.md](results/perceptual-axis.md) | W10 | DANDI 002009 | Do taste fields form intervals along a mixture or concentration series? (analysis A) |
+| [perceptual-holdout-holes.md](results/perceptual-holdout-holes.md) | W10 | DANDI 002009 | Are holes along the mixture and concentration axes real or missed detections? (analysis A2) |
 | [restricted-betti.md](results/restricted-betti.md) | W9 | CA1, taste | Certified (restricted) Betti tables |
 
 The tool's worked example report is in [`tool/example-report/`](tool/example-report/report.md).
