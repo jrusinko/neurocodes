@@ -5,7 +5,7 @@
    "1": {
     "status": "impossible",
     "check": "exact",
-    "summary": "No realization in R^1 exists (proof: the code is not realizable by open intervals on a line (Rosen and Zhang, Theorem 3.11, as tested by neurocodes.interval.is_interval_code(dense=True))). The sets drawn are the best found: missing 10000, 01000, 01100, 00110, 00011, 11100, 01101, 01011, 00111, 11110; extra none.",
+    "summary": "No realization in R^1 exists, so odim > 1 (proof: the code is not realizable by open intervals on a line (Rosen and Zhang, Theorem 3.11, as tested by neurocodes.interval.is_interval_code(dense=True))). The sets drawn are the best found: missing 10000, 01000, 01100, 00110, 00011, 11100, 01101, 01011, 00111, 11110; extra none.",
     "reasons": [
      "the code is not realizable by open intervals on a line (Rosen and Zhang, Theorem 3.11, as tested by neurocodes.interval.is_interval_code(dense=True))"
     ],
@@ -25,38 +25,38 @@
     "tries": 6,
     "lifted_from": null,
     "words": 20,
-    "seconds": 2.0
+    "seconds": 1.6
    },
    "2": {
     "status": "realized",
     "check": "exact",
-    "summary": "Realized in R^2: the 5 convex sets drawn have exactly the 20 target words (code computed exactly from the sets). So the code's minimal convex embedding dimension is at most 2.",
+    "summary": "Realized in R^2: the 5 convex sets drawn have exactly the 20 target words (code computed exactly from the sets). So the code's convex embedding dimension odim is at most 2.",
     "reasons": [],
     "missing": [],
     "extra": [],
     "tries": 1,
     "lifted_from": null,
     "words": 20,
-    "seconds": 13.8
+    "seconds": 12.2
    },
    "3": {
     "status": "realized",
     "check": "exact",
-    "summary": "Realized in R^3 as prisms over a realization in R^2: the 5 convex sets drawn have exactly the 20 target words (code computed exactly; a prism has the code of its base). So the code's minimal convex embedding dimension is at most 2.",
+    "summary": "Realized in R^3 as prisms over a realization in R^2: the 5 convex sets drawn have exactly the 20 target words (code computed exactly; a prism has the code of its base). So the code's convex embedding dimension odim is at most 2.",
     "reasons": [],
     "missing": [],
     "extra": [],
     "tries": 1,
     "lifted_from": 2,
     "words": 20,
-    "seconds": 12.8
+    "seconds": 12.0
    }
   },
   "hollow_tetrahedron": {
    "2": {
     "status": "impossible",
     "check": "exact",
-    "summary": "No realization in R^2 exists (proof: the code's simplicial complex has Leray number 3 > 2 (link of 0000 has homology in degree 2); nerves of convex sets in R^2 are 2-Leray (Wegner 1975)). The sets drawn are the best found: missing none; extra 1111.",
+    "summary": "No realization in R^2 exists, so odim > 2 (proof: the code's simplicial complex has Leray number 3 > 2 (link of 0000 has homology in degree 2); nerves of convex sets in R^2 are 2-Leray (Wegner 1975)). The sets drawn are the best found: missing none; extra 1111.",
     "reasons": [
      "the code's simplicial complex has Leray number 3 > 2 (link of 0000 has homology in degree 2); nerves of convex sets in R^2 are 2-Leray (Wegner 1975)"
     ],
@@ -67,47 +67,47 @@
     "tries": 6,
     "lifted_from": null,
     "words": 15,
-    "seconds": 61.6
+    "seconds": 59.3
    },
    "3": {
     "status": "realized",
     "check": "sampled",
-    "summary": "Realized in R^3: the 4 convex sets drawn have exactly the 15 target words (code checked on 221,864 sample points (a very thin extra region could be missed)). So the code's minimal convex embedding dimension is at most 3.",
+    "summary": "Realized in R^3: the 4 convex sets drawn have exactly the 15 target words (code checked on 221,864 sample points (a very thin extra region could be missed)). So the code's convex embedding dimension odim is at most 3.",
     "reasons": [],
     "missing": [],
     "extra": [],
     "tries": 1,
     "lifted_from": null,
     "words": 15,
-    "seconds": 0.8
+    "seconds": 0.7
    }
   },
   "open_field_true": {
    "2": {
     "status": "realized",
     "check": "exact",
-    "summary": "Realized in R^2: the 5 convex sets drawn have exactly the 21 target words (code computed exactly from the sets). So the code's minimal convex embedding dimension is at most 2.",
+    "summary": "Realized in R^2: the 5 convex sets drawn have exactly the 21 target words (code computed exactly from the sets). So the code's convex embedding dimension odim is at most 2.",
     "reasons": [],
     "missing": [],
     "extra": [],
     "tries": 5,
     "lifted_from": null,
     "words": 21,
-    "seconds": 34.7
+    "seconds": 32.4
    }
   },
   "open_field_spikes": {
    "2": {
     "status": "realized",
     "check": "exact",
-    "summary": "Realized in R^2: the 5 convex sets drawn have exactly the 23 target words (code computed exactly from the sets). So the code's minimal convex embedding dimension is at most 2.",
+    "summary": "Realized in R^2: the 5 convex sets drawn have exactly the 23 target words (code computed exactly from the sets). So the code's convex embedding dimension odim is at most 2.",
     "reasons": [],
     "missing": [],
     "extra": [],
     "tries": 1,
     "lifted_from": null,
     "words": 23,
-    "seconds": 12.4
+    "seconds": 10.8
    }
   }
  },

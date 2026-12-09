@@ -1,0 +1,58 @@
+{
+ "run_id": "20261209T030657Z-viz-overlap-pictures",
+ "name": "viz-overlap-pictures",
+ "command": "python examples/overlap_pictures.py",
+ "git_commit": "b8c562d30c4fc69daeb8aae69ece5ba1edbeeebe",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1401-x86_64-with-glibc2.39",
+ "data": [
+  "simulated (no download)"
+ ],
+ "seed": null,
+ "started_utc": "20261209T030657Z",
+ "output_patterns": [
+  "docs/figures/overlap/*",
+  "docs/results/overlap_pictures.json"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 132.0,
+ "outputs": {
+  "docs/figures/overlap/hollow_tetrahedron_2d.png": {
+   "sha256": "0df3de1f70fc5ec4b82b0209023472b531bbe73fe9c895a8b19645a64aee4fb3",
+   "bytes": 81851
+  },
+  "docs/figures/overlap/hollow_tetrahedron_3d.png": {
+   "sha256": "88cfe51850bd90f9cc662a5cfb2721fe7a432d5321b4fdb1e20c2959f8ed1830",
+   "bytes": 205277
+  },
+  "docs/figures/overlap/open_field_true_vs_spikes.png": {
+   "sha256": "a152381e6e9b970aa410afb8f7cb71fd0aa582436210d8a2ffdb7df5a2343168",
+   "bytes": 254491
+  },
+  "docs/figures/overlap/thesis_fig14_1d.png": {
+   "sha256": "93c1fbe37eaf9358e33e15ac9e2e1f04e6907ee57fa293a4e8f38bac954a3798",
+   "bytes": 49026
+  },
+  "docs/figures/overlap/thesis_fig14_2d.png": {
+   "sha256": "05130dc15cc0de80b9c58aa1645b71ef3d11a2732f96af8324d53310f7b83ec8",
+   "bytes": 99016
+  },
+  "docs/figures/overlap/thesis_fig14_3d.png": {
+   "sha256": "5a31134f2215fceefc4f264f626f56dc925a79bdc3191274a90f3a2266cca0d4",
+   "bytes": 166909
+  },
+  "docs/results/overlap_pictures.json": {
+   "sha256": "296440d4bde27dd6d7e891a6dc9e6da34b76ec808993cfa733a21fb89bcd3bfd",
+   "bytes": 4823
+  }
+ },
+ "log_dir": "results/runs/20261209T030657Z-viz-overlap-pictures"
+}

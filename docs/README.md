@@ -55,6 +55,7 @@ Where every finding of the project lives. Rules for working on the project are i
 | [perceptual-gain-corrected.md](results/perceptual-gain-corrected.md) | W10 | DANDI 002009 | Betweenness after removing the shared gain (analysis B2) |
 | [perceptual-axis.md](results/perceptual-axis.md) | W10 | DANDI 002009 | Do taste fields form intervals along a mixture or concentration series? (analysis A) |
 | [restricted-betti.md](results/restricted-betti.md) | W9 | CA1, taste | Certified (restricted) Betti tables |
+| [overlap-pictures.md](results/overlap-pictures.md) | VIZ | simulations, thesis code (DANDI 000005) | Can a small code be drawn as convex fields in 1, 2 or 3 dimensions, and when is that impossible? |
 
 The tool's worked example report is in [`tool/example-report/`](tool/example-report/report.md).
 
