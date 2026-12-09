@@ -526,7 +526,7 @@ def plot_orders(rows, path):
         ("spectral", "spectral", "D", "#8a5bbf"),
         ("khat1", "greedy, cells with one held-out field", "*", "#2a9d5f"),
     ]
-    fig, ax = plt.subplots(figsize=(8, 0.45 * len(rows) + 1.6))
+    fig, ax = plt.subplots(figsize=(10.5, 0.45 * len(rows) + 1.6))
     names = [f"{r['session'].split('_ses-')[1].split('_')[0]} {r['direction']} ({r['n_cells']})" for r in rows]
     for y, r in enumerate(rows):
         if "khat1_null_q" in r:
@@ -540,7 +540,7 @@ def plot_orders(rows, path):
     ax.set_xlabel("|Spearman ρ| between recovered order and place-field order (1 = exact)")
     ax.set_title("Recovering track order from spikes: CA1, DANDI 000044\n"
                  "band: 5-95% of random cell subsets the size of the one-field subset")
-    ax.legend(fontsize=7, loc="lower right", framealpha=0.9)
+    ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False)
     fig.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=150)
@@ -553,6 +553,7 @@ def main():
     ap.add_argument("--fields", action="store_true", help="count fields per cell (section 3c) instead")
     ap.add_argument("--orders", action="store_true", help="compare order-recovery methods (two-field cells) instead")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--plot-only", action="store_true", help="with --orders: redraw the figure from the JSON")
     a = ap.parse_args()
     default = (
         "docs/results/interval_fields_000044.json"
@@ -567,6 +568,9 @@ def main():
     if not a.all:
         assets = [x for x in assets if x.path == DEFAULT]
     rows: list = []
+    if a.orders and a.plot_only:
+        plot_orders(json.loads(out.read_text()), Path("docs/figures/interval-codes/order_methods_000044.png"))
+        return
     if a.orders:
         for asset in assets:
             rows += run_orders(asset.path, asset.url)

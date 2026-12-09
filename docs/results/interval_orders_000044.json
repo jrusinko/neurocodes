@@ -1,0 +1,182 @@
+[
+ {
+  "session": "sub-Buddy_ses-Buddy-06272013_behavior+ecephys",
+  "direction": "in",
+  "n_cells": 11,
+  "greedy_all": 0.6260504201680672,
+  "prune_gain": 0.0,
+  "n_pruned": 4,
+  "circular_cut": 0.6384456075238477,
+  "spectral": 0.3242042931338284,
+  "n_khat1": 7,
+  "khat1": 0.8571428571428573,
+  "khat1_null_mean": 0.6362392121140188,
+  "khat1_null_q": [
+   0.0963187813900676,
+   0.9999999999999998
+  ],
+  "khat1_p": 0.3333333333333333
+ },
+ {
+  "session": "sub-Buddy_ses-Buddy-06272013_behavior+ecephys",
+  "direction": "out",
+  "n_cells": 17,
+  "greedy_all": 0.88519506663028,
+  "prune_gain": 0.16867469879518068,
+  "n_pruned": 6,
+  "circular_cut": 0.5293924953938011,
+  "spectral": 0.2682424273011459,
+  "n_khat1": 12,
+  "khat1": 0.4347928542899483,
+  "khat1_null_mean": 0.43731505563943673,
+  "khat1_null_q": [
+   0.041984981108060544,
+   0.8500222276335707
+  ],
+  "khat1_p": 0.48258706467661694
+ },
+ {
+  "session": "sub-Gatsby_ses-Gatsby-08022013_behavior+ecephys",
+  "direction": "in",
+  "n_cells": 12,
+  "greedy_all": 0.05105665453786943,
+  "prune_gain": 0.235302425908485,
+  "n_pruned": 3,
+  "circular_cut": 0.014059949376891905,
+  "spectral": 0.5553680003872302,
+  "n_khat1": 7,
+  "khat1": 0.7387687194103585,
+  "khat1_null_mean": 0.38650854110538374,
+  "khat1_null_q": [
+   0.03602133786814553,
+   0.7512403108959088
+  ],
+  "khat1_p": 0.06965174129353234
+ },
+ {
+  "session": "sub-Gatsby_ses-Gatsby-08022013_behavior+ecephys",
+  "direction": "out",
+  "n_cells": 14,
+  "greedy_all": 0.06866208521902609,
+  "prune_gain": 0.2100914517040045,
+  "n_pruned": 5,
+  "circular_cut": 0.16168813616093247,
+  "spectral": 0.16611794811054706,
+  "n_khat1": 12,
+  "khat1": 0.3847735467274337,
+  "khat1_null_mean": 0.2538913535215137,
+  "khat1_null_q": [
+   0.014059949376891904,
+   0.6719259714108369
+  ],
+  "khat1_p": 0.23383084577114427
+ },
+ {
+  "session": "sub-Cicero_ses-Cicero-09172014_behavior+ecephys",
+  "direction": "in",
+  "n_cells": 8,
+  "greedy_all": 0.3233590907165799,
+  "prune_gain": 0.7142857142857142,
+  "n_pruned": 2,
+  "circular_cut": 0.3233590907165799,
+  "spectral": 0.26347777762091695,
+  "n_khat1": 3,
+  "khat1": 1.0,
+  "khat1_null_mean": 0.7574519052838329,
+  "khat1_null_q": [
+   0.5,
+   1.0
+  ],
+  "khat1_p": 0.4626865671641791
+ },
+ {
+  "session": "sub-Cicero_ses-Cicero-09172014_behavior+ecephys",
+  "direction": "out",
+  "n_cells": 9,
+  "greedy_all": 0.1305582419667734,
+  "prune_gain": 0.6571428571428571,
+  "n_pruned": 3,
+  "circular_cut": 0.13055824196677338,
+  "spectral": 0.17407765595569785,
+  "n_khat1": 6,
+  "khat1": 0.4638168285219587,
+  "khat1_null_mean": 0.5263012786973635,
+  "khat1_null_q": [
+   0.057977103565244846,
+   0.894427190999916
+  ],
+  "khat1_p": 0.5870646766169154
+ },
+ {
+  "session": "sub-Achilles_ses-Achilles-10252013_behavior+ecephys",
+  "direction": "in",
+  "n_cells": 46,
+  "greedy_all": 0.5777003201001619,
+  "prune_gain": 0.6524292619510205,
+  "n_pruned": 14,
+  "circular_cut": 0.396040731662063,
+  "spectral": 0.7834423905224895,
+  "n_khat1": 32,
+  "khat1": 0.5024578134664983,
+  "khat1_null_mean": 0.5242673211511764,
+  "khat1_null_q": [
+   0.15645390488480537,
+   0.845504217781595
+  ],
+  "khat1_p": 0.5472636815920398
+ },
+ {
+  "session": "sub-Achilles_ses-Achilles-10252013_behavior+ecephys",
+  "direction": "out",
+  "n_cells": 55,
+  "greedy_all": 0.5050950976168583,
+  "prune_gain": 0.2614794900704275,
+  "n_pruned": 17,
+  "circular_cut": 0.45429754040377807,
+  "spectral": 0.435667624004457,
+  "n_khat1": 43,
+  "khat1": 0.5622412415866093,
+  "khat1_null_mean": 0.42326453929665214,
+  "khat1_null_q": [
+   0.15124755859349032,
+   0.6376501551760699
+  ],
+  "khat1_p": 0.19900497512437812
+ },
+ {
+  "session": "sub-Cicero_ses-Cicero-09012014_behavior+ecephys",
+  "direction": "in",
+  "n_cells": 5,
+  "greedy_all": 0.7181848464596078,
+  "prune_gain": 0.5,
+  "n_pruned": 2,
+  "circular_cut": 0.7181848464596079,
+  "spectral": 0.8720815992723809,
+  "n_khat1": 3,
+  "khat1": 1.0,
+  "khat1_null_mean": 0.7532050807568876,
+  "khat1_null_q": [
+   0.5,
+   1.0
+  ],
+  "khat1_p": 0.4079601990049751
+ },
+ {
+  "session": "sub-Cicero_ses-Cicero-09012014_behavior+ecephys",
+  "direction": "out",
+  "n_cells": 5,
+  "greedy_all": 0.4,
+  "prune_gain": 0.4,
+  "n_pruned": 1,
+  "circular_cut": 0.39999999999999997,
+  "spectral": 0.3,
+  "n_khat1": 3,
+  "khat1": 0.5,
+  "khat1_null_mean": 0.66796875,
+  "khat1_null_q": [
+   0.5,
+   1.0
+  ],
+  "khat1_p": 1.0
+ }
+]
