@@ -168,6 +168,9 @@ def main() -> None:
         res = {}
         for f in a.combine:
             for key, v in json.loads(f.read_text()).items():
+                for r in v["runs"]:  # JSON turned the relation-type keys into strings
+                    r["verdicts"] = {b: {int(k): x for k, x in d.items()} for b, d in r["verdicts"].items()}
+                    r["plug_in"] = {int(k): x for k, x in r["plug_in"].items()}
                 res.setdefault(key, dict(runs=[]))["runs"] += v["runs"]
         for v in res.values():
             v["summary"] = tally(v["runs"])
