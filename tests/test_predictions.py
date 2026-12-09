@@ -189,3 +189,19 @@ def test_certify_relation_three_way():
     assert certify_relation(V, PseudoMonomial((0, 1), ()), 0.1, thetas)[0] == "in"  # far apart: disjoint
     assert certify_relation(V, PseudoMonomial((0, 1), ()), 0.6, thetas)[0] == "undetermined"
     assert certify_relation(V, PseudoMonomial((0, 2), ()), 0.02, thetas)[0] == "out"  # same field
+
+
+def test_relation_bands_narrower_than_cell_bands():
+    from neurocodes.predictions import cell_bands, relation_bands
+
+    args = _band_track(60)
+    rb = relation_bands(*args, n_boot=40, seed=1)
+    cb = cell_bands(*args, n_boot=40, seed=1)
+    assert rb.pairs.shape == (3, 2) and rb.ordered.shape == (6, 2)
+    assert rb.c1.shape == (3, len(rb.thetas)) and (rb.c1 >= 0).all() and (rb.eps1 >= 0.025 * rb.crit - 1e-12).all()
+    k = [tuple(p) for p in rb.pairs].index((0, 1))  # fields 0.5 m apart: theta* near the background level
+    assert rb.eps1[k] < max(cb.eps[0], cb.eps[1])
+    assert rb.certified1()[k].any()
+    # Type-1 margins are min(theta - theta*, 1 - theta), clipped at zero
+    th = rb.thetas
+    assert np.allclose(rb.c1[k], np.maximum(np.minimum(th - rb.theta_star[k], 1 - th), 0))

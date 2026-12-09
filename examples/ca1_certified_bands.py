@@ -12,7 +12,11 @@ bands on the same maps:
   (:func:`neurocodes.predictions.cell_bands`, studentised maximum of the
   relative errors);
 * ``cell_hybrid``: as ``cell_rel`` but with the normalised error for cells
-  whose bootstrap peak stays put (a heuristic check of Theorem 9(a)'s hypothesis).
+  whose bootstrap peak stays put (a heuristic check of Theorem 9(a)'s hypothesis);
+* ``relation``: one band per relation, from the bootstrap of the relation's own
+  margin, simultaneous over all relations
+  (:func:`neurocodes.predictions.relation_bands`, grid step 0.05; "in" or
+  "undetermined" only).
 
 For every pair of place cells it classifies the map relation ``x_i x_j``
 (Type 1, fields disjoint) and for every ordered pair ``x_i (1 - x_j)``
@@ -28,6 +32,7 @@ comparison (calibrated test for Type 1, W2's test for Type 2, any spike threshol
 Usage::
 
     python examples/ca1_certified_bands.py --cache cache/ [--w-track cache1958/] [--spikes]
+    python examples/ca1_certified_bands.py --combine a.json b.json --out all.json   # merge per-rat runs
         [--out results/ca1_certified_bands.json]
 """
 
@@ -47,11 +52,11 @@ from ca1_pass_model import linear_track, w_track  # noqa: E402
 from neurocodes.algebra import PseudoMonomial  # noqa: E402
 from neurocodes.binarize import bin_centers, count_spikes, interval_bins, sample_at  # noqa: E402
 from neurocodes.pipeline import analyze_place_cells  # noqa: E402
-from neurocodes.predictions import cell_bands, certify_relation, threshold_free_comparison  # noqa: E402
+from neurocodes.predictions import cell_bands, certify_relation, relation_bands, threshold_free_comparison  # noqa: E402
 from neurocodes.threshold import bootstrap_band  # noqa: E402
 
 THETAS = np.round(np.arange(0.05, 0.951, 0.025), 4)
-BANDS = ("global_norm", "global_rel", "cell_rel", "cell_hybrid")
+BANDS = ("global_norm", "global_rel", "cell_rel", "cell_hybrid", "relation")
 
 
 def run(name, spikes, t, xy, laps, edges, n_boot: int, spike_side: bool, seed: int = 0) -> dict | None:
@@ -82,9 +87,17 @@ def run(name, spikes, t, xy, laps, edges, n_boot: int, spike_side: bool, seed: i
         "cell_rel": cb.relation_eps,
         "cell_hybrid": ch.relation_eps,
     }
-    verdicts = {
-        b: {k: [certify_relation(V, pm, eps_of[b](pm), THETAS)[0] for pm in rels[k]] for k in rels} for b in BANDS
+    rb = relation_bands(*args, **{**kw, "n_boot": min(n_boot, 100)})
+    vrel = {
+        1: np.where(rb.certified1().any(axis=1), "in", "undetermined").tolist(),
+        2: np.where(rb.certified2().any(axis=1), "in", "undetermined").tolist(),
     }
+    verdicts = {
+        b: {k: [certify_relation(V, pm, eps_of[b](pm), THETAS)[0] for pm in rels[k]] for k in rels}
+        for b in BANDS
+        if b != "relation"
+    }
+    verdicts["relation"] = vrel
     exact = {k: [certify_relation(V, pm, 0.0, THETAS)[0] for pm in rels[k]] for k in rels}  # plug-in maps, no band
     out = dict(
         run=name,
@@ -97,6 +110,8 @@ def run(name, spikes, t, xy, laps, edges, n_boot: int, spike_side: bool, seed: i
         ).tolist(),
         eps_cell=cb.eps.tolist(),
         eps_cell_hybrid=ch.eps.tolist(),
+        eps_relation_type1_quartiles=np.percentile(rb.eps1, [25, 50, 75]).tolist() if len(rb.eps1) else [],
+        crit_relation=rb.crit,
         single_peak=ch.single_peak.tolist(),
         crit=cb.crit,
         verdicts=verdicts,
@@ -123,15 +138,14 @@ def tally(rows: list[dict]) -> dict:
         sk = f"spike_type{k}"
         if all(sk in r for r in rows) and rows:
             acc = np.concatenate([np.asarray(r[sk], bool) for r in rows])
-            v = np.concatenate([np.array(r["verdicts"]["cell_rel"][k]) for r in rows])
-            d["spike"] = dict(
-                accepted=int(acc.sum()),
-                certified_in=int((v == "in").sum()),
-                recall_on_certified_in=float(acc[v == "in"].mean()) if (v == "in").any() else float("nan"),
-                accepted_and_certified_in=int((acc & (v == "in")).sum()),
-                accepted_and_certified_out=int((acc & (v == "out")).sum()),
-                accepted_and_undetermined=int((acc & (v == "undetermined")).sum()),
-            )
+            for b in ("cell_rel", "relation"):
+                v = np.concatenate([np.array(r["verdicts"][b][k]) for r in rows])
+                d[f"spike_{b}"] = dict(
+                    accepted=int(acc.sum()),
+                    certified_in=int((v == "in").sum()),
+                    recall_on_certified_in=float(acc[v == "in"].mean()) if (v == "in").any() else float("nan"),
+                    accepted_and_certified_in=int((acc & (v == "in")).sum()),
+                )
         out[f"type{k}"] = d
     return out
 
@@ -146,7 +160,24 @@ def main() -> None:
     ap.add_argument("--boot", type=int, default=200)
     ap.add_argument("--spikes", action="store_true", help="also compare with spike verdicts (slow)")
     ap.add_argument("--out", type=Path, default=Path("results/ca1_certified_bands.json"))
+    ap.add_argument(
+        "--combine", type=Path, nargs="+", default=None, help="merge the runs of these output files and tally them"
+    )
     a = ap.parse_args()
+    if a.combine:
+        res = {}
+        for f in a.combine:
+            for key, v in json.loads(f.read_text()).items():
+                for r in v["runs"]:  # JSON turned the relation-type keys into strings
+                    r["verdicts"] = {b: {int(k): x for k, x in d.items()} for b, d in r["verdicts"].items()}
+                    r["plug_in"] = {int(k): x for k, x in r["plug_in"].items()}
+                res.setdefault(key, dict(runs=[]))["runs"] += v["runs"]
+        for v in res.values():
+            v["summary"] = tally(v["runs"])
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(res, indent=1, default=float))
+        print(json.dumps({k: v["summary"] for k, v in res.items()}, indent=1, default=float))
+        return
     sources = [] if a.only_w_track else [("000044", linear_track(a.cache))]
     if a.w_track is not None:
         sources.append(("001958", w_track(a.w_track)))
