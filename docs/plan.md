@@ -84,7 +84,7 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 
-*Status: rounds 1–7 and robust τ merged (PRs #6, #13, #20, #24, #30, #38, #41, #47); round 8 (C3′: mixture fit, two-field cells, model check) in review (8 Dec 2026); open: C3″ (non-parametric version, mixture consistency, CA1 run).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
+*Status: rounds 1–8 merged (PRs #6, #13, #20, #24, #30, #38, #41, #47, #87); round 9 (speed-aware passes) in review (9 Dec 2026); open: C3‴ (non-parametric version, mixture consistency, CA1 run).* Software and math. Note: [theory/persistent-canonical-form.md](theory/persistent-canonical-form.md).
 
 - [x] Critical threshold θ*_σ for each Type-1 relation, from rate maps (`threshold_sweep`, exact) and from spike data (`spike_threshold_sweep`, `multiscale_spike_sweep`, test-based); exact threshold intervals for Type-2 relations.
 - [x] Persistence diagram of the Type-1 filtration (`type1_persistence`), bottleneck distance, and its stability check (CI).
@@ -96,7 +96,8 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] C3, round 7: the test-based onsets cannot be made scale-free; their large-sample limit depends on s through spike noise, and calibration does not change the limit (Proposition 14). Instead, the Gaussian pass model estimates θ*_σ and containment thresholds from spike times alone, with no time scale (`gaussian_pass_model`; Proposition 13; bias ≤ 0.02, sd ≤ 0.04 at 40 laps).
 - [x] Robust τ and pass centres for real data with stray spikes (`robust=True`; Section 12.1; W6's CA1 bias +0.34 came from the plain τ).
 - [x] C3′, round 8 (Section 13): Gaussian-plus-background mixture fit by EM (`pass_mixture_fit`, `gaussian_pass_model(..., robust="mixture")`; θ* bias ≤ 0.08 up to 2 Hz background, trimming 0.56); cells with two fields per pass (`max_fields=2`, BIC; Lemma 15: θ*_σ = max_t min_i f_i(t)); spike-only model check (`pass_model_check`, PIT and skewness with a parametric bootstrap; false flags about 0.06 at α = 0.05, skewed fields flagged at 100 laps).
-- [ ] C3″: a non-parametric (deconvolution) version of the onset limit (Proposition 14); consistency of the mixture fit with per-pass centres; speed-dependent offsets for two-field cells; run the mixture fit and check on CA1 with W6.
+- [x] C3″ (part), round 9 (Section 14): speed-aware passes (`rescale_passes`, `rescale=True`; Proposition 16: exact for complete passes). At 0.2–0.6 m/s the worst θ* bias fell from 0.22 to 0.03 and the model check's false flags from 0.36 to 0.
+- [ ] C3‴: a non-parametric (deconvolution) version of the onset limit (Proposition 14); consistency of the mixture fit with per-pass centres; run the mixture fit and check (with `rescale=True`) on CA1 with W6.
 - **Outputs for other workstreams.** W6: compare spike relations with rate maps smoothed at the matching spatial width v·s, or put spike-scale maps on the rate-map scale with `rescale_values(values, scale_exponents(pass_time_scales(spikes, laps), s))`, or compare sweeps; report each relation's margin and whether it clears the lap-bootstrap band. W7 (trials play the role of laps): use `spike_threshold_sweep` across thresholds instead of one fixed threshold, and report relations with their threshold intervals.
 
 ## W4. Certified convexity obstructions (OP4, T4, Propositions 6–7)
