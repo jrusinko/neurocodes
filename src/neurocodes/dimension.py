@@ -618,6 +618,166 @@ class DimensionReport:
         return dict(self.__dict__)
 
 
+def _link_graph(est: EstimatedComplex, i: int) -> dict[int, set[int]]:
+    nb = sorted(j for f in est.certified if len(f) == 2 and i in f for j in f if j != i)
+    adj: dict[int, set[int]] = {j: set() for j in nb}
+    for a, j in enumerate(nb):
+        for k in nb[a + 1 :]:
+            if frozenset((i, j, k)) in est.certified:
+                adj[j].add(k)
+                adj[k].add(j)
+    return adj
+
+
+def _components(adj: dict[int, set[int]], removed=frozenset()) -> list[frozenset]:
+    comps, seen = [], set(removed)
+    for j in adj:
+        if j in seen:
+            continue
+        stack, comp = [j], {j}
+        seen.add(j)
+        while stack:
+            for k in adj[stack.pop()]:
+                if k not in seen:
+                    seen.add(k)
+                    comp.add(k)
+                    stack.append(k)
+        comps.append(frozenset(comp))
+    return sorted(comps, key=lambda c: (-len(c), sorted(c)))
+
+
+def link_components(est: EstimatedComplex, i: int, removed=frozenset()) -> list[frozenset]:
+    """Connected components of the link graph of vertex ``i`` (Lemma E7), largest first.
+
+    The vertices are the certified neighbours of ``i`` (``{i, j}`` a certified
+    face), minus ``removed``; ``j`` and ``k`` are joined when ``{i, j, k}`` is
+    a certified face, so ``est`` must have been estimated with ``max_size`` of
+    at least 3.  This is the 1-skeleton of the link of ``i``.  If ``U_i`` is
+    one convex field and the part of it that the other fields cover is
+    connected, the population version of this graph is connected.
+    """
+    return _components(_link_graph(est, i), frozenset(removed))
+
+
+@dataclass
+class LinkSplit:
+    """Evidence that a cell's link falls apart: the groups left after removing ``cut``."""
+
+    cell: int
+    cut: frozenset  # neighbours removed (cells that bridge the groups; often multi-field cells themselves)
+    groups: list[frozenset]  # components with at least ``min_component`` neighbours, largest first
+
+
+def multi_field_cells(
+    code: NeuralCode | EstimatedComplex,
+    max_ratio: float = 0.3,
+    alpha: float = 1e-3,
+    min_component: int = 3,
+    max_cut: int = 1,
+    min_rate: float = 0.0,
+    rounds: int = 1,
+) -> dict[int, LinkSplit]:
+    """Spikes-only screen for cells with several fields: the link splits after removing <= ``max_cut`` neighbours.
+
+    Lemma E7 of the theory note: one convex field that the other fields
+    cover has a connected link, while a cell with two separated fields has one
+    neighbour group per field, and the groups do not co-fire.  Other cells with
+    two fields can bridge the groups, so the screen removes up to ``max_cut``
+    neighbours (every subset of that size is tried) and flags the cell when two
+    or more components of at least ``min_component`` neighbours remain.  A
+    flag means "several fields, or a thin spot in how the recorded cells cover
+    this field".  Removing a flagged cell from the code can only remove
+    witnesses that pass through it.  With ``rounds > 1`` the cells flagged so
+    far are removed from every link and the screen is repeated, since flagged
+    cells are often the bridges that kept other links connected.  Returns
+    ``{cell: LinkSplit}`` with column indices of the code.
+    """
+    from itertools import combinations
+
+    est = code if isinstance(code, EstimatedComplex) else estimate_complex(code, max_ratio, alpha, 3, True, min_rate)
+    verts = sorted({v for f in est.faces if len(f) == 1 for v in f})
+    graphs = {i: _link_graph(est, i) for i in verts}
+    out: dict[int, LinkSplit] = {}
+    for _ in range(max(1, rounds)):
+        gone = frozenset(out)
+        new = {}
+        for i in verts:
+            if i in out:
+                continue
+            adj = {j: nb - gone for j, nb in graphs[i].items() if j not in gone}
+            if len(adj) < 2 * min_component:
+                continue
+            found = None
+            for c in range(max_cut + 1):
+                for cut in combinations(sorted(adj), c):
+                    big = [g for g in _components(adj, frozenset(cut)) if len(g) >= min_component]
+                    if len(big) >= 2:
+                        found = LinkSplit(i, frozenset(cut), big)
+                        break
+                if found:
+                    break
+            if found:
+                new[i] = found
+        if not new:
+            break
+        out.update(new)
+    return out
+
+
+def link_conductance(B: np.ndarray, i: int, min_partner: float = 0.05) -> tuple[float, list[frozenset]]:
+    """A graded version of the link test: how cleanly cell ``i``'s co-active partners split in two.
+
+    Among the bins where ``i`` is active, the partners are the cells active in
+    at least ``min_partner`` of them.  Partners ``j`` and ``k`` are joined with
+    weight ``O_ijk / sqrt(O_ij O_ik)`` (how often they fire together while
+    ``i`` fires, normalized).  The score is the smallest conductance (cut weight
+    over the smaller side's volume) among the sweep cuts of the second
+    eigenvector of the normalized Laplacian, with at least two partners on each
+    side, so it lies in ``[0, 1]``; 0 means the partners form two groups that
+    never fire together while ``i`` fires (a disconnected weighted link,
+    Lemma E7).  Returns ``(score, [side, other side])`` with column indices;
+    ``(1.0, [])`` when ``i`` has fewer than six partners.
+
+    Heuristic: unlike :func:`multi_field_cells` it has no threshold that a
+    proof backs.  On DANDI 000552 it ranks cells with several fields on the
+    rate map lower than single-field cells (results page), but not cleanly.
+    """
+    B = np.asarray(B).astype(bool)
+    Ai = B[B[:, i]]
+    if len(Ai) == 0:
+        return 1.0, []
+    part = Ai.mean(0)
+    part[i] = 0.0
+    nb = np.flatnonzero(part >= min_partner)
+    if len(nb) < 6:
+        return 1.0, []
+    X = Ai[:, nb].astype(float)
+    C = X.T @ X
+    W = C / np.sqrt(np.outer(np.diag(C), np.diag(C)))
+    np.fill_diagonal(W, 0.0)
+    deg = W.sum(1)
+    if np.any(deg <= 0):  # an isolated partner: the link is disconnected
+        iso = frozenset(int(nb[k]) for k in np.flatnonzero(deg <= 0))
+        return 0.0, [frozenset(int(j) for j in nb) - iso, iso]
+    Lap = np.eye(len(nb)) - W / np.sqrt(np.outer(deg, deg))
+    try:
+        _, vecs = np.linalg.eigh(Lap)
+    except np.linalg.LinAlgError:
+        return 1.0, []
+    order = np.argsort(vecs[:, 1] / np.sqrt(deg))
+    best, side = 1.0, None
+    for m in range(2, len(nb) - 1):
+        S = np.zeros(len(nb), dtype=bool)
+        S[order[:m]] = True
+        vol = min(deg[S].sum(), deg[~S].sum())
+        phi = W[S][:, ~S].sum() / vol if vol > 0 else 1.0
+        if phi < best:
+            best, side = float(phi), S.copy()
+    if side is None:
+        return 1.0, []
+    return best, [frozenset(int(j) for j in nb[side]), frozenset(int(j) for j in nb[~side])]
+
+
 def dimension_lower_bound(
     code: NeuralCode,
     max_ratios=(0.1, 0.2, 0.3, 0.5),

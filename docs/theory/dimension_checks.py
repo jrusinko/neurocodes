@@ -18,6 +18,7 @@ from neurocodes.dimension import (
     estimate_complex,
     leray_number,
     leray_number_bruteforce,
+    multi_field_cells,
 )
 from neurocodes.pipeline import spike_code
 from neurocodes.simulate import simulate_linear_track, simulate_open_field
@@ -229,6 +230,27 @@ report(
     f"null ν = {nu_null:.3f} ≤ r = {r7}: rejection at 5% with spacing = m+1 = {m7 + 1}: {rej_ok:.3f}; "
     f"with spacing 1 (assumption broken): {rej_bad:.3f}; alternative ν = {nu_alt:.2f}, T = 10000, spacing 20: "
     f"median p e-value {pe:.3g} vs KL bounds {pk:.3g}",
+)
+
+# --- Check 8: Lemma E7, the link test for cells with two fields ------------------------------------------
+# Simulated tracks (30 cells, 40 laps).  Single-field cells only: no cell may be flagged.  Then the spike
+# trains of two cells with far-apart fields are merged into one unit (a cell with two fields): that unit,
+# and no other cell, should be flagged.
+flags_single, flags_merged = [], []
+for seed in range(5):
+    sim8 = simulate_linear_track(n_cells=30, n_laps=40, seed=seed)
+    o8 = np.argsort(sim8.centers)
+    a8, b8 = o8[3], o8[25]
+    trains8 = [np.sort(np.concatenate([sim8.spike_times[a8], sim8.spike_times[b8]]))]
+    trains8 += [sim8.spike_times[c] for c in range(30) if c not in (a8, b8)]
+    _, _, act0 = spike_code(sim8.spike_times, sim8.laps, 0.05, 0.2, 0.3)
+    _, _, act1 = spike_code(trains8, sim8.laps, 0.05, 0.2, 0.3)
+    flags_single.append(sorted(multi_field_cells(NeuralCode.from_binary_matrix(act0))))
+    flags_merged.append(sorted(multi_field_cells(NeuralCode.from_binary_matrix(act1))))
+report(
+    "C8 Lemma E7 (link test for two-field cells)",
+    all(f == [] for f in flags_single) and all(f == [0] for f in flags_merged),
+    f"flags with single-field cells only: {flags_single}; with one merged two-field unit (column 0): {flags_merged}",
 )
 
 print("ALL PASS" if ok else "SOME CHECKS FAILED")
