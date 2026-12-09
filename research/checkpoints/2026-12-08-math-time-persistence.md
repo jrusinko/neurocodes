@@ -1,6 +1,6 @@
 # MATH: time-persistent homology, relations and varieties; CA1 maps drift across laps while the map's shape persists (2026-12-08)
 
-- **Thread / PR:** Formalize time-persistent homology and varieties, PR (open), branch `claude/project-thread-yy76vm`
+- **Thread / PR:** Formalize time-persistent homology and varieties, PR #107 (open), branch `claude/project-thread-yy76vm`
 - **Commit at checkpoint:** see the PR head
 - **Goal of this session:** Joe's question (8 Dec): do time-persistent homology/varieties and a time × threshold persistence make sense; formalise, prove basic properties, implement, run on lap-resolved CA1.
 
