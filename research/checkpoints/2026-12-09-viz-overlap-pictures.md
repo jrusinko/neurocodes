@@ -1,6 +1,6 @@
 # VIZ: overlap pictures, codes drawn as convex fields in 1-D, 2-D and 3-D (2026-12-09)
 
-- **Thread / PR:** Build overlap-field visualization tool, PR (open), branch `claude/project-thread-3m7lif`
+- **Thread / PR:** Build overlap-field visualization tool, PR #109 (open), branch `claude/project-thread-3m7lif`
 - **Commit at checkpoint:** see the PR head
 - **Goal of this session:** Joe's request of 8 Dec 2026: a tool that draws a code like Figure 14 of Boucher's 2022 thesis, in two steps (compute an embedded overlap arrangement, then display it), for dimensions 1, 2 and 3.
 
