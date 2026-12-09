@@ -440,6 +440,7 @@ track_topology(
     k_bins: int = 15,
     n_points: int = 2000,
     seed: int = 0,
+    floor: float = 0.0,
     **params,
 ) -> TrackTopology
 ```
@@ -475,6 +476,7 @@ class TrackTopology(
     manifold_track: np.ndarray,
     profile: OverlapProfile,
     stats: dict = <factory>,
+    floor: float = 0.0,
 )
 ```
 
@@ -853,6 +855,7 @@ class LoopBands(
     prior: float = 0.0,
     prior_gap: float = nan,
     lap_max: int = 0,
+    never_cofire_above_floor: int = 0,
 )
 ```
 
@@ -898,6 +901,7 @@ class ReportConfig(
     band_level: float = 0.95,
     band_resamples: int = 400,
     band_max_cells: int = 60,
+    barcode_floor: float = 0.2,
     seed: int = 0,
     out: str = 'report',
     figures: str = 'all',
@@ -929,6 +933,7 @@ lift_bands(
     active: np.ndarray,
     units: np.ndarray,
     prior: float = 1.0,
+    bar_floor: float = 1.0,
     level: float = 0.95,
     resamples: int = 400,
     max_cells: int = 60,
@@ -1199,6 +1204,34 @@ plot_realization(R, ax=None, title=None, label_words: bool = True, legend: bool 
 ```
 
 Draw a :class:`neurocodes.overlap.Realization`: each neuron's convex set in its own colour, each region labelled with its codeword (0/1 string, neuron 0 first), as in Figure 14 of Boucher's 2022 thesis.
+
+Defined in `neurocodes.viz`.
+
+#### `neurocodes.viz.plot_variety_barcode`
+
+```python
+plot_variety_barcode(
+    pv,
+    ax=None,
+    eps=None,
+    reference=None,
+    max_bars: int = 30,
+    order=None,
+    title='Persistent variety: components and their thresholds',
+)
+```
+
+Barcode of a :class:`~neurocodes.varieties.PersistentVariety`, one row per component.
+
+Defined in `neurocodes.viz`.
+
+#### `neurocodes.viz.plot_variety_dimension`
+
+```python
+plot_variety_dimension(pv, ax=None, reference=None, n_grid: int = 400, title='Dimension of V(θ)')
+```
+
+``dim V(theta)`` (left axis) and the number of components (right axis) against the threshold.
 
 Defined in `neurocodes.viz`.
 

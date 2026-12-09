@@ -4,7 +4,7 @@
 
 ## Question
 
-If place fields are convex regions of the environment, the co-activity complex of the cells is their nerve, and its homology bounds the dimension of the environment from below (Helly, Leray). Can that bound be read from **spikes alone, without position**, and does it say 2 for an open field and 1 for a linear track?
+If place fields are convex regions of the environment, the co-activity complex of the cells is their nerve, and its homology bounds from below the *convex embedding dimension*: the smallest $d$ in which the fields can be convex sets (Helly, Leray). For a flat arena or a straight track this is the environment's own dimension; for a ring it is not (a ring needs 2). The notions of dimension are compared in [theory/dimension-notions.md](../theory/dimension-notions.md). Can that bound be read from **spikes alone, without position**, and does it say 2 for an open field and 1 for a linear track?
 
 ## Method
 

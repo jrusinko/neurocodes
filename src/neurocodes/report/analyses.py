@@ -18,6 +18,7 @@ loop counts implement the definitions of the theory note
 
 from __future__ import annotations
 
+import math
 import time
 from dataclasses import dataclass, field
 
@@ -103,6 +104,7 @@ def run_map(rec: TrackRecording, run: Run, cfg: ReportConfig) -> SectionResult:
             name=f"{rec.name} {run.name}",
             n_shuffles=cfg.shuffles,
             seed=cfg.seed,
+            floor=math.log(cfg.barcode_floor),
             **cfg.params,
         )
     except ValueError as err:  # too few place cells for a map
@@ -121,7 +123,7 @@ def run_map(rec: TrackRecording, run: Run, cfg: ReportConfig) -> SectionResult:
     )  # fmt: skip
     data["loop_bands"] = bands.as_dict()
     lbands = lift_bands(
-        tt.active, tt.segments, level=cfg.band_level, resamples=cfg.band_resamples, max_cells=cfg.band_max_cells,
+        tt.active, tt.segments, bar_floor=cfg.barcode_floor, level=cfg.band_level, resamples=cfg.band_resamples, max_cells=cfg.band_max_cells,
         unit="lap", seed=cfg.seed,
     )  # fmt: skip
     data["lift_bands"] = lbands.as_dict()

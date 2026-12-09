@@ -262,3 +262,26 @@ def test_lift_bands_on_a_ring():
     assert "Exact lap box" in line and "Theorem B4-F" in line
     assert loop_bands_sentence(b.as_dict()).startswith("For the map figure's own barcode")
     json.dumps(b.as_dict())
+
+
+# --------------------------------------------------------------------------- the map's barcode below independence
+def test_barcode_floor_option():
+    """Joe, 8 Dec 2026: the map's barcode may go below co-firing ratio 1. The report's default floor is 0.2; the
+    shuffle threshold and the counts at it do not depend on the floor."""
+    import neurocodes.simulate as sim
+    from neurocodes.topology import track_topology
+
+    s = sim.simulate_linear_track(seed=0)
+    kw = dict(n_shuffles=3, seed=0)
+    edges = np.linspace(0, 1.6, 41)
+    t0 = track_topology(s.spike_times, s.times, s.positions, s.laps, edges, **kw)
+    t1 = track_topology(s.spike_times, s.times, s.positions, s.laps, edges, floor=math.log(0.2), **kw)
+    assert t0.floor == 0.0 and t1.floor == math.log(0.2)
+    assert all(b.death >= 0.0 for b in t0.spike_bars)
+    assert any(b.essential and b.death == math.log(0.2) for b in t1.spike_bars)
+    for key in ("null_threshold", "edges_beyond_chance", "components_beyond_chance", "loops_beyond_chance"):
+        assert t0.stats[key] == t1.stats[key]
+    with pytest.raises(ValueError):
+        ReportConfig(barcode_floor=0.1).validate()
+    with pytest.raises(ValueError):
+        ReportConfig(barcode_floor=1.5).validate()

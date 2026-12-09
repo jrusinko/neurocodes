@@ -97,6 +97,7 @@ class ReportConfig:
     band_level: float = 0.95  # confidence level of both loop-count options (docs/theory/barcode-band.md)
     band_resamples: int = 400  # lap (or block) bootstrap resamples for the approximate option
     band_max_cells: int = 60  # loop counts are computed for runs with at most this many cells (cost of triples)
+    barcode_floor: float = 0.2  # the map's barcode runs down to this co-firing ratio (lift); 1 = stop at independence
     seed: int = 0
 
     # --- output ---------------------------------------------------------------
@@ -168,6 +169,8 @@ class ReportConfig:
             raise ConfigError("track_length must be positive")
         if not 0.5 <= self.band_level < 1 or self.band_resamples < 20 or self.band_max_cells < 3:
             raise ConfigError("band_level in [0.5, 1), band_resamples >= 20 and band_max_cells >= 3 are required")
+        if not 0.2 <= self.barcode_floor <= 1:
+            raise ConfigError("barcode_floor must be between 0.2 (the bands' clip c) and 1 (independence)")
 
     # ------------------------------------------------------------------------
     def pipeline_params(self) -> dict:

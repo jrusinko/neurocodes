@@ -81,7 +81,7 @@ def dimension_figure(
             ax.plot(r, np.array(y) + 0.04 * (k - 1), marker + "-", color=color, label=label, ms=5, lw=1.2)
         if dimension is not None:
             ax.axhline(dimension, color=viz.INK_2, ls="--", lw=1)
-            ax.text(r[-1], dimension + 0.12, "known dimension", color=viz.INK_2, fontsize=8, ha="right")
+            ax.text(r[-1], dimension + 0.12, "known geometry (convex)", color=viz.INK_2, fontsize=8, ha="right")
         ax.set_title(run.label, fontsize=9)
         ax.set_xlabel("threshold r")
         ax.set_xticks(r)
@@ -102,7 +102,7 @@ def _count(c, p) -> str:
 
 def loop_bands_figure(bands, title: str, cfg: ReportConfig, out: Path, rel: str) -> str | None:
     """H1 barcode with both loop-count options of the theory note (T4): the co-firing ratio filtration, or for
-    ``bands.score == "lift"`` the map's own barcode (flag complex of the lap-conditioned lift, down to lift 1).
+    ``bands.score == "lift"`` the map's own barcode (flag complex of the lap-conditioned lift, down to its floor).
 
     Each bar runs from its birth to its death as the ratio falls. The two scale bars at the top have length
     ``2 eta`` for each option: a bar longer than that is matched to a bar of the population barcode (Corollary B1').
@@ -149,9 +149,10 @@ def loop_bands_figure(bands, title: str, cfg: ReportConfig, out: Path, rel: str)
     ax.set_xlim(hi_lim + 0.1, lo_lim - 0.05)  # the ratio falls from left to right, as in the map's barcode
     ax.set_ylim(rows - 0.3, -2.1)
     ax.set_yticks([])
-    ax.set_xlabel("lap-conditioned lift λ (log scale, falls →); the map's barcode stops at λ = 1" if lift
+    ax.set_xlabel(f"lap-conditioned lift λ (log scale, falls →); the map's barcode stops at λ = {bands.bar_floor:g}" if lift
                   else "co-firing ratio ν (log scale, falls →); ν = 1 is independence")
-    what = ("Bars: the map figure's barcode (flag complex of the lift, prior-free, down to lift 1)." if lift
+    what = (f"Bars: the map figure's barcode (flag complex of the lift, prior-free, down to lift {bands.bar_floor:g})."
+            if lift
             else "Bars: ratio filtration of groups of up to 3 cells (not the lift barcode of the map figure).")
     ax.set_title(
         f"{title}: loops (H1) with {bands.level:.0%} confidence, both options. PROVISIONAL (theory note T4; proofs not "

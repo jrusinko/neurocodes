@@ -2,7 +2,7 @@
 
 *Sources: [theory/interval-codes.md](../../theory/interval-codes.md) (W5; PRs #9, #17, #23), [theory/embedding-dimension.md](../../theory/embedding-dimension.md) (W8; PRs #15, #27, #31). Data: [results/interval-codes.md](../../results/interval-codes.md), [results/embedding-dimension.md](../../results/embedding-dimension.md). Labels as in the [manuscript README](../README.md#status-labels).*
 
-This chapter asks the question closest to "what space does the brain map?": from the code alone, what is the dimension of the stimulus space?
+This chapter asks the question closest to "what space does the brain map?": from the code alone, in how few dimensions can the receptive fields be drawn as convex sets (the *convex embedding dimension*), and is the code one-dimensional? For a straight track or a flat arena this equals the dimension of the stimulus space; for a ring or a torus it does not. The project uses more than twenty notions of "dimension" (number of neurons, Boolean rank, the dimension of the neural ideal's variety, the Leray number, the intrinsic and local dimension, ...); they are defined and compared, with worked examples, in [theory/dimension-notions.md](../../theory/dimension-notions.md).
 
 *Worked examples: [`worked_examples.py`](worked_examples.py) `7`; illustrations, not results.*
 

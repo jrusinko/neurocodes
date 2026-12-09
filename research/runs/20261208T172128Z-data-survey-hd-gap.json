@@ -1,0 +1,294 @@
+{
+ "run_id": "20261208T172128Z-data-survey-hd-gap",
+ "name": "data-survey-hd-gap",
+ "command": "python examples/data_survey_hd_gap.py --cache cache_hd/ --out results/hd_gap --workers 2",
+ "git_commit": "182cebdf1b4c9c5adcd981809bdb1b66f4dc1036",
+ "git_dirty": true,
+ "diff_sha256": "0b86aaf219e82c7266cd158c1047372b7dccf0ed60b7f54440d25311a963aadd",
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1362-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000939",
+  "DANDI 000056"
+ ],
+ "seed": "0",
+ "started_utc": "20261208T172128Z",
+ "output_patterns": [
+  "docs/results/data_survey_hd_gap.json",
+  "results/hd_gap/*.json"
+ ],
+ "notes": "virtual gaps (margin 0 and 0.5 s), winding, REM/SWS sleep; sharp cells; resumed: per-session files of the first 6 sessions were written by the same one_session code before the summary function was extended",
+ "exit_code": 0,
+ "seconds": 1278.3,
+ "outputs": {
+  "docs/results/data_survey_hd_gap.json": {
+   "sha256": "83e49173f4ec0aa0d1d2642904a5425c2c4d1a898127f1f1a7a40ae83cc94843",
+   "bytes": 303122
+  },
+  "results/hd_gap/000056_sub-Mouse12_ses-Mouse12-120806_behavior+ecephys.json": {
+   "sha256": "83fc15474ad7f4a85c295b66775be5b52995763dbd8a0bd5bf15d95dca438a59",
+   "bytes": 37016
+  },
+  "results/hd_gap/000056_sub-Mouse12_ses-Mouse12-120807_behavior+ecephys.json": {
+   "sha256": "0782817f4817ac1eff7dfa35cda53816168fa27a319ed7860b7b575e0cf8b1e0",
+   "bytes": 36841
+  },
+  "results/hd_gap/000056_sub-Mouse12_ses-Mouse12-120808_behavior+ecephys.json": {
+   "sha256": "dfbf5411131628535055d6a0818f583805115242236d42854d1d04303ae7f628",
+   "bytes": 36722
+  },
+  "results/hd_gap/000056_sub-Mouse12_ses-Mouse12-120809_behavior+ecephys.json": {
+   "sha256": "0d4b3332473df4a5b84a12eb91c2bfac1db8f85684704d9360d4b5e42dba9166",
+   "bytes": 37107
+  },
+  "results/hd_gap/000056_sub-Mouse12_ses-Mouse12-120810_behavior+ecephys.json": {
+   "sha256": "d02e9c2a2e9e40909ba83cf12bbc48a1c35906752a733adfc9fe414491de1884",
+   "bytes": 36764
+  },
+  "results/hd_gap/000056_sub-Mouse17_ses-Mouse17-130128_behavior+ecephys.json": {
+   "sha256": "b9c23dc47df0030bd69dcd88fba8074c13a15607b341f9e46d2063ba4b192bcb",
+   "bytes": 36480
+  },
+  "results/hd_gap/000056_sub-Mouse17_ses-Mouse17-130129_behavior+ecephys.json": {
+   "sha256": "0c82a90b05bed30e88679f2396d4290228c038bbfc681fc5c3adbbd1947d356a",
+   "bytes": 36574
+  },
+  "results/hd_gap/000056_sub-Mouse17_ses-Mouse17-130130_behavior+ecephys.json": {
+   "sha256": "e7cc2275b3929cd45b065c205691bbba6ebee0ad4abbe28daf0e7315e1483b45",
+   "bytes": 36797
+  },
+  "results/hd_gap/000056_sub-Mouse17_ses-Mouse17-130131_behavior+ecephys.json": {
+   "sha256": "282017228ba89058a02fe507b310921fc122e6fdbfbff7ecfc4c7b9c1d5fc3f5",
+   "bytes": 36504
+  },
+  "results/hd_gap/000056_sub-Mouse17_ses-Mouse17-130201_behavior+ecephys.json": {
+   "sha256": "84c4fb457839b6b1ed68d09196f90f0dca61bb6f8260fc140c0665d5d483407c",
+   "bytes": 36449
+  },
+  "results/hd_gap/000056_sub-Mouse17_ses-Mouse17-130202_behavior+ecephys.json": {
+   "sha256": "3bbf9a2e9000791f7aea39b1723136275a977632a35946420e4de870a8c9e4a7",
+   "bytes": 36425
+  },
+  "results/hd_gap/000056_sub-Mouse17_ses-Mouse17-130203_behavior+ecephys.json": {
+   "sha256": "41bb51274f365451cf1f4ee1e1895105cad35e14fdfd61b1c33d8ed6221e68a6",
+   "bytes": 36455
+  },
+  "results/hd_gap/000056_sub-Mouse17_ses-Mouse17-130204_behavior+ecephys.json": {
+   "sha256": "e4a0b9f567dfe68fefa464df9dfaa832ab9bd58e629b2c1ae12844242292c219",
+   "bytes": 36445
+  },
+  "results/hd_gap/000056_sub-Mouse20_ses-Mouse20-130517_behavior+ecephys.json": {
+   "sha256": "564999eca0d7fe68dfcc254af548c069f697b47e03ca3e00ecee6216a21a4d41",
+   "bytes": 36461
+  },
+  "results/hd_gap/000056_sub-Mouse24_ses-Mouse24-131216_behavior+ecephys.json": {
+   "sha256": "0b2731754cc95037a79f392e35fab11f76adc6fd08c77bded69b7c4d21b9fd59",
+   "bytes": 36470
+  },
+  "results/hd_gap/000056_sub-Mouse24_ses-Mouse24-131217_behavior+ecephys.json": {
+   "sha256": "26acd5ccea16e9a18e8972124783539973f35221c5cb1f8a2743f9a0b4c315ec",
+   "bytes": 36465
+  },
+  "results/hd_gap/000056_sub-Mouse24_ses-Mouse24-131218_behavior+ecephys.json": {
+   "sha256": "c48e82470553753338545e22070a495b4d61d60a014a01c9b0b9d0fd1e4f9441",
+   "bytes": 36527
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140123_behavior+ecephys.json": {
+   "sha256": "9030ac2b8c505128ea886966f54a08533156c3b6cdae0c7839de4efc6cb0ca99",
+   "bytes": 36737
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140124_behavior+ecephys.json": {
+   "sha256": "e89aa1a30596cf480719d7cb54ee515b05bacc5f8d63710100ee93960508d35c",
+   "bytes": 36460
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140128_behavior+ecephys.json": {
+   "sha256": "3601de6a8f2807e1a120270ce861c78106c2924021fcc19fd9eb7347c9824951",
+   "bytes": 36394
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140129_behavior+ecephys.json": {
+   "sha256": "2321b4a1e236b0d88d995a03e110210991c41945eb76a163f9d1bad9ab0eee71",
+   "bytes": 36383
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140130_behavior+ecephys.json": {
+   "sha256": "3379b24c6c89939e19b701d9beda507e9f8071ff83c4b8e99f69f46c62e1bba3",
+   "bytes": 36803
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140131_behavior+ecephys.json": {
+   "sha256": "09ee9195f465c800085b80570815c59a38ccfe850663aaf1d9dad4f9be59c177",
+   "bytes": 36000
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140203_behavior+ecephys.json": {
+   "sha256": "aa267fed604e5da12f13f264cf8f00eaff9106d1351aa74489e4c57f5877301b",
+   "bytes": 36775
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140204_behavior+ecephys.json": {
+   "sha256": "8fb122fda1fe63af3fd6b06a268e248d6ec7981959d8f7eb2ae4002af9596576",
+   "bytes": 35911
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140205_behavior+ecephys.json": {
+   "sha256": "e8a934042dfcad4a20aaf4acc908150a7d43c40460e08d8fa301799a0ed865a7",
+   "bytes": 36677
+  },
+  "results/hd_gap/000056_sub-Mouse25_ses-Mouse25-140206_behavior+ecephys.json": {
+   "sha256": "72e456319f0bd56a48257b04eb0b0ec236b0d38c61f5f5042664314b33256f9e",
+   "bytes": 36526
+  },
+  "results/hd_gap/000056_sub-Mouse28_ses-Mouse28-140310_behavior+ecephys.json": {
+   "sha256": "463d74c6558ba2523b341eabfebb9c4c9116b4c06911246e4b5ff57a96154dd5",
+   "bytes": 36803
+  },
+  "results/hd_gap/000056_sub-Mouse28_ses-Mouse28-140311_behavior+ecephys.json": {
+   "sha256": "f6bb981550d00dc22daccd5731918fed2ef8f078f3eba0439833815182035e68",
+   "bytes": 36760
+  },
+  "results/hd_gap/000056_sub-Mouse28_ses-Mouse28-140312_behavior+ecephys.json": {
+   "sha256": "755de1471b8712413bfba9defe0d9ceff667f6bda1a14aece0c9ab8ad8476200",
+   "bytes": 37010
+  },
+  "results/hd_gap/000056_sub-Mouse28_ses-Mouse28-140313_behavior+ecephys.json": {
+   "sha256": "ab4405abd1821774ca125f0c745c06ac97050018ee44e6b271630e8a03b7636e",
+   "bytes": 37175
+  },
+  "results/hd_gap/000056_sub-Mouse28_ses-Mouse28-140317_behavior+ecephys.json": {
+   "sha256": "d9e816d892f2bd01c4585ae45e6f33f124564685188ee1450fce5e800967dfa5",
+   "bytes": 36874
+  },
+  "results/hd_gap/000056_sub-Mouse28_ses-Mouse28-140318_behavior+ecephys.json": {
+   "sha256": "07aadb22139073038a1a3791421de82eadf78d876350ca5203e3f84b496182c0",
+   "bytes": 36831
+  },
+  "results/hd_gap/000939_sub-A1808_ses-190807_behavior+ecephys+ogen.json": {
+   "sha256": "7ff72408f1522de64ff4cf944c3a787ec95ea89c69a8d8a258b3ee66e700a53d",
+   "bytes": 36272
+  },
+  "results/hd_gap/000939_sub-A1813_ses-190408_behavior+ecephys+ogen.json": {
+   "sha256": "53841ff4945f2a918a42c564309965cb2bb22feb36d56dd2561a6963acc9c3a9",
+   "bytes": 36240
+  },
+  "results/hd_gap/000939_sub-A1815_ses-190523_behavior+ecephys+ogen.json": {
+   "sha256": "cb7b1a6b99955d7928c9eac37b85374a256775ce5e92b96d90552c7eceff8a59",
+   "bytes": 35871
+  },
+  "results/hd_gap/000939_sub-A1821_ses-190910_behavior+ecephys+ogen.json": {
+   "sha256": "930311debe5c00f738d8176d3a91c5d4cad319f851887eda54b5dc7edc4dda07",
+   "bytes": 36457
+  },
+  "results/hd_gap/000939_sub-A1824_ses-190827_behavior+ecephys+ogen.json": {
+   "sha256": "f42bfe7211a700f0b4cbeb80ef955dc6b3dc6c650d4f5b18dc4f57ab723b724b",
+   "bytes": 36386
+  },
+  "results/hd_gap/000939_sub-A3701_ses-191119_behavior+ecephys.json": {
+   "sha256": "9d513e9f536b3c00e1b42ffeebb0a93e3be96a5e8aa61e3ad69d0edd0e7fb948",
+   "bytes": 37012
+  },
+  "results/hd_gap/000939_sub-A3702_ses-191126_behavior+ecephys.json": {
+   "sha256": "1715c1861a450095683f05be253f6baf85d536abd455a4423929c6a9d74f6d04",
+   "bytes": 37060
+  },
+  "results/hd_gap/000939_sub-A3703_ses-191215_behavior+ecephys.json": {
+   "sha256": "206d8ac3e09be5f0c5a0991558f6ef1d734c20a2062b55fd084587103d2b16ec",
+   "bytes": 36994
+  },
+  "results/hd_gap/000939_sub-A3705_ses-200306_behavior+ecephys.json": {
+   "sha256": "3af3f361ef3fb16b372d022862beb3e193897cede8c281f6876d8cac2e59658b",
+   "bytes": 37079
+  },
+  "results/hd_gap/000939_sub-A3706_ses-200313_behavior+ecephys.json": {
+   "sha256": "264b0fd2c60361fffee14b78629b0852773cad3e3a840432223a9960769b8fb9",
+   "bytes": 37074
+  },
+  "results/hd_gap/000939_sub-A3707_ses-200317_behavior+ecephys.json": {
+   "sha256": "815d0d899010de0b70852803498154a2781eb8d8ddad977363e51e13d5d77fab",
+   "bytes": 37011
+  },
+  "results/hd_gap/000939_sub-A3708_ses-200317b_behavior+ecephys.json": {
+   "sha256": "2353f3501a19629380109d04b32ef50349300b82b480f7fee92d8bf3be8d03f0",
+   "bytes": 36799
+  },
+  "results/hd_gap/000939_sub-A3709_ses-200601_behavior+ecephys.json": {
+   "sha256": "4b5d009cf8e4b85f1e030c3a6a06456bd196d569f1f1e0ae82405a01f469fb98",
+   "bytes": 35942
+  },
+  "results/hd_gap/000939_sub-A3710_ses-200609_behavior+ecephys.json": {
+   "sha256": "8365d28747b0f41f44d954f70044c7da24f78a7a92328961f1219dd05732452d",
+   "bytes": 37041
+  },
+  "results/hd_gap/000939_sub-A3711_ses-200810b_behavior+ecephys.json": {
+   "sha256": "915727709db52fd2cd7d349e906db16ad5a688cc7fda973cd8616fcb80078e7b",
+   "bytes": 36981
+  },
+  "results/hd_gap/000939_sub-A3712_ses-200903a_behavior+ecephys.json": {
+   "sha256": "510cc58c56b281a4e80d79a1fbedba26d5951db784b855ef90cc9aab71d87bfa",
+   "bytes": 36985
+  },
+  "results/hd_gap/000939_sub-A3713_ses-200909a_behavior+ecephys.json": {
+   "sha256": "bcd4c0ad494904d60c5ed900836d26f64a9178a0815483fcd598200f2bc1bb37",
+   "bytes": 36141
+  },
+  "results/hd_gap/000939_sub-A3716_ses-201015b_behavior+ecephys.json": {
+   "sha256": "7c7ca99cd7d08054296d1797da7b185c8fafc5f315818ef6f9fea2ed3ce9a6ec",
+   "bytes": 37031
+  },
+  "results/hd_gap/000939_sub-A3717_ses-201021_behavior+ecephys.json": {
+   "sha256": "a12da39a92f92c92202e3fd5d43df308dacee641efa63b8d1354565f1bb057a8",
+   "bytes": 36752
+  },
+  "results/hd_gap/000939_sub-A3723_ses-201115_behavior+ecephys.json": {
+   "sha256": "aa5c04748e4c26183d5d66f88c52271c818beb1c6d988dfa22130842e8f0f4f5",
+   "bytes": 35800
+  },
+  "results/hd_gap/000939_sub-A3728_ses-210309b_behavior+ecephys.json": {
+   "sha256": "adf9712c6ca7a19bfd69be4ac6af790abcd363ee24453f0c08432f1e1aa19887",
+   "bytes": 36046
+  },
+  "results/hd_gap/000939_sub-A3730_ses-210323b_behavior+ecephys.json": {
+   "sha256": "72dd9c0e15fd455dc8035748630aba51b072fe9caf3e3cfff0cbcef095cba436",
+   "bytes": 36503
+  },
+  "results/hd_gap/000939_sub-A5505_ses-200831_behavior+ecephys.json": {
+   "sha256": "e8eec8aefd57914f19ac8b6a1f21160adbbd763427efc99cfbab921b45025951",
+   "bytes": 35938
+  },
+  "results/hd_gap/000939_sub-A5506_ses-200914a_behavior+ecephys.json": {
+   "sha256": "bb2c43b4598c514a76264b970e52426da3e9e2fc4e3cc3f2be7b2516624aa278",
+   "bytes": 35586
+  },
+  "results/hd_gap/000939_sub-A5507_ses-200920_behavior+ecephys.json": {
+   "sha256": "cd9441057d5e2a87aa27ab7e0cd6fe3874ab9afd63f123a3f4a8e37a63b98f5f",
+   "bytes": 36603
+  },
+  "results/hd_gap/000939_sub-A5508_ses-200930_behavior+ecephys.json": {
+   "sha256": "0d21cf28b9197485d4a5c181c25d0f0f6a210ba4c0fc4a51adcc7d5189a401b7",
+   "bytes": 36178
+  },
+  "results/hd_gap/000939_sub-A5801_ses-200924_behavior+ecephys.json": {
+   "sha256": "dbea6bdf0f03c945624fc090eff3ca6e47245b2e2516d98d511ceaa941650b5c",
+   "bytes": 35951
+  },
+  "results/hd_gap/000939_sub-A6211_ses-210407_behavior+ecephys+ogen.json": {
+   "sha256": "5ff63c450d8bc8864c3a3ce4d79c735d3e69ab0dde52b10a830b062553bedb56",
+   "bytes": 35764
+  },
+  "results/hd_gap/000939_sub-A6215_ses-210610_behavior+ecephys+ogen.json": {
+   "sha256": "21b5a987d8c7ed861519d277b58c4018e2c4f3bb2bbc25fce246139a0e29972c",
+   "bytes": 35777
+  },
+  "results/hd_gap/000939_sub-A6216_ses-210623_behavior+ecephys+ogen.json": {
+   "sha256": "5d4521139fa7e4fc1e9ba712ba87fc06f1cb5f4ec29a1d332b06825f5373b22a",
+   "bytes": 36084
+  },
+  "results/hd_gap/000939_sub-A9701_ses-210805_behavior+ecephys+ogen.json": {
+   "sha256": "261c693d0a7705ffcad1e6942b442016f6a131be89f65a4bccc126f2eb937cf0",
+   "bytes": 36429
+  }
+ },
+ "log_dir": "results/runs/20261208T172128Z-data-survey-hd-gap"
+}

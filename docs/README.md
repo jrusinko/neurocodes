@@ -34,7 +34,10 @@ Where every finding of the project lives. Rules for working on the project are i
 | [embeddability-framing.md](theory/embeddability-framing.md) | MATH | Framing of the embeddability, topology and persistence questions (T1–T9 of the math track) | — |
 | [loop-recovery.md](theory/loop-recovery.md) | MATH | Loops and hollows from noisy codes (T1), dropout invariance (P3) | `loop_recovery_checks.py` |
 | [intrinsic-dimension.md](theory/intrinsic-dimension.md) | MATH | Intrinsic dimension from a noisy code (T2) | `intrinsic_dimension_checks.py` |
+| [dimension-notions.md](theory/dimension-notions.md) | MATH | Every notion of "dimension" (DN1–DN23) with definitions, meaning and what the code computes; relations DR1–DR27 (variety of the neural ideal = union of maximal subcubes); nomenclature review | `dimension_notions_checks.py` |
 | [barcode-band.md](theory/barcode-band.md) | MATH | Which loops in a co-firing barcode are real: a confidence band (T4) | `barcode_band_checks.py` |
+| [persistent-varieties.md](theory/persistent-varieties.md) | MATH | Persistent varieties: the variety of the neural ideal across thresholds, its components, margins and stability | `persistent_varieties_checks.py` |
+| [ring-or-arc.md](theory/ring-or-arc.md) | DATA | Ring or horseshoe: when a code closes its circle (Theorem G) | `ring_or_arc_checks.py` |
 
 ## Results pages (`results/`)
 
@@ -46,6 +49,7 @@ Where every finding of the project lives. Rules for working on the project are i
 | [embedding-dimension.md](results/embedding-dimension.md) | W8 | DANDI 000552 | Embedding dimension: open field vs linear track |
 | [track-topology.md](results/track-topology.md) | VIZ | DANDI 000044 | The shape of the CA1 map of a linear track |
 | [head-direction.md](results/head-direction.md) | DATA | DANDI 000939, 000056 | Is the head-direction ring recovered from spikes alone? |
+| [ring-or-arc.md](results/ring-or-arc.md) | DATA | DANDI 000939, 000056, simulations | Is the head-direction map a closed ring or a horseshoe? |
 | [taste.md](results/taste.md) | W7 | DANDI 002009 | Taste codes in gustatory cortex |
 | [perceptual-betweenness.md](results/perceptual-betweenness.md) | W10 | DANDI 002009 | Is sucrose "between" NaCl and citric acid? (analysis B) |
 | [perceptual-gain-corrected.md](results/perceptual-gain-corrected.md) | W10 | DANDI 002009 | Betweenness after removing the shared gain (analysis B2) |
