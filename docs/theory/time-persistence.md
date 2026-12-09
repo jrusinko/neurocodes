@@ -43,7 +43,7 @@ indexed by positions $1,1\tfrac12,2,\dots,T$ (position $t+\tfrac12$ is the union
 
 **Definition D6 (time-persistent relations and codewords).** For a pseudo-monomial $f$, its *time-presence set at θ* is $P_f(\theta)=\{t:f\in CF_t(\theta)\}$, and its *time bars* are the maximal runs of consecutive windows in $P_f(\theta)$. The same for a codeword $c$ with $\{t:c\in C_t(\theta)\}$ and for a Type-1 edge with $\{t:\{i,j\}\in\Delta_t(\theta)\}$. With W3's canonical margin computed on window $t$'s maps, $c_f(t,\theta)>0$ implies $t\in P_f(\theta)$ (W3 Lemma 2), so the margin gives a two-parameter picture $\{(t,\theta):c_f(t,\theta)>0\}$ of where $f$ is in the canonical form.
 
-**Definition D7 (time-persistent varieties).** In the notation of the persistent-varieties note (PR #100, `docs/theory/persistent-varieties.md`, Definition 5): over an infinite field $k$ (we use ℝ), $V_t(\theta)=V_k(J^k_{C_t(\theta)})$, whose irreducible components are the affine subspaces $L_Q$ of the maximal cubes $Q$ of $C_t(\theta)$ (their Proposition 1(c)). The **time bars of a component** $Q$ are the maximal runs of $\{t:L_Q\text{ is a component of }V_t(\theta)\}$. Over $\mathbb F_2$ the variety is the code itself, $V_{\mathbb F_2}(J_{C_t(\theta)})=C_t(\theta)$, and its time bars are the codewords' runs (D6).
+**Definition D7 (time-persistent varieties).** In the notation of the persistent-varieties note ([persistent-varieties.md](persistent-varieties.md), PR #100, Definition 5): over an infinite field $k$ (we use ℝ), $V_t(\theta)=V_k(J^k_{C_t(\theta)})$, whose irreducible components are the affine subspaces $L_Q$ of the maximal cubes $Q$ of $C_t(\theta)$ (their Proposition 1(c)). The **time bars of a component** $Q$ are the maximal runs of $\{t:L_Q\text{ is a component of }V_t(\theta)\}$. Over $\mathbb F_2$ the variety is the code itself, $V_{\mathbb F_2}(J_{C_t(\theta)})=C_t(\theta)$, and its time bars are the codewords' runs (D6).
 
 ## 2. The algebra of the time zigzag
 
@@ -108,7 +108,7 @@ The theorem has no converse for short bars: without drift, noise can still creat
 
 So time-persistent varieties are computed window by window (D7), and a component of the variety of all laps pooled is not evidence that any window had it. The same applies across thresholds, where the persistent-varieties note's family is also not nested.
 
-**Stability of component bars.** The persistent-varieties note gives each pattern $Q$ a component margin $k_Q(\theta)$ that moves by at most ε when the maps move by ε (its Theorem 5). Computed on window $t$'s maps it gives $k_Q(t,\theta)$, and $\{(t,\theta):k_Q(t,\theta)>\varepsilon_t\}$ ($\varepsilon_t$ the window's band) is where $L_Q$ is certified to be a component. Since windows have few laps, $\varepsilon_t$ is large (W3: band width 0.20 at 20 laps; wider at 5), so few components will be certified per window; we did not compute component bars on data here because the varieties code is in the open PR #100.
+**Stability of component bars.** The persistent-varieties note gives each pattern $Q$ a component margin $k_Q(\theta)$ that moves by at most ε when the maps move by ε (its Theorem 5). Computed on window $t$'s maps it gives $k_Q(t,\theta)$, and $\{(t,\theta):k_Q(t,\theta)>\varepsilon_t\}$ ($\varepsilon_t$ the window's band) is where $L_Q$ is certified to be a component. Since windows have few laps, $\varepsilon_t$ is large (W3: band width 0.20 at 20 laps; wider at 5), so few components will be certified per window; we did not compute component bars on data here; `neurocodes.varieties` (PR #100, merged on 8 December while this note was written) now makes it possible.
 
 ## 6. Change or noise: the lap-permutation test
 
@@ -194,6 +194,6 @@ Not searched: multiparameter software (RIVET), crocker plots and other time-vary
 
 1. **A stable time barcode.** S3 shows the fixed-θ zigzag is unstable. Is there a natural stable invariant of the zigzag of filtrations (D5), for example the zigzag of the ε-thickened complexes $\Delta_t(\theta+\varepsilon)\to\Delta_t(\theta-\varepsilon)$ (persistent images per window, then zigzag), with a stability theorem in the sup norm of the window maps? *Open.*
 2. **A converse to S2 under drift.** If the true maps change between two blocks of windows and a loop with margin exists only in the first block, does the zigzag necessarily have a bar that ends inside the session, with an interval for where? *Open.*
-3. **Component bars on data** once PR #100 (varieties) merges: compute $k_Q(t,\theta)$ per window with a per-window band. *Next step.*
+3. **Component bars on data** with `neurocodes.varieties` (PR #100, now merged): compute $k_Q(t,\theta)$ per window with a per-window band. *Next step.*
 4. **Separating learning from speed.** A permutation test stratified by lap duration, or a regression of window distance on lag with lap duration as a covariate. *Open.*
 5. **Independent review** of Z2, Z3, B1, B2, S2, S3 and V3 in another thread.

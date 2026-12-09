@@ -231,7 +231,16 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [ ] A single-file HTML rendering of the report, and a progress bar for long runs.
 
 
-## MATH. Time-persistent homology, relations and varieties (Joe, 8 Dec 2026)
+## MATH. Math track: embeddability, topology and persistence under noise
+
+*Status: framing, T1, P3, T2 and T4 are tracked in [theory/embeddability-framing.md](theory/embeddability-framing.md) and the MATH row of `research/STATE.md`; items below were added here from 8 December 2026.*
+
+- [x] Persistent varieties (Joe's question 2, 8 Dec 2026): literature review, definitions, Propositions 1–3, 7, 8 and Theorem 5, worked example, `neurocodes.varieties`, figure ([note](theory/persistent-varieties.md), checks V1–V8).
+- [ ] Independent review of the persistent-varieties proofs (separate thread).
+- [ ] Persistent variety on data: CA1 rate maps with W3's lap band (with W6), head-direction rings (with DATA); certified components and dimension.
+- [ ] Open problem 14 (a)–(c) of the research update: zigzag/sheaf structure and whole-barcode stability, a spike-only version, the ball dimension bound.
+
+### Time-persistent homology, relations and varieties (Joe, 8 Dec 2026)
 
 *Status: theory note [`theory/time-persistence.md`](theory/time-persistence.md) (definitions D1–D7, Z1–Z3, B1–B2, S1–S3, V3, D1), checks `time_persistence_checks.py`, module `neurocodes.timepersist`, CA1 results [`results/time-persistence.md`](results/time-persistence.md) (8 Dec 2026). Unreviewed.*
 
@@ -239,6 +248,6 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] Stability: sandwich theorem S2 (full-length bars for features with margin), instability of the fixed-threshold zigzag S3; pooling creates variety components (V3).
 - [x] Lap-permutation drift tests on DANDI 000044 (10 session-directions), with controls (first laps removed; permutations within lap-duration strata).
 - [ ] Independent review of Z2, Z3, B1, B2, S2, S3, V3 (another thread).
-- [ ] Component time bars of the persistent variety once PR #100 merges (per-window component margins with a per-window band).
+- [ ] Component time bars of the persistent variety with `neurocodes.varieties` (PR #100, merged) (per-window component margins with a per-window band).
 - [ ] A stable time barcode (zigzag of ε-thickened per-window persistent images) and a converse to S2 under drift (note §9).
 - [ ] Separate learning from speed and recording drift (stratified or covariate-adjusted drift test); apply to DANDI 001958 (pooled epochs) and other lap data.

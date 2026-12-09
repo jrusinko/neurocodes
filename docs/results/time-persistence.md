@@ -87,7 +87,7 @@ Topology and relations (the time zigzag at three thresholds; "edges/relations/co
 1. **Change is not learning.** See above and the note's Remark D3. Recording drift (electrode movement) would also make maps drift and is not tested here.
 2. **The window length (5 laps) and θ were fixed before the run and not tuned.** Other choices were not tried.
 3. **Ten tests, one direction of evidence.** All ten map-drift p-values are at the floor of 0.005; the edge and fragmentation tests are weaker and are reported uncorrected.
-4. **Varieties.** The component bars of the persistent variety (D7) were not computed on data, because the varieties module is in the open PR #100. The codeword runs (the variety over $\mathbb F_2$) are in the table: almost no codeword is present in every window, as expected for 5-lap windows of 16–81 cells.
+4. **Varieties.** The component bars of the persistent variety (D7) were not computed on data: the varieties module (PR #100) merged while this run was being written up; it is the next step. The codeword runs (the variety over $\mathbb F_2$) are in the table: almost no codeword is present in every window, as expected for 5-lap windows of 16–81 cells.
 5. **No review yet.** The propositions used here are informal proofs (project) and have not been independently reviewed.
 
 ## Reproduce

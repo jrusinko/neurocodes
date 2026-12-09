@@ -1162,4 +1162,32 @@ Drift curves divided by the permutation-null median (1 = no drift), one line per
 
 Defined in `neurocodes.viz`.
 
+#### `neurocodes.viz.plot_variety_barcode`
+
+```python
+plot_variety_barcode(
+    pv,
+    ax=None,
+    eps=None,
+    reference=None,
+    max_bars: int = 30,
+    order=None,
+    title='Persistent variety: components and their thresholds',
+)
+```
+
+Barcode of a :class:`~neurocodes.varieties.PersistentVariety`, one row per component.
+
+Defined in `neurocodes.viz`.
+
+#### `neurocodes.viz.plot_variety_dimension`
+
+```python
+plot_variety_dimension(pv, ax=None, reference=None, n_grid: int = 400, title='Dimension of V(θ)')
+```
+
+``dim V(theta)`` (left axis) and the number of components (right axis) against the threshold.
+
+Defined in `neurocodes.viz`.
+
 <!-- reference:end -->

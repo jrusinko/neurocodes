@@ -15,6 +15,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import pickle
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -34,7 +35,7 @@ class KnownDataset:
     dandiset: str
     summary: str
     geometry: str  # the ground truth the report grades against
-    dimension: int  # embedding dimension of that geometry
+    convex_dimension: int  # convex embedding dimension of that geometry (2 for a ring); the witness bound estimates it
     cell_column: str | None
     cell_value: str | None
     position_series: str
@@ -44,6 +45,13 @@ class KnownDataset:
     default_session: str
     variable: str = "track"  # "track" (1-D position, laps) or "head_direction" (a circle)
     citation_hint: str = ""
+    intrinsic_dimension: int | None = None  # dimension of the stimulus space itself (1 for a track or a ring)
+
+    @property
+    def dimension(self) -> int:
+        """Deprecated alias of ``convex_dimension`` (removed in 0.4)."""
+        warnings.warn("KnownDataset.dimension is deprecated; use convex_dimension", DeprecationWarning, stacklevel=2)
+        return self.convex_dimension
 
 
 KNOWN: dict[str, KnownDataset] = {
@@ -51,7 +59,8 @@ KNOWN: dict[str, KnownDataset] = {
         dandiset="000044",
         summary="Rat CA1 silicon-probe recordings on a 1.6 m linear track, with laps and running direction.",
         geometry="a straight track (a line, dimension 1); both directions together unfold to a line twice as long",
-        dimension=1,
+        convex_dimension=1,
+        intrinsic_dimension=1,
         cell_column="cell_type",
         cell_value="pyramidal cell",
         position_series="linearized_position",
@@ -65,7 +74,8 @@ KNOWN: dict[str, KnownDataset] = {
         summary="Mouse postsubiculum silicon-probe recordings, open field and sleep, head direction tracked "
         "(Duszkiewicz, Skromne Carrasco, Peyrache); authors' flag is_head_direction.",
         geometry="a ring (the circle of head directions; arcs of a circle need the plane, dimension 2, as convex sets)",
-        dimension=2,
+        convex_dimension=2,
+        intrinsic_dimension=1,
         cell_column="is_head_direction",
         cell_value=None,
         position_series="head-direction",
@@ -80,7 +90,8 @@ KNOWN: dict[str, KnownDataset] = {
         summary="Mouse anterodorsal thalamus and postsubiculum recordings, open field and sleep, head direction "
         "tracked (Peyrache et al.); authors' flag is_hd_cell.",
         geometry="a ring (the circle of head directions; arcs of a circle need the plane, dimension 2, as convex sets)",
-        dimension=2,
+        convex_dimension=2,
+        intrinsic_dimension=1,
         cell_column="is_hd_cell",
         cell_value=None,
         position_series="head_direction",
@@ -105,8 +116,15 @@ class TrackRecording:
     laps: list  # (start, stop, direction or None)
     track_length: float
     geometry: str | None = None  # known ground truth, for grading and for the report text
-    dimension: int | None = None
+    convex_dimension: int | None = None  # convex embedding dimension of the known geometry (2 for a ring)
     meta: dict = field(default_factory=dict)  # provenance of the data (source, asset, digest, citation, ...)
+    intrinsic_dimension: int | None = None  # dimension of the stimulus space itself (1 for a track or a ring)
+
+    @property
+    def dimension(self) -> int | None:
+        """Deprecated alias of ``convex_dimension`` (removed in 0.4)."""
+        warnings.warn("TrackRecording.dimension is deprecated; use convex_dimension", DeprecationWarning, stacklevel=2)
+        return self.convex_dimension
 
     @property
     def directions(self) -> list[str]:
@@ -309,7 +327,8 @@ def recording_from_session(s, name: str, cfg: ReportConfig, spec: KnownDataset |
         laps=laps,
         track_length=float(length),
         geometry=spec.geometry if spec else None,
-        dimension=spec.dimension if spec else None,
+        convex_dimension=spec.convex_dimension if spec else None,
+        intrinsic_dimension=spec.intrinsic_dimension if spec else None,
         meta=dict(
             units_total=len(s.spike_times),
             units_used=len(idx),
@@ -391,7 +410,8 @@ def simulated_recording(cfg: ReportConfig) -> TrackRecording:
         laps=laps,
         track_length=length,
         geometry="a straight track (a line, dimension 1), by construction",
-        dimension=1,
+        convex_dimension=1,
+        intrinsic_dimension=1,
         meta=dict(source="simulation", simulation=kw, units_total=len(sim.spike_times), n_laps=len(laps)),
     )
 
