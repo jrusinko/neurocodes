@@ -1,0 +1,81 @@
+{
+ "run_id": "20261209T081549Z-data-survey-stimulus-maps",
+ "name": "data-survey-stimulus-maps",
+ "command": "python examples/data_survey_stimulus_maps.py --out results/stimulus_maps",
+ "git_commit": "58469d1e09866f64f178a2253a35d55c09d4ff59",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000986, 000127, 000301, 001568 (one session each, S3 stream)"
+ ],
+ "seed": null,
+ "started_utc": "20261209T081549Z",
+ "output_patterns": [
+  "results/stimulus_maps/*.json",
+  "docs/figures/other_senses/*.png"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 669.6,
+ "outputs": {
+  "results/stimulus_maps/bump.json": {
+   "sha256": "f4a6254fc89ca5f826dfb7d439c3d61f9aa57e5541e9ca1143917857126b34ad",
+   "bytes": 2674
+  },
+  "results/stimulus_maps/gratings.json": {
+   "sha256": "5ca82bca4db893eed0ca86a16e2a4bac92af9715d2585618e3ae3dfea13be80f",
+   "bytes": 2303
+  },
+  "results/stimulus_maps/reach.json": {
+   "sha256": "53c81fcf4de996eabdbc876f34e9c3382f7c083bd155180c82a7155e6523f349",
+   "bytes": 2662
+  },
+  "results/stimulus_maps/rf_grid.json": {
+   "sha256": "07aad578c6eabadb66c1ba7783492b8f4f4410aef79887929c60c026be4f290d",
+   "bytes": 51980
+  },
+  "results/stimulus_maps/tones.json": {
+   "sha256": "34894be6da8f7beee6ccafa0e3c16e0ecd2ba84b3fe113ccc8fe648bc5dc5533",
+   "bytes": 2338
+  },
+  "results/stimulus_maps/whisker.json": {
+   "sha256": "fe4e783bb9f28f1099fed7e00f587778a9d29397522432b281b8779739c63793",
+   "bytes": 2083
+  },
+  "docs/figures/other_senses/bump.png": {
+   "sha256": "f9024140be61df8781da7ab6d209eca49646891c877b9ab87702d7bc7e5372fa",
+   "bytes": 94715
+  },
+  "docs/figures/other_senses/gratings.png": {
+   "sha256": "d17cccb25761256b6c67b31eb6023e922f45102ffb692fdda66d2e8e7ca60f4d",
+   "bytes": 103339
+  },
+  "docs/figures/other_senses/reach.png": {
+   "sha256": "cf7e7a32a1e3e5d37429cf4a9cea5126cf609b18b45d60860023d946c6ca388c",
+   "bytes": 97841
+  },
+  "docs/figures/other_senses/rf_grid.png": {
+   "sha256": "194b12760813fe9114f7ff547e3e5839b5599516fc42b18750781941c168d990",
+   "bytes": 225161
+  },
+  "docs/figures/other_senses/tones.png": {
+   "sha256": "b3319e75f25f75fed412f6b561eff3353c137078df49c92fd194943ec4e1e593",
+   "bytes": 86915
+  },
+  "docs/figures/other_senses/whisker.png": {
+   "sha256": "1758f52ee584d4360b0b29278f8969386ef4bb9b984d5c926cb028e10464c78b",
+   "bytes": 78049
+  }
+ },
+ "log_dir": "results/runs/20261209T081549Z-data-survey-stimulus-maps"
+}

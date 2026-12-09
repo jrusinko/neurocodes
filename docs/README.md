@@ -50,6 +50,7 @@ Where every finding of the project lives. Rules for working on the project are i
 | [track-topology.md](results/track-topology.md) | VIZ | DANDI 000044 | The shape of the CA1 map of a linear track |
 | [head-direction.md](results/head-direction.md) | DATA | DANDI 000939, 000056 | Is the head-direction ring recovered from spikes alone? |
 | [ring-or-arc.md](results/ring-or-arc.md) | DATA | DANDI 000939, 000056, simulations | Is the head-direction map a closed ring or a horseshoe? |
+| [other-senses-maps.md](results/other-senses-maps.md) | DATA | DANDI 000986, 000127, 000301, 001568 | Is the stimulus map of hearing, arm position, touch and vision visible in the neurons? |
 | [taste.md](results/taste.md) | W7 | DANDI 002009 | Taste codes in gustatory cortex |
 | [perceptual-betweenness.md](results/perceptual-betweenness.md) | W10 | DANDI 002009 | Is sucrose "between" NaCl and citric acid? (analysis B) |
 | [perceptual-gain-corrected.md](results/perceptual-gain-corrected.md) | W10 | DANDI 002009 | Betweenness after removing the shared gain (analysis B2) |
