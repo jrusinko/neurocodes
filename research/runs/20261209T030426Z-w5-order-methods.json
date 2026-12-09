@@ -1,0 +1,41 @@
+{
+ "run_id": "20261209T030426Z-w5-order-methods",
+ "name": "w5-order-methods",
+ "command": "python examples/interval_codes_dandi_000044.py --all --orders",
+ "git_commit": "62e804eeace1ead5c1b0ab157d420cf43065cdd4",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1401-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044 (all 8 sessions)"
+ ],
+ "seed": "0",
+ "started_utc": "20261209T030426Z",
+ "output_patterns": [
+  "docs/results/interval_orders_000044.json",
+  "docs/figures/interval-codes/order_methods_000044.png"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 379.5,
+ "outputs": {
+  "docs/results/interval_orders_000044.json": {
+   "sha256": "184af6e692c28bea800bd218afe8e6e74e381ea60ee8f377272544622698dcca",
+   "bytes": 4401
+  },
+  "docs/figures/interval-codes/order_methods_000044.png": {
+   "sha256": "356ce157c4aa94697dfe776101d99d82cd54d6de2b3128d63045a0e4c8b9bf14",
+   "bytes": 141724
+  }
+ },
+ "log_dir": "results/runs/20261209T030426Z-w5-order-methods"
+}
