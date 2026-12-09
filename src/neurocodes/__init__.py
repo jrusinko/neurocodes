@@ -36,6 +36,7 @@ from .convexity import (
 )
 from .dimension import DimensionReport, dimension_lower_bound
 from .noise import significant_relations
+from .overlap import Realization, realize_code
 from .pipeline import PlaceAnalysis, analyze_place_cells, shuffle_test
 from .simulate import SimulatedSession, simulate_linear_track, simulate_open_field
 from .threshold import spike_threshold_sweep, threshold_sweep, type1_persistence
@@ -48,6 +49,7 @@ __all__ = [
     "PlaceAnalysis",
     "PseudoMonomial",
     "RFRelation",
+    "Realization",
     "SimulatedSession",
     "TrackTopology",
     "analyze_place_cells",
@@ -61,6 +63,7 @@ __all__ = [
     "in_neural_ideal",
     "local_obstructions",
     "noise_rate_bounds",
+    "realize_code",
     "relation_tests",
     "rf_relations",
     "shuffle_test",

@@ -563,7 +563,8 @@ def plot_realization(R, ax=None, title=None, label_words: bool = True, legend: b
                                 arrowprops={"arrowstyle": "-", "color": INK_2, "lw": 0.7})
                 elif w:
                     ax.text(p[0], p[1], txt, fontsize=7, color=INK, ha="center", va="center")
-            ax.text(hi[0], lo[1], word_string(frozenset(), R.n), fontsize=7, color=INK_2, ha="right", va="bottom")
+            ax.text(lo[0] - 0.15 * span, hi[1] + 0.15 * span, word_string(frozenset(), R.n) + " (outside every set)",
+                    fontsize=7, color=INK_2, ha="left", va="top")
         pad = 0.2 * span
         ax.set_xlim(lo[0] - pad, hi[0] + pad)
         ax.set_ylim(lo[1] - pad, hi[1] + pad)
