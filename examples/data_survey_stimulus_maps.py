@@ -76,13 +76,22 @@ def _open(ds: str, pattern: str | None = None):
     return h5py.File(remfile.File(a.url), "r"), a.path
 
 
-def _spikes(f, keep: np.ndarray | None = None) -> list[np.ndarray]:
+def _spikes(f, keep: np.ndarray | None = None, span: tuple[float, float] | None = None) -> list[np.ndarray]:
+    """Spike times per unit.  With ``keep`` the units are read one slice at a time (large files); with
+    ``span`` only spikes inside that time range are kept, so memory stays small."""
     u = f["units"]
-    st = u["spike_times"][:]
     idx = u["spike_times_index"][:]
     starts = np.r_[0, idx[:-1]]
-    rows = range(len(idx)) if keep is None else np.flatnonzero(keep)
-    return [np.sort(st[starts[i] : idx[i]]) for i in rows]
+    if keep is None:
+        st = u["spike_times"][:]
+        return [np.sort(st[starts[i] : idx[i]]) for i in range(len(idx))]
+    out = []
+    for i in np.flatnonzero(keep):
+        s = np.sort(u["spike_times"][starts[i] : idx[i]])
+        if span is not None:
+            s = s[(s >= span[0]) & (s <= span[1])]
+        out.append(s.astype(np.float64))
+    return out
 
 
 def _col(t, name):
@@ -143,12 +152,13 @@ def load_vision() -> list[Condition]:
     f, path = _open("001568")
     u = f["units"]
     qc = np.array([str(x.decode() if isinstance(x, bytes) else x) in ("True", "1", "true") for x in u["default_qc"][:]])
-    sp = _spikes(f, qc)
     g = f["intervals/drifting_gratings_field_block_presentations"]
     g_on, g_ori, g_con = _col(g, "start_time"), _col(g, "orientation"), _col(g, "contrast")
     rf = f["intervals/receptive_field_block_presentations"]
     rf_on = _col(rf, "start_time")
     xy = np.column_stack([_col(rf, "x_position"), _col(rf, "y_position")])
+    on_all = np.r_[g_on, rf_on]
+    sp = _spikes(f, qc, (on_all.min() - 1.0, on_all.max() + 2.0))
     f.close()
     k = g_con > 0
     note = f"units with default_qc true ({int(qc.sum())} of {len(qc)}), all probes and areas pooled"
