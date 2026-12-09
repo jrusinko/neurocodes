@@ -57,6 +57,7 @@ GROUPS = {
         "split_bins",
     ],
     "Threshold sweeps": ["threshold_sweep", "spike_threshold_sweep", "type1_persistence"],
+    "Overlap pictures (convex realizations in 1-D, 2-D, 3-D)": ["realize_code", "Realization"],
 }
 
 

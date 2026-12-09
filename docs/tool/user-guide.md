@@ -348,6 +348,63 @@ The bar is born at the same lift in both barcodes: on 60 s blocks every cell fir
 - The exact option assumes independent bins, which binned spike trains are not. The bootstrap is approximate. Neither is a replacement for the other yet: that is why both are shown.
 - The note's proofs are the project's informal proofs and await independent review. Until a review row exists in `research/EVIDENCE.md`, the report labels this section *provisional*.
 
+## 7d. Overlap pictures: a code drawn as convex fields (added 9 December 2026)
+
+A small code (up to 12 neurons) can be drawn as overlapping convex receptive fields, each region labelled with its codeword, as in Figure 14 of Colleen Boucher's 2022 honors thesis. This is separate from the report: it takes a code, not a recording.
+
+**Terms.** A *codeword* is the set of neurons active together, written as a 0/1 string with neuron 0 first (`01101` = neurons 1, 2, 4). A *realization* of a code in $\mathbb R^d$ is a list of open convex sets $U_0,\dots,U_{n-1}$ such that the codewords of all points of $\mathbb R^d$ (the set $\{i: x\in U_i\}$ for each point $x$, boundary points included) are exactly the code's words. The *convex embedding dimension* $\mathrm{odim}$ is the smallest $d$ with a realization (DN13 in [dimension-notions.md](../theory/dimension-notions.md)). A *proof of impossibility* in $\mathbb R^d$ is a theorem showing $\mathrm{odim}>d$; a failed search is not one.
+
+**Two steps.** `realize_code(code, dim)` searches for a realization in dimension 1, 2 or 3 and says what was shown; `viz.plot_realization(R)` draws it. Dimension 4 and up cannot be drawn.
+
+```python
+import neurocodes as nc
+from neurocodes import viz
+
+code = ["000", "100", "110", "010", "011"]     # words as 0/1 strings; the empty word is always added
+R = nc.realize_code(code, dim=2)
+print(R.status)      # "realized", "impossible" or "not found"
+print(R.summary())   # what was shown and how it was checked
+viz.plot_realization(R).figure.savefig("overlap_2d.png")
+```
+
+From the command line (one word per line in the file, optionally followed by how often it was seen):
+
+```
+neurocodes overlap 000 100 110 010 011 --out pics/                 # tries 1-D, 2-D and 3-D
+neurocodes overlap --file code.txt --min-count 5 --neurons 0,3,4,7 --dims 2 --out pics/
+```
+
+It writes `overlap_1d.png`, `overlap_2d.png`, `overlap_3d.png` and `overlap.json` (status, proofs, the sets' half-planes and corners, each region's size and label point) and prints one sentence per dimension.
+
+**What the three answers mean.**
+
+| `status` | Shown | How it is checked |
+|---|---|---|
+| `realized` | $\mathrm{odim}\le d$: the sets drawn have exactly the target words | 1-D and 2-D: exactly (the line or plane is cut into pieces on which the word is constant; edges and corners are read too). 3-D: prisms over a planar realization when one exists (exact), otherwise on about 220,000 sample points plus the sets' corners and face centres (a very thin extra region could be missed) |
+| `impossible` | $\mathrm{odim}>d$, with the proof in `R.reasons` | One of: a local obstruction (no convex realization in any dimension; Curto et al. 2017), a Leray number above $d$ (Wegner 1975), or for $d=1$ the interval test of Rosen and Zhang |
+| `not found` | Nothing | The search failed. The code may still be realizable; more `tries` or `steps` sometimes help |
+
+In every case the best sets found are drawn, and the words they miss or add are written under the picture.
+
+**Worked example: the thesis's Figure 14.** The thesis drew a five-neuron whisker code (DANDI 000005) in the plane. Its 20 words, neuron 0 first:
+
+```
+00000 00010 00011 00110 00111 10111 01011 01010 01110 01000
+00100 10110 11111 01111 01100 01101 11110 11100 10100 10000
+```
+
+1. *Dimension 1.* `realize_code(words, 1)` returns `impossible`: the interval test (`interval.is_interval_code(dense=True)`) finds no order of the words along a line in which each neuron's words are consecutive and neighbours meet properly. So $\mathrm{odim}\ge2$.
+2. *Dimension 2.* `realize_code(words, 2)` returns `realized` after one try: five convex polygons whose arrangement has exactly these 20 regions. With step 1, $\mathrm{odim}=2$, as the thesis's figure suggests; here it is checked rather than drawn by hand.
+3. *Dimension 3.* Returns prisms over the planar picture (exact), and says the dimension is at most 2.
+
+![The thesis code drawn in the plane](../figures/overlap/thesis_fig14_2d.png)
+
+The run that made these figures, a code that needs three dimensions, and a simulated open field drawn from spikes beside its true fields are on the results page [overlap-pictures.md](../results/overlap-pictures.md) (`examples/overlap_pictures.py`).
+
+**Codes from data.** A recorded code has rare, noisy words, and every word must appear in the picture. Drop rare words first (`NeuralCode.filter(min_count=...)` or `--min-count`) and keep a few neurons (`NeuralCode.restrict` or `--neurons`). Whether the picture then needs 1, 2 or 3 dimensions is a property of the filtered code, not a measurement of the stimulus space (DN16 in the dimension table); a word the noise added can force a higher dimension or an impossibility.
+
+**Limits.** At most 12 neurons. The search is random (seeded with `seed`, default 0) and takes seconds to a minute; a `not found` is common for codes that need thin or exactly touching sets. A realization is one of many: the shapes and positions carry no meaning beyond which regions exist.
+
 ## 8. Reproducibility
 
 - A report is reproducible from its folder: `config.json` holds every option, `provenance.json` the command, software versions, commit and the data's DANDI asset id and sha256.

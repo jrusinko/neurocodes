@@ -38,7 +38,7 @@
     "W10": {"name": "Perceptual map of a sense", "claims": "",
       "owns": ["docs/theory/perceptual-space.md", "docs/theory/perceptual_space_checks.py", "src/neurocodes/perceptual*.py", "tests/test_perceptual*.py", "examples/perceptual_*.py", "docs/results/perceptual-*.md", "docs/results/perceptual_*.json", "docs/figures/perceptual/*", "research/runs/*w10-*.json"]},
     "VIZ": {"name": "Visualization and track topology", "claims": "",
-      "owns": ["src/neurocodes/topology.py", "tests/test_topology.py", "examples/track_topology_dandi_000044.py", "docs/results/track-topology.md", "docs/figures/topology/*", "docs/results/track_topology_*.json"]},
+      "owns": ["src/neurocodes/topology.py", "tests/test_topology.py", "examples/track_topology_dandi_000044.py", "docs/results/track-topology.md", "docs/figures/topology/*", "docs/results/track_topology_*.json", "src/neurocodes/overlap.py", "tests/test_overlap.py", "examples/overlap_pictures.py", "docs/results/overlap-pictures.md", "docs/results/overlap_pictures.json", "docs/figures/overlap/*", "research/runs/*-viz-*.json"]},
     "TOOL": {"name": "One-command report tool (command line, report folder, user guide)", "claims": "",
       "owns": ["src/neurocodes/report/*", "src/neurocodes/cli.py", "src/neurocodes/__main__.py", "tests/test_report*.py", "docs/tool/*", "research/runs/*tool-*"]},
     "MS": {"name": "Manuscript", "claims": "",

@@ -1,0 +1,214 @@
+{
+ "seed": 0,
+ "examples": {
+  "thesis_fig14": {
+   "1": {
+    "status": "impossible",
+    "check": "exact",
+    "summary": "No realization in R^1 exists, so odim > 1 (proof: the code is not realizable by open intervals on a line (Rosen and Zhang, Theorem 3.11, as tested by neurocodes.interval.is_interval_code(dense=True))). The sets drawn are the best found: missing 10000, 01000, 01100, 00110, 00011, 11100, 01101, 01011, 00111, 11110; extra none.",
+    "reasons": [
+     "the code is not realizable by open intervals on a line (Rosen and Zhang, Theorem 3.11, as tested by neurocodes.interval.is_interval_code(dense=True))"
+    ],
+    "missing": [
+     "10000",
+     "01000",
+     "01100",
+     "00110",
+     "00011",
+     "11100",
+     "01101",
+     "01011",
+     "00111",
+     "11110"
+    ],
+    "extra": [],
+    "tries": 6,
+    "lifted_from": null,
+    "words": 20,
+    "seconds": 1.6
+   },
+   "2": {
+    "status": "realized",
+    "check": "exact",
+    "summary": "Realized in R^2: the 5 convex sets drawn have exactly the 20 target words (code computed exactly from the sets). So the code's convex embedding dimension odim is at most 2.",
+    "reasons": [],
+    "missing": [],
+    "extra": [],
+    "tries": 1,
+    "lifted_from": null,
+    "words": 20,
+    "seconds": 12.2
+   },
+   "3": {
+    "status": "realized",
+    "check": "exact",
+    "summary": "Realized in R^3 as prisms over a realization in R^2: the 5 convex sets drawn have exactly the 20 target words (code computed exactly; a prism has the code of its base). So the code's convex embedding dimension odim is at most 2.",
+    "reasons": [],
+    "missing": [],
+    "extra": [],
+    "tries": 1,
+    "lifted_from": 2,
+    "words": 20,
+    "seconds": 12.0
+   }
+  },
+  "hollow_tetrahedron": {
+   "2": {
+    "status": "impossible",
+    "check": "exact",
+    "summary": "No realization in R^2 exists, so odim > 2 (proof: the code's simplicial complex has Leray number 3 > 2 (link of 0000 has homology in degree 2); nerves of convex sets in R^2 are 2-Leray (Wegner 1975)). The sets drawn are the best found: missing none; extra 1111.",
+    "reasons": [
+     "the code's simplicial complex has Leray number 3 > 2 (link of 0000 has homology in degree 2); nerves of convex sets in R^2 are 2-Leray (Wegner 1975)"
+    ],
+    "missing": [],
+    "extra": [
+     "1111"
+    ],
+    "tries": 6,
+    "lifted_from": null,
+    "words": 15,
+    "seconds": 59.3
+   },
+   "3": {
+    "status": "realized",
+    "check": "sampled",
+    "summary": "Realized in R^3: the 4 convex sets drawn have exactly the 15 target words (code checked on 221,864 sample points (a very thin extra region could be missed)). So the code's convex embedding dimension odim is at most 3.",
+    "reasons": [],
+    "missing": [],
+    "extra": [],
+    "tries": 1,
+    "lifted_from": null,
+    "words": 15,
+    "seconds": 0.7
+   }
+  },
+  "open_field_true": {
+   "2": {
+    "status": "realized",
+    "check": "exact",
+    "summary": "Realized in R^2: the 5 convex sets drawn have exactly the 21 target words (code computed exactly from the sets). So the code's convex embedding dimension odim is at most 2.",
+    "reasons": [],
+    "missing": [],
+    "extra": [],
+    "tries": 5,
+    "lifted_from": null,
+    "words": 21,
+    "seconds": 32.4
+   }
+  },
+  "open_field_spikes": {
+   "2": {
+    "status": "realized",
+    "check": "exact",
+    "summary": "Realized in R^2: the 5 convex sets drawn have exactly the 23 target words (code computed exactly from the sets). So the code's convex embedding dimension odim is at most 2.",
+    "reasons": [],
+    "missing": [],
+    "extra": [],
+    "tries": 1,
+    "lifted_from": null,
+    "words": 23,
+    "seconds": 10.8
+   }
+  }
+ },
+ "open_field": {
+  "seed": 4,
+  "cells": [
+   7,
+   5,
+   0,
+   4,
+   3
+  ],
+  "centers": [
+   [
+    0.8389,
+    0.4088
+   ],
+   [
+    0.7816,
+    0.484
+   ],
+   [
+    0.8101,
+    0.5079
+   ],
+   [
+    0.7601,
+    0.5308
+   ],
+   [
+    0.7113,
+    0.2722
+   ]
+  ],
+  "half_peak_radius": [
+   0.1629,
+   0.1359,
+   0.1179,
+   0.1636,
+   0.1405
+  ],
+  "bins": 7199,
+  "bin_size_s": 0.25,
+  "min_fraction": 0.002,
+  "spike_words_seen": 32,
+  "spike_words_kept": 23,
+  "true_words": [
+   "00000",
+   "00001",
+   "00010",
+   "00011",
+   "00110",
+   "01010",
+   "01011",
+   "01110",
+   "10000",
+   "10001",
+   "10010",
+   "10011",
+   "10100",
+   "10110",
+   "11000",
+   "11001",
+   "11010",
+   "11011",
+   "11100",
+   "11110",
+   "11111"
+  ],
+  "kept_words": [
+   "00000",
+   "00001",
+   "00010",
+   "00011",
+   "00100",
+   "00110",
+   "01000",
+   "01010",
+   "01100",
+   "01110",
+   "10000",
+   "10001",
+   "10010",
+   "10011",
+   "10100",
+   "10110",
+   "11000",
+   "11001",
+   "11010",
+   "11011",
+   "11100",
+   "11110",
+   "11111"
+  ],
+  "true_not_kept": [
+   "01011"
+  ],
+  "kept_not_true": [
+   "00100",
+   "01000",
+   "01100"
+  ]
+ }
+}

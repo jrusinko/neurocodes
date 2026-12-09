@@ -740,6 +740,61 @@ Persistence diagram of the Type-1 filtration in homological dimensions ``<= max_
 
 Defined in `neurocodes.threshold`.
 
+**Overlap pictures (convex realizations in 1-D, 2-D, 3-D)**
+
+#### `neurocodes.realize_code`
+
+```python
+realize_code(
+    code,
+    dim: int = 2,
+    *,
+    n: int | None = None,
+    labels: Sequence | None = None,
+    tries: int = 6,
+    steps: int = 2500,
+    seed: int | None = 0,
+    grid: int | None = None,
+    sample_axis: int = 48,
+    search_if_impossible: bool = True,
+    polish: int = 2000,
+    prisms: bool = True,
+) -> Realization
+```
+
+Search for open convex sets in ``R^dim`` (``dim`` = 1, 2 or 3) whose code is ``code``.
+
+Defined in `neurocodes.overlap`.
+
+#### `neurocodes.Realization`
+
+```python
+class Realization(
+    dim: int,
+    n: int,
+    labels: list,
+    target: frozenset,
+    sets: list,
+    realized: frozenset,
+    status: str,
+    check: str,
+    reasons: list,
+    sizes: dict,
+    label_points: dict,
+    box: np.ndarray,
+    anchors: dict,
+    tries: int = 0,
+    seed: int | None = None,
+    samples: int = 0,
+    radii: dict = <factory>,
+    lifted_from: int | None = None,
+)
+```
+
+Convex sets for a code in ``R^dim``, the code they realize, and what that shows.  See the module docstring.
+
+Defined in `neurocodes.overlap`.
+
 ### `neurocodes.report`
 
 #### `neurocodes.report.KNOWN`
