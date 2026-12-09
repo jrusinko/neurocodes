@@ -61,6 +61,39 @@ Pooled over the 5 open-field recordings, the e-value version gives min-p × 5 = 
 
 **Caveat on the assumption.** The test needs cells to be independent at lag `spacing` (13–40 bins here). `lagged_independence_ratio` estimates how far this fails: for the faces of the best witnesses it ranges from 0.39 to 2.49 (JSON, `lag_ratio_faces`), so lagged co-activity of place cells is far from the independent baseline at 1–2 s, as expected when the animal's position links the cells. A ratio below 1 makes the test anti-conservative for that edge (it tests ν ≤ ratio × r). Since nothing is confirmed, this does not change a conclusion here, but a positive finding from this test on place cells would need a larger lag or a correction for it.
 
+## Spikes-only screen for cells with several fields (Lemma E7, run 20261209T082619Z-w8-multifield-link-test-000552)
+
+**Question.** Can a test from spikes alone replace the position-based single-field filter? Without the filter the e15-13f1 220118 track gives a false 2 (table above). Theory: [embedding-dimension.md §6b](../theory/embedding-dimension.md) (Lemma E7: one connected field covered by the other cells has a connected link). Script: `examples/embedding_dimension_multifield_000552.py`; numbers from [embedding_dimension_multifield_000552.json](embedding_dimension_multifield_000552.json).
+
+**Method.** All place cells of each recording (no filter). Reference: the number of fields on the rate map (position). Two spikes-only tests: the strict link test `multi_field_cells` (certified triples, cut of at most 1 neighbour, components of at least 3), and the graded score `link_conductance` (0: the cell's partners split into two groups that never co-fire). AUC = probability that a cell with several fields on the rate map scores lower than a single-field cell. Bounds are held-out (Poisson tests, alternating 30 s blocks, as in the first table); the column gives the consensus over r ∈ {0.1, 0.2, 0.3, 0.5}.
+
+| Recording | Cells (several fields on the rate map) | Strict flags (of them several) | AUC of the score | No filter | Position filter | Strict test | Drop lowest 20% | 35% | 50% |
+|---|---|---|---|---|---|---|---|---|---|
+| e15-13f1 220118 track → | 133 (51) | 0 | 0.77 | 2 | **1** | 2 | 2 | 1 | 1 |
+| e15-13f1 220118 track ← | 125 (41) | 0 | 0.78 | 2 | **1** | 2 | 2 | 2 | 1 |
+| e16-3m2 211212 track → | 54 (25) | 1 (0) | 0.71 | 1 | 1 | 1 | 1 | 1 | 1 |
+| e16-3m2 211212 track ← | 42 (19) | 3 (3) | 0.70 | 1 | 1 | 1 | 1 | 1 | 1 |
+| e15-13f1 220118 open field | 170 (61) | 0 | 0.74 | 2 | **2** | 2 | 2 | 1 | 1 |
+| e15-13f1 220119 open field | 131 (45) | 0 | 0.68 | 2 | **2** | 2 | 2 | 2 | 2 |
+| e16-3m2 211211 open field | 74 (37) | 0 | 0.74 | 2 | **2** | 2 | 2 | 1 | 1 |
+| e16-3m2 211212 open field | 55 (35) | 0 | 0.72 | 2 | 1 | 2 | 1 | 1 | 1 |
+| e13-26m1 211124 open field | 55 (23) | 0 | 0.55 | 2 | 1 | 2 | 2 | 2 | 2 |
+| e15-13f1 220117 open field | 42 (29) | 2 (1) | 0.45 | 1 | 1 | 1 | 1 | 1 | 1 |
+
+(Recordings with fewer than 20 cells are in the JSON; they give 0 or 1 under every filter.)
+
+![Link-split score per cell, by rate-map field count](../figures/embedding_dimension/link_scores_000552.png)
+
+*Figure: the graded link-split score of every place cell in the recordings with at least 40 cells; orange: two or more fields on the rate map, blue: one; bars are medians. Spikes only; position is used only to colour the points. No dropout correction.*
+
+**Reading.**
+
+1. **The strict test is sound but nearly blind on these data.** It flags 0 cells in every recording with more than 55 cells, although 23–61 cells per recording have several fields on the rate map. In simulation it never flagged a single-field cell (check C8: 0 in 5 tracks; 0 in 10 more sessions in development) and caught merged units with far-apart fields, but with 6 two-field cells among 40 it caught about 1 in 6. On CA1, a third to two thirds of the place cells have several fields on the rate map (table), so the likely reason is the one seen in simulation: the two parts of a cell's link are bridged by other multi-field cells and by cells that meet both fields (not checked cell by cell on the data).
+2. **The graded score carries a real but weak signal.** In the seven recordings with at least 54 cells the AUC is 0.68–0.78 (0.45–0.55 in the two smallest open-field recordings): cells with several fields on the rate map tend to score lower (figure), with heavy overlap.
+3. **No drop level does the job of the position filter.** Dropping the lowest-scoring 50% of cells brings both 220118 track directions back to 1, as the position filter does; but the same rule turns the open field of 220118 and of 211211 from 2 into 1, where the position filter keeps 2. Dropping 20% keeps the open fields but leaves both tracks at 2. The open-field loss is power: removing half the cells removes the cycles too.
+
+**Conclusion.** The position-based single-field filter stays. Lemma E7 shows what a spikes-only test can certify, and the score ranks cells in the right direction, but neither separates multi-field from single-field cells well enough to replace the filter on CA1. The rate-map count is itself a noisy reference (a ragged field can show two components), so part of the disagreement may be the reference's.
+
 ## Results (all place cells, no single-field filter)
 
 | Session | Environment | Cells | Same bins | Held out |

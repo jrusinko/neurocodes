@@ -178,7 +178,7 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [ ] More open-field recordings to pool (finite-sample evidence needs more data, not a better face test); a lag-robust version of E6 (e.g. lag chosen on the search half, or a bound on the lagged ratio).
 - [ ] E5: can the thresholded complex of planar convex sets have Leray number 3? Construct or rule out.
 - [ ] Calibrated search step (W1's leave-one-out p-value in place of the averaged ratio).
-- [ ] A spikes-only test for multi-field cells (they create false cycles); then drop the position-based single-field filter.
+- [ ] A spikes-only test for multi-field cells (they create false cycles); then drop the position-based single-field filter. *Progress 9 Dec 2026:* Lemma E7 (link test, proved) and a graded link-split score; on DANDI 000552 the strict test flags almost nothing and the score (AUC 0.68–0.78) cannot replace the filter (results page). Next: a test that tolerates bridging cells (e.g. iterate on the score, or use episode timing), and a cleaner reference than the rate-map count.
 - [x] W1 uses a leave-one-out facet baseline for degree ≥ 3 (its Theorem 14), consistent with Remark E3.
 - [ ] Compare the estimated complex with W4's denoised-code complex; use W4's certificates for witnesses that are local obstructions.
 

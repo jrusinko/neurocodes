@@ -126,6 +126,28 @@ $$E_j=\prod_{t\in R_j}(1+\lambda_tZ_t),\qquad \bar E=\frac1{D+S}\sum_jE_j .$$
 
 Background (not relied on; the proof above is self-contained): testing by betting with predictable bets (Waudby-Smith and Ramdas 2024, *JRSSB*) and averaging e-values under arbitrary dependence (Vovk and Wang 2021, *Ann. Statist.*). Not verified against the sources in this PR.
 
+## 6b. A spikes-only test for cells with several fields (Lemma E7)
+
+A place cell with two fields is not a convex receptive field, and it can close a chordless cycle on a line, i.e. a false bound of 2 (§8; on the e15-13f1 220118 track the held-out bound is 2 with all place cells and 1 with single-field cells). The filter used so far counts fields on the rate map, which needs position. This section gives a test from spikes alone, based on the link of a vertex.
+
+**Definitions.** Let $U_1,\dots,U_n$ be open subsets of $\mathbb R^d$ (the fields). The *neighbours* of $i$ are $N(i)=\{j\ne i: U_i\cap U_j\ne\emptyset\}$. The *link graph* $G_i$ has vertex set $N(i)$ and an edge $jk$ when $U_i\cap U_j\cap U_k\neq\emptyset$; it is the 1-skeleton of the link of $i$ in the nerve. The part of $U_i$ *covered by the other cells* is $X_i=U_i\cap\bigcup_{j\in N(i)}U_j$.
+
+**Lemma E7.** *If $X_i$ is connected, then $G_i$ is connected. In particular, if $U_i$ is convex (or just connected) and $U_i\subseteq\bigcup_{j\ne i}U_j$, then $G_i$ is connected.* *Proved here.*
+
+*Proof.* Suppose $N(i)=P\sqcup Q$ with $P,Q$ nonempty and no edge between $P$ and $Q$. Put $A=\bigcup_{j\in P}(U_i\cap U_j)$ and $B=\bigcup_{k\in Q}(U_i\cap U_k)$. Both are open, nonempty (each $j\in N(i)$ has $U_i\cap U_j\ne\emptyset$), and $A\cup B=X_i$. A point of $A\cap B$ lies in $U_i\cap U_j\cap U_k$ for some $j\in P$, $k\in Q$, which would be an edge; so $A\cap B=\emptyset$ and $X_i$ is not connected. For the second sentence, the covering assumption gives $X_i=U_i$, which is connected. $\square$
+
+**Removing cells.** Deleting a set $C$ of neighbours from the family gives the link graph $G_i-C$ (the edges of $G_i$ only involve $i$, $j$, $k$), so the lemma applies to $G_i-C$ with $X_i$ replaced by $U_i\cap\bigcup_{j\in N(i)\setminus C}U_j$. And deleting a cell from the code deletes one vertex of the complex: every induced subcomplex on the other vertices is unchanged, so **removing cells can only remove witnesses**, never create one. A screen that removes too many cells costs power, not validity.
+
+**The tests** (`neurocodes.dimension`). `link_components(est, i)` builds $G_i$ from an estimated complex (`max_size` ≥ 3): neighbours are certified face pairs $\{i,j\}$, edges certified face triples $\{i,j,k\}$. If the estimate equals the population complex and that equals the nerve (Theorem E2's window), a split $G_i$ means $X_i$ is disconnected: $i$ has several fields, or the recorded cells cover its field with a gap. Other cells with two fields often *bridge* the two groups, so `multi_field_cells` removes every set of at most `max_cut` (default 1) neighbours in turn and flags $i$ when two components of at least `min_component` (default 3) neighbours remain. `link_conductance(B, i)` is a graded heuristic: partners weighted by how often they fire together while $i$ fires, scored by the best spectral sweep cut (0: two groups that never co-fire); no threshold for it is proved.
+
+**Worked example.** A track $[0,10]$. Cell 0 has two fields, $U_0=(0.5,3.5)\cup(6.5,9.5)$. Cells 1–4 tile the left: $(0,1.6),(0.8,2.4),(1.6,3.2),(2.4,4.0)$; cells 5–8 tile the right: $(6,7.6),(6.8,8.4),(7.6,9.2),(8.4,10)$; cell 9 is $(3.8,6.2)$.
+- *Neighbours of 0:* cells 1–8 (each meets one of the two pieces of $U_0$); cell 9 does not meet $U_0$.
+- *Edges of $G_0$:* $\{0,1,2\}$: $(0.5,3.5)\cap(0,1.6)\cap(0.8,2.4)=(0.8,1.6)\ne\emptyset$, so 1–2 is an edge; likewise 2–3, 3–4 on the left and 5–6, 6–7, 7–8 on the right. 1–3 is not ($(0,1.6)\cap(1.6,3.2)=\emptyset$). No left cell meets a right cell, so there is no edge across.
+- So $G_0$ has two components, the paths 1–2–3–4 and 5–6–7–8, and $X_0=(0.5,3.5)\cup(6.5,9.5)$ is disconnected, as the lemma requires.
+- *The false witness:* 0–4–9–5–0 is a 4-cycle of the nerve ($U_0\cap U_4=(2.4,3.5)$, $U_4\cap U_9=(3.8,4.0)$, $U_9\cap U_5=(6,6.2)$, $U_5\cap U_0=(6.5,7.6)$) with no chord ($U_0\cap U_9=\emptyset$, $U_4\cap U_5=\emptyset$): a chordless cycle, hence a bound of 2, on a line. With components of size 4, `multi_field_cells` flags cell 0 with no cut, and removing it removes the cycle; no other witness appears. `tests/test_dimension.py::test_link_split_flags_two_field_cell` runs this layout (without cell 9) on noisy samples.
+
+**What it does not catch.** (i) Two fields close enough that a single cell meets both: then $X_i$ can be connected, $G_i$ is connected, and the test is silent. Such a cell may or may not create a false witness. (ii) A split bridged by more than `max_cut` other multi-field cells. In simulation (check C8 and the results page) the test flags merged two-field units with far-apart fields and never flags single-field cells, but when 6 of 40 cells have two random fields it catches about 1 in 6 of them.
+
 ## 7. Data
 
 Full tables: `docs/results/embedding-dimension.md`. DANDI 000552, CA1 pyramidal place cells, 7 open-field sessions (3 mice), 3 of them with a linear track in the same recording. Single-field cells only; held-out confirmation on alternating 30 s blocks.
@@ -141,13 +163,15 @@ Full tables: `docs/results/embedding-dimension.md`. DANDI 000552, CA1 pyramidal 
 
 - **Finite-sample e-value face test** (Proposition E6, `face_test="evalue"`, run 20261208T061159Z-w8-evalue-face-test-000552): the best 220119 witness gets p = 0.023 (KL bounds: 1), 0.45 after the correction over 20 witnesses; no recording confirms 2 at a finite-sample level. The lagged co-activity ratio of the witnesses' edges is 0.39–2.49, so E6's lag-independence assumption does not hold well for place cells.
 
+- **Spikes-only screen for multi-field cells** (Lemma E7, run 20261209T082619Z-w8-multifield-link-test-000552): the strict link test flags no cell in any recording with more than 55 place cells; the graded score ranks multi-field cells lower (AUC 0.68–0.78 in the recordings with at least 54 cells), but no drop level both restores 1 on the 220118 track and keeps 2 in the open fields. The position-based filter stays.
+
 So OP7's target is met in the Poisson-calibrated sense, with the linear track as a negative control, and in one recording with an asymptotically valid face test, but not yet with finite-sample tests throughout. Closing that gap needs a tighter finite-sample face test or more open-field recordings to pool.
 
 ## 8. What is not proved
 
 - Finite-sample error control with dependent bins: Proposition E6 gives a finite-sample face test, but it assumes cells are independent at lag `spacing`, which place cells violate (§6a), and on these data it confirms nothing after correction. The calibrated confirmation (W1's thinned and shift tests with KL face bounds) is valid but, on these data, too weak to confirm 2; the whole-session evidence that does confirm 2 in one recording uses a block bootstrap for faces, valid only asymptotically; the search step still uses Poisson tests.
 - E5: whether $\Delta_r$ of planar convex sets can have $L=3$.
-- Place cells with several fields are not convex receptive fields; a cell with two fields can create a chordless cycle on a line, and without the single-field filter one track did give 2. The filter uses position; a spikes-only test for multi-field cells is open.
+- Place cells with several fields are not convex receptive fields; a cell with two fields can create a chordless cycle on a line, and without the single-field filter one track did give 2. Lemma E7 (§6b) gives a spikes-only test that is sound in the population limit but misses most two-field cells on real data (§7); the position-based filter stays.
 - Upper bounds on dimension: none here. A bound of 2 with no confirmed witness of 3 is consistent with, not a proof of, a planar convex realization.
 
 ## References
