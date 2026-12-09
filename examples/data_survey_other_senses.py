@@ -267,7 +267,9 @@ def recheck_dandiset(ds: str, first: str) -> dict:
 def run_recheck(out: Path, workers: int = 12) -> dict:
     rows = json.loads((out / "open_rows.json").read_text())
     todo = [
-        ds for ds, r in rows.items() if "error" not in r and not r.get("n_units") and not sum(r.get("roi_counts") or [])
+        ds
+        for ds, r in rows.items()
+        if "error" not in r and not r.get("n_units") and not sum(r.get("roi_counts") or [])
     ]
     with ThreadPoolExecutor(workers) as ex:
         res = dict(zip(todo, ex.map(lambda d: recheck_dandiset(d, rows[d]["opened"]), todo)))

@@ -2,6 +2,57 @@
 
 *December 2026. To reproduce: `python examples/ca1_theory_predictions.py` (calibrated "thinned" test, about an hour; add `--cache DIR` to keep a local copy of the tables, `--relation-test poisson` for the original test, about 6 minutes). The first pass below the update used the original per-bin Poisson test; its κ comparisons do not depend on the test, but its recall numbers do.*
 
+## Update, 9 December: a band for each relation's own margin
+
+Numbers are copied from runs `20261208T223504Z-w6-relation-band-coverage` (6 simulated cells), `20261209T030351Z-w6-relation-band-coverage-40cells`, `20261208T223504Z-w6-relation-bands-000044`, `20261209T080314Z-w6-relation-bands-001958` (one output per rat; its exit code 1 came from a bug in the final merge step) and `20261209T081102Z-w6-relation-bands-001958-merge` (the merge, rerun after the fix).
+
+**Definitions.** Let λᵢ be cell *i*'s true normalised map. The *critical threshold* of a pair is θ*ᵢⱼ = maxₓ min(λᵢ(x), λⱼ(x)). The *violation margin* of a containment U_i ⊆ U_j at threshold θ is g(θ) = maxₓ min(λᵢ(x) − θ, θ − λⱼ(x)). With divisors as in `certify_relation` (Type-3 divisors left out), the canonical margins are:
+
+- c(θ) = min(θ − θ*ᵢⱼ, 1 − θ) for the pair relation xᵢxⱼ (fields disjoint at θ);
+- c(θ) = min(−g(θ), 1 − θ) for the containment xᵢ(1 − xⱼ).
+
+The *positive part* is c⁺ = max(c, 0). A relation is *certified at θ* when its estimated c⁺ exceeds its band ε_f. A **false certificate** is a relation certified at a threshold where its true margin is ≤ 0.
+
+**Why a band on c⁺ suffices.** If |ĉ⁺(θ) − c⁺(θ)| ≤ ε_f at every grid threshold, then ĉ⁺ > ε_f forces c⁺ > 0, so no certificate of f is false. The positive part ignores errors where the relation is far from holding, such as the background level of a cell well outside another's field. Those errors dominated the per-cell bands of the 8 December update.
+
+**The band** (`neurocodes.predictions.relation_bands`). Resample laps *B* = 100 times (`ca1_certified_bands.py` caps it at 100). For each relation f record e_bf = max over θ in {0.05, 0.10, …, 0.95} of |ĉ⁺_b(θ) − ĉ⁺(θ)|. Set its scale s_f to the 90% quantile of its errors, floored at 0.025. The critical value c is the 90% quantile of max_f e_bf / s_f over **all** pairs and ordered pairs together, and ε_f = c·s_f. Without the floor, a relation whose errors are almost always zero gets a tiny scale, and one rare error then sets a huge c for every relation. On 000044 the critical value was 25–575 without the floor and 2.5–9.8 with it.
+
+**Worked example.** Take two cells whose fields are 0.5 m apart. In every resample, θ*₀₁ lies between 0.04 and 0.07 (the background rate over the peak rate). So e_b ≤ 0.03, s_f = 0.025 (the floor), and with c = 2 the band is ε_f = 0.05. With θ̂* = 0.05, at θ = 0.30 the estimate is ĉ⁺ = min(0.30 − 0.05, 0.70) = 0.25 > 0.05, so the pair is certified disjoint at map threshold 0.30. The per-cell band for the same pair was the larger of the two cells' sup-norm bands, about 0.5, which is more than the margin. `tests/test_predictions.py::test_relation_bands_narrower_than_cell_bands` checks this case on simulated data.
+
+**Is it valid?** The bootstrap of a maximum of non-smooth functions is not covered by W3's Theorem 9, so validity is **checked numerically only**. The quantity that matters is the share of simulated sessions with at least one false certificate (nominal at most 0.10):
+
+| simulation | laps | sessions with a false certificate | pairs certified (true disjoint pairs) | median band, pair: per relation / per cell |
+|---|---|---|---|---|
+| 6 cells, one with tied peaks | 40 | 0.015 | 11.6 (15) | 0.14 / 0.56 |
+| 6 cells | 150 | 0.005 | 14.3 (15) | 0.06 / 0.29 |
+| 40 random cells, every fifth with two equal fields | 40 | 0.035 | 473 (709) | 0.19 / 0.63 |
+| 40 random cells | 150 | 0.035 | 586 (709) | 0.08 / 0.33 |
+
+The band is not a confidence band for every margin at once. All margins fall inside their bands in only 6–72% of sessions, because the maximum of noisy maps is biased and the bootstrap does not see that bias. But the error that matters, a certificate where the relation is false, stays below the nominal 10%. Containments are rarely certified (0–8 of 544 true ones).
+
+**On CA1:**
+
+| | pairs | certified disjoint: per cell / **per relation** | spike-accepted pairs (calibrated test) | of these, certified disjoint (per relation) | certified pairs that the spike test accepts |
+|---|---|---|---|---|---|
+| 000044 (8 runs, 31–76 laps) | 2,888 | 0 / **187** | 209 | 80 (38%) | 0.43 |
+| 001958 (16 routes, 102–189 laps) | 14,502 | 201 / **5,728** | 2,910 | **2,276 (78%)** | 0.40 |
+
+| | ordered pairs | certified containments: per cell / per relation | W2-accepted | of these, certified |
+|---|---|---|---|---|
+| 000044 | 5,776 | 0 / 0 | 745 | 0 |
+| 001958 | 29,004 | 3 / 19 | 2,284 | 18 |
+
+![Certified disjoint pairs per run](../figures/ca1/certified_pairs.png)
+
+*Figure: the share of cell pairs certified disjoint in each run, by band. The orange tick marks the pairs that are certified by the per-relation band and also accepted by the calibrated spike test. Maps are computed from all spikes, without a dropout model.*
+
+- **Banding each relation's own margin certifies about 30 times more pairs than banding each cell.** On 001958 it certifies 5,728 disjoint pairs (39% of pairs) in all 16 routes, against 201 with the per-cell band. On 000044 it certifies 187 pairs, where the per-cell band certifies none.
+- **A lower bound on the precision of the calibrated spike test.** On 001958, 2,276 of the 2,910 pairs that the calibrated test accepts as disjoint (78%) are certified disjoint in the measured fields at some map threshold. That is a certified lower bound on its precision, valid up to the numerically checked error rate of the band. On 000044, with fewer laps, it is 38%. The remaining acceptances are undetermined, not shown to be false.
+- **The spike test finds about 40% of the certified pairs** (0.40 on 001958 and 0.43 on 000044). With the per-cell band it found 0.80 of a much smaller and easier set. The missing 60% are mostly pairs with few violation episodes, which matches the episode extrapolation below.
+- **Containment stays out of reach.** Only 19 containments are certified on 001958, and W2's test accepts 18 of them. A containment margin is set by the smaller cell's whole field, which moves with every lap, unlike a pair's critical threshold, which depends only on where the two fields cross.
+
+**Reproduce:** `python examples/ca1_cell_band_coverage.py --relations [--cells 40]` (2–13 minutes); `python examples/ca1_certified_bands.py --cache cache/ --spikes` (000044, 1 minute); for 001958 run each rat separately (`--w-track DIR --only-w-track --spikes`, with DIR holding one rat's cache file) and merge the outputs with `--combine` (8 minutes in parallel); figure: `python examples/ca1_certified_bands_figure.py OUT_000044.json OUT_001958.json`.
+
 ## Update, 8 December: certified relations with per-cell bands, and recall extrapolated in episodes
 
 Two open W6 items. Numbers are copied from runs `20261208T013012Z-w6-cell-band-coverage` (simulation), `20261208T012927Z-w6-certified-bands-spikes44` (000044), `20261208T061158Z-w6-certified-bands-1958` (001958) and `20261208T013129Z-w6-episode-extrapolation`.

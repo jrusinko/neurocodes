@@ -42,9 +42,8 @@ OUT = pathlib.Path(__file__).resolve().parents[1] / "docs" / "figures" / "persis
 
 
 def main(save_figure: bool = True, target: str = "population"):
-    sim = simulate_linear_track(
-        n_cells=5, n_laps=N_LAPS, seed=11, centers=CENTERS, widths=WIDTHS, peak_rate=PEAK, noise_rate=BACKGROUND
-    )
+    sim = simulate_linear_track(n_cells=5, n_laps=N_LAPS, seed=11, centers=CENTERS, widths=WIDTHS,
+                                peak_rate=PEAK, noise_rate=BACKGROUND)
     bins, seg = interval_bins(sim.laps, 0.05, return_index=True)
     counts = count_spikes(sim.spike_times, bins)
     pos = sample_at(sim.times, sim.positions, bin_centers(bins))
@@ -101,14 +100,8 @@ def main(save_figure: bool = True, target: str = "population"):
         ax.set_title("(a) Rate maps from spikes (colour)\nand population maps (grey)", loc="left")
         plot_variety_barcode(truth, axes[1], title="(b) True persistent variety")
         order = [b.pattern for b in truth.barcode()]
-        plot_variety_barcode(
-            est,
-            axes[2],
-            eps=band.eps,
-            reference=truth,
-            order=order,
-            title=f"(c) From spikes: solid = margin > band\n(eps = {band.eps:.2f}, {N_LAPS} laps)",
-        )
+        plot_variety_barcode(est, axes[2], eps=band.eps, reference=truth, order=order,
+                             title=f"(c) From spikes: solid = margin > band\n(eps = {band.eps:.2f}, {N_LAPS} laps)")
         plot_variety_dimension(est, axes[3], reference=truth, title=D_TITLE)
         fig.tight_layout()
         OUT.mkdir(parents=True, exist_ok=True)

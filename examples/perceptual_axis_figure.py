@@ -34,15 +34,8 @@ def axis_figure(mix, suc, path):
         cols = [BLUE if k == known else GREY for k in keys]
         ax.bar(range(len(keys)), [v[k] for k in keys], color=cols, width=0.7)
         ax.axhline(r["holes_expected"], color=ORANGE, lw=2, ls="--")
-        ax.text(
-            len(keys) - 0.5,
-            r["holes_expected"],
-            " same-sizes null\n expectation",
-            color=INK,
-            va="center",
-            ha="left",
-            fontsize=8,
-        )
+        ax.text(len(keys) - 0.5, r["holes_expected"], " same-sizes null\n expectation", color=INK, va="center",
+                ha="left", fontsize=8)
         ax.set_xticks(range(len(keys)), [order_label(k, short) for k in keys], rotation=60, fontsize=8)
         unit = "sucrose:NaCl, % sucrose" if o["series"] == "mixture" else "sucrose, mM"
         ax.set_xlabel(f"order of the four stimuli ({unit})")
@@ -93,38 +86,15 @@ def main():
         an = {}
         for mode in ("all", "control"):
             r = dict(o["analyses"][mode]["all"])
-            r["per_session"] = [
-                {
-                    k: p[k]
-                    for k in (
-                        "n_resp",
-                        "holes",
-                        "holes_expected",
-                        "known_rank",
-                        "interior_only",
-                        "peaks",
-                        "dips",
-                        "size_counts",
-                    )
-                }
-                for p in o["analyses"][mode]["per_session"]
-            ]
-            r["best_order_p_per_session"] = [
-                p["best_order"]["p_value"] if p.get("best_order") else None for p in o["analyses"][mode]["per_session"]
-            ]
+            r["per_session"] = [{k: p[k] for k in ("n_resp", "holes", "holes_expected", "known_rank", "interior_only",
+                                                   "peaks", "dips", "size_counts")}
+                                for p in o["analyses"][mode]["per_session"]]
+            r["best_order_p_per_session"] = [p["best_order"]["p_value"] if p.get("best_order") else None
+                                             for p in o["analyses"][mode]["per_session"]]
             an[mode] = r
-        keep[o["series"]] = dict(
-            stimuli=o["stimuli"],
-            files=o["files"],
-            subjects=o["subjects"],
-            groups=o["groups"],
-            n_neurons=o["n_neurons"],
-            seed=o["seed"],
-            perm=o["perm"],
-            shuffles=o["shuffles"],
-            orders=o["orders"],
-            analyses=an,
-        )
+        keep[o["series"]] = dict(stimuli=o["stimuli"], files=o["files"], subjects=o["subjects"], groups=o["groups"],
+                                 n_neurons=o["n_neurons"], seed=o["seed"], perm=o["perm"], shuffles=o["shuffles"],
+                                 orders=o["orders"], analyses=an)
     with open(os.path.join(resdir, "perceptual_axis_002009.json"), "w") as f:
         json.dump(keep, f, indent=1)
     with open(os.path.join(resdir, "perceptual_gain_corrected_002009.json"), "w") as f:

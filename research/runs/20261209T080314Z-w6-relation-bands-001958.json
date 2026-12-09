@@ -1,0 +1,48 @@
+{
+ "run_id": "20261209T080314Z-w6-relation-bands-001958",
+ "name": "w6-relation-bands-001958",
+ "command": "bash -c 'for r in L12 L14 L15 L19; do python examples/ca1_certified_bands.py --w-track cache1958_$r --only-w-track --spikes --boot 200 --out results/ca1_relation_bands_001958_$r.json > /dev/null & done; wait; python examples/ca1_certified_bands.py --combine results/ca1_relation_bands_001958_L*.json --out results/ca1_relation_bands_001958_all.json'",
+ "git_commit": "0b937d296cf19e334f9297b14f5e9699a8f99d89",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 001958"
+ ],
+ "seed": null,
+ "started_utc": "20261209T080314Z",
+ "output_patterns": [
+  "results/ca1_relation_bands_001958_*.json"
+ ],
+ "notes": "",
+ "exit_code": 1,
+ "seconds": 456.8,
+ "outputs": {
+  "results/ca1_relation_bands_001958_L12.json": {
+   "sha256": "407e8b503b8b3d9fa28a0ba58e1a137894dc729e9f94b6d29818e10a5fccd3d5",
+   "bytes": 146092
+  },
+  "results/ca1_relation_bands_001958_L14.json": {
+   "sha256": "d0996ffce8fd345c14190977cd57cffac32fcc4f7914a9d6d8546b1f5fa01cd1",
+   "bytes": 2630964
+  },
+  "results/ca1_relation_bands_001958_L15.json": {
+   "sha256": "e177a5a9bfe95fd9610b8fe47e024ae887b155f20ad81caaef9be072e5bf9c49",
+   "bytes": 1672210
+  },
+  "results/ca1_relation_bands_001958_L19.json": {
+   "sha256": "399649cf87b037e33e062804cb5a414c75eee10cc0443ecf557ffa779923b11b",
+   "bytes": 1593001
+  }
+ },
+ "log_dir": "results/runs/20261209T080314Z-w6-relation-bands-001958"
+}
