@@ -163,7 +163,8 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] Composite null κ̃ ≥ r (P9, `composite_containments`): valid in simulation, but only slightly more precise than the combined test (persistent 87% vs 79%), 4–9× less recall (results-taste §7).
 - [x] Dependence-preserving column-permutation order tests (P4d–e). The palatability order no longer beats chance (p = 0.18); the best common order NaCl–sucrose–citric–quinine still does, late epoch (p = 0.001) (results-taste §8).
 - [x] Sucrose-concentration (16) and mixture (20) sessions: concentration fields are not intervals beyond chance; mixture fields are, in stimulation trials only (column-permutation p = 0.004–0.005; provisional) (results-taste §8).
-- [ ] OP8 next: why the composite test keeps ~20% false acceptances (truth code vs δ̂; theory note open problem 5); replicate the mixture/stimulation result on held-out trials; dependence-preserving test for the rank profile; entry error rates for log-odds weights and τ.
+- [x] Mixture-axis replication (results/taste §9): same direction in all 8 pre-set stimulation splits (p 0.009–0.086), none in control (0.12–0.68); phasic and tonic sessions both p < 0.04 early. Consistent but not decisive.
+- [ ] OP8 next: why the composite test keeps ~20% false acceptances (truth code vs δ̂; theory note open problem 5); a second dataset for the mixture/stimulation direction; dependence-preserving test for the rank profile; entry error rates for log-odds weights and τ.
 
 ## W8. Embedding dimension from noisy codes (OP7)
 
