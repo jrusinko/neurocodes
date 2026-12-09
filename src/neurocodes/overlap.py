@@ -11,31 +11,34 @@ There are two steps, as in Figure 14 of Boucher's 2022 honors thesis:
 1. :func:`realize_code` searches for a realization and says what was shown;
 2. :func:`neurocodes.viz.plot_realization` draws it, each region labelled with its codeword.
 
-What an answer means (``Realization.status``):
+What an answer means (``Realization.status``), in the names of ``docs/theory/dimension-notions.md``:
 
 ``"realized"``
-    The sets drawn have exactly the target code.  In 1-D and 2-D the code of the sets is computed exactly from
-    the intervals and polygons: the plane is cut into convex pieces on which the word is constant, and the
-    word is also read at every edge and corner of the pieces, so words on boundaries are found (points within
-    ``1e-9`` of a boundary count as on it).  In 3-D it is checked on a dense sample of points plus the corners
-    and face centres of the sets (``check="sampled"``), so a very thin extra region could be missed.  A realization in ``R^d`` shows that the code's minimal convex
-    embedding dimension is at most ``d``.
+    The sets drawn have exactly the target code, so the code's *convex embedding dimension* ``odim`` (DN13) is
+    at most ``d``.  In 1-D and 2-D the code of the sets is computed exactly from the intervals and polygons:
+    the plane is cut into convex pieces on which the word is constant, and the word is also read at every edge
+    and corner of the pieces, so words on boundaries are found (points within ``1e-9`` of a boundary count as
+    on it).  In 3-D the sets are prisms over a planar realization when one exists (exact: a prism has the
+    code of its base); otherwise the code is checked on a dense sample of points plus the corners and face
+    centres of the sets (``check="sampled"``), so a very thin extra region could be missed.
 ``"impossible"``
-    A proof that no realization by open convex sets exists in ``R^d``: a local obstruction (no realization in
-    any dimension; Curto et al. 2017, Theorem 1.3), a nerve whose Leray number exceeds ``d`` (nerves of convex
-    sets in ``R^d`` are ``d``-Leray; Wegner 1975), or, for ``d = 1``, the interval test of Rosen and Zhang
-    (``neurocodes.interval.is_interval_code(dense=True)``).  The reasons are listed in ``Realization.reasons``.
+    A proof that no realization by open convex sets exists in ``R^d`` (so ``odim > d``): a local obstruction
+    (no realization in any dimension; Curto et al. 2017, Theorem 1.3), a *Leray number* (DN14) above ``d``
+    (nerves of convex sets in ``R^d`` are ``d``-Leray; Wegner 1975), or, for ``d = 1``, the interval test of
+    Rosen and Zhang (``neurocodes.interval.is_interval_code(dense=True)``).  The reasons are listed in
+    ``Realization.reasons``.
 ``"not found"``
-    The search failed.  This proves nothing: the code may still be realizable in ``R^d``.
+    The search failed.  This proves nothing: the code may still be realizable in ``R^d``; more ``tries`` or
+    ``steps`` sometimes find one.
 
 In every case the best sets found are returned, with ``missing`` and ``extra`` words, so they can be drawn.
 
 The search places one *anchor* point per nonempty codeword and takes ``U_i`` to be the convex hull of the
 anchors of the words containing ``i``, each anchor thickened to a ball of its own radius (in 2-D the hull of
 16-gons standing in for discs; in 3-D the polytope cut out by supporting planes of the balls' hull in 48 fixed
-directions and along the faces of the anchors' hull).  The anchors
-and radii are moved by simulated annealing to remove missing and extra words.  An interval code is realized directly from its interval order (in every
-dimension, along a line).
+directions and along the faces of the anchors' hull).  The anchors and radii are moved by simulated annealing
+to remove missing and extra words, then (1-D, 2-D) moved again to enlarge the smallest regions so the picture
+is readable.  An interval code starts from its interval order, along a line.
 """
 
 from __future__ import annotations
@@ -517,19 +520,19 @@ class Realization:
                 return (
                     f"Realized in R^{self.dim} as prisms over a realization in R^{self.lifted_from}: the {self.n} "
                     f"convex sets drawn have exactly the {nw} target words (code computed exactly; a prism has the "
-                    f"code of its base). So the code's minimal convex embedding dimension is at most "
+                    f"code of its base). So the code's convex embedding dimension odim is at most "
                     f"{self.lifted_from}."
                 )
             return (
                 f"Realized in R^{self.dim}: the {self.n} convex sets drawn have exactly the {nw} target words "
-                f"(code {how}). So the code's minimal convex embedding dimension is at most {self.dim}."
+                f"(code {how}). So the code's convex embedding dimension odim is at most {self.dim}."
             )
         best = (
             f"The sets drawn are the best found: missing {', '.join(self.word_strings(self.missing)) or 'none'}; "
             f"extra {', '.join(self.word_strings(self.extra)) or 'none'}."
         )
         if self.status == "impossible":
-            return f"No realization in R^{self.dim} exists (proof: {self.reasons[0]}). " + best
+            return f"No realization in R^{self.dim} exists, so odim > {self.dim} (proof: {self.reasons[0]}). " + best
         return (
             f"No realization in R^{self.dim} found after {self.tries} tries. This is not a proof: the code may "
             f"still be realizable in R^{self.dim}. " + best
@@ -631,7 +634,9 @@ def _jaccard_layout(words: list[Word], dim: int, rng: np.random.Generator) -> np
     return 0.1 + 0.8 * (Y - lo) / np.where(hi - lo > 1e-9, hi - lo, 1.0)
 
 
-def _interval_layout(n: int, words: list[Word], dim: int, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray] | None:
+def _interval_layout(
+    n: int, words: list[Word], dim: int, rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray] | None:
     """Anchors on a line from an interval order (Rosen–Zhang), or None if the code is not an interval code."""
     from .interval import consecutive_ones_order
 
