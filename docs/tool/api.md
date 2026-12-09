@@ -1170,4 +1170,14 @@ plot_variety_dimension(pv, ax=None, reference=None, n_grid: int = 400, title='Di
 
 Defined in `neurocodes.viz`.
 
+#### `neurocodes.viz.plot_link_scores`
+
+```python
+plot_link_scores(rows, ax=None, title='Link-split score: cells with one field vs several (rate map)')
+```
+
+Strip plot of :func:`neurocodes.dimension.link_conductance` per recording, split by the rate-map field count.
+
+Defined in `neurocodes.viz`.
+
 <!-- reference:end -->

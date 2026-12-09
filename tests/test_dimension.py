@@ -228,3 +228,43 @@ def test_witness_p_value_face_tests():
     assert pe < 0.01 and pe <= pk
     with pytest.raises(ValueError):
         witness_p_value(w, B, 0.3, 1, face_test="nope")
+
+
+def _two_runs(n_pass=300, seed=0):
+    """Cells 1-4 tile [0, 4], cells 5-8 tile [6, 10]; cell 0 fires on [0.5, 3.5] and on [6.5, 9.5] (two fields)."""
+    rng = np.random.default_rng(seed)
+    x = np.tile(np.linspace(0, 10, 200), n_pass)
+    fields = (
+        [[(0.5, 3.5), (6.5, 9.5)]]
+        + [[(a, a + 1.6)] for a in (0, 0.8, 1.6, 2.4)]
+        + [[(a, a + 1.6)] for a in (6, 6.8, 7.6, 8.4)]
+    )
+    B = np.column_stack([np.any([(lo <= x) & (x <= hi) for lo, hi in f], axis=0) for f in fields])
+    return B & (rng.random(B.shape) > 0.1)
+
+
+def test_link_split_flags_two_field_cell():
+    from neurocodes.dimension import link_components, link_conductance, multi_field_cells
+
+    B = _two_runs()
+    est = estimate_complex(NeuralCode.from_binary_matrix(B), 0.3, 1e-3, max_size=3)
+    comps = link_components(est, 0)
+    assert sorted(sorted(c) for c in comps) == [[1, 2, 3, 4], [5, 6, 7, 8]]
+    flagged = multi_field_cells(est, min_component=3, max_cut=0)
+    assert set(flagged) == {0}
+    assert sorted(len(g) for g in flagged[0].groups) == [4, 4]
+    score, sides = link_conductance(B, 0)
+    assert score < 0.05 and sorted(len(s) for s in sides) == [4, 4]
+    single, _ = link_conductance(B, 2)
+    assert single == 1.0  # fewer than six partners: no score
+
+
+def test_link_split_ignores_single_field_cells():
+    from neurocodes.dimension import multi_field_cells
+
+    ind = _ring_of_intervals()
+    rng = np.random.default_rng(5)
+    x = rng.integers(0, ind.shape[0], 20000)
+    s = ind[x] * 0.9 + (1 - ind[x]) * 0.01
+    B = rng.random(s.shape) < s
+    assert multi_field_cells(NeuralCode.from_binary_matrix(B)) == {}

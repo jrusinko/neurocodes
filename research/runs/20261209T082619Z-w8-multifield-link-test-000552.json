@@ -1,0 +1,41 @@
+{
+ "run_id": "20261209T082619Z-w8-multifield-link-test-000552",
+ "name": "w8-multifield-link-test-000552",
+ "command": "python examples/embedding_dimension_multifield_000552.py --cache cache-w8 --workers 4",
+ "git_commit": "d21ee7de06c75ee84c8cefea86868e90c182f3bc",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000552"
+ ],
+ "seed": null,
+ "started_utc": "20261209T082619Z",
+ "output_patterns": [
+  "results/embedding_dimension_multifield_000552.json",
+  "docs/figures/embedding_dimension/link_scores_000552.png"
+ ],
+ "notes": "",
+ "exit_code": 0,
+ "seconds": 1392.2,
+ "outputs": {
+  "results/embedding_dimension_multifield_000552.json": {
+   "sha256": "262dce170eeb368355d9bf4fafafe78e806454c4fe281257c3a881be80f819de",
+   "bytes": 27967
+  },
+  "docs/figures/embedding_dimension/link_scores_000552.png": {
+   "sha256": "ebf004ccf54e23c6121ecad04d96205d7f77fc4ffb7b8921978f20186bae9180",
+   "bytes": 123116
+  }
+ },
+ "log_dir": "results/runs/20261209T082619Z-w8-multifield-link-test-000552"
+}
