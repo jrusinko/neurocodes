@@ -32,6 +32,7 @@ comparison (calibrated test for Type 1, W2's test for Type 2, any spike threshol
 Usage::
 
     python examples/ca1_certified_bands.py --cache cache/ [--w-track cache1958/] [--spikes]
+    python examples/ca1_certified_bands.py --combine a.json b.json --out all.json   # merge per-rat runs
         [--out results/ca1_certified_bands.json]
 """
 
@@ -159,7 +160,21 @@ def main() -> None:
     ap.add_argument("--boot", type=int, default=200)
     ap.add_argument("--spikes", action="store_true", help="also compare with spike verdicts (slow)")
     ap.add_argument("--out", type=Path, default=Path("results/ca1_certified_bands.json"))
+    ap.add_argument(
+        "--combine", type=Path, nargs="+", default=None, help="merge the runs of these output files and tally them"
+    )
     a = ap.parse_args()
+    if a.combine:
+        res = {}
+        for f in a.combine:
+            for key, v in json.loads(f.read_text()).items():
+                res.setdefault(key, dict(runs=[]))["runs"] += v["runs"]
+        for v in res.values():
+            v["summary"] = tally(v["runs"])
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(res, indent=1, default=float))
+        print(json.dumps({k: v["summary"] for k, v in res.items()}, indent=1, default=float))
+        return
     sources = [] if a.only_w_track else [("000044", linear_track(a.cache))]
     if a.w_track is not None:
         sources.append(("001958", w_track(a.w_track)))
