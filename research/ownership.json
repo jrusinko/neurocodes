@@ -59,7 +59,9 @@
                "docs/theory/barcode_band_checks.py", "research/checkpoints/*-math-*.md",
                "docs/theory/persistent-varieties.md", "docs/theory/persistent_varieties_checks.py",
                "src/neurocodes/varieties.py", "tests/test_varieties.py", "examples/persistent_variety_simulated.py",
-               "docs/figures/persistent_varieties/*"]},
+               "docs/figures/persistent_varieties/*",
+               "docs/theory/dimension-notions.md", "docs/theory/dimension_notions_checks.py",
+               "src/neurocodes/notions.py", "tests/test_notions.py"]},
     "EXP": {"name": "Proposed experiments: hypotheses about map geometry (a list, not run by the project)", "claims": "",
       "owns": ["docs/experiments/*"]}
   }

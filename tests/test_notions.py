@@ -47,3 +47,28 @@ def test_simplicial_code():
     assert subcube_dimension(tri) == 2
     assert len(maximal_subcubes(tri)) == 2
     assert hamming_components(tri) == 1
+
+
+def test_deprecated_dimension_aliases():
+    import warnings
+
+    import numpy as np
+    import pytest
+
+    from neurocodes.dimension import estimate_complex
+    from neurocodes.report.sources import KNOWN
+    from neurocodes.ring import ring_dimension, ring_witness_bound
+
+    A = (np.random.default_rng(0).random((400, 4)) < 0.3).astype(np.uint8)
+    est = estimate_complex(NeuralCode.from_binary_matrix(A), max_ratio=0.3)
+    with pytest.warns(DeprecationWarning):
+        assert est.dimension == est.simplicial_dimension
+    spec = KNOWN["000939"]
+    assert (spec.convex_dimension, spec.intrinsic_dimension) == (2, 1)
+    with pytest.warns(DeprecationWarning):
+        assert spec.dimension == 2
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        a = ring_dimension(A, (0.3,), 3, 0, np.random.default_rng(1))
+    b = ring_witness_bound(A, (0.3,), 3, 0, np.random.default_rng(1))
+    assert a == b
