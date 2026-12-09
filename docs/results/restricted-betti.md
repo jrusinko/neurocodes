@@ -4,6 +4,8 @@
 
 ## Short answer
 
+*Update 9 December 2026:* on **pass-level** CA1 codes (one row per lap and 5 cm window) the noise-aware calls do certify 14 nonzero Betti numbers (all first syzygies, all matching the place-field code); see the last section.
+
 **On the current recordings the restricted Betti table certifies no nonzero Betti number.** Every multidegree that could be certified, in all 8 CA1 direction-runs and all 24 taste sessions, carries Betti number 0. With the noise-aware calls of Theorem R5 almost nothing is certified at all (at most 0.03% of multidegrees in any CA1 run, at most 1.9% in any taste session). So no homological invariant of the polarized neural ideal (reg, pdim, nonzero Betti numbers) is supported by these data at bin or single-trial level. The method itself is calibrated: in simulation it made no error where its theorem applies (note §7.4).
 
 ## What was computed
@@ -48,11 +50,39 @@ As an outside reference the script compares the certified entries, and the raw o
 3. **What would change it.** Codes with much lower dropout: lap- or pass-level CA1 codes (a cell counts as active on a pass through its field; `noise_rates` also reports this lap-level dropout, which has not been compared here), pooled sessions of the same animal, or taste datasets with many more trials. Lower local resolution ($k=2$) certifies more but only pairwise relations.
 4. **What it does not say.** It does not say the codes have no homology or relations: it says these data cannot certify any, at the stated level and resolutions, with these rate estimates.
 
+## Pass-level CA1 codes (added 9 December 2026)
+
+*Run `20261209T030317Z-w9-restricted-betti-ca1-pass` (code at commit `5053cdd`), numbers in [`w9_restricted_betti_ca1_pass_k3.json`](w9_restricted_betti_ca1_pass_k3.json), figure from `python examples/w9_restricted_betti.py figure`.*
+
+The bin-level code above is dominated by dropout. A **pass-level code** has one row per lap and spatial window (5, 10, 20 or 40 cm) that the animal crossed; a cell is active in the row if it was active in any time bin of that lap inside that window. The reference is the place-field code at the same resolution (the cells whose field meets the window), and ε, δ are each cell's false-positive and dropout rates of the rows relative to it. Everything else is as above (k = 3, α = 0.05 with Bonferroni over every bound of a run), with $m_0$ = 0.02, 0.05, 0.1 because rows are fewer.
+
+![Nonzero certified Betti entries on pass-level CA1 codes](../figures/restricted-betti/ca1_pass_certified.png)
+
+*Figure: number of certified multidegrees with a nonzero Betti number, summed over the 8 direction-runs, at $m_0$ = 0.05. Blue: the Betti numbers agree with the place-field code at the same resolution; grey: they differ. Left: plain calls, which certify the observed code (dropout and false-positive patterns count as real words). Right: noise-aware calls of Theorem R5, which correct for each cell's ε and δ.*
+
+| window | rows per run (mean) | median ε / δ (mean over runs) | plain: nonzero certified (agree with field code) | noise-aware: nonzero certified (agree) | largest $\mathrm{reg}^{\mathrm{cert}}$, plain / noise-aware |
+|---|---|---|---|---|---|
+| 5 cm | 1,262 | 0.040 / 0.66 | 973 (602) | 14 (14) | 3 / 2 |
+| 10 cm | 646 | 0.048 / 0.65 | 237 (188) | 5 (5) | 2 / 2 |
+| 20 cm | 327 | 0.058 / 0.61 | 10 (9) | 0 | 2 / 0 |
+| 40 cm | 167 | 0.069 / 0.59 | 0 | 0 | 0 / 0 |
+
+(All at $m_0$ = 0.05. Over all three $m_0$ and all widths, the noise-aware calls certified 53 nonzero entries, of which 49 agree with the field code; $\mathrm{pdim}^{\mathrm{cert}}\le 1$ and $\mathrm{reg}^{\mathrm{cert}}\le 2$ throughout.)
+
+**Reading.**
+
+1. **The first certified homology on real data.** At 5 cm, the noise-aware calls certify 14 nonzero Betti numbers, all in the two Achilles direction-runs (46 and 55 cells; 5 and 9 entries), and all 14 agree with the place-field code. Every one is a $\beta_{1,W}$ with $|W| = 3$: a linear syzygy between two certified pairwise relations that share a variable (for example "field a lies inside field b" and "field a lies inside field c", generators $x_ay_b$ and $x_ay_c$, whose syzygy lives in multidegree $\{x_a,y_b,y_c\}$). In homological terms these are the simplest nonzero first syzygies; no relation of degree 3 or higher and no second syzygy is certified.
+2. **Plain calls certify much more, but a third or more of it is about the noise.** At 5 cm the plain calls certify 973 nonzero entries, and 371 of them disagree with the field code: they are relations of the *observed* code, in which a dropout pattern (a cell missing from its own field) appears often enough to count as a word. This is what Theorem R5 says plain calls do; the noise-aware calls remove these at the price of certifying very little.
+3. **Coarser windows do not help.** Dropout falls only from 0.66 to 0.59 between 5 and 40 cm while the rows fall from about 1,260 to 170 per run, so the confidence bounds widen faster than the noise falls. Larger cell populations (Achilles) help most, because they offer many more triples.
+4. **Caveats.** Rows from neighbouring windows of the same lap are not independent, and the bounds here treat rows as independent (`block` = 1), so the noise-aware level is approximate; ε and δ are plug-in estimates relative to the measured fields, not the upper bounds R5 asks for. The field code is a model of the code, not ground truth.
+
 ## Reproduce
 
 ```
 python scripts/run.py start --name w9-restricted-betti-ca1 --data "DANDI 000044" --outputs "results/w9_restricted_betti_ca1_k3.json" -- python examples/w9_restricted_betti.py ca1 --out results/w9_restricted_betti_ca1_k3.json
 python examples/w9_restricted_betti.py taste DATA_DIR --k 2   # and --k 3; DATA_DIR = the 26 palatability files
+python examples/w9_restricted_betti.py ca1 --pass-widths 1 2 4 8 --out results/w9_restricted_betti_ca1_pass_k3.json
+python examples/w9_restricted_betti.py figure docs/results/w9_restricted_betti_ca1_pass_k3.json docs/figures/restricted-betti/ca1_pass_certified.png
 ```
 
 In the recorded runs CA1 (streamed from the public S3 bucket) took 247 s and taste (k = 2 and 3) took 318 s in a cloud container.
