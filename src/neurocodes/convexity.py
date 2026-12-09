@@ -776,7 +776,7 @@ def _log_comb(n: int, k: int) -> float:
     return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
 
 
-def size_weighted_levels(n: int, alpha: float, max_size: int | None = None, weights=None):
+def size_weighted_levels(n: int, alpha: float, max_size: int | None = None, weights=None, classes: bool = False):
     r"""Per-word log-levels of the size-weighted family of bounds (margin note, Proposition J′).
 
     Returns two functions of a word size ``s``: ``log_lower(s)`` and
@@ -795,7 +795,40 @@ def size_weighted_levels(n: int, alpha: float, max_size: int | None = None, weig
     restricted to ``s <= max_size`` (lower) and ``s <= max_size + 1`` (upper)
     when ``max_size`` is given, then renormalised to total 1.  ``max_size`` must also be
     fixed before the data.
+
+    ``classes=True`` (Proposition J″) replaces the per-word upper bounds by
+    upper bounds for the *flip classes* of each word ``w``: for every pair
+    ``(a, b) != (0, 0)`` the event that the observed word misses exactly
+    ``a`` cells of ``w`` and has exactly ``b`` cells outside it.  A word of
+    size ``s`` has :math:`m_s=(s+1)(n-s+1)-1` classes; each gets the level
+    :math:`\alpha\,\omega^C_s/(\binom ns m_s)`.  Returns
+    ``(log_lower, log_class)``.  Default weights
+    :math:`\omega^L_s=\omega^C_s=2^{-s-1}` (s ≥ 1, ``s <= max_size``),
+    renormalised; ``weights`` is then ``(lower, class)``.
     """
+    if classes:
+        top = n if max_size is None else max(1, min(int(max_size), n))
+        if weights is None:
+            lo = [0.0] + [2.0 ** (-s - 1) if s <= top else 0.0 for s in range(1, n + 1)]
+            cl = list(lo)
+            tot = sum(lo) + sum(cl)
+            lo, cl = [x / tot for x in lo], [x / tot for x in cl]
+        else:
+            lo, cl = ((list(map(float, w)) + [0.0] * (n + 1))[: n + 1] for w in weights)
+            lo[0] = cl[0] = 0.0
+            if min(lo + cl) < 0 or sum(lo) + sum(cl) > 1 + 1e-12:
+                raise ValueError("size weights must be non-negative with total at most 1")
+
+        def f_lo(s: int) -> float:
+            w = lo[s] if 1 <= s <= n else 0.0
+            return math.inf if w <= 0 else math.log(1 / alpha) - math.log(w) + _log_comb(n, s)
+
+        def f_cl(s: int) -> float:
+            w = cl[s] if 1 <= s <= n else 0.0
+            m = (s + 1) * (n - s + 1) - 1
+            return math.inf if w <= 0 else math.log(1 / alpha) - math.log(w) + _log_comb(n, s) + math.log(m)
+
+        return f_lo, f_cl
     if weights is None:
         top = n if max_size is None else max(1, min(int(max_size), n))
         lo = [0.0] + [2.0 ** (-s - 1) if s <= top else 0.0 for s in range(1, n + 1)]
@@ -823,6 +856,68 @@ def size_weighted_levels(n: int, alpha: float, max_size: int | None = None, weig
     return make(lo), make(up)
 
 
+def _supported_words_classes(code, eps, dlt, alpha, b, max_size, size_weights) -> set[frozenset]:
+    """Proposition J″ (margin note §4.5): flip-class bounds on each word's own observed share."""
+    n, T = code.n, code.total
+    log_lo, log_cl = size_weighted_levels(n, alpha, max_size, size_weights, classes=True)
+    logb = math.log(b)
+    observed = [(v, c) for v, c in code.counts.items() if c > 0]
+    V = np.zeros((len(observed), n), dtype=bool)
+    for k, (v, _) in enumerate(observed):
+        V[k, sorted(v)] = True
+    cnt = np.array([c for _, c in observed], dtype=float)
+    with np.errstate(divide="ignore"):
+        odds_e = np.where(eps < 1, eps / np.where(eps < 1, 1 - eps, 1.0), np.inf)
+        odds_d = np.where(dlt < 1, dlt / np.where(dlt < 1, 1 - dlt, 1.0), np.inf)
+    ucache: dict[tuple[int, float], float] = {}
+
+    def ubound(count: int, lev_c: float) -> float:
+        key = (count, lev_c)
+        if key not in ucache:
+            ucache[key] = _binomial_upper_log(count, T, logb + lev_c, b) if math.isfinite(lev_c) else 1.0
+        return ucache[key]
+
+    out = {frozenset()}
+    for w in (v for v, _ in observed if v):
+        s = len(w)
+        lev, lev_c = log_lo(s), log_cl(s)
+        if not math.isfinite(lev):
+            continue
+        lo = 1.0 - _binomial_upper_log(T - code.counts[w], T, logb + lev, b)
+        if lo <= 0:
+            continue
+        inw = np.zeros(n, dtype=bool)
+        inw[sorted(w)] = True
+        miss = (~V[:, inw]).sum(axis=1)  # a: cells of w that v lacks (false positives needed)
+        extra = V[:, ~inw].sum(axis=1)  # b: cells outside w that v has (dropouts needed)
+        mass = np.zeros((s + 1, n - s + 1))
+        np.add.at(mass, (miss, extra), cnt)
+        oe = np.concatenate(([1.0], np.cumprod(np.sort(odds_e[inw])[::-1])))  # top-a products
+        od = np.concatenate(([1.0], np.cumprod(np.sort(odds_d[~inw])[::-1])))  # top-b products
+        items = []
+        for a in range(s + 1):
+            for bb in range(n - s + 1):
+                if a == 0 and bb == 0:
+                    continue
+                with np.errstate(invalid="ignore"):
+                    rate = float(oe[a] * od[bb])
+                if rate == 0.0 or math.isnan(rate):
+                    continue
+                cap = ubound(int(mass[a, bb]), lev_c)
+                items.append((rate, cap))
+        items.sort(reverse=True)
+        room, contam = 1.0, 0.0
+        for rate, cap in items:
+            take = min(cap, room)
+            if take <= 0:
+                break
+            contam += take * rate
+            room -= take
+        if lo - contam > 0:
+            out.add(w)
+    return out
+
+
 def supported_words(
     code: NeuralCode,
     false_positive=0.0,
@@ -834,8 +929,9 @@ def supported_words(
     size_weights=None,
     candidates=None,
     depth: int | None = None,
+    sharp: bool | None = None,
 ) -> set[frozenset]:
-    """Observed words whose atom has a positive lower confidence bound (margin note, Propositions J and J′).
+    """Observed words whose atom has a positive lower confidence bound (margin note, Propositions J, J′, J″).
 
     For each observed word ``w`` the probability ``P(W = w)`` is bounded below
     (Lemma B) and the most that noise could have moved there from the other
@@ -865,7 +961,18 @@ def supported_words(
       kept for comparison.
 
     ``depth`` is 1 or 2 (default 2 for ``"size"``, 1 otherwise; ``depth=1``
-    is the round-5 rule).  The guarantee assumes independent bins or
+    is the round-5 rule).
+
+    ``sharp`` (Proposition J″; default ``True`` for ``"size"``, only allowed
+    there; ``depth`` is then unused) charges noise differently: every other
+    true word ``v`` sends to ``w`` at most its *own* observed share
+    ``P(X = W = v)`` times the odds ``r/(1-r)`` of the flips that turn it
+    into ``w``, and those shares are bounded class by class (all ``v``
+    missing ``a`` cells of ``w`` and having ``b`` cells outside it) by one
+    upper bound per class.  This is what keeps true words at high dropout.
+    ``sharp=False`` is Proposition J′.
+
+    The guarantee assumes independent bins or
     ``block`` as in Lemma B.  Use it on the *selection* part to drop co-firing
     words produced by false positives that no certified relation removed; the
     holdout certificate stays valid however the denoised code was chosen
@@ -880,6 +987,10 @@ def supported_words(
         depth = 2 if family == "size" else 1
     if depth not in (1, 2):
         raise ValueError("depth must be 1 or 2")
+    if sharp is None:
+        sharp = family == "size"
+    if sharp and family != "size":
+        raise ValueError('sharp=True needs family="size" (its class bounds are part of the size-weighted family)')
     if family == "candidates":
         if candidates is None:
             raise ValueError('family="candidates" needs a candidate list fixed before the data')
@@ -890,6 +1001,8 @@ def supported_words(
         raise ValueError(f"unknown family {family!r}")
     if not words or T == 0:
         return {frozenset()}
+    if sharp:
+        return _supported_words_classes(code, eps, dlt, alpha, b, max_size, size_weights)
     if family == "size":
         log_lo, log_up = size_weighted_levels(n, alpha, max_size, size_weights)
     else:

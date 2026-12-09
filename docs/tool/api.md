@@ -658,10 +658,11 @@ supported_words(
     size_weights=None,
     candidates=None,
     depth: int | None = None,
+    sharp: bool | None = None,
 ) -> set[frozenset]
 ```
 
-Observed words whose atom has a positive lower confidence bound (margin note, Propositions J and J′).
+Observed words whose atom has a positive lower confidence bound (margin note, Propositions J, J′, J″).
 
 Defined in `neurocodes.convexity`.
 
