@@ -20,6 +20,7 @@ Usage::
 
     python examples/w9_restricted_betti.py ca1 [--cache cache/] [--out results/w9_restricted_betti_ca1.json]
     python examples/w9_restricted_betti.py ca1 --pass-widths 1 2 4 8 [--out ...]   (pass-level codes)
+    python examples/w9_restricted_betti.py figure RESULT.json OUT.png [m0]          (pass-level figure)
     python examples/w9_restricted_betti.py taste DATA_DIR [--out results/w9_restricted_betti_taste.json]
 
 ``DATA_DIR`` holds the 26 palatability NWB files of DANDI 002009 (see
@@ -326,5 +327,48 @@ def main() -> None:
     print(f"wrote {path}")
 
 
+def figure(json_path: Path, out: Path, m0: str = "0.05") -> None:
+    """Bar chart of nonzero certified Betti entries on pass-level CA1 codes, by window width.
+
+    Each bar is split into entries that agree with the place-field code at the same
+    resolution and entries that do not; left panel plain calls, right panel noise-aware."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    rows = json.loads(Path(json_path).read_text())
+    widths = sorted({r["run"].split()[-1] for r in rows}, key=lambda w: int(w[4:-2]))
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6), sharey=False)
+    for ax, mode, title in zip(
+        axes, ("plain", "noise_aware"), ("plain calls (observed code)", "noise-aware calls (R5)")
+    ):
+        agree, other = [], []
+        for w in widths:
+            xs = [r[mode]["by_m0"][m0] for r in rows if r["run"].endswith(w)]
+            a = sum(x["nonzero_certified_agree_with_reference"] for x in xs)
+            agree.append(a)
+            other.append(sum(x["nonzero_certified"] for x in xs) - a)
+        pos = np.arange(len(widths))
+        ax.bar(pos, agree, color="#2a6f97", label="agrees with field code")
+        ax.bar(pos, other, bottom=agree, color="#c9c9c9", label="differs from field code")
+        for p, a, o in zip(pos, agree, other):
+            ax.text(p, a + o, f"{a + o}", ha="center", va="bottom", fontsize=9)
+        ax.set_xticks(pos, [w[4:] for w in widths])
+        ax.set_xlabel("spatial window per pass")
+        ax.set_title(title, fontsize=10)
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel(f"nonzero certified Betti entries\n(8 direction-runs, k = 3, m0 = {m0})")
+    axes[1].legend(frameon=False, fontsize=8)
+    fig.suptitle("Pass-level CA1 codes (DANDI 000044): which Betti numbers can be certified", fontsize=11)
+    fig.tight_layout()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=150)
+    print(f"wrote {out}")
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "figure":  # figure JSON OUT.png [m0]
+        figure(Path(sys.argv[2]), Path(sys.argv[3]), *sys.argv[4:5])
+    else:
+        main()
