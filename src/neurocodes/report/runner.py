@@ -192,7 +192,7 @@ def run_report(cfg: ReportConfig, argv: list[str] | None = None, progress=print)
                 elif res.section == "dimension":
                     dim_results.append((run, res))
         if dim_results:
-            figures["dimension"] = dimension_figure(dim_results, rec.dimension, cfg, out)
+            figures["dimension"] = dimension_figure(dim_results, rec.convex_dimension, cfg, out)
 
     ok = all(r.status != "error" for r in results)
     prov = dict(
