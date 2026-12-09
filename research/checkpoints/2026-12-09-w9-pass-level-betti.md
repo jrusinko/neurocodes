@@ -1,6 +1,6 @@
 # W9: first certified Betti numbers on real data (pass-level CA1 codes) (2026-12-09)
 
-- **Thread / PR:** Advance W9 open plan items, PR (open), branch `claude/project-thread-49cvqy`
+- **Thread / PR:** Advance W9 open plan items, PR #112 (open), branch `claude/project-thread-49cvqy`
 - **Commit at checkpoint:** see the PR head
 - **Goal of this session:** run the restricted Betti table on better-sampled CA1 codes (plan item), and test the two-sided stability of reg of the polar complex at n = 5.
 
