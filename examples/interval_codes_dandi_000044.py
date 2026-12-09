@@ -23,11 +23,19 @@ half by held-out log-likelihood, and moves to k blocks only when they beat the
 current choice on both halves.  Controls on simulated tracks: single-field cells (should give 1)
 and cells made by merging the spikes of two distant cells (should give 2).
 
+With ``--orders`` it compares ways to recover the cells' track order from the
+spike code when some cells have two fields: the greedy interval order on all
+cells, after dropping cells that a second interval helps most
+(:func:`two_field_gain`), a circular order cut at its widest gap, spectral
+seriation, and the greedy order on the cells with one held-out field only,
+against random cell subsets of the same size.
+
 Usage::
 
     pip install -e ".[data]"
     python examples/interval_codes_dandi_000044.py --all --shuffles 100
     python examples/interval_codes_dandi_000044.py --all --fields
+    python examples/interval_codes_dandi_000044.py --all --orders
 """
 
 from __future__ import annotations
@@ -49,11 +57,16 @@ from neurocodes.data.nwb import load_session
 from neurocodes.interval import (
     analyze_code_intervals,
     bernoulli_loglik,
+    decode_positions,
+    fit_k_intervals,
     fit_piecewise_rate,
+    greedy_interval_subcode,
     helly_test,
     helly_test_thinned,
     is_interval_code,
+    neuron_angles,
     order_agreement,
+    rank_correlation,
 )
 from neurocodes.pipeline import analyze_place_cells, spike_code
 from neurocodes.simulate import simulate_linear_track
@@ -327,26 +340,31 @@ def simulated_controls(seeds=(0, 1, 2)):
     return rows
 
 
-def run_fields(asset_path, url):
+def _direction_runs(asset_path, url):
+    """Yield (session, direction, laps, place-cell analysis, spikes, t, x, edges) per running direction."""
     s = load_session(url)
     if "linearized_position" not in s.position or "trials" not in s.intervals:
-        return []
+        return
     t, x = s.position["linearized_position"]
     trials = s.intervals["trials"]
     if "direction" not in trials:
-        return []
+        return
     length = float(np.nanmax(x))
     edges = np.linspace(0, length, int(round(length / 0.05)) + 1)
     pyr = s.units_where("cell_type", "pyramidal cell")
     spikes = [s.spike_times[i] for i in pyr]
     labels = [int(s.unit_ids[i]) for i in pyr]
     session = Path(asset_path).stem
-    rows = []
     for direction in sorted(trials["direction"].unique()):
         laps = [(a, b) for a, b, d in zip(trials.start_time, trials.stop_time, trials.direction) if d == direction]
         r = analyze_place_cells(spikes, t, x, laps, [edges], labels=labels)
-        if len(r.labels) < 3:
-            continue
+        if len(r.labels) >= 3:
+            yield session, direction, laps, r, spikes, t, x, edges
+
+
+def run_fields(asset_path, url):
+    rows = []
+    for session, direction, laps, r, spikes, t, x, edges in _direction_runs(asset_path, url):
         cells = r.params["cells"]
         act, xb, seg = _spatial_bins([spikes[i] for i in cells], laps, t, x, edges, r.params)
         est = count_fields_cv(act, xb, seg, len(edges) - 1)
@@ -376,21 +394,185 @@ def run_fields(asset_path, url):
     return rows
 
 
+# ---------------------------------------------------------------------------
+# --orders: recovering the track order when some cells have two fields
+# ---------------------------------------------------------------------------
+
+
+def _order_rho(code, field_pos, cells=None, n_orders=20):
+    cells = list(range(code.n)) if cells is None else list(cells)
+    c = code.restrict(cells)
+    g = greedy_interval_subcode(c, min_count=2, max_words=400)
+    return order_agreement(g, c.n, np.asarray(field_pos)[cells], n_orders=n_orders)["order_rho"] if g.kept else np.nan
+
+
+def two_field_gain(code):
+    """Per cell, the share of its active observations that a second interval explains along the greedy order.
+
+    (fewest flips with one interval - with at most two) / active observations, along the order of
+    :func:`greedy_interval_subcode` with every observation at its nearest kept word.  Spikes only.
+    """
+    g = greedy_interval_subcode(code, min_count=2, max_words=400)
+    words = list(code.counts)
+    cnt = np.array([code.counts[w] for w in words], float)
+    R = np.zeros((len(words), code.n), bool)
+    for r_, w in enumerate(words):
+        R[r_, list(w)] = True
+    idx = decode_positions(R, g.kept, code.n, counts=g.counts)
+    pl = idx >= 0
+    srt = np.argsort(idx[pl], kind="stable")
+    B, w = R[pl][srt], cnt[pl][srt]
+    out = np.zeros(code.n)
+    for i in range(code.n):
+        f = []
+        for k in (1, 2):
+            M = fit_k_intervals(B[:, [i]], k, w).masks(len(B))[:, 0]
+            f.append(float((w * (B[:, i] != M)).sum()))
+        out[i] = (f[0] - f[1]) / max(float((w * B[:, i]).sum()), 1.0)
+    return out
+
+
+def prune_two_field(code, threshold=0.1, max_fraction=0.3):
+    """Drop, one at a time, the cell with the largest :func:`two_field_gain` while it exceeds ``threshold``."""
+    cells = list(range(code.n))
+    while len(cells) > code.n * (1 - max_fraction) and len(cells) > 3:
+        gain = two_field_gain(code.restrict(cells))
+        j = int(np.argmax(gain))
+        if gain[j] < threshold:
+            break
+        cells.pop(j)
+    return cells
+
+
+def spectral_order(code):
+    """Fiedler vector of the cosine co-firing similarity (spectral seriation, Atkins-Boman-Hendrickson 1998)."""
+    C = np.zeros((code.n, code.n))
+    for w, k in code.counts.items():
+        ii = list(w)
+        C[np.ix_(ii, ii)] += k
+    d = np.diag(C).copy()
+    S = C / np.sqrt(np.outer(d, d) + 1e-9)
+    np.fill_diagonal(S, 0)
+    return np.linalg.eigh(np.diag(S.sum(1)) - S)[1][:, 1]
+
+
+def circular_cut_order(code):
+    """Cyclic order of cells from the circular greedy subcode, cut at the widest gap."""
+    g = greedy_interval_subcode(code, min_count=2, max_words=400, circular=True)
+    ang = neuron_angles(g.kept, code.n)
+    a = np.sort(ang[~np.isnan(ang)])
+    if len(a) < 2:
+        return ang
+    gaps = np.diff(np.concatenate([a, [a[0] + 2 * np.pi]]))
+    return (ang - a[(int(np.argmax(gaps)) + 1) % len(a)]) % (2 * np.pi)
+
+
+def order_methods(code, field_pos, k_hat, n_null=200, seed=0):
+    """|rho| between recovered and field order for each method; random-subset null for the k_hat = 1 subset."""
+    fp = np.asarray(field_pos, float)
+    one = np.flatnonzero(np.asarray(k_hat) == 1)
+    kept = prune_two_field(code)
+    out = dict(
+        n_cells=code.n,
+        greedy_all=_order_rho(code, fp),
+        prune_gain=_order_rho(code, fp, kept),
+        n_pruned=code.n - len(kept),
+        circular_cut=abs(rank_correlation(circular_cut_order(code), fp)),
+        spectral=abs(rank_correlation(spectral_order(code), fp)),
+        n_khat1=len(one),
+        khat1=_order_rho(code, fp, one) if len(one) >= 3 else np.nan,
+    )
+    if 3 <= len(one) < code.n:
+        rng = np.random.default_rng(seed)
+        draws = [np.sort(rng.choice(code.n, len(one), replace=False)) for _ in range(n_null)]
+        null = np.array([_order_rho(code, fp, d, n_orders=5) for d in draws])
+        null = null[~np.isnan(null)]
+        out["khat1_null_mean"] = float(null.mean())
+        out["khat1_null_q"] = [float(np.quantile(null, 0.05)), float(np.quantile(null, 0.95))]
+        out["khat1_p"] = float((1 + (null >= out["khat1"]).sum()) / (1 + len(null)))
+    return out
+
+
+def run_orders(asset_path, url):
+    rows = []
+    for session, direction, laps, r, spikes, t, x, edges in _direction_runs(asset_path, url):
+        cells = r.params["cells"]
+        act, xb, seg = _spatial_bins([spikes[i] for i in cells], laps, t, x, edges, r.params)
+        k_hat = [e["k_hat"] for e in count_fields_cv(act, xb, seg, len(edges) - 1)]
+        field_pos = np.array([np.argmax(rr) for rr in np.nan_to_num(r.maps.rates)], float)
+        row = dict(session=session, direction=direction, **order_methods(r.code, field_pos, k_hat))
+        rows.append(row)
+        print(
+            f"{session} {direction:>4}: {row['n_cells']} cells | |rho| greedy {row['greedy_all']:.2f}, "
+            f"pruned ({row['n_pruned']}) {row['prune_gain']:.2f}, circular {row['circular_cut']:.2f}, "
+            f"spectral {row['spectral']:.2f}, k_hat=1 cells ({row['n_khat1']}) {row['khat1']:.2f} "
+            f"(random subsets {row.get('khat1_null_mean', np.nan):.2f}, p {row.get('khat1_p', np.nan):.3f})",
+            flush=True,
+        )
+    return rows
+
+
+def plot_orders(rows, path):
+    """One row per direction-run: |rho| of each method, with the random-subset band for the k_hat = 1 subset."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    methods = [
+        ("greedy_all", "greedy, all cells", "o", "#4a4a4a"),
+        ("prune_gain", "greedy, gain-pruned", "s", "#d08c2a"),
+        ("circular_cut", "circular, cut", "^", "#3a7fbf"),
+        ("spectral", "spectral", "D", "#8a5bbf"),
+        ("khat1", "greedy, cells with one held-out field", "*", "#2a9d5f"),
+    ]
+    fig, ax = plt.subplots(figsize=(8, 0.45 * len(rows) + 1.6))
+    names = [f"{r['session'].split('_ses-')[1].split('_')[0]} {r['direction']} ({r['n_cells']})" for r in rows]
+    for y, r in enumerate(rows):
+        if "khat1_null_q" in r:
+            lo, hi = r["khat1_null_q"]
+            ax.plot([lo, hi], [y, y], color="#2a9d5f", alpha=0.25, lw=7, solid_capstyle="butt")
+    for key, label, mk, col in methods:
+        ax.scatter([r[key] for r in rows], range(len(rows)), marker=mk, color=col, label=label, zorder=3, s=40)
+    ax.set_yticks(range(len(rows)), names)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("|Spearman ρ| between recovered order and place-field order (1 = exact)")
+    ax.set_title("Recovering track order from spikes: CA1, DANDI 000044\n"
+                 "band: 5-95% of random cell subsets the size of the one-field subset")
+    ax.legend(fontsize=7, loc="lower right", framealpha=0.9)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--shuffles", type=int, default=50)
     ap.add_argument("--fields", action="store_true", help="count fields per cell (section 3c) instead")
+    ap.add_argument("--orders", action="store_true", help="compare order-recovery methods (two-field cells) instead")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
-    default = "docs/results/interval_fields_000044.json" if a.fields else "docs/results/interval_codes_000044.json"
+    default = (
+        "docs/results/interval_fields_000044.json"
+        if a.fields
+        else "docs/results/interval_orders_000044.json"
+        if a.orders
+        else "docs/results/interval_codes_000044.json"
+    )
     out = Path(a.out or default)
     out.parent.mkdir(parents=True, exist_ok=True)
     assets = list_assets(DANDISET)
     if not a.all:
         assets = [x for x in assets if x.path == DEFAULT]
     rows: list = []
-    if a.fields:
+    if a.orders:
+        for asset in assets:
+            rows += run_orders(asset.path, asset.url)
+            out.write_text(json.dumps(rows, indent=1, default=float))
+        plot_orders(rows, Path("docs/figures/interval-codes/order_methods_000044.png"))
+    elif a.fields:
         controls = simulated_controls()
         for asset in assets:
             rows += run_fields(asset.path, asset.url)
