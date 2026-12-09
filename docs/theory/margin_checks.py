@@ -1,6 +1,6 @@
 """Numerical checks for docs/theory/margin-certificates.md.
 
-Run: python docs/theory/margin_checks.py   (about 45 seconds)
+Run: python docs/theory/margin_checks.py   (about 70 seconds)
 Each check prints PASS/FAIL with the numbers compared, then ALL PASS.
 """
 
@@ -363,7 +363,11 @@ grid13 = fields13(np.linspace(0, TRACK, 400001))
 atoms13 = Counter(F(np.flatnonzero(r).tolist()) for r in grid13)
 truth13 = set(atoms13)
 big13 = {w for w, c in atoms13.items() if w and c / len(grid13) >= 0.005}
-rules13 = {"J' depth 2": {}, "J' depth 1": {"depth": 1}, "round-5 rule": {"family": "observed", "depth": 1}}
+rules13 = {
+    "J' depth 2": {"sharp": False},
+    "J' depth 1": {"depth": 1, "sharp": False},
+    "round-5 rule": {"family": "observed", "depth": 1},
+}
 share13 = {k: [] for k in rules13}
 all_true13, fooled13 = 0, 0
 for _ in range(20):
@@ -375,7 +379,7 @@ for _ in range(20):
         share13[name].append(len(kept & big13) / len(big13))
         if name == "J' depth 2":
             all_true13 += kept <= truth13
-    fooled13 += bool(supported_words(code, 0.005, 0.02, alpha=0.05) - {F()} - truth13)
+    fooled13 += bool(supported_words(code, 0.005, 0.02, alpha=0.05, sharp=False) - {F()} - truth13)
 mean13 = {k: float(np.mean(v)) for k, v in share13.items()}
 report(
     "M13 Proposition J'",
@@ -387,5 +391,36 @@ report(
     f"kept in {fooled13}/20; share of the {len(big13)} true words with atom >= 0.5% kept: "
     + ", ".join(f"{k} {v:.3f}" for k, v in mean13.items()),
 )
+
+
+# --- Check M14 (round 8): Proposition J'' (flip-class bounds on each word's own share). M13's 20 cells and
+# fields, independent bins, eps=0.01, dropout 0.3 known, 20 runs at 20000 bins and 4 runs at 100000.
+# (a) every kept word is a true codeword in all runs; (b) the check can fail: with the dropout bound
+# understated as 0.05 false words are kept in most runs (20000 bins only); (c) power, share of the true words with
+# atom >= 0.5% kept: J'' keeps at least half at 20000 bins and at least 90% at 100000, where J' keeps at most 5%. ---
+rows14, good14 = [], True
+for T14, runs14 in ((20000, 20), (100000, 4)):
+    all_true, fooled, sh, fl = 0, 0, [], []
+    for _ in range(runs14):
+        ind = fields13(rng.uniform(0, TRACK, T14))
+        code = code_from(flip(ind, 0.01, 0.3))
+        code.n = n13
+        k_sharp = supported_words(code, 0.01, 0.3, alpha=0.05) - {F()}
+        k_flat = supported_words(code, 0.01, 0.3, alpha=0.05, sharp=False) - {F()}
+        all_true += k_sharp <= truth13 and k_flat <= truth13
+        if T14 == 20000:
+            fooled += bool(supported_words(code, 0.01, 0.05, alpha=0.05) - {F()} - truth13)
+        sh.append(len(k_sharp & big13) / len(big13))
+        fl.append(len(k_flat & big13) / len(big13))
+    need = 0.5 if T14 == 20000 else 0.9
+    good14 &= (
+        all_true == runs14 and (T14 > 20000 or fooled >= runs14 // 2) and np.mean(sh) >= need and np.mean(fl) <= 0.05
+    )
+    rows14.append(
+        f"T={T14}: all kept words true in {all_true}/{runs14} runs; "
+        + (f"understated dropout (0.05) keeps false words in {fooled}/{runs14}; " if T14 == 20000 else "")
+        + f"share of true words with atom >= 0.5% kept: J'' {np.mean(sh):.3f}, J' {np.mean(fl):.3f}"
+    )
+report("M14 Proposition J'' at dropout 0.3", good14, "; ".join(rows14))
 
 print("ALL PASS" if ok else "SOME CHECK FAILED")

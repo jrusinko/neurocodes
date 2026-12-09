@@ -450,8 +450,8 @@ def _track_code(n, T, eps, dlt, seed):
 
 def test_depth_two_keeps_more_true_words_and_no_false_ones():
     code, truth = _track_code(20, 20_000, 0.005, 0.1, seed=3)
-    k2 = supported_words(code, 0.005, 0.1) - {F()}
-    k1 = supported_words(code, 0.005, 0.1, depth=1) - {F()}
+    k2 = supported_words(code, 0.005, 0.1, sharp=False) - {F()}
+    k1 = supported_words(code, 0.005, 0.1, depth=1, sharp=False) - {F()}
     assert k2 <= truth and k1 <= truth
     assert k1 <= k2 and len(k2) >= len(k1) + 5
 
@@ -473,3 +473,35 @@ def test_max_size_drops_larger_words():
     code = _interval_words(5000, np.random.default_rng(1))
     assert supported_words(code, max_size=1) == {F(), F({0}), F({1})}
     assert supported_words(code, max_size=2) == {F(), F({0}), F({1}), F({0, 1})}
+
+
+# ----------------------------------------------- Proposition J'' (flip-class bounds)
+
+
+def test_class_levels_total_at_most_alpha():
+    from math import comb, exp
+
+    n, alpha = 9, 0.05
+    lo, cl = size_weighted_levels(n, alpha, classes=True)
+    total = sum(comb(n, s) * (exp(-lo(s)) + ((s + 1) * (n - s + 1) - 1) * exp(-cl(s))) for s in range(1, n + 1))
+    assert 0.99 * alpha <= total <= alpha * (1 + 1e-9)
+
+
+def test_sharp_keeps_true_words_at_high_dropout():
+    code, truth = _track_code(20, 20_000, 0.01, 0.3, seed=4)
+    sharp = supported_words(code, 0.01, 0.3) - {F()}
+    flat = supported_words(code, 0.01, 0.3, sharp=False) - {F()}
+    assert sharp <= truth and flat <= truth
+    assert len(sharp) >= 10 and len(flat) <= 2
+
+
+def test_sharp_with_understated_dropout_keeps_false_words():
+    code, truth = _track_code(20, 20_000, 0.01, 0.3, seed=4)
+    assert supported_words(code, 0.01, 0.05) - {F()} - truth
+
+
+def test_sharp_needs_size_family():
+    code = _interval_words(2000, np.random.default_rng(1))
+    with pytest.raises(ValueError):
+        supported_words(code, family="observed", sharp=True)
+    assert supported_words(code, family="observed") == supported_words(code, family="observed", sharp=False)
