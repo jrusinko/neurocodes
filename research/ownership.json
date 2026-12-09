@@ -60,6 +60,7 @@
                "docs/theory/persistent-varieties.md", "docs/theory/persistent_varieties_checks.py",
                "src/neurocodes/varieties.py", "tests/test_varieties.py", "examples/persistent_variety_simulated.py",
                "docs/figures/persistent_varieties/*",
+               "research/reviews/2026-12-09-math-persistent-varieties-review.md", "docs/theory/persistent_varieties_review_adversarial.py",
                "docs/theory/dimension-notions.md", "docs/theory/dimension_notions_checks.py",
                "src/neurocodes/notions.py", "tests/test_notions.py"]},
     "EXP": {"name": "Proposed experiments: hypotheses about map geometry (a list, not run by the project)", "claims": "",
