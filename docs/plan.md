@@ -230,3 +230,15 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [ ] Sources and sections for other senses (taste trials instead of laps, W7/W10) once those results are settled; non-sensory tasks last.
 - [ ] A single-file HTML rendering of the report, and a progress bar for long runs.
 
+
+## MATH. Time-persistent homology, relations and varieties (Joe, 8 Dec 2026)
+
+*Status: theory note [`theory/time-persistence.md`](theory/time-persistence.md) (definitions D1–D7, Z1–Z3, B1–B2, S1–S3, V3, D1), checks `time_persistence_checks.py`, module `neurocodes.timepersist`, CA1 results [`results/time-persistence.md`](results/time-persistence.md) (8 Dec 2026). Unreviewed.*
+
+- [x] Definitions: time zigzag at a fixed threshold, learning (cumulative) filtration, time × threshold object, time-persistent relations, codewords and varieties; zigzag barcode algorithm (generalised rank + Möbius inversion).
+- [x] Stability: sandwich theorem S2 (full-length bars for features with margin), instability of the fixed-threshold zigzag S3; pooling creates variety components (V3).
+- [x] Lap-permutation drift tests on DANDI 000044 (10 session-directions), with controls (first laps removed; permutations within lap-duration strata).
+- [ ] Independent review of Z2, Z3, B1, B2, S2, S3, V3 (another thread).
+- [ ] Component time bars of the persistent variety once PR #100 merges (per-window component margins with a per-window band).
+- [ ] A stable time barcode (zigzag of ε-thickened per-window persistent images) and a converse to S2 under drift (note §9).
+- [ ] Separate learning from speed and recording drift (stratified or covariate-adjusted drift test); apply to DANDI 001958 (pooled epochs) and other lap data.

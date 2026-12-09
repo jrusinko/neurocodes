@@ -35,6 +35,7 @@ Where every finding of the project lives. Rules for working on the project are i
 | [loop-recovery.md](theory/loop-recovery.md) | MATH | Loops and hollows from noisy codes (T1), dropout invariance (P3) | `loop_recovery_checks.py` |
 | [intrinsic-dimension.md](theory/intrinsic-dimension.md) | MATH | Intrinsic dimension from a noisy code (T2) | `intrinsic_dimension_checks.py` |
 | [barcode-band.md](theory/barcode-band.md) | MATH | Which loops in a co-firing barcode are real: a confidence band (T4) | `barcode_band_checks.py` |
+| [time-persistence.md](theory/time-persistence.md) | MATH | Time-persistent homology, relations and varieties across laps: zigzags, learning filtration, sandwich and instability results, lap-permutation drift test | `time_persistence_checks.py` |
 | [ring-or-arc.md](theory/ring-or-arc.md) | DATA | Ring or horseshoe: when a code closes its circle (Theorem G) | `ring_or_arc_checks.py` |
 
 ## Results pages (`results/`)
@@ -53,6 +54,7 @@ Where every finding of the project lives. Rules for working on the project are i
 | [perceptual-gain-corrected.md](results/perceptual-gain-corrected.md) | W10 | DANDI 002009 | Betweenness after removing the shared gain (analysis B2) |
 | [perceptual-axis.md](results/perceptual-axis.md) | W10 | DANDI 002009 | Do taste fields form intervals along a mixture or concentration series? (analysis A) |
 | [restricted-betti.md](results/restricted-betti.md) | W9 | CA1, taste | Certified (restricted) Betti tables |
+| [time-persistence.md](results/time-persistence.md) | MATH | DANDI 000044 | Does the CA1 code of a novel track change from lap to lap, and does its shape? |
 
 The tool's worked example report is in [`tool/example-report/`](tool/example-report/report.md).
 

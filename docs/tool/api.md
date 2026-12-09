@@ -1142,4 +1142,24 @@ Eight-panel figure of the map a population builds of a 1-D track.
 
 Defined in `neurocodes.viz`.
 
+#### `neurocodes.viz.plot_time_persistence`
+
+```python
+plot_time_persistence(tp, drift=None, theta=0.3, centres=None, window=5, suptitle=None)
+```
+
+Figure for a lap-window analysis (:mod:`neurocodes.timepersist`).
+
+Defined in `neurocodes.viz`.
+
+#### `neurocodes.viz.plot_drift_summary`
+
+```python
+plot_drift_summary(rows, title='Map drift across lap windows, every session and direction')
+```
+
+Drift curves divided by the permutation-null median (1 = no drift), one line per session-direction.
+
+Defined in `neurocodes.viz`.
+
 <!-- reference:end -->
