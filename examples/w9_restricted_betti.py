@@ -19,6 +19,7 @@ silent word) for taste.  The reference is a model of the code, not ground truth.
 Usage::
 
     python examples/w9_restricted_betti.py ca1 [--cache cache/] [--out results/w9_restricted_betti_ca1.json]
+    python examples/w9_restricted_betti.py ca1 --pass-widths 1 2 4 8 [--out ...]   (pass-level codes)
     python examples/w9_restricted_betti.py taste DATA_DIR [--out results/w9_restricted_betti_taste.json]
 
 ``DATA_DIR`` holds the 26 palatability NWB files of DANDI 002009 (see
@@ -45,6 +46,7 @@ import polarized_stability as ps  # noqa: E402
 
 M0S = (0.005, 0.01, 0.02)
 TASTE_M0S = (0.05, 0.1)
+PASS_M0S = (0.02, 0.05, 0.1)
 
 _CERT = {}
 
@@ -104,6 +106,9 @@ def analyze(active, reference, k=3, m0s=M0S, alpha=0.05, block=None, max_sets=40
             reg_cert=0,
             pdim_cert=0,
             ref_reg=collections.Counter(),
+            nz=0,
+            nz_agree=0,
+            nz_degree=collections.Counter(),
         )
         for m0 in m0s
     }
@@ -149,6 +154,11 @@ def analyze(active, reference, k=3, m0s=M0S, alpha=0.05, block=None, max_sets=40
                 s["agree"] += sum(
                     all(bp.get((i, W), 0) == b_ref.get((i, W), 0) for i in range(2 * k)) for W in cert_full
                 )
+                for W in cert_full:  # certified multidegrees with a nonzero Betti number
+                    if any(bp.get((i, W), 0) for i in range(2 * k)):
+                        s["nz"] += 1
+                        s["nz_agree"] += all(bp.get((i, W), 0) == b_ref.get((i, W), 0) for i in range(2 * k))
+                        s["nz_degree"][bin(W).count("1")] += 1
                 if fully:
                     lref = local_reg(b_ref)
                     s["reg_agree"] += (local_reg(bp) if pr else None) == lref
@@ -166,6 +176,9 @@ def analyze(active, reference, k=3, m0s=M0S, alpha=0.05, block=None, max_sets=40
         if reference is not None:
             row.update(
                 certified_agree_with_reference=s["agree"] / max(1, s["cert"]),
+                nonzero_certified=s["nz"],
+                nonzero_certified_agree_with_reference=s["nz_agree"],
+                nonzero_certified_by_size={str(j): v for j, v in sorted(s["nz_degree"].items())},
                 fully_certified_reg_agree=s["reg_agree"],
                 reference_local_reg_on_those=dict(s["ref_reg"]),
             )
@@ -181,7 +194,31 @@ def analyze(active, reference, k=3, m0s=M0S, alpha=0.05, block=None, max_sets=40
 # ---------------------------------------------------------------------------- CA1
 
 
-def ca1_runs(cache):
+def pass_code(data, width):
+    """Pass-level code: one row per (lap, spatial window of ``width`` bins) that the animal visited.
+
+    A cell is active in a row if it was active in any time bin of that lap inside that
+    window.  Returns (rows x cells activity, reference words, eps, delta), with the reference
+    the field code at the same resolution (cells whose field meets the window) and eps, delta
+    the per-cell false-positive and dropout rates of the rows relative to it."""
+    win = data.xbin // width
+    nwin = data.fields.shape[1] // width + (data.fields.shape[1] % width > 0)
+    key = data.lap * nwin + win
+    keys, inv = np.unique(key, return_inverse=True)
+    A = np.zeros((len(keys), data.active.shape[1]), dtype=bool)
+    np.logical_or.at(A, inv, data.active)
+    F = np.zeros((nwin, data.fields.shape[0]), dtype=bool)  # windows x cells
+    for b in range(data.fields.shape[1]):
+        F[b // width] |= data.fields[:, b]
+    inside = F[keys % nwin]
+    with np.errstate(invalid="ignore", divide="ignore"):
+        delta = (~A & inside).sum(0) / inside.sum(0)
+        eps = (A & ~inside).sum(0) / (~inside).sum(0)
+    ref = {int(sum(1 << i for i in np.flatnonzero(F[w]))) for w in np.unique(keys % nwin)}
+    return A, ref, np.nan_to_num(eps), np.nan_to_num(delta)
+
+
+def ca1_runs(cache, widths=()):
     from neurocodes.calibrated import autocorrelation_times
     from neurocodes.data.dandi import list_assets
     from neurocodes.data.nwb import load_session
@@ -215,7 +252,11 @@ def ca1_runs(cache):
             ref = {int(sum(1 << i for i in np.flatnonzero(F[:, b]))) for b in range(F.shape[1])}
             block = autocorrelation_times(data.active)
             nr = noise_rates(data)
-            yield f"{name} {d}", data.active, ref, block, np.nan_to_num(nr.eps), np.nan_to_num(nr.delta)
+            if not widths:
+                yield f"{name} {d}", data.active, ref, block, np.nan_to_num(nr.eps), np.nan_to_num(nr.delta)
+            for wd in widths:
+                A, pref, eps, delta = pass_code(data, wd)
+                yield f"{name} {d} pass{wd * 5}cm", A, pref, None, eps, delta
 
 
 def taste_runs(data_dir):
@@ -242,11 +283,18 @@ def main() -> None:
     ap.add_argument("data_dir", nargs="?", default=None, help="taste: folder with the 002009 NWB files")
     ap.add_argument("--cache", type=Path, default=None, help="ca1: folder of cached sessions (.pkl)")
     ap.add_argument("--k", type=int, default=3)
+    ap.add_argument(
+        "--pass-widths",
+        type=int,
+        nargs="*",
+        default=[],
+        help="ca1: pass-level codes over spatial windows of these many 5 cm bins (rows = lap x window)",
+    )
     ap.add_argument("--max-sets", type=int, default=4000)
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
     if a.dataset == "ca1":
-        runs, m0s = ca1_runs(a.cache), M0S
+        runs, m0s = ca1_runs(a.cache, a.pass_widths), (PASS_M0S if a.pass_widths else M0S)
     else:
         if not a.data_dir:
             ap.error("taste needs DATA_DIR")
