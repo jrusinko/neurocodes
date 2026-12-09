@@ -20,6 +20,7 @@
 | D5 | Containment in a union U_σ ⊆ ∪_τ U_j under shared dropout with any joint gain law: the violation share is identified by back-substitution over the cells of τ that cover a bin. The conditional product formula is biased by an explicit covariance term where fields of τ overlap. | Proved here, checked numerically | `union_violation_share` (Section 8.2). |
 | D6 | Lap-paired exact tests: Fisher's test of containment (stratified by zone under zone-wise dropout) has exact level for any path and gain law; a Berger–Boos certification p-value for "share ≥ b outside U_j" is valid. | Proved here, checked numerically | `paired_exact_test`: finite-sample p-values (Section 8.3). |
 | D2p | Paired design: the sample size depends on the within-lap dropout η_j and the share of usable laps, not on δ_j; 1/Δ instead of 1/Δ² when all dropout is skipped laps. | Proved here | Explains why lap-paired data need fewer laps than D2 says. |
+| D7 | Disjointness of three or more cells under shared dropout: Theorem 3(b)'s bound holds with pass-averaged rates, and to first order the ratio is multiplied by the sub-assemblies' gain lift Λ ≥ 1 (associated gains). | Proved here, checked numerically | Shared dropout hurts Type-1 triples, unlike pairs (D4) (Section 8.5). |
 
 ## 1. The corrected ratio
 
@@ -120,7 +121,7 @@ So the OP3 conjecture "shared dropout helps containment" is **true for the plain
 
 *Proof.* As in Theorem 3(a), split X into U_i, U_j and the rest. On U_i, $s_is_j=G_i(1-\eta_i)\varepsilon_j$, with expectation $(1-\delta_i)\varepsilon_j$. No product $G_iG_j$ appears, because the fields are disjoint. The other two regions are the same. $\square$
 
-For triples with overlapping pairs (Theorem 3(b)), products of gains do appear. Extending D4 to them is left open.
+For triples with overlapping pairs (Theorem 3(b)), products of gains do appear; Theorem D7 (Section 8.5) handles them.
 
 ## 4. Simulations
 
@@ -184,7 +185,7 @@ Using the rate-map field as reference instead gives recall 0.45, certified recal
 - **Minimax rate for the paired design.** Settled for the setting of D2 plus lap gains (Proposition D2p, Section 8.3). Open: a rate that also counts the dependence of positions within a lap.
 - **Heterogeneous dropout**: see Section 7. H3 shows that per-cell scalars cannot resolve it in general; Theorems H5 and H6 settle interval fields with symmetric unimodal reliability for every a_i ≤ a_j; the unimodal-only version H4 is false; with each bin's zone known, the stratified test D6(b) is exact. Open: robustness of H5/H6 to mild asymmetry, and 2-D fields.
 - **General f with shared dropout.** Settled by Theorem D5 (Section 8.2) for constant within-field dropout.
-- **Triples under shared dropout** in the disjointness direction (end of Section 3): open.
+- **Triples under shared dropout** in the disjointness direction: settled by Theorem D7 (Section 8.5).
 
 ## 7. Heterogeneous dropout (OP11)
 
@@ -389,11 +390,11 @@ $$\Pr(x\in U_j\cap U_k\mid\sigma\text{ on})\cdot\frac{(1-\eta_j)(1-\eta_k)\,\mat
 
 So the conditional product formula is exact unless σ fires where two cells of τ overlap and their gains are correlated, which is exactly the case of a cover by overlapping fields. Check D5 confirms (b) to 4 × 10⁻¹⁶ over 200 random joint gain laws, and the error formula in (c) to 2 × 10⁻¹⁵; the error exceeded 0.05 in 13 of the 200 cases. `union_violation_share(active, reference, groups, sigma, tau)` implements (b); with 40% shared lap dropout it gives 0.003 for a cover U_0 ⊆ U_1 ∪ U_2 (truth 0) and 0.203 for a share of 0.2.
 
-**Not done.** Triples under shared dropout in the disjointness direction (the end of Section 3) need products of gains in the *on* direction; they are still open. D5 also inherits H1's bias when η varies inside a field.
+**Not done here.** Triples under shared dropout in the disjointness direction: Section 8.5. D5 inherits H1's bias when η varies inside a field.
 
 ### 8.3 The paired design: exact tests and the sample size (Theorem D6, Proposition D2p)
 
-**Setting.** Model M3 (passes k with gains $G_{jk}$, any joint law, within-field bin dropout η_j; no assumption on *j*'s false positives), and the stimulus path arbitrary (it may be the same on every lap). For a pair (i, j), split *j*'s reference bins in each pass, leaving out bins where *i* is on, alternately into **selection bins** (first, third, ...) and **estimation bins**. A pass is **j-up for the pair** when *j* is on in one of its selection bins. On such passes, let n be the number of *i*-on bins and Y the number of them with *j* off; let M be the number of *j*'s estimation bins and E the number with *j* off.
+**Setting.** Model M3 (passes k with gains $G_{jk}$, any joint law, within-field bin dropout η_j; no assumption on *j*'s false positives), and the stimulus path arbitrary (it may be the same on every lap). For a pair (i, j), split *j*'s reference bins at random, each independently with probability 1/2 and independently of the data, into **selection bins** and **estimation bins**, and leave out estimation bins where *i* is on. A pass is **j-up for the pair** when *j* is on in one of its selection bins where *i* is off. (The first version of the software split alternately, first, third, ...; that ties estimation bins to fixed positions inside a zone and biases the zone-stratified test when dropout varies inside zones, Section 8.6.) On such passes, let n be the number of *i*-on bins and Y the number of them with *j* off; let M be the number of *j*'s estimation bins and E the number with *j* off.
 
 **Theorem D6 (Proved here; checked numerically).** Assume η_j is constant in U_j.
 
@@ -409,7 +410,7 @@ is a valid p-value: under the null, Pr(p ≤ α) ≤ α.
 
 **Remarks.** (1) The tests are *falsification and certification* tests for a single pair; they do not replace the ratio κ̃, which estimates how far a relation is from holding. (2) With zones, (c) uses the minimum of the zone lower bounds over the zones where *i* fires; *i*-on bins in zones where *j* has no estimation bins are tested against the largest zone upper bound of *j* (valid if *j*'s dropout there is no larger), combined with (b) by Bonferroni. (3) Position is used per bin, so (b) is not a rearrangement-invariant summary, and H3 does not apply to it: heterogeneous dropout stops being an obstruction once each bin's zone is known. (4) The certification null is about the *in-sample* share of *i*'s on-bins outside U_j, including *i*'s false positives (Remark 2 of Section 1).
 
-**Checks** (D6 blocks, 60 simulated sessions of 50 laps each): with homogeneous dropout 0.3, 30% independent and 20% shared lap dropout, a true containment is rejected at α = 0.05 in 3.3% of sessions; with *i* at the unreliable edge of *j*'s field (dropout 0.05 at the centre to 0.65 at the edges, 5-bin zones), the zone-stratified test rejects it in 5.0%, while the unstratified test rejected it in 99% of 300 sessions in a separate run (heterogeneous dropout biases it exactly as H1 says). An overlapping pair with 60% outside is rejected in 100%, and the true containment is certified in 90%. At the certification null's boundary (share 0.25 outside, b = 0.25) nothing was certified in 60 sessions: the test is conservative.
+**Checks** (D6 blocks, 60 simulated sessions of 50 laps each, random split): with homogeneous dropout 0.3, 30% independent and 20% shared lap dropout, a true containment is rejected at α = 0.05 in 1.7% of sessions; with *i* at the unreliable edge of *j*'s field (dropout 0.05 at the centre to 0.65 at the edges, 2-bin zones), the zone-stratified test rejects it in 3.3%, while the unstratified test rejects it in 98% (heterogeneous dropout biases it exactly as H1 says). An overlapping pair with 60% outside is rejected in 100%, and the true containment is certified in 95%. With 5-bin zones on this steep profile the stratified test rejected the edge containment in 13% of the same sessions (first run of the check, not kept): zones must be small compared with the dropout gradient, which Section 8.6 quantifies. At the certification null's boundary (share 0.25 outside, b = 0.25) nothing was certified in 60 sessions: the test is conservative.
 
 **Proposition D2p (sample size of the paired design; Proved here).** In the setting of D2 (units = bins, *i*-on bins' positions i.i.d., bins conditionally independent) add lap gains for *j* with Pr(G_j = 1 | G_i = 1) = γ, and let Δ′ = β(1 − η_j) be the excess of Pr(j off | i on, j up) over η_j, so Δ′ = r(1 − η_j)(1 − a_j) at κ⁰ = r.
 
@@ -423,7 +424,7 @@ is a valid p-value: under the null, Pr(p ≤ α) ≤ α.
 
 ### 8.4 Results
 
-`examples/dropout_containment.py --sim --dandi`, run `20261208T011949Z-w2-dropout-h6-paired` (outputs `results/dropout5/`, copied to the project files under `repro/2026-12-08/w2-dropout5/`). Conditional on laps, activity reference, α = 10⁻³ for both the bootstrap test and the exact certification (γ = 10⁻⁴), zones of 5 cm on CA1. The default and min rows reproduce Section 7.4 exactly (pooled recall 0.44 and 0.26, 461 and 222 accepted).
+`examples/dropout_containment.py --sim --dandi`, run `20261208T011949Z-w2-dropout-h6-paired` (outputs `results/dropout5/`, copied to the project files under `repro/2026-12-08/w2-dropout5/`). Conditional on laps, activity reference, α = 10⁻³ for both the bootstrap test and the exact certification (γ = 10⁻⁴), zones of 5 cm on CA1. The default and min rows reproduce Section 7.4 exactly (pooled recall 0.44 and 0.26, 461 and 222 accepted). The exact paired rows were re-run on 9 December with the random selection/estimation split (Section 8.6), run `20261209T031049Z-w2-paired-calibration` (outputs `results/dropout6/`, copied to `repro/2026-12-09/w2-dropout6/`); the bootstrap rows did not change.
 
 **CA1, DANDI 000044, 10 runs pooled** (492 pairwise containments of the rate-map fields):
 
@@ -434,11 +435,60 @@ is a valid p-value: under the null, Pr(p ≤ α) ≤ α.
 | edge (H5 + H6, accepted) | 0.33 | 384 | 0.42 | 0.64 |
 | auto (accepted) | 0.27 | 232 | 0.58 | 0.78 |
 | bootstrap-certified, default / min / auto | 0.11 / 0.03 / 0.05 | | | |
-| **exact paired certification (D6(c), zones)** | **0.23** | 204 | 0.55 | 0.73 |
+| **exact paired certification (D6(c), zones)** | **0.23** | 202 | 0.55 | 0.71 |
 
-**Simulations** (`simulate_linear_track`, 12 cells, 60 laps, mean over 10 runs per row): exact paired certification recall 0.76–0.95 across the six dropout settings (near-precision 0.82–0.93), against 0.02–0.42 for the bootstrap-certified auto and min modes and 0.73–0.95 for auto's *accepted* pairs.
+**Simulations** (`simulate_linear_track`, 12 cells, 60 laps, mean over 10 runs per row): exact paired certification recall 0.79–0.92 across the six dropout settings (near-precision 0.81–0.89), against 0.02–0.42 for the bootstrap-certified auto and min modes and 0.73–0.95 for auto's *accepted* pairs.
 
 **Reading.**
 1. **H6 makes the edge mode sound but does not buy recall on CA1.** Edge recall drops from 0.43 (field mean, Section 7.5) to 0.33 and precision barely moves (0.39 → 0.42), because dividing by 1 − η_max makes κ̃ large for pairs with ρ > 1. `auto` gains almost nothing over min (recall 0.27 against 0.26, precision 0.58 against 0.57). The checkpoint's success criterion (auto gains recall without losing precision) is not met on these data; the recommendation stays: min for a list to trust.
-2. **The exact paired test is the first certificate with useful recall.** At the same α, it certifies 0.23 of CA1's containments (bootstrap-certified min: 0.03) at precision 0.55 (exact) and 0.73 (near), close to the min mode's *accepted* list, and its level does not rest on asymptotics. In simulations it certifies about as many containments as auto accepts.
-3. **Map containments are often contradicted by the code.** The exact test rejects containment at 0.05 for 28% of the rate-map containments on CA1 (2–14% in simulations, where map and code fields differ only by estimation error), and for a median of 55% of the pairs whose maps have κ⁰ ≥ r. Since its level is exact only when dropout is constant within a 5 cm zone, this mixes real disagreements between map fields and spike fields with within-zone heterogeneity; the data here cannot separate them.
+2. **The exact paired test is the first certificate with useful recall.** At the same α, it certifies 0.23 of CA1's containments (bootstrap-certified min: 0.03) at precision 0.55 (exact) and 0.71 (near), close to the min mode's *accepted* list, and its level does not rest on asymptotics. In simulations it certifies about as many containments as auto accepts.
+3. **Map containments are often contradicted by the code.** The exact test rejects containment at 0.05 for 25% of the rate-map containments on CA1 (6–16% in simulations, where map and code fields differ only by estimation error), and for a median of 55% of the pairs whose maps have κ⁰ ≥ r. Section 8.6 shows that within-zone heterogeneity of CA1's size does not inflate the test's level at 5 cm zones, so most of these rejections are disagreements between the rate-map fields and the spike code, not artefacts of the test.
+
+### 8.5 Disjointness of larger sets under shared dropout (Theorem D7)
+
+Proposition D4 shows that dropout shared across cells does not change the false-positive ratio of a *pair* of disjoint fields, because a product of two cells' gains never appears. For three or more cells it does. **Setting**: Model M3 with false positives, $s_i(x)=G_{ik}(1-\eta_i)\mathbf 1_{U_i}(x)+\varepsilon_i\mathbf 1_{U_i^c}(x)$, gains with any joint law, false positives independent of the gains. Write $\gamma_i=\Pr(G_i=1)$, and for a set S of cells define the **gain lift**
+$$\Lambda_S=\frac{\mathbb E\big[\prod_{i\in S}G_i\big]}{\prod_{i\in S}\gamma_i},$$
+the factor by which the cells of S are more often up together than if their gains were independent. Λ_S = 1 for |S| = 1, and for independent gains. All rates below ($q$, $p_i$, κ) are averages over passes, which is what any test computes. As in Theorem 3, $\kappa_{x_S}=q_{x_S}/\prod_{i\in S}p_i$ is the co-activity lift of S and $\kappa^0_{x_S}=\mu(U_S)/\prod_{i\in S}a_i$ its noise-free value.
+
+**Theorem D7 (Proved here; checked numerically).** Let μ(U_σ) = 0 with |σ| ≥ 2, and $a_i>0$, $\gamma_i(1-\eta_i)>0$ for i ∈ σ.
+
+(a) Theorem 3(b) holds verbatim with pass-averaged rates: $\kappa_{x_\sigma}\le\sum_{k\in\sigma}\frac{\varepsilon_k}{p_k}\,\kappa_{x_{\sigma\setminus k}}$.
+
+(b) As ε → 0 with the fields, η and the gain law fixed,
+$$\kappa_{x_\sigma}=\sum_{k\in\sigma}\frac{\varepsilon_k}{a_k\gamma_k(1-\eta_k)}\,\kappa^0_{x_{\sigma\setminus k}}\,\Lambda_{\sigma\setminus k}+O(\varepsilon^2),$$
+and the observed sub-lift is $\kappa_{x_{\sigma\setminus k}}=\kappa^0_{x_{\sigma\setminus k}}\Lambda_{\sigma\setminus k}+O(\varepsilon)$, so the bound (a) is an equality to first order.
+
+(c) If the gains are associated (for example, independent per-cell gains times one shared lap gain; Esary, Proschan and Walkup 1967, *Known*), then Λ_S ≥ 1. With independent lap dropout and a shared lap dropout of probability s (the model of `simulate_passes`), Λ_S = (1 − s)^{1−|S|}.
+
+*Proof.* (a) Fix a gain vector g. As in the proof of Theorem 3(b), let B_k be the set of x for which k is the least index of σ with x ∉ U_k; the B_k partition X up to a null set, and $s_k=\varepsilon_k$ on B_k whatever g is. So $q_{x_\sigma}(g)=\sum_k\varepsilon_k\int_{B_k}\prod_{i\ne k}s_i(x;g)\,d\mu\le\sum_k\varepsilon_k\,q_{x_{\sigma\setminus k}}(g)$. Both sides are linear in the law of g, so averaging over passes keeps the inequality. Divide by $\prod_{i\in\sigma}p_i$.
+
+(b) Expand $\prod_{i\ne k}s_i=\prod_{i\ne k}G_i(1-\eta_i)\mathbf 1_{U_i}+O(\varepsilon)$. A point of $U_{\sigma\setminus k}$ lies in every field of σ except possibly U_k, and since μ(U_σ) = 0 it is a.e. outside U_k, so k is its only (hence least) missing index: $U_{\sigma\setminus k}\subseteq B_k$ a.e., and $\int_{B_k}\prod_{i\ne k}\mathbf 1_{U_i}=\mu(U_{\sigma\setminus k})$. Averaging over gains,
+$$q_{x_\sigma}=\sum_k\varepsilon_k\,\mu(U_{\sigma\setminus k})\prod_{i\ne k}(1-\eta_i)\ \mathbb E\Big[\prod_{i\ne k}G_i\Big]+O(\varepsilon^2).$$
+With $p_i=a_i\gamma_i(1-\eta_i)+O(\varepsilon)$, dividing term k by $\prod_ip_i$ gives $\frac{\varepsilon_k}{a_k\gamma_k(1-\eta_k)}\cdot\frac{\mu(U_{\sigma\setminus k})}{\prod_{i\ne k}a_i}\cdot\frac{\mathbb E[\prod_{i\ne k}G_i]}{\prod_{i\ne k}\gamma_i}$. The same computation without ε gives the sub-lift. (c) Products of nondecreasing functions of associated variables are positively correlated, so $\mathbb E[\prod G_i]\ge\prod\mathbb E[G_i]$. In the shared model $G_i=H_iC$ with independent H_i and Pr(C = 1) = 1 − s, so $\mathbb E[\prod_SG_i]=(1-s)\prod_S\mathbb E H_i$ and $\prod_S\gamma_i=(1-s)^{|S|}\prod_S\mathbb E H_i$. $\square$
+
+**What it means.** For a pair (|σ| = 2) the sub-assemblies are single cells, Λ = 1, and D7(b) is D4. For a triple of pairwise-overlapping fields with no common point (the typical Type-1 relation on a ring or in 2-D), the false-positive ratio is multiplied by the gain lift of the overlapping pairs: shared dropout makes the plain test **less** tolerant of false positives, the opposite of its effect on containments (D3(a)). The bound (a) needs no knowledge of the gains, because the observed pair lifts already contain Λ.
+
+**Worked example** (check D7, simulation): three arcs of 42 of 90 points on a ring, overlapping pairwise in 12 points, no common point; ε = 0.005, within-field dropout 0.2, 4 × 6,000 passes. The observed triple ratio is 0.0242 with independent gains and 0.0650 with a shared lap dropout s = 0.4; the first-order formula gives 0.0246 and 0.0683 (Λ = 1/(1 − s) = 1.67, and each p_k also falls by 1 − s). At a ratio threshold r = 0.3 this is still far below r, but the tolerated false-positive rate falls by the factor (1 − s)² = 0.36. The population checks confirm (a) over 60 random joint gain laws and (b) by the error falling about 100-fold (88–102) when ε falls 10-fold.
+
+### 8.6 Calibration of the exact paired test under within-zone dropout gradients
+
+*Checked numerically; run `20261209T031049Z-w2-paired-calibration` (`examples/dropout_containment.py --calibration`), 200 simulated sessions per cell of the table.*
+
+**Question.** Theorem D6(b) gives exact level when *j*'s dropout is constant inside each zone. Real dropout changes continuously across a field (CA1: about 0.2 in a cell's most reliable 5 cm zone to about 0.55 in its least reliable one, Section 7.4). How large can zones be before the test rejects true containments too often?
+
+**Design.** 1 cm bins on a 200 cm track. Cell *j* has a 50 cm field with within-lap dropout η₀ + (η₁ − η₀)u², u = distance from the field centre / 25 cm, and independent lap dropout 0.5. Two profiles: (η₀, η₁) = (0.2, 0.55), CA1's median spread, and (0.1, 0.8), a steep one. Cell *i* has a 10 cm field inside *j*'s, either at *j*'s edge (where the gradient is steepest: the worst case) or at its centre. The table gives the share of sessions in which `paired_exact_test(..., zones=z)` rejects the true containment at α = 0.05 (Monte Carlo standard error about 0.015 at 0.05).
+
+| profile | zone | 30 laps, edge / centre | 60 laps, edge / centre | 120 laps, edge / centre |
+|---|---|---|---|---|
+| 0.2 → 0.55 | 2 cm | 0.055 / 0.03 | 0.04 / 0.015 | 0.015 / 0.015 |
+| 0.2 → 0.55 | 5 cm | 0.03 / 0.04 | 0.04 / 0.02 | 0.02 / 0.04 |
+| 0.2 → 0.55 | 10 cm | 0.065 / 0.02 | 0.12 / 0.005 | 0.155 / 0.005 |
+| 0.1 → 0.8 | 2 cm | 0.035 / 0.04 | 0.05 / 0.015 | 0.02 / 0.02 |
+| 0.1 → 0.8 | 5 cm | 0.025 / 0.03 | 0.04 / 0.025 | 0.015 / 0.025 |
+| 0.1 → 0.8 | 10 cm | 0.16 / 0.015 | 0.24 / 0.005 | 0.46 / 0.0 |
+
+**Reading.**
+1. **At 2 and 5 cm zones the test holds its level** (all 24 cells between 0.015 and 0.055), for both profiles, at the edge and at the centre, with up to 120 laps. 5 cm is what `dropout_containment` uses on CA1.
+2. **At 10 cm zones it fails at the edge**, and more so with more laps (0.155 and 0.46 at 120 laps): a bias of fixed size becomes significant as data grow. At the centre the gradient is symmetric about *i*'s field and the test is conservative.
+3. **Rule of thumb from these runs:** the zone should be no wider than about a tenth of the field, so that dropout changes by at most about 0.1 inside a zone. This is a computational finding for quadratic profiles; it is not a theorem.
+4. **A bug found on the way.** The first version split *j*'s reference bins alternately (first, third, ...). On a fixed path that puts estimation bins at fixed positions, so in 2 cm zones the estimation bins sat on the more reliable half of each zone near *j*'s edge. In the first run of this study (not kept), the steep profile at 2 cm zones rejected 12% of true containments at 60 laps. The split is now random (each reference bin is a selection bin with probability 1/2, independently of the data), which Theorem D6 allows; the CA1 rows in Section 8.4 were re-run with it.

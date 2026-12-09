@@ -462,13 +462,13 @@ report("D5 software: union_violation_share under 40% shared lap dropout", abs(sA
 
 # --- D6 / D2p: exact lap-paired tests (Section 8.3) -----------------------------------------------
 Xp = np.arange(100) / 100
-Fp = np.array([(Xp >= lo) & (Xp < hi) for lo, hi in ((0.10, 0.20), (0.05, 0.30), (0.12, 0.40))])
+Fp = np.array([(Xp >= lo) & (Xp < hi) for lo, hi in ((0.10, 0.20), (0.05, 0.30), (0.12, 0.40), (0.24, 0.30))])
 Gp = 100
-up_ = np.abs(Xp + 0.005 - 0.25) / 0.15  # j = 1 has dropout rising towards its edges; 0 sits at the edge
-dlp = np.zeros((3, Gp))
+up_ = np.abs(Xp + 0.005 - 0.175) / 0.125  # j = 1: dropout rising towards its edges; 3 sits at its right edge
+dlp = np.zeros((4, Gp))
 dlp[1] = np.where(Fp[1], 0.05 + 0.6 * up_**2, 0)
-zp = np.tile(np.arange(Gp) // 5, 50)
-rej_h, rej_z, rej_far, cert_h, R6 = 0, 0, 0, 0, 60
+zp = np.tile(np.arange(Gp) // 2, 50)  # 2-bin zones: dropout changes by at most ~0.15 inside a zone
+rej_h, rej_z, rej_nz, rej_far, cert_h, R6 = 0, 0, 0, 0, 0, 60
 for sd in range(R6):
     a6, r6_, g6 = simulate_passes(Fp, n_passes=50, delta=0.3, lap_dropout=0.3, shared_dropout=0.2, seed=sd)
     tp = paired_exact_test(a6, r6_, g6, alpha=0.05)
@@ -476,11 +476,13 @@ for sd in range(R6):
     rej_far += tp.violated()[2, 1]
     cert_h += tp.certified()[0, 1]
     a6, r6_, g6 = simulate_passes(Fp, n_passes=50, delta=dlp, lap_dropout=0.3, seed=100 + sd)
-    rej_z += paired_exact_test(a6, r6_, g6, alpha=0.05, zones=zp).violated()[0, 1]
+    rej_z += paired_exact_test(a6, r6_, g6, alpha=0.05, zones=zp).violated()[3, 1]
+    rej_nz += paired_exact_test(a6, r6_, g6, alpha=0.05).violated()[3, 1]
 report("D6 exact paired test, homogeneous dropout + shared lap gains: containment rejected at alpha = 0.05",
        rej_h / R6 <= 0.05 + 2 * math.sqrt(0.05 * 0.95 / R6), f"rate {rej_h / R6:.3f} over {R6} runs")
 report("D6 zone-stratified test, containment at j's unreliable edge: rejected at alpha = 0.05",
-       rej_z / R6 <= 0.05 + 2 * math.sqrt(0.05 * 0.95 / R6), f"rate {rej_z / R6:.3f} over {R6} runs")
+       rej_z / R6 <= 0.05 + 2 * math.sqrt(0.05 * 0.95 / R6),
+       f"rate {rej_z / R6:.3f} over {R6} runs (unstratified test: {rej_nz / R6:.2f})")
 report("D6 power: overlapping pair (share 0.6 outside) rejected; true containment certified",
        rej_far / R6 > 0.9 and cert_h / R6 > 0.3, f"rejected {rej_far / R6:.2f}, certified {cert_h / R6:.2f}")
 # certification null at its boundary: share 0.25 outside, b = 0.25

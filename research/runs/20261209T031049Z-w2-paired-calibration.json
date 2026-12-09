@@ -1,0 +1,44 @@
+{
+ "run_id": "20261209T031049Z-w2-paired-calibration",
+ "name": "w2-paired-calibration",
+ "command": "python examples/dropout_containment.py --sim --dandi --calibration --out results/dropout6",
+ "git_commit": "92746e1b8a7ea0f830e7f18daede5018477e95ae",
+ "git_dirty": false,
+ "diff_sha256": null,
+ "versions": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pynwb": "4.2.0",
+  "h5py": "3.16.0",
+  "remfile": "0.1.17",
+  "matplotlib": "3.11.2",
+  "neurocodes": "0.2.0"
+ },
+ "host": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39",
+ "data": [
+  "DANDI 000044"
+ ],
+ "seed": "0",
+ "started_utc": "20261209T031049Z",
+ "output_patterns": [
+  "results/dropout6/*"
+ ],
+ "notes": "W2: paired_exact_test calibration (within-zone gradients) and CA1/simulation re-run with the random split",
+ "exit_code": 0,
+ "seconds": 268.6,
+ "outputs": {
+  "results/dropout6/dandi_000044.json": {
+   "sha256": "b27a114c756e83780c10888fc1c6bc0ad48d7cc4b373cd164cb5f54a6942eb8d",
+   "bytes": 39718
+  },
+  "results/dropout6/paired_calibration.json": {
+   "sha256": "9d731327cfd5e26ab14b68f6ea642edf6ac4d2a46a25ea7704295bb23d1d65ce",
+   "bytes": 5171
+  },
+  "results/dropout6/simulations.json": {
+   "sha256": "a6ae19085c6c2d2f97eddc22cd4e1795a42c16af285f7351d33c2a2cb2fbafef",
+   "bytes": 23226
+  }
+ },
+ "log_dir": "results/runs/20261209T031049Z-w2-paired-calibration"
+}
