@@ -64,7 +64,7 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 
 ## W2. Dropout-aware containment test (OP2, OP3, T3)
 
-*Status: PRs #7, #16, #19, #26, #34, #48 merged; H6, D5, D6, D2p in review (8 Dec 2026, checkpoint `research/checkpoints/2026-12-08-w2-h6-paired.md`). Next: exact paired test with W1's calibration study; H5/H6 under mild asymmetry; triples under shared dropout.* Math and software.
+*Status: PRs #7, #16, #19, #26, #34, #48 merged; H6, D5, D6, D2p merged (PR #90); D7 and the paired-test calibration in review (9 Dec 2026, checkpoint `research/checkpoints/2026-12-09-w2-triples-calibration.md`). Next: H5/H6 under mild asymmetry; real-data nulls for the paired test with W1.* Math and software.
 
 - [x] Estimator of each cell's dropout δ̂_j from reference bins (field passes on laps, or trials); conditional on the other cell's laps when dropout is shared.
 - [x] Corrected ratio κ̃ (Theorem D1): equals the fields' noise-free ratio, removes the barrier δ_j < r(1 − p_j); true containment gives κ̃ = ε_i/p_i.
@@ -78,9 +78,11 @@ The rules (deliverables, integration, visualization, ongoing work, threads) are 
 - [x] Edge correction past a_i ≤ a_j/2: Theorem H6 (a_j/2 < a_i ≤ a_j; note 8.1). The H5 separation does not extend and the old field-mean fallback was unsound there. On CA1 edge mode recall 0.33, auto ≈ min (0.27 vs 0.26): no recall gain.
 - [x] Exact lap-paired tests (Theorem D6: Fisher, zone-stratified, Berger–Boos certification; `paired_exact_test`) and the paired sample size (Prop. D2p: rate set by within-lap dropout η_j). CA1 exact certified recall 0.23 at precision 0.55 (bootstrap-certified min: 0.03).
 - [x] Conditional correction for |τ| ≥ 2 under shared dropout (Theorem D5, back-substitution, `union_violation_share`); the conditional product formula is biased where fields of τ overlap.
-- [ ] Triples under shared dropout in the disjointness direction (D4 for overlapping pairs).
+- [x] Triples under shared dropout in the disjointness direction: Theorem D7 (note 8.5). Theorem 3(b)'s bound holds with pass-averaged rates; to first order the false-positive ratio is multiplied by the gain lift of the sub-assemblies, so shared dropout makes Type-1 triples *less* noise-tolerant (factor (1 − s)² in tolerated ε).
 - [x] Hand to W7 (taste) and W6 (CA1): both re-ran with W2's test (W6 item 'Re-run with W1's calibrated test and W2's containment test'; W7 `containment_recovery`). New hand-off: `paired_exact_test(..., share=b)` is the composite-null (κ̃ ≥ r) test in W7's next action.
-- [ ] Calibrate the exact paired test against W1's study; H5/H6 under mild asymmetry and in 2-D.
+- [x] Calibrate the exact paired test under within-zone dropout gradients (note 8.6): level held (0.015–0.055 at α = 0.05) for 2 and 5 cm zones on CA1-like and steep profiles; fails at 10 cm zones at a field edge (up to 0.46). Found and fixed a bias from the alternating bin split (now random); CA1 re-run: certified recall 0.23, precision 0.55.
+- [ ] H5/H6 under mild asymmetry (`asym ≤ sym_tol`) and in 2-D fields.
+- [ ] Calibration of the exact paired test on real-data nulls with W1 (lap shifts / thinning), and a figure for note 8.6.
 
 ## W3. Threshold sweep and persistent canonical form (OP5, T8)
 

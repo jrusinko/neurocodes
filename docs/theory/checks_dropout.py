@@ -1,4 +1,4 @@
-"""Numerical checks for docs/theory/dropout-containment.md (Theorems D1-D6, H1-H6, Proposition D2p).
+"""Numerical checks for docs/theory/dropout-containment.md (Theorems D1-D7, H1-H6, Proposition D2p).
 
 Run: python docs/theory/checks_dropout.py   (about 15 seconds)
 Each check prints PASS/FAIL with the numbers compared.
@@ -462,13 +462,13 @@ report("D5 software: union_violation_share under 40% shared lap dropout", abs(sA
 
 # --- D6 / D2p: exact lap-paired tests (Section 8.3) -----------------------------------------------
 Xp = np.arange(100) / 100
-Fp = np.array([(Xp >= lo) & (Xp < hi) for lo, hi in ((0.10, 0.20), (0.05, 0.30), (0.12, 0.40))])
+Fp = np.array([(Xp >= lo) & (Xp < hi) for lo, hi in ((0.10, 0.20), (0.05, 0.30), (0.12, 0.40), (0.24, 0.30))])
 Gp = 100
-up_ = np.abs(Xp + 0.005 - 0.25) / 0.15  # j = 1 has dropout rising towards its edges; 0 sits at the edge
-dlp = np.zeros((3, Gp))
+up_ = np.abs(Xp + 0.005 - 0.175) / 0.125  # j = 1: dropout rising towards its edges; 3 sits at its right edge
+dlp = np.zeros((4, Gp))
 dlp[1] = np.where(Fp[1], 0.05 + 0.6 * up_**2, 0)
-zp = np.tile(np.arange(Gp) // 5, 50)
-rej_h, rej_z, rej_far, cert_h, R6 = 0, 0, 0, 0, 60
+zp = np.tile(np.arange(Gp) // 2, 50)  # 2-bin zones: dropout changes by at most ~0.15 inside a zone
+rej_h, rej_z, rej_nz, rej_far, cert_h, R6 = 0, 0, 0, 0, 0, 60
 for sd in range(R6):
     a6, r6_, g6 = simulate_passes(Fp, n_passes=50, delta=0.3, lap_dropout=0.3, shared_dropout=0.2, seed=sd)
     tp = paired_exact_test(a6, r6_, g6, alpha=0.05)
@@ -476,11 +476,13 @@ for sd in range(R6):
     rej_far += tp.violated()[2, 1]
     cert_h += tp.certified()[0, 1]
     a6, r6_, g6 = simulate_passes(Fp, n_passes=50, delta=dlp, lap_dropout=0.3, seed=100 + sd)
-    rej_z += paired_exact_test(a6, r6_, g6, alpha=0.05, zones=zp).violated()[0, 1]
+    rej_z += paired_exact_test(a6, r6_, g6, alpha=0.05, zones=zp).violated()[3, 1]
+    rej_nz += paired_exact_test(a6, r6_, g6, alpha=0.05).violated()[3, 1]
 report("D6 exact paired test, homogeneous dropout + shared lap gains: containment rejected at alpha = 0.05",
        rej_h / R6 <= 0.05 + 2 * math.sqrt(0.05 * 0.95 / R6), f"rate {rej_h / R6:.3f} over {R6} runs")
 report("D6 zone-stratified test, containment at j's unreliable edge: rejected at alpha = 0.05",
-       rej_z / R6 <= 0.05 + 2 * math.sqrt(0.05 * 0.95 / R6), f"rate {rej_z / R6:.3f} over {R6} runs")
+       rej_z / R6 <= 0.05 + 2 * math.sqrt(0.05 * 0.95 / R6),
+       f"rate {rej_z / R6:.3f} over {R6} runs (unstratified test: {rej_nz / R6:.2f})")
 report("D6 power: overlapping pair (share 0.6 outside) rejected; true containment certified",
        rej_far / R6 > 0.9 and cert_h / R6 > 0.3, f"rejected {rej_far / R6:.2f}, certified {cert_h / R6:.2f}")
 # certification null at its boundary: share 0.25 outside, b = 0.25
@@ -496,5 +498,75 @@ unp = sample_size(dlt_p, r_p * (1 - dlt_p) * (1 - aj_p), 1e-3)[0]
 par = paired_sample_size(eta_p, up_p, r_p * (1 - eta_p) * (1 - aj_p), 1e-3)
 report("D2p worked numbers: unpaired vs paired lower bounds (i-on bins)", par < unp,
        f"unpaired {unp:.0f}, paired {par:.0f}, ratio {unp / par:.2f}")
+
+# --- D7: disjointness of triples under shared dropout (Section 8.5) -------------------------------
+import itertools  # noqa: E402
+
+rng7 = np.random.default_rng(31)
+x7 = (np.arange(600) + 0.5) / 600
+gains7 = list(itertools.product((0, 1), repeat=3))
+
+
+def _d7_config():
+    """Three arcs of a ring that overlap pairwise with no common point, a random joint gain law."""
+    c, wl, wr = rng7.uniform(0, 1), rng7.uniform(0.01, 0.12, 3), rng7.uniform(0.01, 0.12, 3)
+    U7 = np.array([((x7 - (c + i / 3 - wl[i])) % 1) < 1 / 3 + wl[i] + wr[i] for i in range(3)])
+    return U7, rng7.uniform(0, 0.6, 3), rng7.uniform(0.2, 1, 3), rng7.dirichlet(np.ones(8) * 0.7).reshape(2, 2, 2)
+
+
+def _d7_kappas(U7, eta, eps, Pg):
+    def s(i, g):
+        return np.where(U7[i], g[i] * (1 - eta[i]), eps[i])
+
+    def q(S):  # lap-averaged probability that all of S are on
+        return sum(Pg[g] * np.mean(np.prod([s(i, g) for i in S], axis=0)) for g in gains7)
+
+    p = [q((i,)) for i in range(3)]
+    kap = q((0, 1, 2)) / np.prod(p)
+    rest = [tuple(i for i in range(3) if i != k) for k in range(3)]
+    bound = sum(eps[k] / p[k] * q(rest[k]) / np.prod([p[i] for i in rest[k]]) for k in range(3))
+    gam = [sum(Pg[g] for g in gains7 if g[i]) for i in range(3)]
+    first = 0.0
+    for k in range(3):
+        S = rest[k]
+        lam = sum(Pg[g] for g in gains7 if all(g[i] for i in S)) / np.prod([gam[i] for i in S])
+        k0 = np.mean(U7[list(S)].all(0)) / np.prod([U7[i].mean() for i in S])
+        first += eps[k] / (U7[k].mean() * gam[k] * (1 - eta[k])) * k0 * lam
+    return kap, bound, first
+
+
+worst7 = -np.inf
+for _ in range(60):
+    U7, eta7, e7, Pg7 = _d7_config()
+    assert U7.all(0).sum() == 0
+    kap7, bound7, _ = _d7_kappas(U7, eta7, e7 * 10 ** rng7.uniform(-4, -1.5), Pg7)
+    worst7 = max(worst7, kap7 - bound7)
+report("D7(a) Theorem 3(b) bound with lap-averaged rates, 60 random joint gain laws", worst7 <= 1e-12,
+       f"max(kappa - bound) = {worst7:.1e}")
+ratios7 = []
+for _ in range(20):
+    U7, eta7, e7, Pg7 = _d7_config()
+    errs = []
+    for sc in (1e-2, 1e-3):
+        kap7, _, first7 = _d7_kappas(U7, eta7, e7 * sc, Pg7)
+        errs.append(abs(kap7 - first7))
+    ratios7.append(errs[0] / errs[1])
+report("D7(b) first-order formula with the gain lift: error shrinks like eps^2", min(ratios7) > 70,
+       f"error ratio for eps x10: {min(ratios7):.0f}-{max(ratios7):.0f} (100 expected)")
+G7 = 90
+x7s = np.arange(G7)
+U7s = np.array([((x7s - (i * 30 - 6)) % G7) < 42 for i in range(3)])  # pairwise overlaps of 12 points
+k_sim = {}
+for sh in (0.0, 0.4):
+    ks = []
+    for sd in range(4):
+        a7, _, _ = simulate_passes(U7s, n_passes=6000, eps=0.005, delta=0.2, shared_dropout=sh, seed=sd)
+        ks.append(a7.all(1).mean() / np.prod(a7.mean(0)))
+    k_sim[sh] = float(np.mean(ks))
+pred7 = {sh: sum(0.005 / ((42 / G7) * (1 - sh) * 0.8) * (12 / G7) / (42 / G7) ** 2 / (1 - sh) for _ in range(3))
+         for sh in (0.0, 0.4)}
+report("D7 simulation: triple disjointness kappa, independent vs 40% shared lap dropout (lift 1/(1-s))",
+       all(abs(k_sim[sh] / pred7[sh] - 1) < 0.1 for sh in k_sim),
+       f"observed {k_sim[0.0]:.4f} / {k_sim[0.4]:.4f}, first order {pred7[0.0]:.4f} / {pred7[0.4]:.4f}")
 
 print("ALL PASS" if ok else "SOME CHECKS FAILED")

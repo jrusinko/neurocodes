@@ -683,12 +683,16 @@ def paired_exact_test(
     zones=None,
     share=None,
     zone_min_bins: int = 20,
+    seed: int = 0,
 ) -> PairedExactTable:
     """Finite-sample tests of ``U_i ⊆ U_j`` that use the lap (or trial) pairing (dropout note, Section 8).
 
-    *j*'s reference bins in each group are split alternately into *selection*
-    bins (first, third, ...) and *estimation* bins, leaving out bins where *i*
-    is on.  A group counts as *j*-up for the pair when *j* is on in one of its
+    *j*'s reference bins are split at random (each with probability 1/2,
+    independently of the data, ``seed``) into *selection* bins and
+    *estimation* bins; estimation bins where *i* is on are left out.  (A
+    fixed alternating split ties estimation bins to fixed positions inside a
+    zone, which biases the test when dropout varies inside the zone; note
+    8.6.)  A group counts as *j*-up for the pair when *j* is on in one of its
     selection bins; only *j*-up groups are used.  There, under Model M3 with
     within-field dropout ``η_j`` that is constant inside each zone, *j*'s state
     at *i*-on bins inside ``U_j`` and at its estimation bins are independent
@@ -730,6 +734,7 @@ def paired_exact_test(
     order = np.argsort(ginv, kind="stable")
     bounds = np.searchsorted(ginv[order], np.arange(ginv.max() + 2))
     a_all, r_all, z_all = active[order], reference[order], zinv[order]
+    split_all = np.random.default_rng(seed).random(r_all.shape) < 0.5  # True: selection bin
     Non = np.zeros((n, n, Z))
     Yon = np.zeros((n, n, Z))
     Mref = np.zeros((n, n, Z))
@@ -741,9 +746,9 @@ def paired_exact_test(
         if not r.any():
             continue
         oh = np.eye(Z)[z_all[sl]]  # (t, Z)
-        cum = np.cumsum(r, axis=0)
-        sel = (r & (cum % 2 == 1)).astype(float)
-        est = (r & (cum % 2 == 0)).astype(float)
+        sp = split_all[sl]
+        sel = (r & sp).astype(float)
+        est = (r & ~sp).astype(float)
         off_i = 1 - a
         up = (off_i.T @ (sel * a)) > 0  # (i, j): j on in a selection bin where i is off
         if not up.any():
@@ -810,7 +815,8 @@ def paired_exact_test(
         off_ref=tot[3],
         eta_lower=etaL,
         params=dict(
-            max_ratio=max_ratio, alpha=alpha, gamma=gamma, zones=zones is not None, zone_min_bins=zone_min_bins
+            max_ratio=max_ratio, alpha=alpha, gamma=gamma, zones=zones is not None,
+            zone_min_bins=zone_min_bins, seed=seed,
         ),
     )
 
