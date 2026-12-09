@@ -1032,6 +1032,30 @@ def _trimmed_centre(t: np.ndarray, tau: float, k: float = _TRIM_K) -> np.ndarray
     return u
 
 
+def rescale_passes(
+    spike_times: Sequence[np.ndarray], intervals: Sequence[tuple[float, float]]
+) -> tuple[list[np.ndarray], list[tuple[float, float]]]:
+    """Stretch each pass to the mean pass duration (speed-aware passes; Section 14 of the notes).
+
+    Pass ``L = [a_L, b_L)`` becomes ``[a_L, a_L + T)`` with ``T`` the mean of
+    ``b_L - a_L``, and a spike at ``t`` in it moves to ``a_L + (t - a_L) T / (b_L - a_L)``.
+    When every pass covers the same stretch of track at a speed that is constant
+    within the pass, ``v_L`` is proportional to ``1 / (b_L - a_L)``, so after the
+    stretch every field has the same time centre, width and offsets in every
+    pass.  Spikes outside every pass are dropped.  Returns new spike times
+    and intervals.
+    """
+    iv = [(float(lo), float(hi)) for lo, hi in intervals]
+    T = float(np.mean([hi - lo for lo, hi in iv]))
+    new_iv = [(lo, lo + T) for lo, hi in iv]
+    out = []
+    for st in spike_times:
+        st = np.asarray(st, dtype=float)
+        parts = [lo + (st[(st >= lo) & (st < hi)] - lo) * (T / (hi - lo)) for lo, hi in iv]
+        out.append(np.sort(np.concatenate(parts)) if parts else np.zeros(0))
+    return out, new_iv
+
+
 def pass_time_scales(
     spike_times: Sequence[np.ndarray],
     intervals: Sequence[tuple[float, float]],
@@ -1221,6 +1245,7 @@ def gaussian_pass_model(
     robust: bool | str = False,
     trim: float = _TRIM_K,
     max_fields: int = 1,
+    rescale: bool = False,
 ) -> GaussianPassModel:
     """Fit :class:`GaussianPassModel` from spike times and passes (e.g. laps).
 
@@ -1240,7 +1265,14 @@ def gaussian_pass_model(
     background by EM (:func:`pass_mixture_fit`, Section 13 of the notes); it
     has no trimming trade-off.  With it, ``max_fields=2`` lets a cell have two
     fields per pass (kept when the BIC prefers it), stored in ``extra``.
+
+    ``rescale=True`` first stretches every pass to the mean pass duration
+    (:func:`rescale_passes`), which removes the effect of speed changes between
+    passes when each pass covers the same track; times are then in units of
+    the mean pass.
     """
+    if rescale:
+        spike_times, intervals = rescale_passes(spike_times, intervals)
     n = len(spike_times)
     P = len(intervals)
     m = np.full((n, P), np.nan)
@@ -1436,6 +1468,7 @@ def pass_mixture_fit(
     intervals: Sequence[tuple[float, float]],
     max_fields: int = 1,
     trim: float = _TRIM_K,
+    rescale: bool = False,
 ) -> list[PassMixtureFit | None]:
     """Fit each cell's spikes in each pass as Gaussian field(s) plus a uniform background (EM).
 
@@ -1447,7 +1480,10 @@ def pass_mixture_fit(
     :func:`pass_time_scales`.  ``max_fields=2`` also fits two fields per pass
     at a fixed time offset and keeps that fit when its BIC is lower (cells with
     two fields on the path).  Cells with fewer than 3 spikes get ``None``.
+    ``rescale=True`` fits on :func:`rescale_passes` (times in units of the mean pass).
     """
+    if rescale:
+        spike_times, intervals = rescale_passes(spike_times, intervals)
     tau_r = pass_time_scales(spike_times, intervals, robust=True, trim=trim)
     return [_fit_cell(np.asarray(st, float), intervals, max_fields, tau_r[i], trim) for i, st in enumerate(spike_times)]
 
@@ -1531,6 +1567,7 @@ def pass_model_check(
     max_fields: int = 1,
     n_boot: int = 99,
     seed: int = 0,
+    rescale: bool = False,
 ) -> PassModelCheck:
     """Check, from spike times alone, whether each cell's pass model fits.
 
@@ -1541,8 +1578,12 @@ def pass_model_check(
     robust="mixture")`` thresholds: a flagged cell's field is not Gaussian along
     the path (skewed, or a second field) and its thresholds carry model bias.
     The smallest p-value is ``1 / (n_boot + 1)``, so ``flagged(alpha)`` needs
-    ``n_boot >= 2 / alpha`` (39 at ``alpha = 0.05``).
+    ``n_boot + 1 > 2 / alpha`` (at least 40 at ``alpha = 0.05``).
+    ``rescale=True`` checks the fit on :func:`rescale_passes` (pass ``fits`` made
+    with ``rescale=True`` too, or leave ``fits`` out).
     """
+    if rescale:
+        spike_times, intervals = rescale_passes(spike_times, intervals)
     if fits is None:
         fits = pass_mixture_fit(spike_times, intervals, max_fields=max_fields)
     rng = np.random.default_rng(seed)
